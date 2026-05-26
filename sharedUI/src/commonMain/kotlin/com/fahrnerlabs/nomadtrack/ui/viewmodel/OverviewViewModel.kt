@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
@@ -24,6 +26,7 @@ private const val MS_PER_DAY = 86_400_000L
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
     private val sampleDataSeeder: SampleDataSeeder,
+    private val pingRepository: LocationPingRepository,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -34,18 +37,23 @@ class OverviewViewModel(
     val state: StateFlow<OverviewUiState> = combine(
         stayRepository.observeCurrent(),
         stayRepository.observeAll(),
-    ) { current, all ->
-        buildUiState(current, all)
+        pingRepository.observeRecent(limit = 1),
+    ) { current, all, recentPings ->
+        buildUiState(current, all, recentPings.firstOrNull())
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = emptyState(),
     )
 
-    private fun buildUiState(current: CountryStay?, all: List<CountryStay>): OverviewUiState {
+    private fun buildUiState(
+        current: CountryStay?,
+        all: List<CountryStay>,
+        lastPing: LocationPing?,
+    ): OverviewUiState {
         val now = clock.now().toEpochMilliseconds()
         return OverviewUiState(
-            currentStay = current?.toCurrentUi(now),
+            currentStay = current?.toCurrentUi(now, lastPing),
             rule183 = Rule183Ui(
                 countryCode = current?.countryCode ?: "DE",
                 daysInWindow = 0,
@@ -63,7 +71,7 @@ class OverviewViewModel(
         )
     }
 
-    private fun CountryStay.toCurrentUi(nowEpochMs: Long): CurrentStayUi {
+    private fun CountryStay.toCurrentUi(nowEpochMs: Long, lastPing: LocationPing?): CurrentStayUi {
         val entry = entryAt.toEpochMilliseconds()
         val days = ((nowEpochMs - entry) / MS_PER_DAY).toInt().coerceAtLeast(0)
         return CurrentStayUi(
@@ -72,7 +80,7 @@ class OverviewViewModel(
             cityLabel = null,
             sinceEpochMs = entry,
             daysInCountry = days,
-            lastPingEpochMs = null,
+            lastPingEpochMs = lastPing?.timestamp?.toEpochMilliseconds(),
         )
     }
 

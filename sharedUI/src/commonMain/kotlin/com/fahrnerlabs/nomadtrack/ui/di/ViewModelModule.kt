@@ -4,5 +4,5 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    factory { OverviewViewModel(get(), get()) }
+    factory { OverviewViewModel(get(), get(), get()) }
 }

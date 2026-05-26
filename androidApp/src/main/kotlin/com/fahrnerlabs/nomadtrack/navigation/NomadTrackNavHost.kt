@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
@@ -55,12 +56,19 @@ fun NomadTrackNavHost(
                 hasAllPermissions = permissions.isFullyGranted,
                 onToggleTracking = settingsVm::setTrackingEnabled,
                 onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+                onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
                 contentPadding = contentPadding,
             )
         }
         composable<NomadTrackRoute.PermissionOnboarding> {
             PermissionOnboardingScreen(
                 onFinished = { navController.popBackStack() },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.Diagnostics> {
+            DiagnosticsScreen(
+                onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
         }

@@ -17,4 +17,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object PermissionOnboarding : NomadTrackRoute
+
+    @Serializable
+    data object Diagnostics : NomadTrackRoute
 }

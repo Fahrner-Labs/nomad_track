@@ -27,6 +27,7 @@ fun SettingsScreen(
     hasAllPermissions: Boolean,
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
+    onDiagnosticsClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -49,6 +50,10 @@ fun SettingsScreen(
             onToggleTracking = onToggleTracking,
             onSetupTrackingClick = onSetupTrackingClick,
         )
+
+        Spacer(Modifier.height(12.dp))
+
+        DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
     }
 }
 
@@ -102,6 +107,35 @@ private fun TrackingCard(
                 TextButton(onClick = onSetupTrackingClick) {
                     Text("Set up tracking")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiagnosticsCard(onDiagnosticsClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Diagnostics",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "View the raw location pings the tracker has recorded.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = onDiagnosticsClick) {
+                Text("View recent pings")
             }
         }
     }
