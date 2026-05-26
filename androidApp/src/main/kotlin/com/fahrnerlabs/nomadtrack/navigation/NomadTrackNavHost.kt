@@ -9,11 +9,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
+import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -45,9 +47,15 @@ fun NomadTrackNavHost(
             StatsScreen(contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.Settings> {
+            val settingsVm: SettingsViewModel = koinViewModel()
+            val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
+            val permissions = rememberLocationPermissionsState()
             SettingsScreen(
-                contentPadding = contentPadding,
+                isTrackingEnabled = isTracking,
+                hasAllPermissions = permissions.isFullyGranted,
+                onToggleTracking = settingsVm::setTrackingEnabled,
                 onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+                contentPadding = contentPadding,
             )
         }
         composable<NomadTrackRoute.PermissionOnboarding> {

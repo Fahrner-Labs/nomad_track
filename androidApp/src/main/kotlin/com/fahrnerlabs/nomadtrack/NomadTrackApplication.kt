@@ -1,10 +1,16 @@
 package com.fahrnerlabs.nomadtrack
 
 import android.app.Application
+import android.content.Intent
+import androidx.core.content.ContextCompat
 import com.fahrnerlabs.nomadtrack.di.androidPlatformModule
+import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
 import com.fahrnerlabs.nomadtrack.di.repositoryModule
+import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
+import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.ui.di.viewModelModule
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -21,7 +27,15 @@ class NomadTrackApplication : Application() {
                 androidPlatformModule,
                 repositoryModule,
                 viewModelModule,
+                appModule,
             )
+        }
+        LocationTrackingService.ensureNotificationChannel(this)
+        if (get<TrackingPreferences>().isEnabled.value) {
+            val intent = Intent(this, LocationTrackingService::class.java).apply {
+                action = LocationTrackingService.ACTION_START
+            }
+            ContextCompat.startForegroundService(this, intent)
         }
     }
 }

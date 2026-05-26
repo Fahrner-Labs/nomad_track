@@ -23,6 +23,12 @@ SELECT *
 FROM location_pings
 ORDER BY timestamp DESC;
 
+selectRecent:
+SELECT *
+FROM location_pings
+ORDER BY timestamp DESC
+LIMIT :max;
+
 selectInRange:
 SELECT *
 FROM location_pings

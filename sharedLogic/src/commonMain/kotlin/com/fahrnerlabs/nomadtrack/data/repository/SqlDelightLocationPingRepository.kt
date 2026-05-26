@@ -1,0 +1,69 @@
+package com.fahrnerlabs.nomadtrack.data.repository
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.fahrnerlabs.nomadtrack.data.database.Location_pings
+import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.PingSource
+import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.time.Instant
+
+class SqlDelightLocationPingRepository(
+    private val database: NomadTrackDatabase,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : LocationPingRepository {
+
+    private val queries get() = database.locationPingsQueries
+
+    override fun observeRecent(limit: Long): Flow<List<LocationPing>> =
+        queries.selectRecent(max = limit).asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(Location_pings::toDomain)
+        }
+
+    override suspend fun insert(
+        timestamp: Instant,
+        latitude: Double,
+        longitude: Double,
+        accuracyMeters: Double?,
+        countryCode: String?,
+        source: PingSource,
+    ): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            queries.insertPing(
+                timestamp = timestamp.toEpochMilliseconds(),
+                latitude = latitude,
+                longitude = longitude,
+                accuracy_meters = accuracyMeters,
+                country_code = countryCode,
+                source = source.dbValue,
+            )
+            queries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    override suspend fun count(): Long = withContext(ioDispatcher) {
+        queries.countAll().executeAsOne()
+    }
+
+    override suspend fun deleteOlderThan(cutoff: Instant) {
+        withContext(ioDispatcher) {
+            queries.deleteOlderThan(cutoffEpochMs = cutoff.toEpochMilliseconds())
+        }
+    }
+}
+
+private fun Location_pings.toDomain(): LocationPing = LocationPing(
+    id = id,
+    timestamp = Instant.fromEpochMilliseconds(timestamp),
+    latitude = latitude,
+    longitude = longitude,
+    accuracyMeters = accuracy_meters,
+    countryCode = country_code,
+    source = PingSource.fromDbValue(source),
+)

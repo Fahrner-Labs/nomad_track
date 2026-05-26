@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">NomadTrack</string>
+    <string name="tracking_notification_channel_name">Location tracking</string>
+    <string name="tracking_notification_channel_description">Persistent notification while NomadTrack records your location.</string>
+    <string name="tracking_notification_title">Tracking your country</string>
+    <string name="tracking_notification_text">NomadTrack is recording location pings in the background.</string>
 </resources>
