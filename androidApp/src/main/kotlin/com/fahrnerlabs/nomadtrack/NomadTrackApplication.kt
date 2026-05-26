@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import com.fahrnerlabs.nomadtrack.di.androidPlatformModule
 import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
+import com.fahrnerlabs.nomadtrack.di.geocoderModule
 import com.fahrnerlabs.nomadtrack.di.repositoryModule
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
@@ -27,6 +28,7 @@ class NomadTrackApplication : Application() {
                 androidPlatformModule,
                 repositoryModule,
                 viewModelModule,
+                geocoderModule,
                 appModule,
             )
         }

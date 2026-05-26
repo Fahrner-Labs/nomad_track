@@ -16,6 +16,7 @@ import androidx.core.content.getSystemService
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.MainActivity
 import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -36,6 +37,7 @@ import kotlin.time.Duration.Companion.minutes
 class LocationTrackingService : Service() {
 
     private val pingRepository: LocationPingRepository by inject()
+    private val reverseGeocoder: ReverseGeocoder by inject()
 
     private val log = Logger.withTag(TAG)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -96,12 +98,18 @@ class LocationTrackingService : Service() {
     private fun handleLocation(location: Location) {
         log.d { "ping ${location.latitude},${location.longitude} (${location.accuracy} m)" }
         scope.launch {
+            val countryCode = runCatching {
+                reverseGeocoder.resolveCountryCode(location.latitude, location.longitude)
+            }.getOrElse { error ->
+                log.w(error) { "reverse geocoding failed" }
+                null
+            }
             pingRepository.insert(
                 timestamp = Clock.System.now(),
                 latitude = location.latitude,
                 longitude = location.longitude,
                 accuracyMeters = location.accuracy.toDouble(),
-                countryCode = null,
+                countryCode = countryCode,
                 source = PingSource.GPS,
             )
         }
