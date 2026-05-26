@@ -8,6 +8,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
+import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
@@ -18,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
@@ -51,17 +55,29 @@ class OverviewViewModel(
         all: List<CountryStay>,
         lastPing: LocationPing?,
     ): OverviewUiState {
-        val now = clock.now().toEpochMilliseconds()
+        val nowInstant = clock.now()
+        val nowMs = nowInstant.toEpochMilliseconds()
+        val timeZone = TimeZone.currentSystemDefault()
+        val year = nowInstant.toLocalDateTime(timeZone).year
+        val daysByCountry = calculateDaysInCountries(
+            stays = all,
+            window = calendarYearWindow(year),
+            timeZone = timeZone,
+            now = nowInstant,
+        )
+        val currentCode = current?.countryCode
         return OverviewUiState(
-            currentStay = current?.toCurrentUi(now, lastPing),
+            currentStay = current?.toCurrentUi(nowMs, lastPing),
             rule183 = Rule183Ui(
-                countryCode = current?.countryCode ?: "DE",
-                daysInWindow = 0,
-                windowLabel = "Calculation coming in Phase 3",
+                countryCode = currentCode ?: EMPTY_COUNTRY_CODE,
+                daysInWindow = currentCode?.let { daysByCountry[it] } ?: 0,
+                windowLabel = currentCode
+                    ?.let { "$it · $year calendar year" }
+                    ?: "Set tracking to see your year-to-date count",
             ),
             schengen = SchengenUi(
                 daysInWindow = 0,
-                windowLabel = "Calculation coming in Phase 3",
+                windowLabel = "Calculation coming in step 12",
             ),
             recentStays = all
                 .filter { it.exitAt != null }
@@ -107,5 +123,6 @@ class OverviewViewModel(
 
     private companion object {
         const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
+        const val EMPTY_COUNTRY_CODE = "—"
     }
 }
