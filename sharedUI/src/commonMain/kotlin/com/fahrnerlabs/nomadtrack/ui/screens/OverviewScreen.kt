@@ -1,0 +1,271 @@
+package com.fahrnerlabs.nomadtrack.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
+import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
+import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
+import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
+import kotlin.time.Clock
+
+@Composable
+fun OverviewScreen(
+    state: OverviewUiState,
+    onSeeAllStaysClick: () -> Unit,
+    on183DayCardClick: () -> Unit,
+    onSchengenCardClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = contentPadding,
+    ) {
+        item {
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                CurrentStayCard(state.currentStay)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Rule183Card(
+                        rule = state.rule183,
+                        onClick = on183DayCardClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SchengenCard(
+                        schengen = state.schengen,
+                        onClick = onSchengenCardClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(20.dp))
+                Text(
+                    text = "Recent stays",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+        items(state.recentStays, key = { it.id }) { stay ->
+            RecentStayRow(stay = stay, modifier = Modifier.padding(horizontal = 16.dp))
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+        }
+        item {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                OutlinedButton(onClick = onSeeAllStaysClick) {
+                    Text("See all stays")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CurrentStayCard(currentStay: CurrentStayUi?) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        if (currentStay == null) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text(
+                    text = "No active location",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Waiting for the first location fix.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            return@Card
+        }
+        Row(
+            modifier = Modifier.padding(20.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = countryCodeToFlag(currentStay.countryCode),
+                style = MaterialTheme.typography.displayLarge,
+            )
+            Spacer(Modifier.size(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = currentStay.countryName,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                val cityAndSince = buildString {
+                    currentStay.cityLabel?.let { append(it).append(" · ") }
+                    append("since ").append(formatDayMonth(currentStay.sinceEpochMs))
+                    append(" (").append(currentStay.daysInCountry).append("d)")
+                }
+                Text(text = cityAndSince, style = MaterialTheme.typography.bodyMedium)
+                currentStay.lastPingEpochMs?.let { ping ->
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "📍 last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    StatCard(
+        title = "183-day rule",
+        valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
+        ratio = rule.ratio,
+        caption = rule.windowLabel,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    StatCard(
+        title = "Schengen",
+        valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
+        ratio = schengen.ratio,
+        caption = schengen.windowLabel,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun StatCard(
+    title: String,
+    valueLabel: String,
+    ratio: Float,
+    caption: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = valueLabel,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { ratio },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentStayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            modifier = Modifier.size(36.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = countryCodeToFlag(stay.countryCode),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+        }
+        Spacer(Modifier.size(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stay.countryName, style = MaterialTheme.typography.titleMedium)
+            val range = buildString {
+                append(formatDayMonth(stay.entryEpochMs))
+                append(" – ")
+                append(stay.exitEpochMs?.let { formatDayMonth(it) } ?: "now")
+            }
+            Text(
+                text = range,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = "${stay.durationDays}d",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Suppress("UnusedPrivateMember")
+@Composable
+private fun OverviewScreenPreviewHelper() {
+    OverviewScreen(
+        state = OverviewSampleData.state,
+        onSeeAllStaysClick = {},
+        on183DayCardClick = {},
+        onSchengenCardClick = {},
+    )
+}

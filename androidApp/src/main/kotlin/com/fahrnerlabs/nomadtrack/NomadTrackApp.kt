@@ -1,0 +1,82 @@
+package com.fahrnerlabs.nomadtrack
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
+import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
+import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
+import kotlin.reflect.KClass
+
+private data class BottomTab(
+    val label: String,
+    val icon: ImageVector,
+    val route: NomadTrackRoute,
+    val routeClass: KClass<out NomadTrackRoute>,
+)
+
+private val bottomTabs = listOf(
+    BottomTab("Today", Icons.Filled.Home, NomadTrackRoute.Overview, NomadTrackRoute.Overview::class),
+    BottomTab("Stays", Icons.AutoMirrored.Filled.List, NomadTrackRoute.Stays, NomadTrackRoute.Stays::class),
+    BottomTab("Stats", Icons.Filled.BarChart, NomadTrackRoute.Stats, NomadTrackRoute.Stats::class),
+    BottomTab("Settings", Icons.Filled.Settings, NomadTrackRoute.Settings, NomadTrackRoute.Settings::class),
+)
+
+@Composable
+fun NomadTrackApp() {
+    NomadTrackTheme {
+        val navController = rememberNavController()
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentDestination = backStackEntry?.destination
+
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    bottomTabs.forEach { tab ->
+                        val selected = currentDestination.matches(tab.routeClass)
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(NomadTrackRoute.Overview) {
+                                            saveState = true
+                                            inclusive = tab.route == NomadTrackRoute.Overview
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                }
+                            },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(tab.label) },
+                        )
+                    }
+                }
+            },
+        ) { innerPadding ->
+            NomadTrackNavHost(
+                navController = navController,
+                contentPadding = innerPadding,
+            )
+        }
+    }
+}
+
+private fun NavDestination?.matches(routeClass: KClass<out NomadTrackRoute>): Boolean =
+    this?.hierarchy?.any { it.hasRoute(routeClass) } == true
