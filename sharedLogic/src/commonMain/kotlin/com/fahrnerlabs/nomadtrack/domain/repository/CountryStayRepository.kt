@@ -1,0 +1,30 @@
+package com.fahrnerlabs.nomadtrack.domain.repository
+
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
+
+interface CountryStayRepository {
+    fun observeAll(): Flow<List<CountryStay>>
+    fun observeCurrent(): Flow<CountryStay?>
+    suspend fun count(): Long
+    suspend fun insertOpenStay(
+        countryCode: String,
+        entryAt: Instant,
+        entryLat: Double?,
+        entryLng: Double?,
+        confidence: StayConfidence,
+    ): Long
+    suspend fun insertClosedStay(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant,
+        entryLat: Double?,
+        entryLng: Double?,
+        exitLat: Double?,
+        exitLng: Double?,
+        confidence: StayConfidence,
+    ): Long
+    suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?)
+}

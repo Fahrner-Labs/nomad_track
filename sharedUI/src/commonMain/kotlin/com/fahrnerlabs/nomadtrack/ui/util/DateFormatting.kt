@@ -16,8 +16,8 @@ fun formatDayMonth(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault
 }
 
 fun formatDayMonth(dt: LocalDateTime): String {
-    val day = dt.dayOfMonth.toString().padStart(2, '0')
-    val month = months[dt.monthNumber - 1]
+    val day = dt.day.toString().padStart(2, '0')
+    val month = months[dt.month.ordinal]
     return "$day $month"
 }
 

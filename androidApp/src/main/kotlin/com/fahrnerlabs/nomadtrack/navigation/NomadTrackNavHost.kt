@@ -2,15 +2,18 @@ package com.fahrnerlabs.nomadtrack.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun NomadTrackNavHost(
@@ -24,8 +27,10 @@ fun NomadTrackNavHost(
         modifier = modifier,
     ) {
         composable<NomadTrackRoute.Overview> {
+            val viewModel: OverviewViewModel = koinViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
             OverviewScreen(
-                state = OverviewSampleData.state,
+                state = state,
                 onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
                 on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                 onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },

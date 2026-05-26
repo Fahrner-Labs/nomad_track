@@ -1,0 +1,109 @@
+package com.fahrnerlabs.nomadtrack.data.repository
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.fahrnerlabs.nomadtrack.data.database.Country_stays
+import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.time.Instant
+
+class SqlDelightCountryStayRepository(
+    private val database: NomadTrackDatabase,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : CountryStayRepository {
+
+    private val queries get() = database.countryStaysQueries
+
+    override fun observeAll(): Flow<List<CountryStay>> =
+        queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(Country_stays::toDomain)
+        }
+
+    override fun observeCurrent(): Flow<CountryStay?> =
+        queries.selectCurrent().asFlow().mapToOneOrNull(ioDispatcher).map { it?.toDomain() }
+
+    override suspend fun count(): Long = withContext(ioDispatcher) {
+        queries.countAll().executeAsOne()
+    }
+
+    override suspend fun insertOpenStay(
+        countryCode: String,
+        entryAt: Instant,
+        entryLat: Double?,
+        entryLng: Double?,
+        confidence: StayConfidence,
+    ): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            queries.insertStay(
+                country_code = countryCode,
+                entry_timestamp = entryAt.toEpochMilliseconds(),
+                exit_timestamp = null,
+                entry_lat = entryLat,
+                entry_lng = entryLng,
+                exit_lat = null,
+                exit_lng = null,
+                confidence = confidence.dbValue,
+                notes = null,
+            )
+            queries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    override suspend fun insertClosedStay(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant,
+        entryLat: Double?,
+        entryLng: Double?,
+        exitLat: Double?,
+        exitLng: Double?,
+        confidence: StayConfidence,
+    ): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            queries.insertStay(
+                country_code = countryCode,
+                entry_timestamp = entryAt.toEpochMilliseconds(),
+                exit_timestamp = exitAt.toEpochMilliseconds(),
+                entry_lat = entryLat,
+                entry_lng = entryLng,
+                exit_lat = exitLat,
+                exit_lng = exitLng,
+                confidence = confidence.dbValue,
+                notes = null,
+            )
+            queries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
+        withContext(ioDispatcher) {
+            queries.closeStay(
+                exitEpochMs = exitAt.toEpochMilliseconds(),
+                exitLat = exitLat,
+                exitLng = exitLng,
+                id = id,
+            )
+        }
+    }
+}
+
+private fun Country_stays.toDomain(): CountryStay = CountryStay(
+    id = id,
+    countryCode = country_code,
+    entryAt = Instant.fromEpochMilliseconds(entry_timestamp),
+    exitAt = exit_timestamp?.let(Instant::fromEpochMilliseconds),
+    entryLat = entry_lat,
+    entryLng = entry_lng,
+    exitLat = exit_lat,
+    exitLng = exit_lng,
+    confidence = StayConfidence.fromDbValue(confidence),
+    notes = notes,
+)

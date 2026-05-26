@@ -3,6 +3,8 @@ package com.fahrnerlabs.nomadtrack
 import android.app.Application
 import com.fahrnerlabs.nomadtrack.di.androidPlatformModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
+import com.fahrnerlabs.nomadtrack.di.repositoryModule
+import com.fahrnerlabs.nomadtrack.ui.di.viewModelModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -14,7 +16,12 @@ class NomadTrackApplication : Application() {
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
             androidContext(this@NomadTrackApplication)
-            modules(databaseModule, androidPlatformModule)
+            modules(
+                databaseModule,
+                androidPlatformModule,
+                repositoryModule,
+                viewModelModule,
+            )
         }
     }
 }
