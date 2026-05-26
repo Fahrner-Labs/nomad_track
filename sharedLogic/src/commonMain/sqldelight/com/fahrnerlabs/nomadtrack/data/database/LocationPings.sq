@@ -29,6 +29,12 @@ FROM location_pings
 ORDER BY timestamp DESC
 LIMIT :max;
 
+selectSince:
+SELECT *
+FROM location_pings
+WHERE timestamp >= :fromEpochMs
+ORDER BY timestamp ASC;
+
 selectInRange:
 SELECT *
 FROM location_pings

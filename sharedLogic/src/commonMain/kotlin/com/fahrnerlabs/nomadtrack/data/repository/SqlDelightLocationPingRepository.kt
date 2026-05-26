@@ -26,6 +26,12 @@ class SqlDelightLocationPingRepository(
             rows.map(Location_pings::toDomain)
         }
 
+    override suspend fun getSince(from: Instant): List<LocationPing> = withContext(ioDispatcher) {
+        queries.selectSince(fromEpochMs = from.toEpochMilliseconds())
+            .executeAsList()
+            .map(Location_pings::toDomain)
+    }
+
     override suspend fun insert(
         timestamp: Instant,
         latitude: Double,

@@ -30,6 +30,10 @@ class SqlDelightCountryStayRepository(
     override fun observeCurrent(): Flow<CountryStay?> =
         queries.selectCurrent().asFlow().mapToOneOrNull(ioDispatcher).map { it?.toDomain() }
 
+    override suspend fun getCurrent(): CountryStay? = withContext(ioDispatcher) {
+        queries.selectCurrent().executeAsOneOrNull()?.toDomain()
+    }
+
     override suspend fun count(): Long = withContext(ioDispatcher) {
         queries.countAll().executeAsOne()
     }

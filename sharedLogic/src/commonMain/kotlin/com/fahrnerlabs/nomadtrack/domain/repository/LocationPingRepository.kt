@@ -7,6 +7,7 @@ import kotlin.time.Instant
 
 interface LocationPingRepository {
     fun observeRecent(limit: Long = DEFAULT_RECENT_LIMIT): Flow<List<LocationPing>>
+    suspend fun getSince(from: Instant): List<LocationPing>
     suspend fun insert(
         timestamp: Instant,
         latitude: Double,

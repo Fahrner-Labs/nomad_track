@@ -5,10 +5,12 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingReposito
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
 import org.koin.dsl.module
 
 val repositoryModule = module {
     single<CountryStayRepository> { SqlDelightCountryStayRepository(get()) }
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single { SampleDataSeeder(get()) }
+    single { ProcessNewPingsUseCase(get(), get()) }
 }

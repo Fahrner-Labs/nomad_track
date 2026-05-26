@@ -19,6 +19,9 @@ import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -38,6 +41,9 @@ class LocationTrackingService : Service() {
 
     private val pingRepository: LocationPingRepository by inject()
     private val reverseGeocoder: ReverseGeocoder by inject()
+    private val processNewPings: ProcessNewPingsUseCase by inject()
+
+    private val pingMutex = Mutex()
 
     private val log = Logger.withTag(TAG)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -98,20 +104,24 @@ class LocationTrackingService : Service() {
     private fun handleLocation(location: Location) {
         log.d { "ping ${location.latitude},${location.longitude} (${location.accuracy} m)" }
         scope.launch {
-            val countryCode = runCatching {
-                reverseGeocoder.resolveCountryCode(location.latitude, location.longitude)
-            }.getOrElse { error ->
-                log.w(error) { "reverse geocoding failed" }
-                null
+            pingMutex.withLock {
+                val countryCode = runCatching {
+                    reverseGeocoder.resolveCountryCode(location.latitude, location.longitude)
+                }.getOrElse { error ->
+                    log.w(error) { "reverse geocoding failed" }
+                    null
+                }
+                pingRepository.insert(
+                    timestamp = Clock.System.now(),
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    accuracyMeters = location.accuracy.toDouble(),
+                    countryCode = countryCode,
+                    source = PingSource.GPS,
+                )
+                runCatching { processNewPings() }
+                    .onFailure { error -> log.w(error) { "stay processing failed" } }
             }
-            pingRepository.insert(
-                timestamp = Clock.System.now(),
-                latitude = location.latitude,
-                longitude = location.longitude,
-                accuracyMeters = location.accuracy.toDouble(),
-                countryCode = countryCode,
-                source = PingSource.GPS,
-            )
         }
     }
 
