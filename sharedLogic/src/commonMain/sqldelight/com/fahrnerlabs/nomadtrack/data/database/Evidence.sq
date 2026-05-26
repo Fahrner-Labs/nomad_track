@@ -1,0 +1,30 @@
+CREATE TABLE evidence (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    stay_id INTEGER NOT NULL REFERENCES country_stays(id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_evidence_stay ON evidence(stay_id);
+
+insertEvidence:
+INSERT INTO evidence(stay_id, type, file_path, created_at)
+VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectByStay:
+SELECT *
+FROM evidence
+WHERE stay_id = :stayId
+ORDER BY created_at DESC;
+
+deleteById:
+DELETE FROM evidence
+WHERE id = :id;
+
+deleteByStay:
+DELETE FROM evidence
+WHERE stay_id = :stayId;

@@ -1,0 +1,49 @@
+CREATE TABLE location_pings (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    timestamp INTEGER NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    accuracy_meters REAL,
+    country_code TEXT,
+    source TEXT NOT NULL
+);
+
+CREATE INDEX idx_pings_timestamp ON location_pings(timestamp);
+CREATE INDEX idx_pings_country_code ON location_pings(country_code);
+
+insertPing:
+INSERT INTO location_pings(timestamp, latitude, longitude, accuracy_meters, country_code, source)
+VALUES (?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM location_pings
+ORDER BY timestamp DESC;
+
+selectInRange:
+SELECT *
+FROM location_pings
+WHERE timestamp >= :fromEpochMs AND timestamp < :toEpochMs
+ORDER BY timestamp ASC;
+
+selectWithoutCountryCode:
+SELECT *
+FROM location_pings
+WHERE country_code IS NULL
+ORDER BY timestamp ASC
+LIMIT :max;
+
+updateCountryCode:
+UPDATE location_pings
+SET country_code = :countryCode
+WHERE id = :id;
+
+deleteOlderThan:
+DELETE FROM location_pings
+WHERE timestamp < :cutoffEpochMs;
+
+countAll:
+SELECT count(*) FROM location_pings;

@@ -1,0 +1,68 @@
+CREATE TABLE country_stays (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    country_code TEXT NOT NULL,
+    entry_timestamp INTEGER NOT NULL,
+    exit_timestamp INTEGER,
+    entry_lat REAL,
+    entry_lng REAL,
+    exit_lat REAL,
+    exit_lng REAL,
+    confidence TEXT NOT NULL,
+    notes TEXT
+);
+
+CREATE INDEX idx_stays_country_entry ON country_stays(country_code, entry_timestamp);
+CREATE INDEX idx_stays_open ON country_stays(exit_timestamp) WHERE exit_timestamp IS NULL;
+
+insertStay:
+INSERT INTO country_stays(country_code, entry_timestamp, exit_timestamp, entry_lat, entry_lng, exit_lat, exit_lng, confidence, notes)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM country_stays
+ORDER BY entry_timestamp DESC;
+
+selectById:
+SELECT *
+FROM country_stays
+WHERE id = :id;
+
+selectInRange:
+SELECT *
+FROM country_stays
+WHERE entry_timestamp < :toEpochMs
+  AND (exit_timestamp IS NULL OR exit_timestamp >= :fromEpochMs)
+ORDER BY entry_timestamp ASC;
+
+selectByCountry:
+SELECT *
+FROM country_stays
+WHERE country_code = :countryCode
+ORDER BY entry_timestamp DESC;
+
+selectCurrent:
+SELECT *
+FROM country_stays
+WHERE exit_timestamp IS NULL
+ORDER BY entry_timestamp DESC
+LIMIT 1;
+
+closeStay:
+UPDATE country_stays
+SET exit_timestamp = :exitEpochMs,
+    exit_lat = :exitLat,
+    exit_lng = :exitLng
+WHERE id = :id;
+
+updateNotes:
+UPDATE country_stays
+SET notes = :notes
+WHERE id = :id;
+
+deleteById:
+DELETE FROM country_stays
+WHERE id = :id;
