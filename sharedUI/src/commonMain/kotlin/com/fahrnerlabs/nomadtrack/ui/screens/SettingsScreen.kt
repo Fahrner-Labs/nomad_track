@@ -21,13 +21,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+@Suppress("LongParameterList")
 @Composable
 fun SettingsScreen(
     isTrackingEnabled: Boolean,
     hasAllPermissions: Boolean,
+    exportInProgress: Boolean,
+    exportMessage: String?,
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
+    onExportCsvClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -50,9 +54,13 @@ fun SettingsScreen(
             onToggleTracking = onToggleTracking,
             onSetupTrackingClick = onSetupTrackingClick,
         )
-
         Spacer(Modifier.height(12.dp))
-
+        ExportCard(
+            exportInProgress = exportInProgress,
+            exportMessage = exportMessage,
+            onExportCsvClick = onExportCsvClick,
+        )
+        Spacer(Modifier.height(12.dp))
         DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
     }
 }
@@ -107,6 +115,46 @@ private fun TrackingCard(
                 TextButton(onClick = onSetupTrackingClick) {
                     Text("Set up tracking")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportCard(
+    exportInProgress: Boolean,
+    exportMessage: String?,
+    onExportCsvClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Export",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Download your country stays as CSV for tax filings or bank requests.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = onExportCsvClick, enabled = !exportInProgress) {
+                Text(if (exportInProgress) "Exporting…" else "Export stays as CSV")
+            }
+            exportMessage?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -1,5 +1,7 @@
 package com.fahrnerlabs.nomadtrack.navigation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,8 +18,12 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 
 @Composable
 fun NomadTrackNavHost(
@@ -48,15 +54,8 @@ fun NomadTrackNavHost(
             StatsScreen(contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.Settings> {
-            val settingsVm: SettingsViewModel = koinViewModel()
-            val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
-            val permissions = rememberLocationPermissionsState()
-            SettingsScreen(
-                isTrackingEnabled = isTracking,
-                hasAllPermissions = permissions.isFullyGranted,
-                onToggleTracking = settingsVm::setTrackingEnabled,
-                onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
-                onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
+            SettingsRoute(
+                navController = navController,
                 contentPadding = contentPadding,
             )
         }
@@ -73,4 +72,42 @@ fun NomadTrackNavHost(
             )
         }
     }
+}
+
+@Composable
+private fun SettingsRoute(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    val settingsVm: SettingsViewModel = koinViewModel()
+    val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
+    val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
+    val permissions = rememberLocationPermissionsState()
+
+    val csvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri -> uri?.let(settingsVm::exportToCsv) }
+
+    SettingsScreen(
+        isTrackingEnabled = isTracking,
+        hasAllPermissions = permissions.isFullyGranted,
+        exportInProgress = exportStatus is ExportStatus.InProgress,
+        exportMessage = exportStatus.toMessage(),
+        onToggleTracking = settingsVm::setTrackingEnabled,
+        onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+        onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
+        onExportCsvClick = { csvLauncher.launch(defaultCsvFilename()) },
+        contentPadding = contentPadding,
+    )
+}
+
+private fun ExportStatus.toMessage(): String? = when (this) {
+    ExportStatus.Idle, ExportStatus.InProgress -> null
+    is ExportStatus.Success -> "Saved $count stays ✓"
+    is ExportStatus.Failed -> "Failed: $message"
+}
+
+private fun defaultCsvFilename(): String {
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    return "nomadtrack-stays-$today.csv"
 }
