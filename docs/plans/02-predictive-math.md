@@ -4,7 +4,7 @@
 
 ## Items
 
-### 5. Schengen next-safe-entry date
+### 5. Schengen next-safe-entry date ✅ DONE
 Compute the earliest date the user could re-enter Schengen without breaching 90-in-180.
 
 - **Algorithm**: from today, walk forward day-by-day; for each candidate entry date `D`, evaluate "how many Schengen days does a 180-day window ending at `D` contain (excluding `D` itself)?" The first `D` where that count is ≤ 89 is the answer for *1 day of headroom*; the first where ≤ 0 is "full 90 days available." Surface the more useful one — likely the latter, framed as "Next entry with full 90-day allowance: …" (or both).
@@ -14,7 +14,7 @@ Compute the earliest date the user could re-enter Schengen without breaching 90-
 - **Files**: sharedLogic `CalculateSchengen.kt` + test, sharedUI `SchengenCard.kt` / `OverviewScreen.kt`.
 - **Open Q**: cap the look-ahead — if the user is so deep into Schengen that the answer is 5 months out, surface `2026-09-12` or just `> 6 months`? Lean on actual date — precision matters.
 
-### 6. Residency-risk projection
+### 6. Residency-risk projection ✅ DONE
 "At your current cadence, you'll hit 183 days in DE around YYYY-MM-DD."
 
 - **Algorithm**: cadence = days in country over the last `N` (e.g., 90) days, divided by `N`. Linear extrapolation from current count to threshold. Simple, transparent, easy to explain to a tax auditor.
@@ -23,7 +23,7 @@ Compute the earliest date the user could re-enter Schengen without breaching 90-
 - **Files**: sharedLogic `Calculate183Days.kt` + test, sharedUI `Rule183Card.kt`.
 - **Open Q**: cadence window — 90 d, 180 d, or year-to-date? Trade-off: shorter window reacts faster to recent travel but is noisier. Lean 90 d.
 
-### 7. Tax-year boundaries
+### 7. Tax-year boundaries ✅ DONE
 Replace hardcoded `calendarYearWindow` with configurable tax-year start.
 
 - **Domain**: replace `calendarYearWindow(year)` with `taxYearWindow(referenceDate, startMonth)`. Default startMonth = 1 (January). UK = 4, AU = 7, IN = 4, etc.

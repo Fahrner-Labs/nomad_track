@@ -386,11 +386,18 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 
 @Composable
 private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val caption = buildString {
+        append(rule.windowLabel)
+        rule.projectedThresholdEpochMs?.let { epochMs ->
+            append(" · Projected 183 d: ")
+            append(formatDayMonth(epochMs))
+        }
+    }
     StatCard(
         title = "183-day rule",
         valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
         ratio = rule.ratio,
-        caption = rule.windowLabel,
+        caption = caption,
         onClick = onClick,
         modifier = modifier,
     )

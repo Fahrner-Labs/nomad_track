@@ -21,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
+import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
@@ -215,12 +216,23 @@ class OverviewViewModel(
             currentCode != null -> "$currentCode · $taxYearLabel"
             else -> "Set a home country in Settings"
         }
+        val rule183Projection = rule183Country?.let { code ->
+            projectResidencyThreshold(
+                stays = all,
+                countryCode = code,
+                today = today,
+                taxYearWindow = taxWindow,
+                timeZone = timeZone,
+                now = nowInstant,
+            )?.atStartOfDayIn(timeZone)?.toEpochMilliseconds()
+        }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowInstant, lastPing),
             rule183 = Rule183Ui(
                 countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
                 daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
                 windowLabel = rule183Label,
+                projectedThresholdEpochMs = rule183Projection,
             ),
             schengen = SchengenUi(
                 daysInWindow = schengenDays,

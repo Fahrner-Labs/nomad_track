@@ -6,7 +6,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.ceil
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -71,4 +73,43 @@ fun taxYearLabel(window: ClosedRange<LocalDate>, startMonth: Int): String {
     val startYear = window.start.year
     val endYearShort = ((startYear + 1) % 100).toString().padStart(2, '0')
     return "tax year $startYear/$endYearShort"
+}
+
+/**
+ * Linear forward projection of when [countryCode] will hit [threshold] days inside
+ * [taxYearWindow], assuming the user keeps the same cadence they've had over the
+ * last [cadenceWindowDays] days.
+ *
+ * Returns null when the projection isn't meaningful:
+ *   - cadence is zero (no presence in the last [cadenceWindowDays]),
+ *   - the user is already at or over the threshold,
+ *   - the projected date falls outside [taxYearWindow] (won't hit this year).
+ *
+ * Naive but transparent — the cadence calc is just "days in country / window days",
+ * easy to explain to a tax auditor and obvious when its assumptions break down.
+ */
+fun projectResidencyThreshold(
+    stays: List<CountryStay>,
+    countryCode: String,
+    today: LocalDate,
+    taxYearWindow: ClosedRange<LocalDate>,
+    threshold: Int = RESIDENCY_THRESHOLD_DAYS,
+    cadenceWindowDays: Int = 90,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    now: Instant = Clock.System.now(),
+): LocalDate? {
+    require(cadenceWindowDays > 0) { "cadenceWindowDays must be > 0" }
+
+    val daysInYear = calculateDaysInCountries(stays, taxYearWindow, timeZone, now)[countryCode] ?: 0
+    if (daysInYear >= threshold) return null
+
+    val cadenceStart = today.minus(cadenceWindowDays - 1, DateTimeUnit.DAY)
+    val recentDays = calculateDaysInCountries(stays, cadenceStart..today, timeZone, now)[countryCode] ?: 0
+    if (recentDays == 0) return null
+
+    val cadence = recentDays.toDouble() / cadenceWindowDays
+    val daysNeeded = ceil((threshold - daysInYear).toDouble() / cadence).toInt()
+    val projected = today.plus(daysNeeded, DateTimeUnit.DAY)
+    if (projected > taxYearWindow.endInclusive) return null
+    return projected
 }
