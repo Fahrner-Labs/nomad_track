@@ -2,7 +2,7 @@ package com.fahrnerlabs.nomadtrack
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -33,7 +33,7 @@ private data class BottomTab(
 private val bottomTabs = listOf(
     BottomTab("Today", Icons.Filled.Home, NomadTrackRoute.Overview, NomadTrackRoute.Overview::class),
     BottomTab("Stays", Icons.AutoMirrored.Filled.List, NomadTrackRoute.Stays, NomadTrackRoute.Stays::class),
-    BottomTab("Stats", Icons.Filled.BarChart, NomadTrackRoute.Stats, NomadTrackRoute.Stats::class),
+    BottomTab("Visas", Icons.Filled.CardMembership, NomadTrackRoute.Visas, NomadTrackRoute.Visas::class),
     BottomTab("Settings", Icons.Filled.Settings, NomadTrackRoute.Settings, NomadTrackRoute.Settings::class),
 )
 

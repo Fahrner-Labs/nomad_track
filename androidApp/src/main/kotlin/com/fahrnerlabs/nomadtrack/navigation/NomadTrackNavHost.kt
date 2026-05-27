@@ -29,9 +29,11 @@ import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
@@ -76,6 +78,16 @@ fun NomadTrackNavHost(
             val statsVm: StatsViewModel = koinViewModel()
             val state by statsVm.state.collectAsStateWithLifecycle()
             StatsScreen(state = state, contentPadding = contentPadding)
+        }
+        composable<NomadTrackRoute.Visas> {
+            val visasVm: VisasViewModel = koinViewModel()
+            val state by visasVm.state.collectAsStateWithLifecycle()
+            VisasScreen(
+                state = state,
+                onVisaClick = { /* A.2: navigate to VisaDetail */ },
+                onAddVisaClick = { /* A.2: navigate to VisaEditor */ },
+                contentPadding = contentPadding,
+            )
         }
         composable<NomadTrackRoute.Settings> {
             SettingsRoute(navController = navController, contentPadding = contentPadding)
