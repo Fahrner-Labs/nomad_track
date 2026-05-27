@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
-import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
+import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -47,17 +47,6 @@ class VisasViewModel(
             multiEntry = visa.multiEntry,
             maxStayDays = visa.maxStayDays,
         )
-    }
-
-    private fun VisaType.displayLabel(): String = when (this) {
-        VisaType.TOURIST -> "Tourist"
-        VisaType.BUSINESS -> "Business"
-        VisaType.STUDENT -> "Student"
-        VisaType.WORK -> "Work"
-        VisaType.RESIDENCE -> "Residence"
-        VisaType.TRANSIT -> "Transit"
-        VisaType.NO_VISA_REQUIRED -> "No visa needed"
-        VisaType.OTHER -> "Other"
     }
 
     private companion object {

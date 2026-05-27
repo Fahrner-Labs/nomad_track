@@ -17,6 +17,8 @@ import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
@@ -43,4 +45,6 @@ val appModule = module {
     factory { SettingsViewModel(get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get()) }
+    factory { (visaId: Long?) -> VisaEditorViewModel(visaId, get()) }
+    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get()) }
 }

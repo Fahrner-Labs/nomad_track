@@ -25,5 +25,11 @@ sealed interface NomadTrackRoute {
     data object Visas : NomadTrackRoute
 
     @Serializable
+    data class VisaDetail(val visaId: Long) : NomadTrackRoute
+
+    @Serializable
+    data class VisaEditor(val visaId: Long? = null) : NomadTrackRoute
+
+    @Serializable
     data class StayDetail(val stayId: Long) : NomadTrackRoute
 }

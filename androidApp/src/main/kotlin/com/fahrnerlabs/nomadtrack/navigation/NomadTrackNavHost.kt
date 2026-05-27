@@ -34,6 +34,8 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
+import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
+import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
@@ -84,8 +86,26 @@ fun NomadTrackNavHost(
             val state by visasVm.state.collectAsStateWithLifecycle()
             VisasScreen(
                 state = state,
-                onVisaClick = { /* A.2: navigate to VisaDetail */ },
-                onAddVisaClick = { /* A.2: navigate to VisaEditor */ },
+                onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+                onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.VisaDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.VisaDetail>()
+            VisaDetailScreen(
+                visaId = route.visaId,
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(NomadTrackRoute.VisaEditor(id)) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.VisaEditor> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.VisaEditor>()
+            VisaEditorScreen(
+                visaId = route.visaId,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
         }

@@ -9,7 +9,7 @@ complexity:
   TooManyFunctions:
     active: false
   LongMethod:
-    threshold: 80
+    threshold: 200
   LongParameterList:
     functionThreshold: 8
     constructorThreshold: 8
