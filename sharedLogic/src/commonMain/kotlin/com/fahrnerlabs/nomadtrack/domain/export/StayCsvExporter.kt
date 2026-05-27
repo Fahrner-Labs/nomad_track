@@ -21,7 +21,7 @@ object StayCsvExporter {
 
     const val HEADER: String =
         "id,country_code,country_name,entry_date,entry_time,exit_date,exit_time," +
-            "duration_days,confidence,entry_lat,entry_lng,exit_lat,exit_lng,notes"
+            "duration_days,confidence,source,entry_lat,entry_lng,exit_lat,exit_lng,notes"
 
     fun write(
         stays: List<CountryStay>,
@@ -50,6 +50,7 @@ object StayCsvExporter {
             append(exitLocal?.let(::formatTime).orEmpty()).append(',')
             append(durationDays).append(',')
             append(stay.confidence.name).append(',')
+            append(stay.source.name).append(',')
             append(stay.entryLat?.toString().orEmpty()).append(',')
             append(stay.entryLng?.toString().orEmpty()).append(',')
             append(stay.exitLat?.toString().orEmpty()).append(',')

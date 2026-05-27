@@ -79,6 +79,7 @@ class SchemaSmokeTest {
             exit_lng = null,
             confidence = "high",
             notes = null,
+            source = "auto",
         )
 
         val open = db.countryStaysQueries.selectCurrent().executeAsOneOrNull()

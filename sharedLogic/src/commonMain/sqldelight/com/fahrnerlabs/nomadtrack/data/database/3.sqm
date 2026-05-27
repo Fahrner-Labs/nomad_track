@@ -1,0 +1,5 @@
+-- Migrates DB from version 3 → version 4.
+-- Adds the source column to country_stays so the app can distinguish
+-- detector-inserted rows from user-created or user-edited ones.
+
+ALTER TABLE country_stays ADD COLUMN source TEXT NOT NULL DEFAULT 'auto';

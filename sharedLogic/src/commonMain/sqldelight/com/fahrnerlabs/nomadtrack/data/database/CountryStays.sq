@@ -8,15 +8,16 @@ CREATE TABLE country_stays (
     exit_lat REAL,
     exit_lng REAL,
     confidence TEXT NOT NULL,
-    notes TEXT
+    notes TEXT,
+    source TEXT NOT NULL DEFAULT 'auto'
 );
 
 CREATE INDEX idx_stays_country_entry ON country_stays(country_code, entry_timestamp);
 CREATE INDEX idx_stays_open ON country_stays(exit_timestamp) WHERE exit_timestamp IS NULL;
 
 insertStay:
-INSERT INTO country_stays(country_code, entry_timestamp, exit_timestamp, entry_lat, entry_lng, exit_lat, exit_lng, confidence, notes)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO country_stays(country_code, entry_timestamp, exit_timestamp, entry_lat, entry_lng, exit_lat, exit_lng, confidence, notes, source)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();
@@ -48,6 +49,13 @@ selectCurrent:
 SELECT *
 FROM country_stays
 WHERE exit_timestamp IS NULL
+ORDER BY entry_timestamp DESC
+LIMIT 1;
+
+selectCurrentAuto:
+SELECT *
+FROM country_stays
+WHERE exit_timestamp IS NULL AND source = 'auto'
 ORDER BY entry_timestamp DESC
 LIMIT 1;
 

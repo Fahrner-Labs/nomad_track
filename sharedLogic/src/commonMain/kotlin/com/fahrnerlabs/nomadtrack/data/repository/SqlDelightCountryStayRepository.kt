@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.data.database.Country_stays
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +35,10 @@ class SqlDelightCountryStayRepository(
         queries.selectCurrent().executeAsOneOrNull()?.toDomain()
     }
 
+    override suspend fun getCurrentAuto(): CountryStay? = withContext(ioDispatcher) {
+        queries.selectCurrentAuto().executeAsOneOrNull()?.toDomain()
+    }
+
     override suspend fun getById(id: Long): CountryStay? = withContext(ioDispatcher) {
         queries.selectById(id).executeAsOneOrNull()?.toDomain()
     }
@@ -56,6 +61,7 @@ class SqlDelightCountryStayRepository(
         entryLat: Double?,
         entryLng: Double?,
         confidence: StayConfidence,
+        source: StaySource,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertStay(
@@ -68,6 +74,7 @@ class SqlDelightCountryStayRepository(
                 exit_lng = null,
                 confidence = confidence.dbValue,
                 notes = null,
+                source = source.dbValue,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -82,6 +89,7 @@ class SqlDelightCountryStayRepository(
         exitLat: Double?,
         exitLng: Double?,
         confidence: StayConfidence,
+        source: StaySource,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertStay(
@@ -94,6 +102,7 @@ class SqlDelightCountryStayRepository(
                 exit_lng = exitLng,
                 confidence = confidence.dbValue,
                 notes = null,
+                source = source.dbValue,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -122,4 +131,5 @@ private fun Country_stays.toDomain(): CountryStay = CountryStay(
     exitLng = exit_lng,
     confidence = StayConfidence.fromDbValue(confidence),
     notes = notes,
+    source = StaySource.fromDbValue(source),
 )

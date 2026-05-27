@@ -29,6 +29,7 @@ class BackupBuilder(
                 exitLng = it.exitLng,
                 confidence = it.confidence.dbValue,
                 notes = it.notes,
+                source = it.source.dbValue,
             )
         }
         val evidence = evidenceRepository.getAll().map {

@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
@@ -106,6 +107,7 @@ class BackupRestorer(
     private suspend fun insertStay(backup: BackupStay): Long {
         val entry = Instant.fromEpochMilliseconds(backup.entryAtEpochMs)
         val confidence = StayConfidence.fromDbValue(backup.confidence)
+        val source = StaySource.fromDbValue(backup.source)
         return if (backup.exitAtEpochMs == null) {
             stayRepository.insertOpenStay(
                 countryCode = backup.countryCode,
@@ -113,6 +115,7 @@ class BackupRestorer(
                 entryLat = backup.entryLat,
                 entryLng = backup.entryLng,
                 confidence = confidence,
+                source = source,
             )
         } else {
             stayRepository.insertClosedStay(
@@ -124,6 +127,7 @@ class BackupRestorer(
                 exitLat = backup.exitLat,
                 exitLng = backup.exitLng,
                 confidence = confidence,
+                source = source,
             )
         }
     }

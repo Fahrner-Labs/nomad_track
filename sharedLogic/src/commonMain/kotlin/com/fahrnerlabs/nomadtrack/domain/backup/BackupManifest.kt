@@ -28,6 +28,7 @@ data class BackupStay(
     @SerialName("exit_lng") val exitLng: Double?,
     val confidence: String,
     val notes: String?,
+    val source: String = "auto",
 )
 
 @Serializable
