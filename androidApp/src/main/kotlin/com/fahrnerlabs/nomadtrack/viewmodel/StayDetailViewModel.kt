@@ -93,6 +93,19 @@ class StayDetailViewModel(
         }
     }
 
+    fun splitStay(atInstant: Instant, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                stayRepository.splitStay(stayId, atInstant)
+                stayFlow.value = stayRepository.getById(stayId)
+            }
+            result.onFailure { error -> log.e(error) { "splitStay failed for stay $stayId" } }
+            _busy.value = false
+            onResult(result)
+        }
+    }
+
     fun deleteStay(onResult: (Result<Unit>) -> Unit = {}) {
         viewModelScope.launch {
             _busy.value = true

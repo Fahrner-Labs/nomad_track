@@ -134,12 +134,7 @@ class SqlDelightCountryStayRepository(
         withContext(ioDispatcher) {
             database.transactionWithResult {
                 val existing = queries.selectById(id).executeAsOneOrNull()
-                val nextSource = when (existing?.source?.let(StaySource::fromDbValue)) {
-                    StaySource.AUTO -> StaySource.EDITED
-                    StaySource.MANUAL -> StaySource.MANUAL
-                    StaySource.EDITED -> StaySource.EDITED
-                    null -> StaySource.EDITED
-                }
+                val nextSource = promoteSourceForEdit(existing?.source?.let(StaySource::fromDbValue))
                 queries.updateStay(
                     countryCode = countryCode,
                     entryEpochMs = entryAt.toEpochMilliseconds(),
@@ -151,6 +146,46 @@ class SqlDelightCountryStayRepository(
                 )
             }
         }
+    }
+
+    override suspend fun splitStay(id: Long, atInstant: Instant): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            val original = queries.selectById(id).executeAsOneOrNull()
+                ?: error("Stay $id not found")
+            val splitMs = atInstant.toEpochMilliseconds()
+            require(splitMs > original.entry_timestamp) {
+                "Split instant must be after the stay's entry"
+            }
+            original.exit_timestamp?.let { exitMs ->
+                require(splitMs < exitMs) { "Split instant must be before the stay's exit" }
+            }
+            val nextSource = promoteSourceForEdit(StaySource.fromDbValue(original.source))
+            queries.applySplitToOriginal(
+                exitEpochMs = splitMs,
+                source = nextSource.dbValue,
+                id = id,
+            )
+            queries.insertStay(
+                country_code = original.country_code,
+                entry_timestamp = splitMs,
+                exit_timestamp = original.exit_timestamp,
+                entry_lat = null,
+                entry_lng = null,
+                exit_lat = original.exit_lat,
+                exit_lng = original.exit_lng,
+                confidence = original.confidence,
+                notes = null,
+                source = nextSource.dbValue,
+            )
+            queries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    private fun promoteSourceForEdit(current: StaySource?): StaySource = when (current) {
+        StaySource.AUTO -> StaySource.EDITED
+        StaySource.MANUAL -> StaySource.MANUAL
+        StaySource.EDITED -> StaySource.EDITED
+        null -> StaySource.EDITED
     }
 }
 

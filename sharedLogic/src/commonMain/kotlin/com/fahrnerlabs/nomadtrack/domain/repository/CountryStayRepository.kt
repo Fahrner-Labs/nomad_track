@@ -51,4 +51,14 @@ interface CountryStayRepository {
         confidence: StayConfidence,
         notes: String?,
     )
+
+    /**
+     * Split a stay at [atInstant] into two consecutive rows. The original row is
+     * closed at [atInstant]; a new row is inserted from [atInstant] to the original
+     * exit (which may be null for open stays). Both halves are promoted
+     * [StaySource.AUTO] → [StaySource.EDITED]; other sources stay as-is. Lat/lng at
+     * the split boundary are dropped (unknown). Returns the new (second-half) row's
+     * ID, or throws if [atInstant] is outside the original (entry, exit) range.
+     */
+    suspend fun splitStay(id: Long, atInstant: Instant): Long
 }

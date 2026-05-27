@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
@@ -38,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -101,6 +103,7 @@ fun StayDetailScreen(
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
     var isEditing by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showSplitPicker by remember { mutableStateOf(false) }
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -126,6 +129,9 @@ fun StayDetailScreen(
                     if (!isEditing && state != null) {
                         IconButton(onClick = { isEditing = true }) {
                             Icon(Icons.Filled.Edit, contentDescription = "Edit stay")
+                        }
+                        IconButton(onClick = { showSplitPicker = true }) {
+                            Icon(Icons.AutoMirrored.Filled.CallSplit, contentDescription = "Split stay")
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete stay")
@@ -239,6 +245,30 @@ fun StayDetailScreen(
                 pendingEvidence = null
             },
         )
+    }
+
+    if (showSplitPicker) {
+        val currentState = state
+        if (currentState != null) {
+            val tz = TimeZone.currentSystemDefault()
+            val stay = currentState.stay
+            val entryDayMs = stay.entryAt.toLocalDateTime(tz).date.toEpochDays() * MS_PER_DAY
+            val effectiveExit = stay.exitAt ?: Clock.System.now()
+            val exitDayMs = effectiveExit.toLocalDateTime(tz).date.toEpochDays() * MS_PER_DAY
+            val midpointMs = (entryDayMs + exitDayMs) / 2
+            DateOnlyPickerDialog(
+                initial = Instant.fromEpochMilliseconds(midpointMs),
+                tz = tz,
+                onDismiss = { showSplitPicker = false },
+                onPicked = { picked ->
+                    viewModel.splitStay(picked) { showSplitPicker = false }
+                },
+                minExclusiveUtcMs = entryDayMs,
+                maxExclusiveUtcMs = exitDayMs,
+            )
+        } else {
+            showSplitPicker = false
+        }
     }
 
     if (showDeleteConfirm) {
@@ -610,10 +640,22 @@ private fun DateOnlyPickerDialog(
     tz: TimeZone,
     onDismiss: () -> Unit,
     onPicked: (Instant) -> Unit,
+    minExclusiveUtcMs: Long? = null,
+    maxExclusiveUtcMs: Long? = null,
 ) {
     val initialLocal = initial.toLocalDateTime(tz)
+    val selectableDates = remember(minExclusiveUtcMs, maxExclusiveUtcMs) {
+        object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val afterMin = minExclusiveUtcMs?.let { utcTimeMillis > it } ?: true
+                val beforeMax = maxExclusiveUtcMs?.let { utcTimeMillis < it } ?: true
+                return afterMin && beforeMax
+            }
+        }
+    }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialLocal.date.toEpochDays() * MS_PER_DAY,
+        selectableDates = selectableDates,
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,

@@ -81,6 +81,14 @@ SET country_code = :countryCode,
     source = :source
 WHERE id = :id;
 
+applySplitToOriginal:
+UPDATE country_stays
+SET exit_timestamp = :exitEpochMs,
+    exit_lat = NULL,
+    exit_lng = NULL,
+    source = :source
+WHERE id = :id;
+
 deleteById:
 DELETE FROM country_stays
 WHERE id = :id;
