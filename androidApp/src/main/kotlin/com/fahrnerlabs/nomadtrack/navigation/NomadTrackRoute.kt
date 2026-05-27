@@ -22,6 +22,9 @@ sealed interface NomadTrackRoute {
     data object Diagnostics : NomadTrackRoute
 
     @Serializable
+    data object TrackingHealth : NomadTrackRoute
+
+    @Serializable
     data object Visas : NomadTrackRoute
 
     @Serializable

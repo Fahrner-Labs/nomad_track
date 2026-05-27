@@ -207,9 +207,9 @@ fun SettingsScreen(
         SectionLabel("Troubleshoot")
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
-            emoji = "🔧",
-            title = "Recent pings",
-            subtitle = "Raw location data the tracker has recorded",
+            emoji = "🩺",
+            title = "Tracking health",
+            subtitle = "System status, permissions, last ping, ping counts",
             onClick = onDiagnosticsClick,
         )
         SectionSpacer()

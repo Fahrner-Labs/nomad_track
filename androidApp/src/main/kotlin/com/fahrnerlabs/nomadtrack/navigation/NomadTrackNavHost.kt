@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
+import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
@@ -186,6 +187,21 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
+        composable<NomadTrackRoute.TrackingHealth> {
+            val ctx = LocalContext.current
+            TrackingHealthScreen(
+                onBack = { navController.popBackStack() },
+                onFixPermissions = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+                onFixBatteryOptimization = {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.fromParts("package", ctx.packageName, null)
+                    }
+                    ctx.startActivity(intent)
+                },
+                onOpenRecentPings = { navController.navigate(NomadTrackRoute.Diagnostics) },
+                contentPadding = contentPadding,
+            )
+        }
         composable<NomadTrackRoute.StayDetail> { backStackEntry ->
             CompositionLocalProvider(
                 LocalSharedTransitionScope provides sharedScope,
@@ -270,7 +286,7 @@ private fun SettingsRoute(
         onHomeCountryChange = settingsVm::setHomeCountry,
         onTaxYearStartMonthChange = settingsVm::setTaxYearStartMonth,
         onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
-        onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
+        onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
         onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
