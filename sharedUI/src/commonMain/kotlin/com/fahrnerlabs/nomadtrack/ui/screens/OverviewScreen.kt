@@ -158,21 +158,37 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = if (currentStay != null) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            },
+            contentColor = if (currentStay != null) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         ),
     ) {
         if (currentStay == null) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = "No active location",
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "Waiting for the first location fix.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+            Row(
+                modifier = Modifier.padding(20.dp).fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = "📡", style = MaterialTheme.typography.headlineLarge)
+                Spacer(Modifier.size(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Waiting for first fix",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "Enable tracking from Settings if this stays empty.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
             return@Card
         }
@@ -254,19 +270,26 @@ private fun StatCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val (container, onContainer) = when {
+        ratio >= STAT_CARD_CRITICAL -> MaterialTheme.colorScheme.errorContainer to
+            MaterialTheme.colorScheme.onErrorContainer
+        ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
+            MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
+    }
     Card(
         modifier = modifier,
         onClick = onClick,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = container,
+            contentColor = onContainer,
         ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = onContainer.copy(alpha = 0.75f),
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -283,11 +306,14 @@ private fun StatCard(
             Text(
                 text = caption,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = onContainer.copy(alpha = 0.75f),
             )
         }
     }
 }
+
+private const val STAT_CARD_WARNING = 0.8f
+private const val STAT_CARD_CRITICAL = 0.95f
 
 @Composable
 private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {

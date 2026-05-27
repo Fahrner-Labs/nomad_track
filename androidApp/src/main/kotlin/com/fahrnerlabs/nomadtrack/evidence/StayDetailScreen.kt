@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -51,7 +52,9 @@ import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -196,25 +199,59 @@ private fun StayHeader(stay: CountryStay) {
     val nowDate = Clock.System.now().toLocalDateTime(tz).date
     val effectiveExit = exitDate ?: nowDate
     val days = entryDate.toEpochDays().let { e -> effectiveExit.toEpochDays() - e + 1 }
+    val isOpen = stay.exitAt == null
 
-    Column {
-        Text(
-            text = "${stay.countryCode} · ${CountryCatalog.nameFor(stay.countryCode)}",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "$entryDate – ${exitDate?.toString() ?: "present"} · $days days",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = "Confidence: ${stay.confidence.name}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SharedCountryFlag(
+                countryCode = stay.countryCode,
+                transitionKey = "stay-flag-${stay.id}",
+                style = MaterialTheme.typography.headlineLarge,
+            )
+            Spacer(Modifier.size(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = CountryCatalog.nameFor(stay.countryCode),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = formatDateRange(
+                        startEpochMs = stay.entryAt.toEpochMilliseconds(),
+                        endEpochMs = stay.exitAt?.toEpochMilliseconds(),
+                        nowLabel = "now",
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "${stay.confidence.name.lowercase()} confidence",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Spacer(Modifier.size(12.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = days.toString(),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = if (isOpen) "days here" else "days",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        }
     }
 }
 

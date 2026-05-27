@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 /**
@@ -29,8 +28,9 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            text = countryCodeToFlag(stay.countryCode),
+        SharedCountryFlag(
+            countryCode = stay.countryCode,
+            transitionKey = "stay-flag-${stay.id}",
             style = MaterialTheme.typography.headlineSmall,
         )
         Column(modifier = Modifier.weight(1f)) {

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,7 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
@@ -58,17 +61,13 @@ import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-private val visaDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +87,7 @@ fun VisaDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
 
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, VisaEvidenceType>?>(null) }
 
@@ -154,13 +154,22 @@ fun VisaDetailScreen(
     if (showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
+            icon = {
+                Text(text = "⚠️", style = MaterialTheme.typography.headlineSmall)
+            },
             title = { Text("Delete visa?") },
             text = { Text("This visa record and any attached evidence will be removed. Continue?") },
             confirmButton = {
-                TextButton(onClick = {
-                    showDeleteConfirm = false
-                    viewModel.delete()
-                }) { Text("Delete") }
+                TextButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        showDeleteConfirm = false
+                        viewModel.delete()
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text("Delete") }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
@@ -211,9 +220,9 @@ private fun VisaBody(
             value = if (visa.scope == VisaScope.SCHENGEN) "Whole Schengen area" else "Issuing country only",
         )
         visa.documentNumber?.let { DetailRow("Document #", it) }
-        visa.issuedAt?.let { DetailRow("Issued", visaDateFormat.format(Date(it.toEpochMilliseconds()))) }
-        DetailRow("Valid from", visaDateFormat.format(Date(visa.validFrom.toEpochMilliseconds())))
-        DetailRow("Valid until", visaDateFormat.format(Date(visa.validUntil.toEpochMilliseconds())))
+        visa.issuedAt?.let { DetailRow("Issued", formatFullDate(it.toEpochMilliseconds())) }
+        DetailRow("Valid from", formatFullDate(visa.validFrom.toEpochMilliseconds()))
+        DetailRow("Valid until", formatFullDate(visa.validUntil.toEpochMilliseconds()))
         visa.maxStayDays?.let { DetailRow("Max stay", "$it days per entry") }
         DetailRow("Entries", if (visa.multiEntry) "Multi-entry" else "Single-entry")
         visa.notes?.let {
@@ -276,8 +285,9 @@ private fun HeaderCard(visa: Visa) {
             modifier = Modifier.fillMaxWidth().padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = countryCodeToFlag(visa.countryCode),
+            SharedCountryFlag(
+                countryCode = visa.countryCode,
+                transitionKey = "visa-flag-${visa.id}",
                 style = MaterialTheme.typography.headlineLarge,
             )
             Spacer(Modifier.width(16.dp))

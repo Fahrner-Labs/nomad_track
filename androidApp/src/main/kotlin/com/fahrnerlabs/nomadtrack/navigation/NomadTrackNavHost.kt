@@ -5,11 +5,16 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +31,8 @@ import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
+import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
+import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
@@ -45,42 +52,55 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun NomadTrackNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = NomadTrackRoute.Overview,
-        modifier = modifier,
-    ) {
+    SharedTransitionLayout {
+        val sharedScope = this
+        NavHost(
+            navController = navController,
+            startDestination = NomadTrackRoute.Overview,
+            modifier = modifier,
+        ) {
         composable<NomadTrackRoute.Overview> {
-            val viewModel: OverviewViewModel = koinViewModel()
-            val state by viewModel.state.collectAsStateWithLifecycle()
-            OverviewScreen(
-                state = state,
-                onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
-                on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-                onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                onAddVisaClick = { countryCode ->
-                    navController.navigate(
-                        NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
-                    )
-                },
-                contentPadding = contentPadding,
-            )
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
+                val viewModel: OverviewViewModel = koinViewModel()
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                OverviewScreen(
+                    state = state,
+                    onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
+                    on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+                    onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+                    onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    onAddVisaClick = { countryCode ->
+                        navController.navigate(
+                            NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
+                        )
+                    },
+                    contentPadding = contentPadding,
+                )
+            }
         }
         composable<NomadTrackRoute.Stays> {
-            val staysVm: StaysViewModel = koinViewModel()
-            val state by staysVm.state.collectAsStateWithLifecycle()
-            StaysScreen(
-                state = state,
-                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                contentPadding = contentPadding,
-            )
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
+                val staysVm: StaysViewModel = koinViewModel()
+                val state by staysVm.state.collectAsStateWithLifecycle()
+                StaysScreen(
+                    state = state,
+                    onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    contentPadding = contentPadding,
+                )
+            }
         }
         composable<NomadTrackRoute.Stats> {
             val statsVm: StatsViewModel = koinViewModel()
@@ -88,27 +108,37 @@ fun NomadTrackNavHost(
             StatsScreen(state = state, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.Visas> {
-            val visasVm: VisasViewModel = koinViewModel()
-            val state by visasVm.state.collectAsStateWithLifecycle()
-            VisasScreen(
-                state = state,
-                onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-                onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
-                contentPadding = contentPadding,
-            )
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
+                val visasVm: VisasViewModel = koinViewModel()
+                val state by visasVm.state.collectAsStateWithLifecycle()
+                VisasScreen(
+                    state = state,
+                    onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+                    onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
+                    contentPadding = contentPadding,
+                )
+            }
         }
         composable<NomadTrackRoute.VisaDetail>(
             deepLinks = listOf(
                 navDeepLink<NomadTrackRoute.VisaDetail>(basePath = "nomadtrack://visa-detail"),
             ),
         ) { backStackEntry ->
-            val route = backStackEntry.toRoute<NomadTrackRoute.VisaDetail>()
-            VisaDetailScreen(
-                visaId = route.visaId,
-                onBack = { navController.popBackStack() },
-                onEdit = { id -> navController.navigate(NomadTrackRoute.VisaEditor(id)) },
-                contentPadding = contentPadding,
-            )
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
+                val route = backStackEntry.toRoute<NomadTrackRoute.VisaDetail>()
+                VisaDetailScreen(
+                    visaId = route.visaId,
+                    onBack = { navController.popBackStack() },
+                    onEdit = { id -> navController.navigate(NomadTrackRoute.VisaEditor(id)) },
+                    contentPadding = contentPadding,
+                )
+            }
         }
         composable<NomadTrackRoute.VisaEditor>(
             deepLinks = listOf(
@@ -140,6 +170,10 @@ fun NomadTrackNavHost(
             )
         }
         composable<NomadTrackRoute.StayDetail> { backStackEntry ->
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
             val route = backStackEntry.toRoute<NomadTrackRoute.StayDetail>()
             StayDetailScreen(
                 stayId = route.stayId,
@@ -154,6 +188,8 @@ fun NomadTrackNavHost(
                 },
                 contentPadding = contentPadding,
             )
+            }
+        }
         }
     }
 }
@@ -219,6 +255,9 @@ private fun SettingsRoute(
     if (showRestoreConfirm) {
         AlertDialog(
             onDismissRequest = { showRestoreConfirm = false },
+            icon = {
+                Text(text = "⚠️", style = MaterialTheme.typography.headlineSmall)
+            },
             title = { Text("Restore from backup?") },
             text = {
                 Text(
@@ -227,10 +266,15 @@ private fun SettingsRoute(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    showRestoreConfirm = false
-                    restoreLauncher.launch(arrayOf("application/zip"))
-                }) { Text("Pick backup file") }
+                TextButton(
+                    onClick = {
+                        showRestoreConfirm = false
+                        restoreLauncher.launch(arrayOf("application/zip"))
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) { Text("Pick backup file") }
             },
             dismissButton = {
                 TextButton(onClick = { showRestoreConfirm = false }) { Text("Cancel") }

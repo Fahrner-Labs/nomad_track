@@ -28,9 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,8 +108,9 @@ private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(
-            text = countryCodeToFlag(visa.countryCode),
+        SharedCountryFlag(
+            countryCode = visa.countryCode,
+            transitionKey = "visa-flag-${visa.id}",
             style = MaterialTheme.typography.headlineSmall,
         )
         Column(modifier = Modifier.weight(1f)) {

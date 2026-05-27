@@ -51,6 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
@@ -62,16 +64,12 @@ import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaFormFields
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-private val visaDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,6 +148,7 @@ private fun EditorForm(
     var showCountryPicker by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<DateField?>(null) }
     var typeDropdownOpen by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
 
     val countryIsSchengen = countryCode in SCHENGEN_COUNTRIES
     val effectiveScope = if (countryIsSchengen) scope else VisaScope.SINGLE
@@ -250,14 +249,14 @@ private fun EditorForm(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PickerField(
                 label = "Valid from",
-                value = validFrom?.let { visaDateFormat.format(Date(it)) },
+                value = validFrom?.let { formatFullDate(it) },
                 placeholder = "Pick date",
                 onClick = { dateField = DateField.VALID_FROM },
                 modifier = Modifier.weight(1f),
             )
             PickerField(
                 label = "Valid until",
-                value = validUntil?.let { visaDateFormat.format(Date(it)) },
+                value = validUntil?.let { formatFullDate(it) },
                 placeholder = "Pick date",
                 onClick = { dateField = DateField.VALID_UNTIL },
                 modifier = Modifier.weight(1f),
@@ -266,7 +265,7 @@ private fun EditorForm(
         Spacer(Modifier.height(12.dp))
         PickerField(
             label = "Issued (optional)",
-            value = issuedAt?.let { visaDateFormat.format(Date(it)) },
+            value = issuedAt?.let { formatFullDate(it) },
             placeholder = "Pick date",
             onClick = { dateField = DateField.ISSUED_AT },
         )
@@ -325,6 +324,7 @@ private fun EditorForm(
 
         Button(
             onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onSave(
                     VisaFormFields(
                         countryCode = countryCode,
