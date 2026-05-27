@@ -26,6 +26,12 @@ class SqlDelightLocationPingRepository(
             rows.map(Location_pings::toDomain)
         }
 
+    override fun observeSince(from: Instant): Flow<List<LocationPing>> =
+        queries.selectSince(fromEpochMs = from.toEpochMilliseconds())
+            .asFlow()
+            .mapToList(ioDispatcher)
+            .map { rows -> rows.map(Location_pings::toDomain) }
+
     override suspend fun getAll(): List<LocationPing> = withContext(ioDispatcher) {
         queries.selectAll().executeAsList().map(Location_pings::toDomain)
     }

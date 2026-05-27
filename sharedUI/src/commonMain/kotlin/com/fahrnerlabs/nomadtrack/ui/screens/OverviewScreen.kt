@@ -33,21 +33,29 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
@@ -57,14 +65,23 @@ import kotlin.time.Clock
 @Composable
 fun OverviewScreen(
     state: OverviewUiState,
+    busy: Boolean,
     onSeeAllStaysClick: () -> Unit,
     on183DayCardClick: () -> Unit,
     onSchengenCardClick: () -> Unit,
     onStayClick: (Long) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
+    onFillGap: (
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit,
+    ) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+    var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -137,6 +154,20 @@ fun OverviewScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
+                if (state.gaps.isNotEmpty()) {
+                    Spacer(Modifier.height(20.dp))
+                    Text(
+                        text = "Unfilled days",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.gaps.forEach { gap ->
+                            GapRow(gap = gap, onClick = { fillPrefill = gap })
+                        }
+                    }
+                }
                 Spacer(Modifier.height(20.dp))
                 Text(
                     text = "Recent stays",
@@ -166,6 +197,62 @@ fun OverviewScreen(
             }
         }
     }
+    }
+
+    fillPrefill?.let { gap ->
+        AddStaySheet(
+            busy = busy,
+            onDismiss = { fillPrefill = null },
+            onSubmit = { country, entry, exit, notes ->
+                // Gap-fill always has an explicit exit date — the UI never produces
+                // a stillHere gap. Reject the open-stay case defensively.
+                if (exit == null) {
+                    fillPrefill = null
+                } else {
+                    onFillGap(country, entry, exit, notes) { result ->
+                        if (result.isSuccess) fillPrefill = null
+                    }
+                }
+            },
+            initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
+            initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
+        )
+    }
+}
+
+@Composable
+private fun GapRow(gap: GapUi, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${gap.dayCount} unfilled day${if (gap.dayCount == 1) "" else "s"}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                val label = if (gap.startEpochMs == gap.endEpochMs) {
+                    formatDayMonth(gap.startEpochMs)
+                } else {
+                    "${formatDayMonth(gap.startEpochMs)} – ${formatDayMonth(gap.endEpochMs)}"
+                }
+                Text(text = label, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(
+                text = "Fill →",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 
@@ -358,10 +445,12 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
 private fun OverviewScreenPreviewHelper() {
     OverviewScreen(
         state = OverviewSampleData.state,
+        busy = false,
         onSeeAllStaysClick = {},
         on183DayCardClick = {},
         onSchengenCardClick = {},
         onStayClick = {},
         onAddVisaClick = {},
+        onFillGap = { _, _, _, _, _ -> },
     )
 }

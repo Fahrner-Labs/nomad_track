@@ -6,6 +6,8 @@ import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
@@ -17,25 +19,33 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
+import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
-private const val RECENT_PINGS_FOR_PENDING = 5L
+private const val GAPS_LIMIT = 3
+private const val GAPS_LOOKBACK_DAYS = 30
 
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
@@ -50,14 +60,76 @@ class OverviewViewModel(
         viewModelScope.launch { sampleDataSeeder.seedIfEmpty() }
     }
 
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    fun addManualStay(
+        countryCode: String,
+        entryAt: kotlin.time.Instant,
+        exitAt: kotlin.time.Instant?,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        if (exitAt != null && exitAt < entryAt) {
+            onResult(Result.failure(IllegalArgumentException("Exit must be on or after entry")))
+            return
+        }
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                val newId = if (exitAt == null) {
+                    stayRepository.insertOpenStay(
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        entryLat = null,
+                        entryLng = null,
+                        confidence = StayConfidence.LOW,
+                        source = StaySource.MANUAL,
+                    )
+                } else {
+                    stayRepository.insertClosedStay(
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        exitAt = exitAt,
+                        entryLat = null,
+                        entryLng = null,
+                        exitLat = null,
+                        exitLng = null,
+                        confidence = StayConfidence.LOW,
+                        source = StaySource.MANUAL,
+                    )
+                }
+                if (notes != null) {
+                    stayRepository.updateStay(
+                        id = newId,
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        exitAt = exitAt,
+                        confidence = StayConfidence.LOW,
+                        notes = notes,
+                    )
+                }
+            }
+            _busy.value = false
+            onResult(result)
+        }
+    }
+
+    private val gapWindowStart: kotlin.time.Instant
+        get() {
+            val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            return today
+                .minus(GAPS_LOOKBACK_DAYS, DateTimeUnit.DAY)
+                .atStartOfDayIn(TimeZone.currentSystemDefault())
+        }
+
     val state: StateFlow<OverviewUiState> = combine(
-        stayRepository.observeCurrent(),
         stayRepository.observeAll(),
-        pingRepository.observeRecent(limit = RECENT_PINGS_FOR_PENDING),
+        pingRepository.observeSince(gapWindowStart),
         userPreferences.homeCountryCode,
         visaRepository.observeAll(),
-    ) { current, all, recentPings, homeCountry, visas ->
-        buildUiState(current, all, recentPings, homeCountry, visas)
+    ) { all, recentPings, homeCountry, visas ->
+        buildUiState(all, recentPings, homeCountry, visas)
     }.stateIn(
         scope = viewModelScope,
         // Home tab — keep the upstream alive across tab switches so newly-added
@@ -68,16 +140,24 @@ class OverviewViewModel(
     )
 
     private fun buildUiState(
-        current: CountryStay?,
         all: List<CountryStay>,
         recentPings: List<LocationPing>,
         homeCountryCode: String?,
         visas: List<Visa>,
     ): OverviewUiState {
-        val lastPing = recentPings.firstOrNull()
+        val lastPing = recentPings.maxByOrNull { it.timestamp }
+        val current = all.firstOrNull { it.exitAt == null }
         val nowInstant = clock.now()
         val timeZone = TimeZone.currentSystemDefault()
         val today = nowInstant.toLocalDateTime(timeZone).date
+        val gapRangeStart = today.minus(GAPS_LOOKBACK_DAYS, DateTimeUnit.DAY)
+        val gaps = detectGaps(
+            stays = all,
+            pings = recentPings,
+            range = gapRangeStart..today,
+            timeZone = timeZone,
+            now = nowInstant,
+        )
         val daysByCountry = calculateDaysInCountries(
             stays = all,
             window = calendarYearWindow(today.year),
@@ -132,6 +212,16 @@ class OverviewViewModel(
                 .map { toRecentUi(it, nowInstant) },
             visaPrompt = visaPrompt,
             pendingStay = pendingStay,
+            gaps = gaps
+                .sortedByDescending { it.endDate }
+                .take(GAPS_LIMIT)
+                .map { gap ->
+                    GapUi(
+                        startEpochMs = gap.startDate.atStartOfDayIn(timeZone).toEpochMilliseconds(),
+                        endEpochMs = gap.endDate.atStartOfDayIn(timeZone).toEpochMilliseconds(),
+                        dayCount = gap.dayCount,
+                    )
+                },
         )
     }
 

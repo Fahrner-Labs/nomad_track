@@ -10,6 +10,14 @@ data class OverviewUiState(
     val recentStays: List<RecentStayUi>,
     val visaPrompt: VisaPromptUi? = null,
     val pendingStay: PendingStayUi? = null,
+    val gaps: List<GapUi> = emptyList(),
+)
+
+@Immutable
+data class GapUi(
+    val startEpochMs: Long,
+    val endEpochMs: Long,
+    val dayCount: Int,
 )
 
 @Immutable

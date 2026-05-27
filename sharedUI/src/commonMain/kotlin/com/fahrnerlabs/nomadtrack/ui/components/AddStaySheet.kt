@@ -58,6 +58,8 @@ fun AddStaySheet(
         notes: String?,
     ) -> Unit,
     initialCountryCode: String? = null,
+    initialEntryAt: Instant? = null,
+    initialExitAt: Instant? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val tz = TimeZone.currentSystemDefault()
@@ -67,11 +69,15 @@ fun AddStaySheet(
     }
 
     var country by remember { mutableStateOf(initialCountryCode.orEmpty()) }
-    var entryAt by remember { mutableStateOf(todayAtNoon) }
-    var exitAt by remember { mutableStateOf<Instant?>(today.atStartOfDayIn(tz)) }
+    var entryAt by remember { mutableStateOf(initialEntryAt ?: todayAtNoon) }
+    var exitAt by remember {
+        mutableStateOf<Instant?>(initialExitAt ?: today.atStartOfDayIn(tz))
+    }
     var stillHere by remember { mutableStateOf(false) }
     var notes by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
+    // Auto-open country picker when a country hasn't been provided yet, regardless
+    // of how the sheet was opened — gap-fill flows still need the country picked.
     var showCountryPicker by remember { mutableStateOf(country.isBlank()) }
     var showEntryPicker by remember { mutableStateOf(false) }
     var showExitPicker by remember { mutableStateOf(false) }

@@ -80,8 +80,10 @@ fun NomadTrackNavHost(
             ) {
                 val viewModel: OverviewViewModel = koinViewModel()
                 val state by viewModel.state.collectAsStateWithLifecycle()
+                val busy by viewModel.busy.collectAsStateWithLifecycle()
                 OverviewScreen(
                     state = state,
+                    busy = busy,
                     onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
                     on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                     onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
@@ -90,6 +92,9 @@ fun NomadTrackNavHost(
                         navController.navigate(
                             NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
                         )
+                    },
+                    onFillGap = { country, entry, exit, notes, onResult ->
+                        viewModel.addManualStay(country, entry, exit, notes, onResult)
                     },
                     contentPadding = contentPadding,
                 )
