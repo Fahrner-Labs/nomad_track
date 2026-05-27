@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.ui.components.HomeCountryPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 
 @Suppress("LongParameterList")
 @Composable
@@ -99,10 +99,14 @@ fun SettingsScreen(
     }
 
     if (showHomeCountryPicker) {
-        HomeCountryPickerDialog(
+        CountrySearchSheet(
             currentSelection = homeCountryCode,
+            title = "Home country",
             onDismiss = { showHomeCountryPicker = false },
             onSelect = onHomeCountryChange,
+            allowNone = true,
+            noneLabel = "None — use current country",
+            noneDescription = "The 183-day card will follow whichever country you're currently in.",
         )
     }
 }

@@ -45,7 +45,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
-import com.fahrnerlabs.nomadtrack.ui.components.CountryPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -288,11 +288,11 @@ private fun EditorForm(
     }
 
     if (showCountryPicker) {
-        CountryPickerDialog(
+        CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
             title = "Visa country",
             onDismiss = { showCountryPicker = false },
-            onSelect = { countryCode = it },
+            onSelect = { picked -> picked?.let { countryCode = it } },
         )
     }
 
