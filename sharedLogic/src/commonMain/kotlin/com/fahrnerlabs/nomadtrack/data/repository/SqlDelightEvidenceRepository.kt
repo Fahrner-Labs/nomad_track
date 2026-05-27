@@ -26,6 +26,10 @@ class SqlDelightEvidenceRepository(
             rows.map(EvidenceRow::toDomain)
         }
 
+    override suspend fun getAll(): List<Evidence> = withContext(ioDispatcher) {
+        queries.selectAll().executeAsList().map(EvidenceRow::toDomain)
+    }
+
     override suspend fun insert(
         stayId: Long,
         type: EvidenceType,
@@ -45,6 +49,10 @@ class SqlDelightEvidenceRepository(
 
     override suspend fun deleteById(id: Long) {
         withContext(ioDispatcher) { queries.deleteById(id) }
+    }
+
+    override suspend fun deleteAll() {
+        withContext(ioDispatcher) { queries.deleteAll() }
     }
 }
 

@@ -26,6 +26,10 @@ class SqlDelightLocationPingRepository(
             rows.map(Location_pings::toDomain)
         }
 
+    override suspend fun getAll(): List<LocationPing> = withContext(ioDispatcher) {
+        queries.selectAll().executeAsList().map(Location_pings::toDomain)
+    }
+
     override suspend fun getSince(from: Instant): List<LocationPing> = withContext(ioDispatcher) {
         queries.selectSince(fromEpochMs = from.toEpochMilliseconds())
             .executeAsList()
@@ -61,6 +65,10 @@ class SqlDelightLocationPingRepository(
         withContext(ioDispatcher) {
             queries.deleteOlderThan(cutoffEpochMs = cutoff.toEpochMilliseconds())
         }
+    }
+
+    override suspend fun deleteAll() {
+        withContext(ioDispatcher) { queries.deleteAll() }
     }
 }
 

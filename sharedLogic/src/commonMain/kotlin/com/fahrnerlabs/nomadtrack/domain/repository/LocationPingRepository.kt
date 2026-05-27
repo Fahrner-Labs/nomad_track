@@ -7,6 +7,7 @@ import kotlin.time.Instant
 
 interface LocationPingRepository {
     fun observeRecent(limit: Long = DEFAULT_RECENT_LIMIT): Flow<List<LocationPing>>
+    suspend fun getAll(): List<LocationPing>
     suspend fun getSince(from: Instant): List<LocationPing>
     suspend fun insert(
         timestamp: Instant,
@@ -18,6 +19,7 @@ interface LocationPingRepository {
     ): Long
     suspend fun count(): Long
     suspend fun deleteOlderThan(cutoff: Instant)
+    suspend fun deleteAll()
 
     companion object {
         const val DEFAULT_RECENT_LIMIT = 50L

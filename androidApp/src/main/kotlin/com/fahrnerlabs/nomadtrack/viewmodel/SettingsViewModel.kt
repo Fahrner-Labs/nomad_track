@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
@@ -15,12 +16,16 @@ class SettingsViewModel(
     private val trackingController: TrackingController,
     private val csvExportController: StayCsvExportController,
     private val pdfExportController: StayPdfExportController,
+    private val backupController: BackupController,
 ) : ViewModel() {
 
     val isTracking: StateFlow<Boolean> = trackingController.isTracking
 
     private val _exportStatus = MutableStateFlow<ExportStatus>(ExportStatus.Idle)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
+
+    private val _backupStatus = MutableStateFlow<BackupStatus>(BackupStatus.Idle)
+    val backupStatus: StateFlow<BackupStatus> = _backupStatus.asStateFlow()
 
     fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
@@ -29,6 +34,38 @@ class SettingsViewModel(
     fun exportToCsv(uri: Uri) = runExport { csvExportController.export(uri) }
 
     fun exportToPdf(uri: Uri) = runExport { pdfExportController.export(uri) }
+
+    fun backupTo(uri: Uri) {
+        viewModelScope.launch {
+            _backupStatus.value = BackupStatus.Exporting
+            backupController.export(uri).fold(
+                onSuccess = { summary ->
+                    _backupStatus.value = BackupStatus.ExportSuccess(summary.stays, summary.evidence, summary.pings)
+                },
+                onFailure = { error ->
+                    _backupStatus.value = BackupStatus.Failed(error.message ?: "Backup failed")
+                },
+            )
+        }
+    }
+
+    fun restoreFrom(uri: Uri) {
+        viewModelScope.launch {
+            _backupStatus.value = BackupStatus.Importing
+            backupController.import(uri).fold(
+                onSuccess = { result ->
+                    _backupStatus.value = BackupStatus.ImportSuccess(
+                        stays = result.staysRestored,
+                        evidence = result.evidenceRestored,
+                        pings = result.pingsRestored,
+                    )
+                },
+                onFailure = { error ->
+                    _backupStatus.value = BackupStatus.Failed(error.message ?: "Restore failed")
+                },
+            )
+        }
+    }
 
     private fun runExport(block: suspend () -> Result<Int>) {
         viewModelScope.launch {
@@ -48,4 +85,13 @@ sealed interface ExportStatus {
     data object InProgress : ExportStatus
     data class Success(val count: Int) : ExportStatus
     data class Failed(val message: String) : ExportStatus
+}
+
+sealed interface BackupStatus {
+    data object Idle : BackupStatus
+    data object Exporting : BackupStatus
+    data object Importing : BackupStatus
+    data class ExportSuccess(val stays: Int, val evidence: Int, val pings: Int) : BackupStatus
+    data class ImportSuccess(val stays: Int, val evidence: Int, val pings: Int) : BackupStatus
+    data class Failed(val message: String) : BackupStatus
 }

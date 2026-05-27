@@ -1,0 +1,126 @@
+package com.fahrnerlabs.nomadtrack.backup
+
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
+import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+private const val MANIFEST_NAME = "manifest.json"
+private const val EVIDENCE_PREFIX = "evidence/"
+private const val BUFFER_SIZE = 8 * 1024
+
+class BackupController(
+    private val context: Context,
+    private val contentResolver: ContentResolver,
+    private val backupBuilder: BackupBuilder,
+    private val backupRestorer: BackupRestorer,
+    private val evidenceFileStore: EvidenceFileStore,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
+    private val json = Json { prettyPrint = true; encodeDefaults = true }
+    private val log = Logger.withTag(TAG)
+
+    suspend fun export(uri: Uri): Result<BackupSummary> = withContext(ioDispatcher) {
+        runCatching {
+            val manifest = backupBuilder.build()
+            val stream = contentResolver.openOutputStream(uri)
+                ?: error("Could not open output stream for $uri")
+            stream.use { output ->
+                ZipOutputStream(output.buffered()).use { zip ->
+                    zip.putNextEntry(ZipEntry(MANIFEST_NAME))
+                    zip.write(json.encodeToString(manifest).toByteArray(Charsets.UTF_8))
+                    zip.closeEntry()
+                    for (evidence in manifest.evidence) {
+                        val file = evidenceFileStore.fileFor(evidence.filePath)
+                        if (!file.exists()) continue
+                        zip.putNextEntry(ZipEntry(evidence.filePath))
+                        file.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+            }
+            BackupSummary(
+                stays = manifest.stays.size,
+                evidence = manifest.evidence.size,
+                pings = manifest.pings.size,
+            )
+        }
+    }
+
+    suspend fun import(uri: Uri): Result<RestoreResult> = withContext(ioDispatcher) {
+        runCatching {
+            val cacheFile = stageToCache(uri)
+            try {
+                ZipFile(cacheFile).use { zipFile ->
+                    val manifestEntry = zipFile.getEntry(MANIFEST_NAME)
+                        ?: error("manifest.json missing — not a NomadTrack backup")
+                    val manifestText = zipFile.getInputStream(manifestEntry).use {
+                        it.readBytes().toString(Charsets.UTF_8)
+                    }
+                    val manifest: BackupManifest = json.decodeFromString(manifestText)
+                    backupRestorer.restore(manifest) { newStayId, backupEvidence ->
+                        extractEvidenceFile(zipFile, backupEvidence, newStayId)
+                    }
+                }
+            } finally {
+                cacheFile.delete()
+            }
+        }
+    }
+
+    private fun stageToCache(uri: Uri): File {
+        val cacheFile = File(context.cacheDir, "restore-${System.currentTimeMillis()}.zip")
+        val input = contentResolver.openInputStream(uri)
+            ?: error("Could not open input stream for $uri")
+        input.use { src ->
+            cacheFile.outputStream().use { dst ->
+                src.copyTo(dst, BUFFER_SIZE)
+            }
+        }
+        return cacheFile
+    }
+
+    private fun extractEvidenceFile(
+        zipFile: ZipFile,
+        backupEvidence: BackupEvidence,
+        newStayId: Long,
+    ): String? {
+        val entry = zipFile.getEntry(backupEvidence.filePath) ?: run {
+            log.w { "evidence file missing in backup: ${backupEvidence.filePath}" }
+            return null
+        }
+        val filename = backupEvidence.filePath.substringAfterLast('/')
+        val newRelPath = "${EVIDENCE_PREFIX}$newStayId/$filename"
+        val target = File(context.filesDir, newRelPath).apply { parentFile?.mkdirs() }
+        zipFile.getInputStream(entry).use { src ->
+            target.outputStream().use { dst ->
+                src.copyTo(dst, BUFFER_SIZE)
+            }
+        }
+        return newRelPath
+    }
+
+    private companion object {
+        const val TAG = "Backup"
+    }
+}
+
+data class BackupSummary(
+    val stays: Int,
+    val evidence: Int,
+    val pings: Int,
+)

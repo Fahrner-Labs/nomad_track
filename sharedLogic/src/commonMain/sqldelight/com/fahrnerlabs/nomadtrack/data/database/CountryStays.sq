@@ -69,3 +69,6 @@ WHERE id = :id;
 
 countAll:
 SELECT count(*) FROM country_stays;
+
+deleteAll:
+DELETE FROM country_stays;

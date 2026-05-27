@@ -38,8 +38,16 @@ class SqlDelightCountryStayRepository(
         queries.selectById(id).executeAsOneOrNull()?.toDomain()
     }
 
+    override suspend fun getAll(): List<CountryStay> = withContext(ioDispatcher) {
+        queries.selectAll().executeAsList().map(Country_stays::toDomain)
+    }
+
     override suspend fun count(): Long = withContext(ioDispatcher) {
         queries.countAll().executeAsOne()
+    }
+
+    override suspend fun deleteAll() {
+        withContext(ioDispatcher) { queries.deleteAll() }
     }
 
     override suspend fun insertOpenStay(

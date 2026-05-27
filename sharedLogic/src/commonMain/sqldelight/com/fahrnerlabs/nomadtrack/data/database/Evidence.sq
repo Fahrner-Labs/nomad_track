@@ -28,3 +28,11 @@ WHERE id = :id;
 deleteByStay:
 DELETE FROM evidence
 WHERE stay_id = :stayId;
+
+selectAll:
+SELECT *
+FROM evidence
+ORDER BY id;
+
+deleteAll:
+DELETE FROM evidence;

@@ -3,8 +3,14 @@ package com.fahrnerlabs.nomadtrack.navigation
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -20,6 +26,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import kotlinx.datetime.TimeZone
@@ -50,17 +57,10 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.Stays> {
-            StaysScreen(contentPadding = contentPadding)
-        }
-        composable<NomadTrackRoute.Stats> {
-            StatsScreen(contentPadding = contentPadding)
-        }
+        composable<NomadTrackRoute.Stays> { StaysScreen(contentPadding = contentPadding) }
+        composable<NomadTrackRoute.Stats> { StatsScreen(contentPadding = contentPadding) }
         composable<NomadTrackRoute.Settings> {
-            SettingsRoute(
-                navController = navController,
-                contentPadding = contentPadding,
-            )
+            SettingsRoute(navController = navController, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.PermissionOnboarding> {
             PermissionOnboardingScreen(
@@ -93,6 +93,7 @@ private fun SettingsRoute(
     val settingsVm: SettingsViewModel = koinViewModel()
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
     val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
+    val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
     val permissions = rememberLocationPermissionsState()
 
     val csvLauncher = rememberLauncherForActivityResult(
@@ -103,18 +104,55 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.CreateDocument("application/pdf"),
     ) { uri -> uri?.let(settingsVm::exportToPdf) }
 
+    val backupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri -> uri?.let(settingsVm::backupTo) }
+
+    val restoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let(settingsVm::restoreFrom) }
+
+    var showRestoreConfirm by remember { mutableStateOf(false) }
+
     SettingsScreen(
         isTrackingEnabled = isTracking,
         hasAllPermissions = permissions.isFullyGranted,
         exportInProgress = exportStatus is ExportStatus.InProgress,
         exportMessage = exportStatus.toMessage(),
+        backupInProgress = backupStatus is BackupStatus.Exporting ||
+            backupStatus is BackupStatus.Importing,
+        backupMessage = backupStatus.toMessage(),
         onToggleTracking = settingsVm::setTrackingEnabled,
         onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
+        onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
+        onRestoreClick = { showRestoreConfirm = true },
         contentPadding = contentPadding,
     )
+
+    if (showRestoreConfirm) {
+        AlertDialog(
+            onDismissRequest = { showRestoreConfirm = false },
+            title = { Text("Restore from backup?") },
+            text = {
+                Text(
+                    "This will permanently replace all stays, evidence, and pings on this " +
+                        "device with the contents of the backup. Continue?",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showRestoreConfirm = false
+                    restoreLauncher.launch(arrayOf("application/zip"))
+                }) { Text("Pick backup file") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRestoreConfirm = false }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
 private fun ExportStatus.toMessage(): String? = when (this) {
@@ -123,7 +161,16 @@ private fun ExportStatus.toMessage(): String? = when (this) {
     is ExportStatus.Failed -> "Failed: $message"
 }
 
-private fun defaultFilename(extension: String): String {
+private fun BackupStatus.toMessage(): String? = when (this) {
+    BackupStatus.Idle -> null
+    BackupStatus.Exporting -> "Building backup…"
+    BackupStatus.Importing -> "Restoring from backup…"
+    is BackupStatus.ExportSuccess -> "Saved $stays stays, $evidence photos, $pings pings ✓"
+    is BackupStatus.ImportSuccess -> "Restored $stays stays, $evidence photos, $pings pings ✓"
+    is BackupStatus.Failed -> "Failed: $message"
+}
+
+private fun defaultFilename(extension: String, prefix: String = "nomadtrack-stays"): String {
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "nomadtrack-stays-$today.$extension"
+    return "$prefix-$today.$extension"
 }

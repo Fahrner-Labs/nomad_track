@@ -8,9 +8,11 @@ import kotlin.time.Instant
 interface CountryStayRepository {
     fun observeAll(): Flow<List<CountryStay>>
     fun observeCurrent(): Flow<CountryStay?>
+    suspend fun getAll(): List<CountryStay>
     suspend fun getCurrent(): CountryStay?
     suspend fun getById(id: Long): CountryStay?
     suspend fun count(): Long
+    suspend fun deleteAll()
     suspend fun insertOpenStay(
         countryCode: String,
         entryAt: Instant,

@@ -28,11 +28,15 @@ fun SettingsScreen(
     hasAllPermissions: Boolean,
     exportInProgress: Boolean,
     exportMessage: String?,
+    backupInProgress: Boolean,
+    backupMessage: String?,
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
+    onBackupClick: () -> Unit,
+    onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -63,7 +67,59 @@ fun SettingsScreen(
             onExportPdfClick = onExportPdfClick,
         )
         Spacer(Modifier.height(12.dp))
+        BackupCard(
+            backupInProgress = backupInProgress,
+            backupMessage = backupMessage,
+            onBackupClick = onBackupClick,
+            onRestoreClick = onRestoreClick,
+        )
+        Spacer(Modifier.height(12.dp))
         DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
+    }
+}
+
+@Composable
+private fun BackupCard(
+    backupInProgress: Boolean,
+    backupMessage: String?,
+    onBackupClick: () -> Unit,
+    onRestoreClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Backup",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Save a ZIP archive (stays + evidence + pings) to anywhere. " +
+                    "Restoring replaces all data on this device.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = onBackupClick, enabled = !backupInProgress) {
+                Text(if (backupInProgress) "Working…" else "Export backup")
+            }
+            TextButton(onClick = onRestoreClick, enabled = !backupInProgress) {
+                Text("Restore from backup")
+            }
+            backupMessage?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

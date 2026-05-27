@@ -1,6 +1,9 @@
 package com.fahrnerlabs.nomadtrack.di
 
+import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
@@ -21,7 +24,18 @@ val appModule = module {
     single { StayCsvExportController(get(), androidContext().contentResolver) }
     single { StayPdfExportController(get(), androidContext().contentResolver) }
     single { EvidenceFileStore(androidContext()) }
-    factory { SettingsViewModel(get(), get(), get()) }
+    single { BackupBuilder(get(), get(), get()) }
+    single { BackupRestorer(get(), get(), get()) }
+    single {
+        BackupController(
+            context = androidContext(),
+            contentResolver = androidContext().contentResolver,
+            backupBuilder = get(),
+            backupRestorer = get(),
+            evidenceFileStore = get(),
+        )
+    }
+    factory { SettingsViewModel(get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get()) }
 }
