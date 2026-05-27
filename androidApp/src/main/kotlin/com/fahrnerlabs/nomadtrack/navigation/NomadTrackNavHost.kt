@@ -10,7 +10,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
+import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
@@ -44,6 +46,7 @@ fun NomadTrackNavHost(
                 onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
                 on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                 onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
                 contentPadding = contentPadding,
             )
         }
@@ -67,6 +70,14 @@ fun NomadTrackNavHost(
         }
         composable<NomadTrackRoute.Diagnostics> {
             DiagnosticsScreen(
+                onBack = { navController.popBackStack() },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.StayDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.StayDetail>()
+            StayDetailScreen(
+                stayId = route.stayId,
                 onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )

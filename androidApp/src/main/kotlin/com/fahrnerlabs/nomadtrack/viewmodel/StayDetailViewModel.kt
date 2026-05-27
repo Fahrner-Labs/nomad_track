@@ -1,0 +1,82 @@
+package com.fahrnerlabs.nomadtrack.viewmodel
+
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.Evidence
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+
+class StayDetailViewModel(
+    private val stayId: Long,
+    private val stayRepository: CountryStayRepository,
+    private val evidenceRepository: EvidenceRepository,
+    private val evidenceFileStore: EvidenceFileStore,
+    private val clock: Clock = Clock.System,
+) : ViewModel() {
+
+    private val log = Logger.withTag(TAG)
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    val state: StateFlow<StayDetailState?> = combine(
+        flow { emit(stayRepository.getById(stayId)) },
+        evidenceRepository.observeForStay(stayId),
+    ) { stay, evidence ->
+        stay?.let { StayDetailState(it, evidence) }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+        initialValue = null,
+    )
+
+    fun addEvidence(uri: Uri) {
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching {
+                val relPath = evidenceFileStore.copyFromUri(uri, stayId)
+                evidenceRepository.insert(
+                    stayId = stayId,
+                    type = EvidenceType.PHOTO,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                )
+            }.onFailure { error -> log.e(error) { "addEvidence failed for $uri" } }
+            _busy.value = false
+        }
+    }
+
+    fun removeEvidence(evidence: Evidence) {
+        viewModelScope.launch {
+            runCatching {
+                evidenceRepository.deleteById(evidence.id)
+                evidenceFileStore.delete(evidence.filePath)
+            }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
+        }
+    }
+
+    fun fileStore(): EvidenceFileStore = evidenceFileStore
+
+    private companion object {
+        const val TAG = "StayDetailVM"
+        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
+    }
+}
+
+data class StayDetailState(
+    val stay: CountryStay,
+    val evidence: List<Evidence>,
+)

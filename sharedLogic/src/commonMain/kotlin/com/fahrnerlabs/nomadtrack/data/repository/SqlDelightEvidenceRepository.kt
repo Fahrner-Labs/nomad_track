@@ -1,0 +1,57 @@
+package com.fahrnerlabs.nomadtrack.data.repository
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.domain.model.Evidence
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.data.database.Evidence as EvidenceRow
+
+class SqlDelightEvidenceRepository(
+    private val database: NomadTrackDatabase,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : EvidenceRepository {
+
+    private val queries get() = database.evidenceQueries
+
+    override fun observeForStay(stayId: Long): Flow<List<Evidence>> =
+        queries.selectByStay(stayId).asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(EvidenceRow::toDomain)
+        }
+
+    override suspend fun insert(
+        stayId: Long,
+        type: EvidenceType,
+        filePath: String,
+        createdAt: Instant,
+    ): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            queries.insertEvidence(
+                stay_id = stayId,
+                type = type.dbValue,
+                file_path = filePath,
+                created_at = createdAt.toEpochMilliseconds(),
+            )
+            queries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    override suspend fun deleteById(id: Long) {
+        withContext(ioDispatcher) { queries.deleteById(id) }
+    }
+}
+
+private fun EvidenceRow.toDomain(): Evidence = Evidence(
+    id = id,
+    stayId = stay_id,
+    type = EvidenceType.fromDbValue(type),
+    filePath = file_path,
+    createdAt = Instant.fromEpochMilliseconds(created_at),
+)

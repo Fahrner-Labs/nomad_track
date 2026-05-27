@@ -1,0 +1,12 @@
+package com.fahrnerlabs.nomadtrack.domain.repository
+
+import com.fahrnerlabs.nomadtrack.domain.model.Evidence
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
+
+interface EvidenceRepository {
+    fun observeForStay(stayId: Long): Flow<List<Evidence>>
+    suspend fun insert(stayId: Long, type: EvidenceType, filePath: String, createdAt: Instant): Long
+    suspend fun deleteById(id: Long)
+}

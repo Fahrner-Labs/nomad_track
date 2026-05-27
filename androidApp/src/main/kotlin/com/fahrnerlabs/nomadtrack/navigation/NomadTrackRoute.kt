@@ -20,4 +20,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object Diagnostics : NomadTrackRoute
+
+    @Serializable
+    data class StayDetail(val stayId: Long) : NomadTrackRoute
 }

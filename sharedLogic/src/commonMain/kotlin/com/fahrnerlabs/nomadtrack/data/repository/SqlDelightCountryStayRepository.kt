@@ -34,6 +34,10 @@ class SqlDelightCountryStayRepository(
         queries.selectCurrent().executeAsOneOrNull()?.toDomain()
     }
 
+    override suspend fun getById(id: Long): CountryStay? = withContext(ioDispatcher) {
+        queries.selectById(id).executeAsOneOrNull()?.toDomain()
+    }
+
     override suspend fun count(): Long = withContext(ioDispatcher) {
         queries.countAll().executeAsOne()
     }

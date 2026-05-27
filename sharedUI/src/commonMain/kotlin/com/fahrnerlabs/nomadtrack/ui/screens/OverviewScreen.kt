@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,7 @@ fun OverviewScreen(
     onSeeAllStaysClick: () -> Unit,
     on183DayCardClick: () -> Unit,
     onSchengenCardClick: () -> Unit,
+    onStayClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -78,7 +80,12 @@ fun OverviewScreen(
             }
         }
         items(state.recentStays, key = { it.id }) { stay ->
-            RecentStayRow(stay = stay, modifier = Modifier.padding(horizontal = 16.dp))
+            RecentStayRow(
+                stay = stay,
+                modifier = Modifier
+                    .clickable { onStayClick(stay.id) }
+                    .padding(horizontal = 16.dp),
+            )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
         }
         item {
@@ -267,5 +274,6 @@ private fun OverviewScreenPreviewHelper() {
         onSeeAllStaysClick = {},
         on183DayCardClick = {},
         onSchengenCardClick = {},
+        onStayClick = {},
     )
 }
