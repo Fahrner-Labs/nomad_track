@@ -12,11 +12,14 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
+import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
@@ -31,6 +34,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
+private const val RECENT_PINGS_FOR_PENDING = 5L
 private const val MS_PER_DAY = 86_400_000L
 
 class OverviewViewModel(
@@ -49,11 +53,11 @@ class OverviewViewModel(
     val state: StateFlow<OverviewUiState> = combine(
         stayRepository.observeCurrent(),
         stayRepository.observeAll(),
-        pingRepository.observeRecent(limit = 1),
+        pingRepository.observeRecent(limit = RECENT_PINGS_FOR_PENDING),
         userPreferences.homeCountryCode,
         visaRepository.observeAll(),
     ) { current, all, recentPings, homeCountry, visas ->
-        buildUiState(current, all, recentPings.firstOrNull(), homeCountry, visas)
+        buildUiState(current, all, recentPings, homeCountry, visas)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
@@ -63,10 +67,11 @@ class OverviewViewModel(
     private fun buildUiState(
         current: CountryStay?,
         all: List<CountryStay>,
-        lastPing: LocationPing?,
+        recentPings: List<LocationPing>,
         homeCountryCode: String?,
         visas: List<Visa>,
     ): OverviewUiState {
+        val lastPing = recentPings.firstOrNull()
         val nowInstant = clock.now()
         val nowMs = nowInstant.toEpochMilliseconds()
         val timeZone = TimeZone.currentSystemDefault()
@@ -94,6 +99,16 @@ class OverviewViewModel(
         } else {
             null
         }
+        val pendingStay = computePendingStay(recentPings, current)?.let { pending ->
+            PendingStayUi(
+                countryCode = pending.countryCode,
+                countryName = CountryCatalog.nameFor(pending.countryCode),
+                pingCount = pending.pingCount,
+                minPings = StayDetectionConfig.DEFAULT_MIN_PINGS,
+                elapsedMs = (nowInstant - pending.firstPingAt).inWholeMilliseconds,
+                minDurationMs = StayDetectionConfig.DEFAULT_MIN_DURATION.inWholeMilliseconds,
+            )
+        }
         val rule183Country = homeCountryCode ?: currentCode
         val rule183Label = when {
             homeCountryCode != null -> "$homeCountryCode · home · ${today.year}"
@@ -114,6 +129,7 @@ class OverviewViewModel(
                 .take(RECENT_STAYS_LIMIT)
                 .map(::toRecentUi),
             visaPrompt = visaPrompt,
+            pendingStay = pendingStay,
         )
     }
 

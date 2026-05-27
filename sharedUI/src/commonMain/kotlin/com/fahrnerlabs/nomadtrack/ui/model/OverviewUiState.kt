@@ -9,7 +9,21 @@ data class OverviewUiState(
     val schengen: SchengenUi,
     val recentStays: List<RecentStayUi>,
     val visaPrompt: VisaPromptUi? = null,
+    val pendingStay: PendingStayUi? = null,
 )
+
+@Immutable
+data class PendingStayUi(
+    val countryCode: String,
+    val countryName: String,
+    val pingCount: Int,
+    val minPings: Int,
+    val elapsedMs: Long,
+    val minDurationMs: Long,
+) {
+    val pingsMet: Boolean get() = pingCount >= minPings
+    val durationMet: Boolean get() = elapsedMs >= minDurationMs
+}
 
 @Immutable
 data class VisaPromptUi(

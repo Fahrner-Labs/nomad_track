@@ -44,6 +44,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
+import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
@@ -73,9 +74,11 @@ fun OverviewScreen(
                 title = {
                     Column {
                         Text("Today")
-                        state.currentStay?.let { current ->
+                        val headlineCountry = state.pendingStay?.countryName
+                            ?: state.currentStay?.countryName
+                        headlineCountry?.let { name ->
                             Text(
-                                text = "in ${current.countryName}",
+                                text = "in $name",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -104,6 +107,18 @@ fun OverviewScreen(
                                 prompt = prompt,
                                 onClick = { onAddVisaClick(prompt.countryCode) },
                             )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
+                }
+                AnimatedVisibility(
+                    visible = state.pendingStay != null,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    state.pendingStay?.let { pending ->
+                        Column {
+                            PendingStayBanner(pending)
                             Spacer(Modifier.height(12.dp))
                         }
                     }
@@ -235,6 +250,52 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun PendingStayBanner(pending: PendingStayUi) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = countryCodeToFlag(pending.countryCode),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Detected in ${pending.countryName}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = pendingStayProgress(pending),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+private fun pendingStayProgress(pending: PendingStayUi): String {
+    val pingsPart = "${pending.pingCount}/${pending.minPings} pings"
+    val elapsedH = (pending.elapsedMs / 3_600_000L).coerceAtLeast(0)
+    val minH = pending.minDurationMs / 3_600_000L
+    val durationPart = "$elapsedH h / $minH h"
+    return when {
+        !pending.pingsMet && !pending.durationMet -> "Confirming stay · $pingsPart · $durationPart"
+        !pending.pingsMet -> "Confirming stay · $pingsPart"
+        else -> "Confirming stay · $durationPart"
     }
 }
 
