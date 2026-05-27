@@ -55,6 +55,10 @@ class SqlDelightCountryStayRepository(
         withContext(ioDispatcher) { queries.deleteAll() }
     }
 
+    override suspend fun deleteById(id: Long) {
+        withContext(ioDispatcher) { queries.deleteById(id) }
+    }
+
     override suspend fun insertOpenStay(
         countryCode: String,
         entryAt: Instant,

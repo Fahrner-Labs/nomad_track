@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -98,6 +100,7 @@ fun StayDetailScreen(
 
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
     var isEditing by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -123,6 +126,9 @@ fun StayDetailScreen(
                     if (!isEditing && state != null) {
                         IconButton(onClick = { isEditing = true }) {
                             Icon(Icons.Filled.Edit, contentDescription = "Edit stay")
+                        }
+                        IconButton(onClick = { showDeleteConfirm = true }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Delete stay")
                         }
                     }
                 },
@@ -231,6 +237,35 @@ fun StayDetailScreen(
             onConfirm = { type ->
                 viewModel.addEvidence(uri, type)
                 pendingEvidence = null
+            },
+        )
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete this stay?") },
+            text = {
+                Text(
+                    "The stay and any attached evidence (photos, documents) " +
+                        "will be permanently removed. This cannot be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        viewModel.deleteStay { result ->
+                            if (result.isSuccess) {
+                                showDeleteConfirm = false
+                                onBack()
+                            }
+                        }
+                    },
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
             },
         )
     }

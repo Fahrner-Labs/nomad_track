@@ -93,6 +93,23 @@ class StayDetailViewModel(
         }
     }
 
+    fun deleteStay(onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                val evidenceToRemove = state.value?.evidence.orEmpty()
+                for (item in evidenceToRemove) {
+                    evidenceRepository.deleteById(item.id)
+                    evidenceFileStore.delete(item.filePath)
+                }
+                stayRepository.deleteById(stayId)
+            }
+            result.onFailure { error -> log.e(error) { "deleteStay failed for stay $stayId" } }
+            _busy.value = false
+            onResult(result)
+        }
+    }
+
     fun saveEdit(
         countryCode: String,
         entryAt: Instant,

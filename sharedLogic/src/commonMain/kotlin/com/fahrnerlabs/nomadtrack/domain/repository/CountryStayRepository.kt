@@ -15,6 +15,7 @@ interface CountryStayRepository {
     suspend fun getById(id: Long): CountryStay?
     suspend fun count(): Long
     suspend fun deleteAll()
+    suspend fun deleteById(id: Long)
     suspend fun insertOpenStay(
         countryCode: String,
         entryAt: Instant,
