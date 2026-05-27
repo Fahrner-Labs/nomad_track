@@ -1,10 +1,13 @@
 package com.fahrnerlabs.nomadtrack.visa
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,9 +53,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
@@ -88,8 +94,14 @@ fun VisaDetailScreen(
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    val pickLauncher = rememberLauncherForActivityResult(
+    val context = LocalContext.current
+
+    val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> uri?.let(viewModel::addEvidence) }
+
+    val documentLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::addEvidence) }
 
     LaunchedEffect(deleted) { if (deleted) onBack() }
@@ -129,10 +141,14 @@ fun VisaDetailScreen(
             busy = busy,
             fileStore = viewModel.fileStore(),
             onAddPhotoClick = {
-                pickLauncher.launch(
+                photoLauncher.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                 )
             },
+            onAddDocumentClick = {
+                documentLauncher.launch(arrayOf("application/pdf"))
+            },
+            onOpenEvidence = { file -> openEvidence(context, file) },
             onDeleteEvidence = viewModel::removeEvidence,
             padding = innerPadding,
         )
@@ -156,6 +172,7 @@ fun VisaDetailScreen(
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun VisaBody(
     visa: Visa,
@@ -163,6 +180,8 @@ private fun VisaBody(
     busy: Boolean,
     fileStore: EvidenceFileStore,
     onAddPhotoClick: () -> Unit,
+    onAddDocumentClick: () -> Unit,
+    onOpenEvidence: (File) -> Unit,
     onDeleteEvidence: (VisaEvidence) -> Unit,
     padding: PaddingValues,
 ) {
@@ -190,32 +209,37 @@ private fun VisaBody(
         }
 
         Spacer(Modifier.height(20.dp))
+        Text(
+            text = "Evidence (${evidence.size})",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = "Evidence (${evidence.size})",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Button(enabled = !busy, onClick = onAddPhotoClick) {
+            Button(enabled = !busy, onClick = onAddPhotoClick, modifier = Modifier.weight(1f)) {
                 Text(if (busy) "Adding…" else "Add photo")
+            }
+            Button(enabled = !busy, onClick = onAddDocumentClick, modifier = Modifier.weight(1f)) {
+                Text("Add document")
             }
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             Text(
-                text = "No evidence yet. Attach a photo of the visa page, permit, or passport stamp.",
+                text = "No evidence yet. Attach a photo of the visa page or a PDF (e-visa, permit).",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             evidence.forEach { item ->
+                val file = fileStore.fileFor(item.filePath)
                 EvidenceRow(
                     evidence = item,
-                    file = fileStore.fileFor(item.filePath),
+                    file = file,
+                    onClick = { onOpenEvidence(file) },
                     onDelete = { onDeleteEvidence(item) },
                 )
                 HorizontalDivider()
@@ -225,16 +249,24 @@ private fun VisaBody(
 }
 
 @Composable
-private fun EvidenceRow(evidence: VisaEvidence, file: File, onDelete: () -> Unit) {
+private fun EvidenceRow(
+    evidence: VisaEvidence,
+    file: File,
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Thumbnail(file)
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = evidence.type.name.replace('_', ' '),
+                text = "${evidence.type.name.replace('_', ' ')} · ${file.extension.uppercase().ifBlank { "FILE" }}",
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(
@@ -252,28 +284,51 @@ private fun EvidenceRow(evidence: VisaEvidence, file: File, onDelete: () -> Unit
 
 @Composable
 private fun Thumbnail(file: File) {
+    val shape = RoundedCornerShape(8.dp)
+    val box = Modifier
+        .size(56.dp)
+        .clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceVariant)
+    if (file.extension.equals("pdf", ignoreCase = true)) {
+        Box(modifier = box, contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.Filled.PictureAsPdf,
+                contentDescription = "PDF document",
+                modifier = Modifier.size(28.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
     var bitmap by remember(file.absolutePath) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(file.absolutePath) {
         bitmap = withContext(Dispatchers.IO) {
             if (file.exists()) BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() else null
         }
     }
-    val shape = RoundedCornerShape(8.dp)
-    val placeholder = Modifier
-        .size(56.dp)
-        .clip(shape)
-        .background(MaterialTheme.colorScheme.surfaceVariant)
     val current = bitmap
     if (current == null) {
-        Box(modifier = placeholder)
+        Box(modifier = box)
     } else {
         androidx.compose.foundation.Image(
             bitmap = current,
             contentDescription = null,
-            modifier = placeholder,
+            modifier = box,
             contentScale = ContentScale.Crop,
         )
     }
+}
+
+private fun openEvidence(context: Context, file: File) {
+    if (!file.exists()) return
+    val authority = "${context.packageName}.fileprovider"
+    val uri = FileProvider.getUriForFile(context, authority, file)
+    val mime = context.contentResolver.getType(uri) ?: "*/*"
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, mime)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching { context.startActivity(intent) }
 }
 
 @Composable

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Expose filesDir/evidence and filesDir/visa_evidence to external viewers via FileProvider. -->
+    <files-path name="files" path="." />
+</paths>
