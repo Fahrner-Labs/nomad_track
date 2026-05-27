@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +48,7 @@ class StayDetailViewModel(
         viewModelScope.launch {
             _busy.value = true
             runCatching {
-                val relPath = evidenceFileStore.copyFromUri(uri, stayId)
+                val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
                     stayId = stayId,
                     type = EvidenceType.PHOTO,

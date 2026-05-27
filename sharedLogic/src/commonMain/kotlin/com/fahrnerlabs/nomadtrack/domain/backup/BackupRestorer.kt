@@ -3,29 +3,44 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlin.time.Instant
 
 /**
- * Restore is destructive: clears all stays, evidence, and pings, then re-inserts from the
- * manifest. New stay IDs are assigned during insert; [evidenceFileResolver] is called per
- * evidence row with (newStayId, oldFilePath) and should return the new on-disk relative
- * path the file landed at (or null to skip that row if extraction failed).
+ * Restore is destructive: clears stays, evidence, pings, visas, and visa evidence, then
+ * re-inserts from the manifest. New stay/visa IDs are assigned during insert; the
+ * file-resolver callbacks are called per evidence/visa-evidence row and should return the
+ * new on-disk relative path the file landed at (or null to skip that row if extraction
+ * failed).
+ *
+ * Accepts any manifest with format_version in 1..[BACKUP_FORMAT_VERSION]. v1 manifests
+ * predate visa tracking — kotlinx-serialization fills the new fields with the default
+ * empty lists, so older backups still restore cleanly.
  */
 class BackupRestorer(
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
     private val pingRepository: LocationPingRepository,
+    private val visaRepository: VisaRepository,
+    private val visaEvidenceRepository: VisaEvidenceRepository,
 ) {
     suspend fun restore(
         manifest: BackupManifest,
-        evidenceFileResolver: suspend (newStayId: Long, backupEvidence: BackupEvidence) -> String?,
+        stayEvidenceFileResolver: suspend (newStayId: Long, backupEvidence: BackupEvidence) -> String?,
+        visaEvidenceFileResolver: suspend (newVisaId: Long, backupEvidence: BackupVisaEvidence) -> String?,
     ): RestoreResult {
-        require(manifest.formatVersion == BACKUP_FORMAT_VERSION) {
+        require(manifest.formatVersion in 1..BACKUP_FORMAT_VERSION) {
             "Unsupported backup format ${manifest.formatVersion}"
         }
+        visaEvidenceRepository.deleteAll()
+        visaRepository.deleteAll()
         evidenceRepository.deleteAll()
         stayRepository.deleteAll()
         pingRepository.deleteAll()
@@ -39,7 +54,7 @@ class BackupRestorer(
         var evidenceRestored = 0
         for (backup in manifest.evidence) {
             val newStayId = stayIdMap[backup.stayId] ?: continue
-            val newFilePath = evidenceFileResolver(newStayId, backup) ?: continue
+            val newFilePath = stayEvidenceFileResolver(newStayId, backup) ?: continue
             evidenceRepository.insert(
                 stayId = newStayId,
                 type = EvidenceType.fromDbValue(backup.type),
@@ -59,10 +74,32 @@ class BackupRestorer(
                 source = PingSource.fromDbValue(backup.source),
             )
         }
+
+        val visaIdMap = HashMap<Long, Long>(manifest.visas.size)
+        for (backup in manifest.visas) {
+            val newId = insertVisa(backup)
+            visaIdMap[backup.id] = newId
+        }
+
+        var visaEvidenceRestored = 0
+        for (backup in manifest.visaEvidence) {
+            val newVisaId = visaIdMap[backup.visaId] ?: continue
+            val newFilePath = visaEvidenceFileResolver(newVisaId, backup) ?: continue
+            visaEvidenceRepository.insert(
+                visaId = newVisaId,
+                type = VisaEvidenceType.fromDbValue(backup.type),
+                filePath = newFilePath,
+                createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+            )
+            visaEvidenceRestored++
+        }
+
         return RestoreResult(
             staysRestored = stayIdMap.size,
             evidenceRestored = evidenceRestored,
             pingsRestored = manifest.pings.size,
+            visasRestored = visaIdMap.size,
+            visaEvidenceRestored = visaEvidenceRestored,
         )
     }
 
@@ -90,10 +127,25 @@ class BackupRestorer(
             )
         }
     }
+
+    private suspend fun insertVisa(backup: BackupVisa): Long = visaRepository.insert(
+        countryCode = backup.countryCode,
+        type = VisaType.fromDbValue(backup.type),
+        scope = VisaScope.fromDbValue(backup.scope),
+        documentNumber = backup.documentNumber,
+        issuedAt = backup.issuedAtEpochMs?.let(Instant::fromEpochMilliseconds),
+        validFrom = Instant.fromEpochMilliseconds(backup.validFromEpochMs),
+        validUntil = Instant.fromEpochMilliseconds(backup.validUntilEpochMs),
+        maxStayDays = backup.maxStayDays,
+        multiEntry = backup.multiEntry,
+        notes = backup.notes,
+    )
 }
 
 data class RestoreResult(
     val staysRestored: Int,
     val evidenceRestored: Int,
     val pingsRestored: Int,
+    val visasRestored: Int = 0,
+    val visaEvidenceRestored: Int = 0,
 )

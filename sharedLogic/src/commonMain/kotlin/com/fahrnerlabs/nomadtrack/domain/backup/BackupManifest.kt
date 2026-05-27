@@ -3,7 +3,7 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val BACKUP_FORMAT_VERSION = 1
+const val BACKUP_FORMAT_VERSION = 2
 
 @Serializable
 data class BackupManifest(
@@ -12,6 +12,8 @@ data class BackupManifest(
     val stays: List<BackupStay>,
     val evidence: List<BackupEvidence>,
     val pings: List<BackupPing>,
+    val visas: List<BackupVisa> = emptyList(),
+    @SerialName("visa_evidence") val visaEvidence: List<BackupVisaEvidence> = emptyList(),
 )
 
 @Serializable
@@ -46,4 +48,29 @@ data class BackupPing(
     @SerialName("accuracy_meters") val accuracyMeters: Double?,
     @SerialName("country_code") val countryCode: String?,
     val source: String,
+)
+
+@Serializable
+data class BackupVisa(
+    val id: Long,
+    @SerialName("country_code") val countryCode: String,
+    val type: String,
+    val scope: String,
+    @SerialName("document_number") val documentNumber: String?,
+    @SerialName("issued_at") val issuedAtEpochMs: Long?,
+    @SerialName("valid_from") val validFromEpochMs: Long,
+    @SerialName("valid_until") val validUntilEpochMs: Long,
+    @SerialName("max_stay_days") val maxStayDays: Int?,
+    @SerialName("multi_entry") val multiEntry: Boolean,
+    val notes: String?,
+    @SerialName("created_at") val createdAtEpochMs: Long,
+)
+
+@Serializable
+data class BackupVisaEvidence(
+    val id: Long,
+    @SerialName("visa_id") val visaId: Long,
+    val type: String,
+    @SerialName("file_path") val filePath: String,
+    @SerialName("created_at") val createdAtEpochMs: Long,
 )

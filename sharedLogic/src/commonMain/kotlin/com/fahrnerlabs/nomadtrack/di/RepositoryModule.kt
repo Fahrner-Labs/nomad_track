@@ -3,11 +3,13 @@ package com.fahrnerlabs.nomadtrack.di
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
 import org.koin.dsl.module
@@ -17,6 +19,7 @@ val repositoryModule = module {
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
     single<VisaRepository> { SqlDelightVisaRepository(get()) }
+    single<VisaEvidenceRepository> { SqlDelightVisaEvidenceRepository(get()) }
     single { SampleDataSeeder(get()) }
     single { ProcessNewPingsUseCase(get(), get()) }
 }

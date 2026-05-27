@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import kotlinx.coroutines.CoroutineDispatcher
@@ -21,6 +22,7 @@ import java.util.zip.ZipOutputStream
 
 private const val MANIFEST_NAME = "manifest.json"
 private const val EVIDENCE_PREFIX = "evidence/"
+private const val VISA_EVIDENCE_PREFIX = "visa_evidence/"
 private const val BUFFER_SIZE = 8 * 1024
 
 class BackupController(
@@ -45,11 +47,10 @@ class BackupController(
                     zip.write(json.encodeToString(manifest).toByteArray(Charsets.UTF_8))
                     zip.closeEntry()
                     for (evidence in manifest.evidence) {
-                        val file = evidenceFileStore.fileFor(evidence.filePath)
-                        if (!file.exists()) continue
-                        zip.putNextEntry(ZipEntry(evidence.filePath))
-                        file.inputStream().use { it.copyTo(zip) }
-                        zip.closeEntry()
+                        addFileEntry(zip, evidence.filePath)
+                    }
+                    for (visaEvidence in manifest.visaEvidence) {
+                        addFileEntry(zip, visaEvidence.filePath)
                     }
                 }
             }
@@ -57,6 +58,8 @@ class BackupController(
                 stays = manifest.stays.size,
                 evidence = manifest.evidence.size,
                 pings = manifest.pings.size,
+                visas = manifest.visas.size,
+                visaEvidence = manifest.visaEvidence.size,
             )
         }
     }
@@ -72,9 +75,15 @@ class BackupController(
                         it.readBytes().toString(Charsets.UTF_8)
                     }
                     val manifest: BackupManifest = json.decodeFromString(manifestText)
-                    backupRestorer.restore(manifest) { newStayId, backupEvidence ->
-                        extractEvidenceFile(zipFile, backupEvidence, newStayId)
-                    }
+                    backupRestorer.restore(
+                        manifest = manifest,
+                        stayEvidenceFileResolver = { newStayId, backupEvidence ->
+                            extractStayEvidence(zipFile, backupEvidence, newStayId)
+                        },
+                        visaEvidenceFileResolver = { newVisaId, backupEvidence ->
+                            extractVisaEvidence(zipFile, backupEvidence, newVisaId)
+                        },
+                    )
                 }
             } finally {
                 cacheFile.delete()
@@ -94,17 +103,43 @@ class BackupController(
         return cacheFile
     }
 
-    private fun extractEvidenceFile(
+    private fun addFileEntry(zip: ZipOutputStream, relativePath: String) {
+        val file = evidenceFileStore.fileFor(relativePath)
+        if (!file.exists()) return
+        zip.putNextEntry(ZipEntry(relativePath))
+        file.inputStream().use { it.copyTo(zip) }
+        zip.closeEntry()
+    }
+
+    private fun extractStayEvidence(
         zipFile: ZipFile,
         backupEvidence: BackupEvidence,
         newStayId: Long,
+    ): String? = extractFileEntry(
+        zipFile = zipFile,
+        backupFilePath = backupEvidence.filePath,
+        newRelPath = "${EVIDENCE_PREFIX}$newStayId/${backupEvidence.filePath.substringAfterLast('/')}",
+    )
+
+    private fun extractVisaEvidence(
+        zipFile: ZipFile,
+        backupEvidence: BackupVisaEvidence,
+        newVisaId: Long,
+    ): String? = extractFileEntry(
+        zipFile = zipFile,
+        backupFilePath = backupEvidence.filePath,
+        newRelPath = "${VISA_EVIDENCE_PREFIX}$newVisaId/${backupEvidence.filePath.substringAfterLast('/')}",
+    )
+
+    private fun extractFileEntry(
+        zipFile: ZipFile,
+        backupFilePath: String,
+        newRelPath: String,
     ): String? {
-        val entry = zipFile.getEntry(backupEvidence.filePath) ?: run {
-            log.w { "evidence file missing in backup: ${backupEvidence.filePath}" }
+        val entry = zipFile.getEntry(backupFilePath) ?: run {
+            log.w { "evidence file missing in backup: $backupFilePath" }
             return null
         }
-        val filename = backupEvidence.filePath.substringAfterLast('/')
-        val newRelPath = "${EVIDENCE_PREFIX}$newStayId/$filename"
         val target = File(context.filesDir, newRelPath).apply { parentFile?.mkdirs() }
         zipFile.getInputStream(entry).use { src ->
             target.outputStream().use { dst ->
@@ -123,4 +158,6 @@ data class BackupSummary(
     val stays: Int,
     val evidence: Int,
     val pings: Int,
+    val visas: Int,
+    val visaEvidence: Int,
 )

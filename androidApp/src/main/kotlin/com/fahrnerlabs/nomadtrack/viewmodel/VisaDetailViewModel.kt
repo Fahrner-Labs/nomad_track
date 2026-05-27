@@ -1,9 +1,16 @@
 package com.fahrnerlabs.nomadtrack.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
+import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,11 +18,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class VisaDetailViewModel(
     private val visaId: Long,
     private val visaRepository: VisaRepository,
+    private val visaEvidenceRepository: VisaEvidenceRepository,
+    private val evidenceFileStore: EvidenceFileStore,
+    private val clock: Clock = Clock.System,
 ) : ViewModel() {
+
+    private val log = Logger.withTag(TAG)
+
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
     private val _deleted = MutableStateFlow(false)
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
@@ -23,14 +39,20 @@ class VisaDetailViewModel(
     private val refreshTrigger = MutableStateFlow(0)
 
     val visa: StateFlow<Visa?> = flow {
-        refreshTrigger.collect {
-            emit(visaRepository.getById(visaId))
-        }
+        refreshTrigger.collect { emit(visaRepository.getById(visaId)) }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = null,
     )
+
+    val evidence: StateFlow<List<VisaEvidence>> = visaEvidenceRepository
+        .observeForVisa(visaId)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+            initialValue = emptyList(),
+        )
 
     fun refresh() {
         refreshTrigger.value = refreshTrigger.value + 1
@@ -43,7 +65,35 @@ class VisaDetailViewModel(
         }
     }
 
+    fun addEvidence(uri: Uri) {
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching {
+                val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Visa(visaId))
+                visaEvidenceRepository.insert(
+                    visaId = visaId,
+                    type = VisaEvidenceType.VISA_PAGE,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                )
+            }.onFailure { error -> log.e(error) { "addEvidence failed for $uri" } }
+            _busy.value = false
+        }
+    }
+
+    fun removeEvidence(evidence: VisaEvidence) {
+        viewModelScope.launch {
+            runCatching {
+                visaEvidenceRepository.deleteById(evidence.id)
+                evidenceFileStore.delete(evidence.filePath)
+            }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
+        }
+    }
+
+    fun fileStore(): EvidenceFileStore = evidenceFileStore
+
     private companion object {
+        const val TAG = "VisaDetailVM"
         const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
     }
 }

@@ -31,8 +31,8 @@ val appModule = module {
     single { StayCsvExportController(get(), androidContext().contentResolver) }
     single { StayPdfExportController(get(), androidContext().contentResolver) }
     single { EvidenceFileStore(androidContext()) }
-    single { BackupBuilder(get(), get(), get()) }
-    single { BackupRestorer(get(), get(), get()) }
+    single { BackupBuilder(get(), get(), get(), get(), get()) }
+    single { BackupRestorer(get(), get(), get(), get(), get()) }
     single {
         BackupController(
             context = androidContext(),
@@ -46,5 +46,5 @@ val appModule = module {
     factory { DiagnosticsViewModel(get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get()) }
     factory { (visaId: Long?) -> VisaEditorViewModel(visaId, get()) }
-    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get()) }
+    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get()) }
 }

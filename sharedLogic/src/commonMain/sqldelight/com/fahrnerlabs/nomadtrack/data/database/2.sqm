@@ -1,0 +1,12 @@
+-- Migrates DB from version 2 → version 3.
+-- Adds the visa_evidence table for photo attachments on visa records.
+
+CREATE TABLE visa_evidence (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    visa_id INTEGER NOT NULL REFERENCES visas(id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_visa_evidence_visa ON visa_evidence(visa_id);

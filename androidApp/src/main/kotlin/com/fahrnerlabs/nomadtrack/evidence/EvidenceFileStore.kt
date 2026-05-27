@@ -10,24 +10,22 @@ import java.io.File
 
 /**
  * Photo Picker URIs are short-lived — once the user navigates away, the grant can vanish.
- * We copy each picked image into our own filesDir and store the relative path, which keeps
- * the file alive for as long as we want it and lets us export evidence later without
- * extra permission gymnastics.
+ * We copy each picked image into our own filesDir under [EvidenceOwner.subdirectory] and
+ * store the relative path, which keeps the file alive for as long as we want it and lets
+ * us export evidence later without extra permission gymnastics.
  */
 class EvidenceFileStore(
     private val context: Context,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    suspend fun copyFromUri(uri: Uri, stayId: Long): String = withContext(ioDispatcher) {
+    suspend fun copyFromUri(uri: Uri, owner: EvidenceOwner): String = withContext(ioDispatcher) {
         val ext = inferExtension(uri) ?: DEFAULT_EXT
-        val relPath = "$EVIDENCE_DIR/$stayId/${System.currentTimeMillis()}.$ext"
+        val relPath = "${owner.subdirectory}/${System.currentTimeMillis()}.$ext"
         val target = File(context.filesDir, relPath).apply { parentFile?.mkdirs() }
         val input = context.contentResolver.openInputStream(uri)
             ?: error("Could not open input stream for $uri")
         input.use { src ->
-            target.outputStream().use { dst ->
-                src.copyTo(dst)
-            }
+            target.outputStream().use { dst -> src.copyTo(dst) }
         }
         relPath
     }
@@ -46,7 +44,18 @@ class EvidenceFileStore(
     }
 
     private companion object {
-        const val EVIDENCE_DIR = "evidence"
         const val DEFAULT_EXT = "jpg"
+    }
+}
+
+sealed interface EvidenceOwner {
+    val subdirectory: String
+
+    data class Stay(val stayId: Long) : EvidenceOwner {
+        override val subdirectory: String get() = "evidence/$stayId"
+    }
+
+    data class Visa(val visaId: Long) : EvidenceOwner {
+        override val subdirectory: String get() = "visa_evidence/$visaId"
     }
 }

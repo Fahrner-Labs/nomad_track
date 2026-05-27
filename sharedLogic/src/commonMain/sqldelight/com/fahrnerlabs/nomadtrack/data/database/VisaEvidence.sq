@@ -1,0 +1,38 @@
+CREATE TABLE visa_evidence (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    visa_id INTEGER NOT NULL REFERENCES visas(id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_visa_evidence_visa ON visa_evidence(visa_id);
+
+insertEvidence:
+INSERT INTO visa_evidence(visa_id, type, file_path, created_at)
+VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM visa_evidence
+ORDER BY id;
+
+selectByVisa:
+SELECT *
+FROM visa_evidence
+WHERE visa_id = :visaId
+ORDER BY created_at DESC;
+
+deleteById:
+DELETE FROM visa_evidence
+WHERE id = :id;
+
+deleteByVisa:
+DELETE FROM visa_evidence
+WHERE visa_id = :visaId;
+
+deleteAll:
+DELETE FROM visa_evidence;

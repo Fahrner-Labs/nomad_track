@@ -226,8 +226,10 @@ private fun BackupStatus.toMessage(): String? = when (this) {
     BackupStatus.Idle -> null
     BackupStatus.Exporting -> "Building backup…"
     BackupStatus.Importing -> "Restoring from backup…"
-    is BackupStatus.ExportSuccess -> "Saved $stays stays, $evidence photos, $pings pings ✓"
-    is BackupStatus.ImportSuccess -> "Restored $stays stays, $evidence photos, $pings pings ✓"
+    is BackupStatus.ExportSuccess ->
+        "Saved $stays stays, $evidence stay photos, $visas visas, $visaEvidence visa photos, $pings pings ✓"
+    is BackupStatus.ImportSuccess ->
+        "Restored $stays stays, $evidence stay photos, $visas visas, $visaEvidence visa photos, $pings pings ✓"
     is BackupStatus.Failed -> "Failed: $message"
 }
 

@@ -3,6 +3,8 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -10,6 +12,8 @@ class BackupBuilder(
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
     private val pingRepository: LocationPingRepository,
+    private val visaRepository: VisaRepository,
+    private val visaEvidenceRepository: VisaEvidenceRepository,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun build(now: Instant = clock.now()): BackupManifest {
@@ -47,11 +51,38 @@ class BackupBuilder(
                 source = it.source.dbValue,
             )
         }
+        val visas = visaRepository.getAll().map {
+            BackupVisa(
+                id = it.id,
+                countryCode = it.countryCode,
+                type = it.type.dbValue,
+                scope = it.scope.dbValue,
+                documentNumber = it.documentNumber,
+                issuedAtEpochMs = it.issuedAt?.toEpochMilliseconds(),
+                validFromEpochMs = it.validFrom.toEpochMilliseconds(),
+                validUntilEpochMs = it.validUntil.toEpochMilliseconds(),
+                maxStayDays = it.maxStayDays,
+                multiEntry = it.multiEntry,
+                notes = it.notes,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
+        val visaEvidence = visaEvidenceRepository.getAll().map {
+            BackupVisaEvidence(
+                id = it.id,
+                visaId = it.visaId,
+                type = it.type.dbValue,
+                filePath = it.filePath,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
         return BackupManifest(
             exportedAtEpochMs = now.toEpochMilliseconds(),
             stays = stays,
             evidence = evidence,
             pings = pings,
+            visas = visas,
+            visaEvidence = visaEvidence,
         )
     }
 }

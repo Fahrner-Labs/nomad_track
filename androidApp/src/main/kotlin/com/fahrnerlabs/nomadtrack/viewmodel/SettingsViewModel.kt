@@ -47,7 +47,13 @@ class SettingsViewModel(
             _backupStatus.value = BackupStatus.Exporting
             backupController.export(uri).fold(
                 onSuccess = { summary ->
-                    _backupStatus.value = BackupStatus.ExportSuccess(summary.stays, summary.evidence, summary.pings)
+                    _backupStatus.value = BackupStatus.ExportSuccess(
+                        stays = summary.stays,
+                        evidence = summary.evidence,
+                        pings = summary.pings,
+                        visas = summary.visas,
+                        visaEvidence = summary.visaEvidence,
+                    )
                 },
                 onFailure = { error ->
                     _backupStatus.value = BackupStatus.Failed(error.message ?: "Backup failed")
@@ -65,6 +71,8 @@ class SettingsViewModel(
                         stays = result.staysRestored,
                         evidence = result.evidenceRestored,
                         pings = result.pingsRestored,
+                        visas = result.visasRestored,
+                        visaEvidence = result.visaEvidenceRestored,
                     )
                 },
                 onFailure = { error ->
@@ -98,7 +106,19 @@ sealed interface BackupStatus {
     data object Idle : BackupStatus
     data object Exporting : BackupStatus
     data object Importing : BackupStatus
-    data class ExportSuccess(val stays: Int, val evidence: Int, val pings: Int) : BackupStatus
-    data class ImportSuccess(val stays: Int, val evidence: Int, val pings: Int) : BackupStatus
+    data class ExportSuccess(
+        val stays: Int,
+        val evidence: Int,
+        val pings: Int,
+        val visas: Int,
+        val visaEvidence: Int,
+    ) : BackupStatus
+    data class ImportSuccess(
+        val stays: Int,
+        val evidence: Int,
+        val pings: Int,
+        val visas: Int,
+        val visaEvidence: Int,
+    ) : BackupStatus
     data class Failed(val message: String) : BackupStatus
 }
