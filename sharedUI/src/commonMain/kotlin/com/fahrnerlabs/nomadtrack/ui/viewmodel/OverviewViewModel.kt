@@ -6,6 +6,7 @@ import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
@@ -32,6 +33,7 @@ class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
     private val sampleDataSeeder: SampleDataSeeder,
     private val pingRepository: LocationPingRepository,
+    private val userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -43,8 +45,9 @@ class OverviewViewModel(
         stayRepository.observeCurrent(),
         stayRepository.observeAll(),
         pingRepository.observeRecent(limit = 1),
-    ) { current, all, recentPings ->
-        buildUiState(current, all, recentPings.firstOrNull())
+        userPreferences.homeCountryCode,
+    ) { current, all, recentPings, homeCountry ->
+        buildUiState(current, all, recentPings.firstOrNull(), homeCountry)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
@@ -55,6 +58,7 @@ class OverviewViewModel(
         current: CountryStay?,
         all: List<CountryStay>,
         lastPing: LocationPing?,
+        homeCountryCode: String?,
     ): OverviewUiState {
         val nowInstant = clock.now()
         val nowMs = nowInstant.toEpochMilliseconds()
@@ -73,14 +77,18 @@ class OverviewViewModel(
             now = nowInstant,
         )
         val currentCode = current?.countryCode
+        val rule183Country = homeCountryCode ?: currentCode
+        val rule183Label = when {
+            homeCountryCode != null -> "$homeCountryCode · home · ${today.year}"
+            currentCode != null -> "$currentCode · ${today.year} calendar year"
+            else -> "Set a home country in Settings"
+        }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowMs, lastPing),
             rule183 = Rule183Ui(
-                countryCode = currentCode ?: EMPTY_COUNTRY_CODE,
-                daysInWindow = currentCode?.let { daysByCountry[it] } ?: 0,
-                windowLabel = currentCode
-                    ?.let { "$it · ${today.year} calendar year" }
-                    ?: "Set tracking to see your year-to-date count",
+                countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
+                daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
+                windowLabel = rule183Label,
             ),
             schengen = SchengenUi(daysInWindow = schengenDays),
             recentStays = all

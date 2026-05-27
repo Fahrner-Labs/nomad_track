@@ -16,10 +16,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.ui.components.HomeCountryPickerDialog
 
 @Suppress("LongParameterList")
 @Composable
@@ -27,6 +33,7 @@ fun SettingsScreen(
     isTrackingEnabled: Boolean,
     hasAllPermissions: Boolean,
     batteryOptimizationIgnored: Boolean,
+    homeCountryCode: String?,
     exportInProgress: Boolean,
     exportMessage: String?,
     backupInProgress: Boolean,
@@ -34,6 +41,7 @@ fun SettingsScreen(
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
     onDisableBatteryOptimizationClick: () -> Unit,
+    onHomeCountryChange: (String?) -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
@@ -42,6 +50,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var showHomeCountryPicker by remember { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -64,6 +73,11 @@ fun SettingsScreen(
             onDisableBatteryOptimizationClick = onDisableBatteryOptimizationClick,
         )
         Spacer(Modifier.height(12.dp))
+        HomeCountryCard(
+            homeCountryCode = homeCountryCode,
+            onClick = { showHomeCountryPicker = true },
+        )
+        Spacer(Modifier.height(12.dp))
         ExportCard(
             exportInProgress = exportInProgress,
             exportMessage = exportMessage,
@@ -79,6 +93,46 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(12.dp))
         DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
+    }
+
+    if (showHomeCountryPicker) {
+        HomeCountryPickerDialog(
+            currentSelection = homeCountryCode,
+            onDismiss = { showHomeCountryPicker = false },
+            onSelect = onHomeCountryChange,
+        )
+    }
+}
+
+@Composable
+private fun HomeCountryCard(homeCountryCode: String?, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Home country",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            val subtitle = homeCountryCode
+                ?.let { "$it · ${CountryCatalog.nameFor(it)} — drives the 183-day card" }
+                ?: "Not set — the 183-day card uses your current country"
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = onClick) {
+                Text(if (homeCountryCode == null) "Pick home country" else "Change")
+            }
+        }
     }
 }
 

@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
@@ -17,9 +18,11 @@ class SettingsViewModel(
     private val csvExportController: StayCsvExportController,
     private val pdfExportController: StayPdfExportController,
     private val backupController: BackupController,
+    private val userPreferences: UserPreferences,
 ) : ViewModel() {
 
     val isTracking: StateFlow<Boolean> = trackingController.isTracking
+    val homeCountryCode: StateFlow<String?> = userPreferences.homeCountryCode
 
     private val _exportStatus = MutableStateFlow<ExportStatus>(ExportStatus.Idle)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
@@ -29,6 +32,10 @@ class SettingsViewModel(
 
     fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
+    }
+
+    fun setHomeCountry(code: String?) {
+        userPreferences.setHomeCountryCode(code)
     }
 
     fun exportToCsv(uri: Uri) = runExport { csvExportController.export(uri) }

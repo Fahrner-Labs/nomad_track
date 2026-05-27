@@ -4,7 +4,9 @@ import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
+import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
@@ -20,6 +22,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     single { TrackingPreferences(androidContext()) }
+    single<UserPreferences> { AndroidUserPreferences(androidContext()) }
     single { GeofenceManager(androidContext(), get()) }
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
@@ -37,7 +40,7 @@ val appModule = module {
             evidenceFileStore = get(),
         )
     }
-    factory { SettingsViewModel(get(), get(), get(), get()) }
+    factory { SettingsViewModel(get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get()) }
 }

@@ -6,7 +6,7 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    factory { OverviewViewModel(get(), get(), get()) }
+    factory { OverviewViewModel(get(), get(), get(), get()) }
     factory { StaysViewModel(get()) }
     factory { StatsViewModel(get()) }
 }

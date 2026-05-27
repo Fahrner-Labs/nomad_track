@@ -43,4 +43,7 @@ object CountryCatalog {
     )
 
     fun nameFor(code: String): String = names[code.uppercase()] ?: code.uppercase()
+
+    /** All known (code, name) pairs sorted by country name — for picker UIs. */
+    val all: List<Pair<String, String>> = names.toList().sortedBy { it.second }
 }
