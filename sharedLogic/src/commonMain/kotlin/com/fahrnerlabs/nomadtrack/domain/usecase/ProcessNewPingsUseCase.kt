@@ -23,7 +23,14 @@ class ProcessNewPingsUseCase(
     private val fallbackLookback: Duration = DEFAULT_LOOKBACK,
 ) {
     suspend operator fun invoke(): List<StayMutation> {
-        val openStay = stayRepository.getCurrentAuto()
+        // The open-stay slot belongs to the detector regardless of source. A
+        // user-asserted MANUAL/EDITED open stay (e.g. from the "Still here"
+        // toggle, or the result of merging a manual stay into the current auto
+        // one) is the user saying "I am here right now" — the detector should
+        // respect that, extend it on same-country pings, and close it when the
+        // user moves. Filtering by source=auto here used to cause a duplicate
+        // open stay because the detector couldn't see the merged manual row.
+        val openStay = stayRepository.getCurrent()
         val from = openStay?.entryAt ?: (clock.now() - fallbackLookback)
         val pings = pingRepository.getSince(from)
         val mutations = detectStays(pings, openStay, config)

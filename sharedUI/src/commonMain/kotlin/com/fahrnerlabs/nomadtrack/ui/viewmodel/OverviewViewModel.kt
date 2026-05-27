@@ -40,6 +40,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -158,6 +159,7 @@ class OverviewViewModel(
             timeZone = timeZone,
             now = nowInstant,
         )
+        val coveredDays = computeCoveredDays(all, timeZone, nowInstant)
         val daysByCountry = calculateDaysInCountries(
             stays = all,
             window = calendarYearWindow(today.year),
@@ -212,6 +214,7 @@ class OverviewViewModel(
                 .map { toRecentUi(it, nowInstant) },
             visaPrompt = visaPrompt,
             pendingStay = pendingStay,
+            coveredDayMillisUtc = coveredDays,
             gaps = gaps
                 .sortedByDescending { it.endDate }
                 .take(GAPS_LIMIT)
@@ -261,4 +264,31 @@ class OverviewViewModel(
     private companion object {
         const val EMPTY_COUNTRY_CODE = "—"
     }
+}
+
+private const val MS_PER_DAY = 86_400_000L
+
+/**
+ * Set of UTC day-start millis (Material 3 DatePicker's coordinate system) for
+ * every calendar day in [timeZone] that any stay covers. Open stays cover
+ * through [now]. Used by AddStaySheet to disable picking dates that would
+ * overlap an existing stay.
+ */
+internal fun computeCoveredDays(
+    stays: List<CountryStay>,
+    timeZone: TimeZone,
+    now: kotlin.time.Instant,
+): Set<Long> {
+    if (stays.isEmpty()) return emptySet()
+    val days = HashSet<Long>()
+    for (stay in stays) {
+        val entry = stay.entryAt.toLocalDateTime(timeZone).date
+        val exit = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
+        var day = entry
+        while (day <= exit) {
+            days += day.toEpochDays().toLong() * MS_PER_DAY
+            day = day.plus(1, DateTimeUnit.DAY)
+        }
+    }
+    return days
 }

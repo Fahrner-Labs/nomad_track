@@ -52,13 +52,6 @@ WHERE exit_timestamp IS NULL
 ORDER BY entry_timestamp DESC
 LIMIT 1;
 
-selectCurrentAuto:
-SELECT *
-FROM country_stays
-WHERE exit_timestamp IS NULL AND source = 'auto'
-ORDER BY entry_timestamp DESC
-LIMIT 1;
-
 closeStay:
 UPDATE country_stays
 SET exit_timestamp = :exitEpochMs,

@@ -115,6 +115,7 @@ fun StaysScreen(
     }
 
     if (showAddSheet) {
+        val currentOpenCountry = state.stays.firstOrNull { it.exitEpochMs == null }?.countryCode
         AddStaySheet(
             busy = busy,
             onDismiss = { showAddSheet = false },
@@ -123,6 +124,8 @@ fun StaysScreen(
                     if (result.isSuccess) showAddSheet = false
                 }
             },
+            currentOpenStayCountry = currentOpenCountry,
+            excludeDayMillisUtc = state.coveredDayMillisUtc,
         )
     }
 }

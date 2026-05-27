@@ -11,7 +11,6 @@ interface CountryStayRepository {
     fun observeCurrent(): Flow<CountryStay?>
     suspend fun getAll(): List<CountryStay>
     suspend fun getCurrent(): CountryStay?
-    suspend fun getCurrentAuto(): CountryStay?
     suspend fun getById(id: Long): CountryStay?
     suspend fun count(): Long
     suspend fun deleteAll()

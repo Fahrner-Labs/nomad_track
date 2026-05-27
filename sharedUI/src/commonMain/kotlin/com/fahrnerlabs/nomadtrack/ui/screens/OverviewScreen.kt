@@ -216,6 +216,8 @@ fun OverviewScreen(
             },
             initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
             initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
+            currentOpenStayCountry = state.currentStay?.countryCode,
+            excludeDayMillisUtc = state.coveredDayMillisUtc,
         )
     }
 }

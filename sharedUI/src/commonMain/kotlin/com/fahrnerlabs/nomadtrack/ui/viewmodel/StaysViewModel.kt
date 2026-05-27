@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
+import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,11 @@ class StaysViewModel(
         .map { stays ->
             StaysUiState(
                 stays = stays.sortedByDescending { it.entryAt }.map(::toUi),
+                coveredDayMillisUtc = computeCoveredDays(
+                    stays = stays,
+                    timeZone = TimeZone.currentSystemDefault(),
+                    now = clock.now(),
+                ),
             )
         }
         .stateIn(
@@ -54,6 +60,37 @@ class StaysViewModel(
         viewModelScope.launch {
             _busy.value = true
             val result = runCatching {
+                // Smart-extend: if "Still here" is on (exitAt == null) and an open
+                // stay already exists, don't create a parallel open row.
+                //   - Same country, new entry earlier → extend the existing stay
+                //     backward (updateStay promotes auto→edited as needed).
+                //   - Same country, new entry not earlier → no-op (already covers).
+                //   - Different country → refuse; the user must close the existing
+                //     open stay first.
+                if (exitAt == null) {
+                    val existingOpen = stayRepository.getCurrent()
+                    if (existingOpen != null && existingOpen.countryCode == countryCode) {
+                        if (entryAt < existingOpen.entryAt) {
+                            stayRepository.updateStay(
+                                id = existingOpen.id,
+                                countryCode = countryCode,
+                                entryAt = entryAt,
+                                exitAt = null,
+                                confidence = existingOpen.confidence,
+                                notes = listOfNotNull(existingOpen.notes, notes)
+                                    .filter { it.isNotBlank() }
+                                    .joinToString("\n---\n")
+                                    .ifBlank { null },
+                            )
+                        }
+                        return@runCatching
+                    } else if (existingOpen != null) {
+                        error(
+                            "An open stay already exists in ${existingOpen.countryCode}. " +
+                                "Close it (set an exit date) before opening a new one.",
+                        )
+                    }
+                }
                 // New manual stays start with no evidence → confidence floor is LOW.
                 // Adding evidence later recomputes via calculateManualStayConfidence.
                 val initialConfidence = StayConfidence.LOW

@@ -12,6 +12,7 @@ data class OverviewUiState(
     val visaPrompt: VisaPromptUi? = null,
     val pendingStay: PendingStayUi? = null,
     val gaps: List<GapUi> = emptyList(),
+    val coveredDayMillisUtc: Set<Long> = emptySet(),
 )
 
 @Immutable

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,6 +61,8 @@ fun AddStaySheet(
     initialCountryCode: String? = null,
     initialEntryAt: Instant? = null,
     initialExitAt: Instant? = null,
+    currentOpenStayCountry: String? = null,
+    excludeDayMillisUtc: Set<Long> = emptySet(),
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val tz = TimeZone.currentSystemDefault()
@@ -81,8 +84,24 @@ fun AddStaySheet(
     var showCountryPicker by remember { mutableStateOf(country.isBlank()) }
     var showEntryPicker by remember { mutableStateOf(false) }
     var showExitPicker by remember { mutableStateOf(false) }
+    // Remember the user's country selection before "Still here" forced it to the
+    // current open stay's country, so we can restore it on toggle off.
+    var savedCountry by remember { mutableStateOf<String?>(null) }
+    val countryLocked = stillHere && currentOpenStayCountry != null
 
-    LaunchedEffect(stillHere) { if (stillHere) exitAt = null }
+    LaunchedEffect(stillHere, currentOpenStayCountry) {
+        if (stillHere) {
+            exitAt = null
+            if (currentOpenStayCountry != null && country != currentOpenStayCountry) {
+                savedCountry = country
+                country = currentOpenStayCountry
+                showCountryPicker = false
+            }
+        } else {
+            savedCountry?.let { country = it }
+            savedCountry = null
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -101,10 +120,11 @@ fun AddStaySheet(
                 fontWeight = FontWeight.SemiBold,
             )
             FieldRow(
-                label = "Country",
+                label = if (countryLocked) "Country (matches current open stay)" else "Country",
                 value = if (country.isBlank()) "Select country"
                 else "${countryCodeToFlag(country)}  ${CountryCatalog.nameFor(country)}",
                 onClick = { showCountryPicker = true },
+                enabled = !countryLocked,
             )
             FieldRow(
                 label = "Entry",
@@ -187,6 +207,7 @@ fun AddStaySheet(
             tz = tz,
             onDismiss = { showEntryPicker = false },
             onPicked = { entryAt = it; showEntryPicker = false },
+            excludeUtcMillis = excludeDayMillisUtc,
         )
     }
     if (showExitPicker) {
@@ -195,21 +216,31 @@ fun AddStaySheet(
             tz = tz,
             onDismiss = { showExitPicker = false },
             onPicked = { exitAt = it; showExitPicker = false },
+            excludeUtcMillis = excludeDayMillisUtc,
         )
     }
 }
 
 @Composable
-private fun FieldRow(label: String, value: String, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-    ) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
+private fun FieldRow(
+    label: String,
+    value: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    val rowModifier = Modifier
+        .fillMaxWidth()
+        .let { if (enabled) it.clickable(onClick = onClick) else it }
+        .padding(vertical = 4.dp)
+    val contentColor = if (enabled) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Column(modifier = rowModifier) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = contentColor)
         Spacer(Modifier.height(2.dp))
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+        Text(text = value, style = MaterialTheme.typography.bodyLarge, color = contentColor)
     }
 }
 
@@ -220,10 +251,18 @@ private fun DateOnlyPickerDialog(
     tz: TimeZone,
     onDismiss: () -> Unit,
     onPicked: (Instant) -> Unit,
+    excludeUtcMillis: Set<Long> = emptySet(),
 ) {
     val initialLocal = initial.toLocalDateTime(tz)
+    val selectable = remember(excludeUtcMillis) {
+        object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                utcTimeMillis !in excludeUtcMillis
+        }
+    }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialLocal.date.toEpochDays() * MS_PER_DAY,
+        selectableDates = selectable,
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
