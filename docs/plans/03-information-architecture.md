@@ -4,7 +4,7 @@
 
 ## Items
 
-### 8. Country-detail screen
+### 8. Country-detail screen ✅ DONE
 A single page that pulls together everything the app knows about one country.
 
 - **Route**: `country/{code}`.
@@ -22,7 +22,7 @@ A single page that pulls together everything the app knows about one country.
   - androidApp: navigation wiring in `NomadTrackNavHost.kt`.
 - **Open Q**: surface Batch 2's projections (#5 Schengen, #6 residency) here? Yes if they exist — this is the natural home.
 
-### 9. Map view of stays
+### 9. Map view of stays ✅ DONE
 World map shaded by days visited.
 
 - **Tech**: MapLibre Native Android (already in stack). Country boundaries asset (`ne_50m_admin_0_countries.geojson`) is already bundled — same dataset the reverse geocoder uses.
@@ -35,7 +35,7 @@ World map shaded by days visited.
   - Navigation: add `map` route + a bottom-nav entry or icon.
 - **Open Q**: Compose-Multiplatform map binding vs platform-specific (Android-only for now). Lean platform-specific — iOS port comes later anyway, and the MapLibre Compose wrapper is still rough.
 
-### 10. Tracking health screen
+### 10. Tracking health screen ✅ DONE
 A single screen that shows whether the system is actually working.
 
 - **Sections**:

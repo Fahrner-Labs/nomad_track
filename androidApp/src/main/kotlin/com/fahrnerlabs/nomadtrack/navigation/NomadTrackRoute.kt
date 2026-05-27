@@ -41,4 +41,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data class CountryDetail(val countryCode: String) : NomadTrackRoute
+
+    @Serializable
+    data object Map : NomadTrackRoute
 }

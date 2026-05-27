@@ -22,6 +22,7 @@ import org.koin.core.logger.Level
 class NomadTrackApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        org.maplibre.android.MapLibre.getInstance(this)
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
             androidContext(this@NomadTrackApplication)

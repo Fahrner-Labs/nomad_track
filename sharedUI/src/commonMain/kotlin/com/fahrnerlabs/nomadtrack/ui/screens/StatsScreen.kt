@@ -43,6 +43,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 @Composable
 fun StatsScreen(
     state: StatsUiState,
+    onMapClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -59,6 +60,14 @@ fun StatsScreen(
                             text = state.periodLabel,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                actions = {
+                    androidx.compose.material3.IconButton(onClick = onMapClick) {
+                        Text(
+                            text = "🌐",
+                            style = MaterialTheme.typography.titleLarge,
                         )
                     }
                 },

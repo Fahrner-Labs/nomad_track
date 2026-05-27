@@ -1,0 +1,252 @@
+package com.fahrnerlabs.nomadtrack.map
+
+import android.os.Bundle
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahrnerlabs.nomadtrack.viewmodel.MapState
+import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.MapWindow
+import org.koin.compose.viewmodel.koinViewModel
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+
+private const val COUNTRY_FILL_LAYER_ID = "country-fill"
+private const val COUNTRY_SOURCE_ID = "countries"
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MapScreen(
+    onBack: () -> Unit,
+    onCountryClick: (countryCode: String) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val viewModel: MapViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val window by viewModel.window.collectAsStateWithLifecycle()
+
+    Scaffold(
+        modifier = modifier.padding(contentPadding),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("Map")
+                        Text(
+                            text = state.periodLabel,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                WindowToggle(
+                    selected = window,
+                    onSelect = viewModel::setWindow,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                MapBox(state = state, onCountryClick = onCountryClick)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WindowToggle(
+    selected: MapWindow,
+    onSelect: (MapWindow) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val options = MapWindow.entries
+    SingleChoiceSegmentedButtonRow(modifier = modifier) {
+        options.forEachIndexed { index, w ->
+            SegmentedButton(
+                selected = w == selected,
+                onClick = { onSelect(w) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+            ) {
+                Text(w.label)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val mapView = remember {
+        MapView(context).apply { onCreate(Bundle()) }
+    }
+
+    val seaColor = MaterialTheme.colorScheme.surfaceVariant
+    val seaArgb = seaColor.toArgb()
+    val borderColor = MaterialTheme.colorScheme.outlineVariant.toArgb()
+
+    // Forward Compose lifecycle into MapView's own lifecycle so resume/pause work.
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> mapView.onStart()
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                Lifecycle.Event.ON_STOP -> mapView.onStop()
+                Lifecycle.Event.ON_DESTROY -> mapView.onDestroy()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            mapView.onDestroy()
+        }
+    }
+
+    AndroidView(
+        factory = { mapView },
+        modifier = Modifier.fillMaxSize(),
+        update = { view ->
+            val styleJson = buildMapStyleJson(
+                daysByCountry = state.daysByCountry,
+                seaColorArgb = seaArgb,
+                borderColorArgb = borderColor,
+            )
+            view.getMapAsync { map ->
+                map.setStyle(Style.Builder().fromJson(styleJson)) {
+                    map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
+                        .target(LatLng(20.0, 0.0))
+                        .zoom(0.5)
+                        .build()
+                }
+                map.addOnMapClickListener { latLng ->
+                    val screenPoint = map.projection.toScreenLocation(latLng)
+                    val features = map.queryRenderedFeatures(screenPoint, COUNTRY_FILL_LAYER_ID)
+                    val code = features.firstNotNullOfOrNull { it.getStringProperty("ISO_A2") }
+                    if (code != null && code != "-99") {
+                        onCountryClick(code)
+                        true
+                    } else {
+                        false
+                    }
+                }
+            }
+        },
+    )
+}
+
+private fun buildMapStyleJson(
+    daysByCountry: Map<String, Int>,
+    seaColorArgb: Int,
+    borderColorArgb: Int,
+): String {
+    val sea = argbToCssColor(seaColorArgb)
+    val border = argbToCssColor(borderColorArgb)
+    val fillExpr = buildFillColorExpression(daysByCountry)
+    return """
+        {
+          "version": 8,
+          "sources": {
+            "$COUNTRY_SOURCE_ID": {
+              "type": "geojson",
+              "data": "asset://ne_50m_admin_0_countries.geojson"
+            }
+          },
+          "layers": [
+            {
+              "id": "background",
+              "type": "background",
+              "paint": { "background-color": "$sea" }
+            },
+            {
+              "id": "$COUNTRY_FILL_LAYER_ID",
+              "type": "fill",
+              "source": "$COUNTRY_SOURCE_ID",
+              "paint": {
+                "fill-color": $fillExpr,
+                "fill-outline-color": "$border"
+              }
+            }
+          ]
+        }
+    """.trimIndent()
+}
+
+/**
+ * Builds a MapLibre match expression that maps each visited country code to a
+ * choropleth color. Countries with no presence fall through to a soft neutral.
+ */
+private fun buildFillColorExpression(daysByCountry: Map<String, Int>): String {
+    val cases = daysByCountry.entries.joinToString(separator = ",\n") { (code, days) ->
+        "\"$code\", \"${chropolethColor(days)}\""
+    }
+    val fallback = "\"#e6e6e6\""
+    return if (cases.isEmpty()) {
+        fallback
+    } else {
+        """["match", ["get", "ISO_A2"], $cases, $fallback]"""
+    }
+}
+
+private fun chropolethColor(days: Int): String = when {
+    days >= 183 -> "#b91c1c"  // residency threshold crossed
+    days >= 90 -> "#dc2626"   // approaching
+    days >= 30 -> "#3b82f6"   // moderate stay
+    days >= 7 -> "#93c5fd"    // brief
+    days >= 1 -> "#dbeafe"    // touched
+    else -> "#e6e6e6"
+}
+
+private fun argbToCssColor(argb: Int): String {
+    val r = (argb shr 16) and 0xFF
+    val g = (argb shr 8) and 0xFF
+    val b = argb and 0xFF
+    return "#%02x%02x%02x".format(r, g, b)
+}

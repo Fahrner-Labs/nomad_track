@@ -32,6 +32,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
 import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
+import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
@@ -126,7 +127,11 @@ fun NomadTrackNavHost(
         composable<NomadTrackRoute.Stats> {
             val statsVm: StatsViewModel = koinViewModel()
             val state by statsVm.state.collectAsStateWithLifecycle()
-            StatsScreen(state = state, contentPadding = contentPadding)
+            StatsScreen(
+                state = state,
+                onMapClick = { navController.navigate(NomadTrackRoute.Map) },
+                contentPadding = contentPadding,
+            )
         }
         composable<NomadTrackRoute.Visas> {
             CompositionLocalProvider(
@@ -226,6 +231,13 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
             }
+        }
+        composable<NomadTrackRoute.Map> {
+            MapScreen(
+                onBack = { navController.popBackStack() },
+                onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
+                contentPadding = contentPadding,
+            )
         }
         composable<NomadTrackRoute.CountryDetail> { backStackEntry ->
             val route = backStackEntry.toRoute<NomadTrackRoute.CountryDetail>()

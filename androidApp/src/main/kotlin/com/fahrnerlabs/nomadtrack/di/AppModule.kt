@@ -22,6 +22,7 @@ import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
 import com.fahrnerlabs.nomadtrack.tracking.GeofenceManager
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
@@ -58,6 +59,7 @@ val appModule = module {
     factory { SettingsViewModel(get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get()) }
+    factory { MapViewModel(get(), get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get(), get()) }
     factory { (visaId: Long?, initialCountryCode: String?) ->
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
