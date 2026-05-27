@@ -32,7 +32,7 @@ class DetectStaysTest {
 
     @Test
     fun nonQualifyingRunIsIgnoredAsNoise() {
-        // 2 pings over 1 hour → fails min 3 pings + 4 hours
+        // 2 pings over 1 hour → fails min 4 hours
         val pings = listOf(
             ping(t = 0.hours, country = "DE"),
             ping(t = 1.hours, country = "DE"),

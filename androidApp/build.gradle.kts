@@ -60,8 +60,13 @@ android {
         buildConfig = true
     }
     buildTypes {
+        getByName("debug") {
+            buildConfigField("boolean", "SEED_SAMPLE_DATA", "true")
+        }
         getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "SEED_SAMPLE_DATA", "false")
         }
     }
     compileOptions {

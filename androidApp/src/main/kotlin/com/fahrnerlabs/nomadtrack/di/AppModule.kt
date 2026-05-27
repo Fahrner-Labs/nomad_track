@@ -1,7 +1,9 @@
 package com.fahrnerlabs.nomadtrack.di
 
+import com.fahrnerlabs.nomadtrack.BuildConfig
 import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
+import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
@@ -28,6 +30,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val appModule = module {
+    single { SampleDataSeeder(get(), enabled = BuildConfig.SEED_SAMPLE_DATA) }
     single { TrackingPreferences(androidContext()) }
     single<UserPreferences> { AndroidUserPreferences(androidContext()) }
     single { GeofenceManager(androidContext(), get()) }

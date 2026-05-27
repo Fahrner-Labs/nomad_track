@@ -7,9 +7,11 @@ import kotlin.time.Duration.Companion.days
 
 class SampleDataSeeder(
     private val stayRepository: CountryStayRepository,
+    private val enabled: Boolean = false,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun seedIfEmpty() {
+        if (!enabled) return
         if (stayRepository.count() > 0L) return
         val now = clock.now()
         stayRepository.insertClosedStay(

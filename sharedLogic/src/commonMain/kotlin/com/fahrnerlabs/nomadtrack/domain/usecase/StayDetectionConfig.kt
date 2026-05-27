@@ -10,7 +10,7 @@ data class StayDetectionConfig(
     val mediumConfidenceMinPings: Int = DEFAULT_MEDIUM_CONFIDENCE_MIN_PINGS,
 ) {
     companion object {
-        const val DEFAULT_MIN_PINGS = 3
+        const val DEFAULT_MIN_PINGS = 2
         const val DEFAULT_HIGH_CONFIDENCE_MIN_PINGS = 10
         const val DEFAULT_MEDIUM_CONFIDENCE_MIN_PINGS = 5
         val DEFAULT_MIN_DURATION: Duration = 4.hours
