@@ -54,12 +54,13 @@ fun NomadTrackApp() {
                             onClick = {
                                 if (!selected) {
                                     navController.navigate(tab.route) {
-                                        popUpTo(NomadTrackRoute.Overview) {
-                                            saveState = true
-                                            inclusive = tab.route == NomadTrackRoute.Overview
-                                        }
+                                        // Each tab tap collapses any sub-screens (e.g. StayDetail
+                                        // drill-downs) back to a clean top-of-tab. Deliberately
+                                        // NOT using saveState/restoreState — those preserve each
+                                        // tab's drill-down and surprise users by re-opening a
+                                        // child screen when they tap the parent tab.
+                                        popUpTo(NomadTrackRoute.Overview)
                                         launchSingleTop = true
-                                        restoreState = true
                                     }
                                 }
                             },
