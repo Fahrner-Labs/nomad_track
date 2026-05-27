@@ -62,7 +62,9 @@ import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
+import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
+import kotlin.time.Clock
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -214,15 +216,8 @@ private fun VisaBody(
     ) {
         HeaderCard(visa)
         Spacer(Modifier.height(12.dp))
-        DetailRow("Type", visa.type.displayLabel())
-        DetailRow(
-            label = "Coverage",
-            value = if (visa.scope == VisaScope.SCHENGEN) "Whole Schengen area" else "Issuing country only",
-        )
         visa.documentNumber?.let { DetailRow("Document #", it) }
         visa.issuedAt?.let { DetailRow("Issued", formatFullDate(it.toEpochMilliseconds())) }
-        DetailRow("Valid from", formatFullDate(visa.validFrom.toEpochMilliseconds()))
-        DetailRow("Valid until", formatFullDate(visa.validUntil.toEpochMilliseconds()))
         visa.maxStayDays?.let { DetailRow("Max stay", "$it days per entry") }
         DetailRow("Entries", if (visa.multiEntry) "Multi-entry" else "Single-entry")
         visa.notes?.let {
@@ -274,11 +269,27 @@ private fun VisaBody(
 
 @Composable
 private fun HeaderCard(visa: Visa) {
+    val now = Clock.System.now()
+    val daysRemaining = (visa.validUntil - now).inWholeDays.toInt()
+    val isExpired = daysRemaining < 0
+    val isUrgent = !isExpired && daysRemaining <= URGENT_DAYS
+
+    val container = when {
+        isExpired -> MaterialTheme.colorScheme.errorContainer
+        isUrgent -> MaterialTheme.colorScheme.tertiaryContainer
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
+    val onContainer = when {
+        isExpired -> MaterialTheme.colorScheme.onErrorContainer
+        isUrgent -> MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.onPrimaryContainer
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = container,
+            contentColor = onContainer,
         ),
     ) {
         Row(
@@ -291,22 +302,52 @@ private fun HeaderCard(visa: Visa) {
                 style = MaterialTheme.typography.headlineLarge,
             )
             Spacer(Modifier.width(16.dp))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = CountryCatalog.nameFor(visa.countryCode),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                if (visa.scope == VisaScope.SCHENGEN) {
+                Spacer(Modifier.height(2.dp))
+                val subtitle = buildString {
+                    append(visa.type.displayLabel())
+                    if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
+                }
+                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = formatDateRange(
+                        startEpochMs = visa.validFrom.toEpochMilliseconds(),
+                        endEpochMs = visa.validUntil.toEpochMilliseconds(),
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                if (isExpired) {
                     Text(
-                        text = "Schengen visa",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "Expired",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                } else {
+                    Text(
+                        text = daysRemaining.toString(),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "days left",
+                        style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
         }
     }
 }
+
+private const val URGENT_DAYS = 30
 
 @Composable
 private fun DetailRow(label: String, value: String) {
