@@ -118,6 +118,36 @@ class SqlDelightCountryStayRepository(
             )
         }
     }
+
+    override suspend fun updateStay(
+        id: Long,
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+    ) {
+        withContext(ioDispatcher) {
+            database.transactionWithResult {
+                val existing = queries.selectById(id).executeAsOneOrNull()
+                val nextSource = when (existing?.source?.let(StaySource::fromDbValue)) {
+                    StaySource.AUTO -> StaySource.EDITED
+                    StaySource.MANUAL -> StaySource.MANUAL
+                    StaySource.EDITED -> StaySource.EDITED
+                    null -> StaySource.EDITED
+                }
+                queries.updateStay(
+                    countryCode = countryCode,
+                    entryEpochMs = entryAt.toEpochMilliseconds(),
+                    exitEpochMs = exitAt?.toEpochMilliseconds(),
+                    confidence = confidence.dbValue,
+                    notes = notes,
+                    source = nextSource.dbValue,
+                    id = id,
+                )
+            }
+        }
+    }
 }
 
 private fun Country_stays.toDomain(): CountryStay = CountryStay(

@@ -7,6 +7,7 @@ import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -19,10 +20,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 class StayDetailViewModel(
     private val stayId: Long,
@@ -37,8 +38,14 @@ class StayDetailViewModel(
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
+    private val stayFlow = MutableStateFlow<CountryStay?>(null)
+
+    init {
+        viewModelScope.launch { stayFlow.value = stayRepository.getById(stayId) }
+    }
+
     val state: StateFlow<StayDetailState?> = combine(
-        flow { emit(stayRepository.getById(stayId)) },
+        stayFlow,
         evidenceRepository.observeForStay(stayId),
         visaRepository.observeAll(),
     ) { stay, evidence, visas ->
@@ -83,6 +90,37 @@ class StayDetailViewModel(
                 evidenceRepository.deleteById(evidence.id)
                 evidenceFileStore.delete(evidence.filePath)
             }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
+        }
+    }
+
+    fun saveEdit(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        if (exitAt != null && exitAt < entryAt) {
+            onResult(Result.failure(IllegalArgumentException("Exit must be on or after entry")))
+            return
+        }
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                stayRepository.updateStay(
+                    id = stayId,
+                    countryCode = countryCode,
+                    entryAt = entryAt,
+                    exitAt = exitAt,
+                    confidence = confidence,
+                    notes = notes,
+                )
+                stayFlow.value = stayRepository.getById(stayId)
+            }
+            result.onFailure { error -> log.e(error) { "saveEdit failed for stay $stayId" } }
+            _busy.value = false
+            onResult(result)
         }
     }
 

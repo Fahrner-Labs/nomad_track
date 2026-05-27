@@ -71,6 +71,16 @@ UPDATE country_stays
 SET notes = :notes
 WHERE id = :id;
 
+updateStay:
+UPDATE country_stays
+SET country_code = :countryCode,
+    entry_timestamp = :entryEpochMs,
+    exit_timestamp = :exitEpochMs,
+    confidence = :confidence,
+    notes = :notes,
+    source = :source
+WHERE id = :id;
+
 deleteById:
 DELETE FROM country_stays
 WHERE id = :id;

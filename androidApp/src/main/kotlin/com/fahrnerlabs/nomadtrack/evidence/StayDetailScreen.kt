@@ -21,20 +21,31 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,19 +59,26 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
+import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,6 +97,7 @@ fun StayDetailScreen(
     val context = LocalContext.current
 
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
+    var isEditing by remember { mutableStateOf(false) }
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -93,11 +112,18 @@ fun StayDetailScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Stay detail") },
+                title = { Text(if (isEditing) "Edit stay" else "Stay detail") },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                    }
+                },
+                actions = {
+                    if (!isEditing && state != null) {
+                        IconButton(onClick = { isEditing = true }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Edit stay")
+                        }
                     }
                 },
             )
@@ -116,7 +142,26 @@ fun StayDetailScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { StayHeader(current.stay) }
+            if (isEditing) {
+                item {
+                    StayEditCard(
+                        stay = current.stay,
+                        busy = busy,
+                        onCancel = { isEditing = false },
+                        onSave = { country, entry, exit, confidence, notes ->
+                            viewModel.saveEdit(
+                                countryCode = country,
+                                entryAt = entry,
+                                exitAt = exit,
+                                confidence = confidence,
+                                notes = notes,
+                            ) { result -> if (result.isSuccess) isEditing = false }
+                        },
+                    )
+                }
+            } else {
+                item { StayHeader(current.stay) }
+            }
             item {
                 Spacer(Modifier.height(8.dp))
                 VisaSection(
@@ -341,3 +386,215 @@ private fun EvidenceEmptyState() {
         text = "No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.",
     )
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StayEditCard(
+    stay: CountryStay,
+    busy: Boolean,
+    onCancel: () -> Unit,
+    onSave: (
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+    ) -> Unit,
+) {
+    val tz = TimeZone.currentSystemDefault()
+    var country by remember(stay.id) { mutableStateOf(stay.countryCode) }
+    var entryAt by remember(stay.id) { mutableStateOf(stay.entryAt) }
+    var exitAt by remember(stay.id) { mutableStateOf(stay.exitAt) }
+    var stillHere by remember(stay.id) { mutableStateOf(stay.exitAt == null) }
+    var confidence by remember(stay.id) { mutableStateOf(stay.confidence) }
+    var notes by remember(stay.id) { mutableStateOf(stay.notes.orEmpty()) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    var showCountryPicker by remember { mutableStateOf(false) }
+    var showEntryPicker by remember { mutableStateOf(false) }
+    var showExitPicker by remember { mutableStateOf(false) }
+
+    LaunchedEffect(stillHere) {
+        if (stillHere) exitAt = null
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            EditFieldRow(
+                label = "Country",
+                value = "${countryCodeToFlag(country)}  ${CountryCatalog.nameFor(country)}",
+                onClick = { showCountryPicker = true },
+            )
+            EditFieldRow(
+                label = "Entry",
+                value = entryAt.toLocalDateTime(tz).date.toString(),
+                onClick = { showEntryPicker = true },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = "Still here", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = "No exit date — stay is open",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                Switch(checked = stillHere, onCheckedChange = { stillHere = it })
+            }
+            if (!stillHere) {
+                EditFieldRow(
+                    label = "Exit",
+                    value = exitAt?.toLocalDateTime(tz)?.date?.toString() ?: "Pick a date",
+                    onClick = { showExitPicker = true },
+                )
+            }
+            Column {
+                Text(text = "Confidence", style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.height(4.dp))
+                ConfidenceSelector(
+                    selected = confidence,
+                    onChange = { confidence = it },
+                )
+            }
+            OutlinedTextField(
+                value = notes,
+                onValueChange = { notes = it },
+                label = { Text("Notes") },
+                placeholder = { Text("Optional context — purpose of trip, accommodation, etc.") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 2,
+            )
+            errorText?.let { text ->
+                Text(
+                    text = text,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                OutlinedButton(onClick = onCancel, enabled = !busy) { Text("Cancel") }
+                Button(
+                    enabled = !busy,
+                    onClick = {
+                        val effectiveExit = if (stillHere) null else exitAt
+                        if (effectiveExit != null && effectiveExit < entryAt) {
+                            errorText = "Exit must be on or after entry"
+                            return@Button
+                        }
+                        errorText = null
+                        onSave(
+                            country,
+                            entryAt,
+                            effectiveExit,
+                            confidence,
+                            notes.trim().ifBlank { null },
+                        )
+                    },
+                ) { Text(if (busy) "Saving…" else "Save") }
+            }
+        }
+    }
+
+    if (showCountryPicker) {
+        CountrySearchSheet(
+            currentSelection = country,
+            title = "Country",
+            onDismiss = { showCountryPicker = false },
+            onSelect = { picked -> picked?.let { country = it } },
+        )
+    }
+    if (showEntryPicker) {
+        DateOnlyPickerDialog(
+            initial = entryAt,
+            tz = tz,
+            onDismiss = { showEntryPicker = false },
+            onPicked = { entryAt = it; showEntryPicker = false },
+        )
+    }
+    if (showExitPicker) {
+        DateOnlyPickerDialog(
+            initial = exitAt ?: entryAt,
+            tz = tz,
+            onDismiss = { showExitPicker = false },
+            onPicked = { exitAt = it; showExitPicker = false },
+        )
+    }
+}
+
+@Composable
+private fun EditFieldRow(label: String, value: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+    ) {
+        Text(text = label, style = MaterialTheme.typography.labelMedium)
+        Spacer(Modifier.height(2.dp))
+        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConfidenceSelector(
+    selected: StayConfidence,
+    onChange: (StayConfidence) -> Unit,
+) {
+    val options = listOf(StayConfidence.LOW, StayConfidence.MEDIUM, StayConfidence.HIGH)
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, value ->
+            SegmentedButton(
+                selected = value == selected,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+            ) {
+                Text(value.name.lowercase().replaceFirstChar { it.titlecase() })
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateOnlyPickerDialog(
+    initial: Instant,
+    tz: TimeZone,
+    onDismiss: () -> Unit,
+    onPicked: (Instant) -> Unit,
+) {
+    val initialLocal = initial.toLocalDateTime(tz)
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initialLocal.date.toEpochDays() * MS_PER_DAY,
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { utcMs ->
+                    val pickedDate = LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt())
+                    val combined = LocalDateTime(pickedDate, initialLocal.time)
+                    onPicked(combined.toInstant(tz))
+                } ?: onDismiss()
+            }) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    ) {
+        DatePicker(state = state)
+    }
+}
+
+private const val MS_PER_DAY = 86_400_000L

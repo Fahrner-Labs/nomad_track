@@ -35,4 +35,19 @@ interface CountryStayRepository {
         source: StaySource = StaySource.AUTO,
     ): Long
     suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?)
+
+    /**
+     * Replace the editable fields of a stay. If the row was [StaySource.AUTO] it is
+     * promoted to [StaySource.EDITED] so the detector knows to leave it alone going
+     * forward. Rows that are already [StaySource.MANUAL] or [StaySource.EDITED] keep
+     * their source.
+     */
+    suspend fun updateStay(
+        id: Long,
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+    )
 }
