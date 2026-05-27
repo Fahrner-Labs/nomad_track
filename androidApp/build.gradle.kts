@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.kotlinx.datetime)
 
     implementation(libs.playServices.location)
+    implementation(libs.kotlinx.coroutines.playServices)
     implementation(libs.kermit)
 
     implementation(libs.compose.uiToolingPreview)

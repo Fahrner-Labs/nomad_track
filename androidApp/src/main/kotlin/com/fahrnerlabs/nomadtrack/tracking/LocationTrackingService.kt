@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.tracking
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,8 +21,6 @@ import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -33,8 +32,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.koin.android.ext.android.inject
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 class LocationTrackingService : Service() {
@@ -42,6 +44,7 @@ class LocationTrackingService : Service() {
     private val pingRepository: LocationPingRepository by inject()
     private val reverseGeocoder: ReverseGeocoder by inject()
     private val processNewPings: ProcessNewPingsUseCase by inject()
+    private val geofenceManager: GeofenceManager by inject()
 
     private val pingMutex = Mutex()
 
@@ -68,11 +71,17 @@ class LocationTrackingService : Service() {
                 stopTracking()
                 return START_NOT_STICKY
             }
+            ACTION_REFRESH -> {
+                log.i { "refresh requested (geofence wake-up)" }
+                startTracking()
+                requestImmediateFix()
+            }
             else -> startTracking()
         }
         return START_STICKY
     }
 
+    @SuppressLint("MissingPermission")
     private fun startTracking() {
         startForeground(
             NOTIFICATION_ID,
@@ -81,22 +90,38 @@ class LocationTrackingService : Service() {
         )
         val request = LocationRequest.Builder(
             Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-            INTERVAL.inWholeMilliseconds,
+            POLL_INTERVAL.inWholeMilliseconds,
         )
-            .setMinUpdateIntervalMillis(MIN_INTERVAL.inWholeMilliseconds)
+            .setMinUpdateIntervalMillis(MIN_POLL_INTERVAL.inWholeMilliseconds)
             .setMinUpdateDistanceMeters(MIN_DISPLACEMENT_METERS)
             .build()
-        try {
+        runCatching {
             fusedClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
-            log.i { "location updates requested (every ${INTERVAL.inWholeMinutes} min)" }
-        } catch (e: SecurityException) {
-            log.e(e) { "location permission missing — stopping" }
+        }.onSuccess {
+            log.i { "location updates requested (every ${POLL_INTERVAL.inWholeHours} h)" }
+        }.onFailure { error ->
+            log.e(error) { "requestLocationUpdates failed — stopping" }
             stopTracking()
         }
     }
 
+    @SuppressLint("MissingPermission")
+    private fun requestImmediateFix() {
+        fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+            .addOnSuccessListener { location ->
+                if (location != null) {
+                    log.d { "geofence-triggered fresh fix" }
+                    handleLocation(location)
+                }
+            }
+            .addOnFailureListener { error ->
+                log.w(error) { "getCurrentLocation failed" }
+            }
+    }
+
     private fun stopTracking() {
         fusedClient.removeLocationUpdates(locationCallback)
+        scope.launch { geofenceManager.unregister() }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -121,6 +146,8 @@ class LocationTrackingService : Service() {
                 )
                 runCatching { processNewPings() }
                     .onFailure { error -> log.w(error) { "stay processing failed" } }
+                runCatching { geofenceManager.ensureFenceFor(location.latitude, location.longitude) }
+                    .onFailure { error -> log.w(error) { "geofence anchor failed" } }
             }
         }
     }
@@ -155,11 +182,12 @@ class LocationTrackingService : Service() {
     companion object {
         const val ACTION_START = "com.fahrnerlabs.nomadtrack.action.START_TRACKING"
         const val ACTION_STOP = "com.fahrnerlabs.nomadtrack.action.STOP_TRACKING"
+        const val ACTION_REFRESH = "com.fahrnerlabs.nomadtrack.action.REFRESH_TRACKING"
         const val CHANNEL_ID = "tracking"
         private const val NOTIFICATION_ID = 1001
         private const val TAG = "Tracking"
-        private val INTERVAL = 30.minutes
-        private val MIN_INTERVAL = 15.minutes
+        private val POLL_INTERVAL = 6.hours
+        private val MIN_POLL_INTERVAL = 30.minutes
         private const val MIN_DISPLACEMENT_METERS = 50f
 
         fun ensureNotificationChannel(context: Context) {

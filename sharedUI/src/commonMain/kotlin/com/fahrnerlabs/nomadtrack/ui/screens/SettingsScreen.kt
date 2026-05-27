@@ -157,7 +157,11 @@ private fun TrackingCard(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = if (isTrackingEnabled) "On — pings every 30 min" else "Off",
+                        text = if (isTrackingEnabled) {
+                            "On — polled every 6 h plus a wake-up on border crossings"
+                        } else {
+                            "Off"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
