@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.ui.model
 
 import androidx.compose.runtime.Immutable
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 
 @Immutable
 data class OverviewUiState(
@@ -81,6 +82,7 @@ data class RecentStayUi(
     val entryEpochMs: Long,
     val exitEpochMs: Long?,
     val durationDays: Int,
+    val confidence: StayConfidence = StayConfidence.MEDIUM,
 )
 
 object OverviewSampleData {
@@ -105,11 +107,11 @@ object OverviewSampleData {
             daysInWindow = 28,
         ),
         recentStays = listOf(
-            RecentStayUi(1, "FR", "France", now - 24 * MS_PER_DAY, now - 12 * MS_PER_DAY, 12),
-            RecentStayUi(2, "IT", "Italy", now - 36 * MS_PER_DAY, now - 24 * MS_PER_DAY, 12),
-            RecentStayUi(3, "ES", "Spain", now - 51 * MS_PER_DAY, now - 36 * MS_PER_DAY, 15),
-            RecentStayUi(4, "PT", "Portugal", now - 72 * MS_PER_DAY, now - 51 * MS_PER_DAY, 21),
-            RecentStayUi(5, "MA", "Morocco", now - 87 * MS_PER_DAY, now - 72 * MS_PER_DAY, 15),
+            RecentStayUi(1, "FR", "France", now - 24 * MS_PER_DAY, now - 12 * MS_PER_DAY, 12, StayConfidence.HIGH),
+            RecentStayUi(2, "IT", "Italy", now - 36 * MS_PER_DAY, now - 24 * MS_PER_DAY, 12, StayConfidence.MEDIUM),
+            RecentStayUi(3, "ES", "Spain", now - 51 * MS_PER_DAY, now - 36 * MS_PER_DAY, 15, StayConfidence.LOW),
+            RecentStayUi(4, "PT", "Portugal", now - 72 * MS_PER_DAY, now - 51 * MS_PER_DAY, 21, StayConfidence.HIGH),
+            RecentStayUi(5, "MA", "Morocco", now - 87 * MS_PER_DAY, now - 72 * MS_PER_DAY, 15, StayConfidence.MEDIUM),
         ),
     )
 }

@@ -29,8 +29,10 @@ Detect days with no covering stay AND no pings; offer to fill them.
   - sharedUI: `OverviewScreen.kt` new section, or a new `GapsScreen.kt` if list grows.
 - **Open Q**: lookback window — last 30 days, last 90 days, or current tax year? Probably tax year so this powers compliance.
 
-### 3. Stay confidence display + override
-Surface the existing `StayConfidence` field; let the user upgrade.
+### 3. Stay confidence display ✅ DONE
+Surface the existing `StayConfidence` field. (Override was the original plan but
+was dropped during item 1 — confidence is now fully calculated from evidence;
+ping density for AUTO stays, evidence types for MANUAL/EDITED stays.)
 
 - **UI**:
   - `StayRow` and `StayDetailScreen` show a small chip: `HIGH ✓` / `MEDIUM` / `LOW ⚠`.
@@ -39,8 +41,17 @@ Surface the existing `StayConfidence` field; let the user upgrade.
 - **Files**: sharedUI `StayRow.kt`, `StayDetailScreen.kt`.
 - **Open Q**: should the user be able to override confidence directly, or should it auto-promote when evidence is attached? Lean: both — explicit override available, but attaching evidence also bumps it.
 
-### 4. Evidence completeness chip per stay
-Small badge per stay showing whether it has supporting documents.
+### 4. Evidence completeness chip per stay — SKIPPED
+Subsumed by item 3. Confidence is already a deterministic function of evidence:
+`0 evidence → LOW`, `1 → MEDIUM`, `≥2 or any strong type (passport stamp /
+boarding pass) → HIGH`. The High/Med/Low chip on each StayRow therefore
+already communicates evidence completeness; a separate chip would be redundant.
+
+A separate "1 photo / 2 docs" count chip could be revisited later if the user
+needs to distinguish "1 evidence MEDIUM" from "1 evidence MEDIUM with a stamp
+that pushes to HIGH", but that's a nuance the current chip already handles.
+
+Skipped at item 3's commit (see git log).
 
 - **Domain**: extend `CountryStayRepository` (or add a small joiner use case) returning `Stay + evidenceCount`. Already have `EvidenceRepository`.
 - **UI**: `StayRow` gains a trailing chip: `0 evidence` (muted) or `2 photos` (accent).

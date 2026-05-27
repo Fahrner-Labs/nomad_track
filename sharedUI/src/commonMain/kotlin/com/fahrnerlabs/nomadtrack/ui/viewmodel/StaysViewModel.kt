@@ -103,6 +103,7 @@ class StaysViewModel(
             entryEpochMs = stay.entryAt.toEpochMilliseconds(),
             exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
             durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, clock.now()),
+            confidence = stay.confidence,
         )
     }
 

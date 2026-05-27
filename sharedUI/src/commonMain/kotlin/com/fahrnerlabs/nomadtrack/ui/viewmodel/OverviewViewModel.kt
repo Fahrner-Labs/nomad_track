@@ -247,6 +247,7 @@ class OverviewViewModel(
             entryEpochMs = stay.entryAt.toEpochMilliseconds(),
             exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
             durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, now),
+            confidence = stay.confidence,
         )
     }
 
