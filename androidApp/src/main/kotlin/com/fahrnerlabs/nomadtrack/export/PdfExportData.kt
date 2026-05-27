@@ -1,0 +1,14 @@
+package com.fahrnerlabs.nomadtrack.export
+
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
+
+data class PdfExportData(
+    val stays: List<CountryStay>,
+    val schengenDays: Int,
+    val daysByCountry: Map<String, Int>,
+    val year: Int,
+    val generatedAt: Instant,
+    val timeZone: TimeZone,
+)

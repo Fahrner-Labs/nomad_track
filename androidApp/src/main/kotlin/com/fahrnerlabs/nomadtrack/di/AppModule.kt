@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.di
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
+import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
@@ -16,6 +17,7 @@ val appModule = module {
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver) }
-    factory { SettingsViewModel(get(), get()) }
+    single { StayPdfExportController(get(), androidContext().contentResolver) }
+    factory { SettingsViewModel(get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
 }

@@ -32,6 +32,7 @@ fun SettingsScreen(
     onSetupTrackingClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
+    onExportPdfClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -59,6 +60,7 @@ fun SettingsScreen(
             exportInProgress = exportInProgress,
             exportMessage = exportMessage,
             onExportCsvClick = onExportCsvClick,
+            onExportPdfClick = onExportPdfClick,
         )
         Spacer(Modifier.height(12.dp))
         DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
@@ -125,6 +127,7 @@ private fun ExportCard(
     exportInProgress: Boolean,
     exportMessage: String?,
     onExportCsvClick: () -> Unit,
+    onExportPdfClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -141,13 +144,16 @@ private fun ExportCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "Download your country stays as CSV for tax filings or bank requests.",
+                text = "Download your country stays for tax filings or bank requests.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = onExportCsvClick, enabled = !exportInProgress) {
                 Text(if (exportInProgress) "Exporting…" else "Export stays as CSV")
+            }
+            TextButton(onClick = onExportPdfClick, enabled = !exportInProgress) {
+                Text("Export stays as PDF")
             }
             exportMessage?.let {
                 Text(

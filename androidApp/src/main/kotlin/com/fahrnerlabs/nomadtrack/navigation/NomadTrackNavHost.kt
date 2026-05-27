@@ -88,6 +88,10 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri -> uri?.let(settingsVm::exportToCsv) }
 
+    val pdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf"),
+    ) { uri -> uri?.let(settingsVm::exportToPdf) }
+
     SettingsScreen(
         isTrackingEnabled = isTracking,
         hasAllPermissions = permissions.isFullyGranted,
@@ -96,7 +100,8 @@ private fun SettingsRoute(
         onToggleTracking = settingsVm::setTrackingEnabled,
         onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
-        onExportCsvClick = { csvLauncher.launch(defaultCsvFilename()) },
+        onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
+        onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
         contentPadding = contentPadding,
     )
 }
@@ -107,7 +112,7 @@ private fun ExportStatus.toMessage(): String? = when (this) {
     is ExportStatus.Failed -> "Failed: $message"
 }
 
-private fun defaultCsvFilename(): String {
+private fun defaultFilename(extension: String): String {
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    return "nomadtrack-stays-$today.csv"
+    return "nomadtrack-stays-$today.$extension"
 }
