@@ -54,11 +54,10 @@ data class Rule183Ui(
     val daysInWindow: Int,
     val threshold: Int = THRESHOLD_DAYS,
     val windowLabel: String,
-    /** Linear projection of when the user will cross [threshold] days within
-     *  the current tax year given their last-90-day cadence. Null when there
-     *  is no useful projection: zero recent presence, already over threshold,
-     *  or projection lands after the tax year ends. */
-    val projectedThresholdEpochMs: Long? = null,
+    /** Pre-formatted projection sublabel, e.g. "Projected 183 d: 12 Aug" or
+     *  "Won't reach 183 d in 2026". Null when the user has no presence to
+     *  project from or is already over the threshold. */
+    val projectionLabel: String? = null,
 ) {
     val ratio: Float get() = (daysInWindow.toFloat() / threshold).coerceIn(0f, 1f)
 

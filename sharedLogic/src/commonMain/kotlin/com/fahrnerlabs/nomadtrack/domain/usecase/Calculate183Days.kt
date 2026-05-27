@@ -76,17 +76,36 @@ fun taxYearLabel(window: ClosedRange<LocalDate>, startMonth: Int): String {
 }
 
 /**
- * Linear forward projection of when [countryCode] will hit [threshold] days inside
- * [taxYearWindow], assuming the user keeps the same cadence they've had over the
- * last [cadenceWindowDays] days.
+ * Outcome of [projectResidencyThreshold]. Communicates not just "when" but "why" —
+ * a card showing the result can render a useful sublabel for every case rather
+ * than going silent when the projection isn't a specific date.
+ */
+sealed interface ResidencyProjection {
+    /** Linear extrapolation lands on this date inside the tax year. */
+    data class CrossesIn(val date: LocalDate) : ResidencyProjection
+
+    /** Cadence-based projection lands past the tax year end — staying at the
+     *  current rate, the user won't cross the threshold this period. */
+    data object NeverThisYear : ResidencyProjection
+
+    /** User is already at or over the threshold for this country in this period. */
+    data object AlreadyOver : ResidencyProjection
+
+    /** No basis for a projection — no presence in the cadence window AND no open
+     *  stay in this country. */
+    data object NoData : ResidencyProjection
+}
+
+/**
+ * Linear forward projection of when [countryCode] will hit [threshold] days
+ * inside [taxYearWindow], assuming the user keeps the same cadence.
  *
- * Returns null when the projection isn't meaningful:
- *   - cadence is zero (no presence in the last [cadenceWindowDays]),
- *   - the user is already at or over the threshold,
- *   - the projected date falls outside [taxYearWindow] (won't hit this year).
- *
- * Naive but transparent — the cadence calc is just "days in country / window days",
- * easy to explain to a tax auditor and obvious when its assumptions break down.
+ * Cadence model:
+ *   - When the user has an OPEN stay in [countryCode] (they're "here right now"),
+ *     cadence is fixed at 1.0 — every future day adds to the count. This is the
+ *     correct answer for "if I stay, when do I hit 183?"
+ *   - Otherwise, cadence = days-in-country over the last [cadenceWindowDays] days,
+ *     divided by [cadenceWindowDays]. Naive but transparent and easy to explain.
  */
 fun projectResidencyThreshold(
     stays: List<CountryStay>,
@@ -97,19 +116,32 @@ fun projectResidencyThreshold(
     cadenceWindowDays: Int = 90,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
-): LocalDate? {
+): ResidencyProjection {
     require(cadenceWindowDays > 0) { "cadenceWindowDays must be > 0" }
 
     val daysInYear = calculateDaysInCountries(stays, taxYearWindow, timeZone, now)[countryCode] ?: 0
-    if (daysInYear >= threshold) return null
+    if (daysInYear >= threshold) return ResidencyProjection.AlreadyOver
 
-    val cadenceStart = today.minus(cadenceWindowDays - 1, DateTimeUnit.DAY)
-    val recentDays = calculateDaysInCountries(stays, cadenceStart..today, timeZone, now)[countryCode] ?: 0
-    if (recentDays == 0) return null
+    val hasOpenStayHere = stays.any { it.exitAt == null && it.countryCode == countryCode }
+    val cadence: Double = if (hasOpenStayHere) {
+        1.0
+    } else {
+        val cadenceStart = today.minus(cadenceWindowDays - 1, DateTimeUnit.DAY)
+        val recentDays = calculateDaysInCountries(
+            stays = stays,
+            window = cadenceStart..today,
+            timeZone = timeZone,
+            now = now,
+        )[countryCode] ?: 0
+        if (recentDays == 0) return ResidencyProjection.NoData
+        recentDays.toDouble() / cadenceWindowDays
+    }
 
-    val cadence = recentDays.toDouble() / cadenceWindowDays
     val daysNeeded = ceil((threshold - daysInYear).toDouble() / cadence).toInt()
     val projected = today.plus(daysNeeded, DateTimeUnit.DAY)
-    if (projected > taxYearWindow.endInclusive) return null
-    return projected
+    return if (projected > taxYearWindow.endInclusive) {
+        ResidencyProjection.NeverThisYear
+    } else {
+        ResidencyProjection.CrossesIn(projected)
+    }
 }

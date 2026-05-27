@@ -185,6 +185,14 @@ private fun CountryStatRow(country: CountryStatUi) {
                 progress = { country.ratio },
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
             )
+            country.projectionLabel?.let { label ->
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

@@ -17,6 +17,10 @@ data class CountryStatUi(
     val countryName: String,
     val days: Int,
     val threshold: Int = THRESHOLD_DAYS,
+    /** Pre-formatted forward projection sublabel for this country's 183-day rule
+     *  within the current tax-year window. Null when the user has no presence to
+     *  project from or is already over. */
+    val projectionLabel: String? = null,
 ) {
     val ratio: Float get() = (days.toFloat() / threshold).coerceIn(0f, 1f)
 

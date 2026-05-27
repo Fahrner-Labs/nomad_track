@@ -388,9 +388,9 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val caption = buildString {
         append(rule.windowLabel)
-        rule.projectedThresholdEpochMs?.let { epochMs ->
-            append(" · Projected 183 d: ")
-            append(formatDayMonth(epochMs))
+        rule.projectionLabel?.let { label ->
+            append(" · ")
+            append(label)
         }
     }
     StatCard(

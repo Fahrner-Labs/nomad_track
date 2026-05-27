@@ -20,6 +20,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
@@ -210,21 +211,27 @@ class OverviewViewModel(
                 minDurationMs = StayDetectionConfig.DEFAULT_MIN_DURATION.inWholeMilliseconds,
             )
         }
-        val rule183Country = homeCountryCode ?: currentCode
+        // Today's card focuses on the country the user is in right now (the
+        // residency risk they're actively accruing). Falls back to the home
+        // country when between stays so the card isn't blank.
+        val rule183Country = currentCode ?: homeCountryCode
         val rule183Label = when {
-            homeCountryCode != null -> "$homeCountryCode · home · $taxYearLabel"
+            currentCode != null && rule183Country == homeCountryCode ->
+                "$homeCountryCode · home · $taxYearLabel"
             currentCode != null -> "$currentCode · $taxYearLabel"
+            homeCountryCode != null -> "$homeCountryCode · home · $taxYearLabel"
             else -> "Set a home country in Settings"
         }
-        val rule183Projection = rule183Country?.let { code ->
-            projectResidencyThreshold(
+        val rule183ProjectionLabel = rule183Country?.let { code ->
+            val projection = projectResidencyThreshold(
                 stays = all,
                 countryCode = code,
                 today = today,
                 taxYearWindow = taxWindow,
                 timeZone = timeZone,
                 now = nowInstant,
-            )?.atStartOfDayIn(timeZone)?.toEpochMilliseconds()
+            )
+            formatProjectionLabel(projection, taxYearLabel, timeZone)
         }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowInstant, lastPing),
@@ -232,7 +239,7 @@ class OverviewViewModel(
                 countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
                 daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
                 windowLabel = rule183Label,
-                projectedThresholdEpochMs = rule183Projection,
+                projectionLabel = rule183ProjectionLabel,
             ),
             schengen = SchengenUi(
                 daysInWindow = schengenDays,
@@ -305,6 +312,27 @@ private const val MS_PER_DAY = 86_400_000L
  * through [now]. Used by AddStaySheet to disable picking dates that would
  * overlap an existing stay.
  */
+/**
+ * Renders a [ResidencyProjection] as the caption sublabel a card can append to its
+ * existing window label. Hidden (null) for [ResidencyProjection.AlreadyOver] —
+ * the progress bar exceeding the threshold already signals that — and for
+ * [ResidencyProjection.NoData] where there's nothing useful to say.
+ */
+internal fun formatProjectionLabel(
+    projection: ResidencyProjection,
+    periodLabel: String,
+    timeZone: TimeZone,
+    threshold: Int = Rule183Ui.THRESHOLD_DAYS,
+): String? = when (projection) {
+    is ResidencyProjection.CrossesIn -> {
+        val ms = projection.date.atStartOfDayIn(timeZone).toEpochMilliseconds()
+        "Projected $threshold d: ${com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth(ms)}"
+    }
+    ResidencyProjection.NeverThisYear -> "Won't reach $threshold d in $periodLabel"
+    ResidencyProjection.AlreadyOver -> null
+    ResidencyProjection.NoData -> null
+}
+
 internal fun computeCoveredDays(
     stays: List<CountryStay>,
     timeZone: TimeZone,

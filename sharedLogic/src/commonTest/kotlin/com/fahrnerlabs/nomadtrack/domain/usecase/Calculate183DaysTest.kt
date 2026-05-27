@@ -192,8 +192,8 @@ class Calculate183DaysTest {
     }
 
     @Test
-    fun projectionReturnsNullWhenNoRecentPresence() {
-        // Stays in DE last year, none in the cadence window → cadence is 0.
+    fun projectionNoDataWhenNoRecentPresenceAndNoOpenStay() {
+        // Stays in DE last year, none in the cadence window → NoData.
         val window = calendarYearWindow(2026)
         val result = projectResidencyThreshold(
             stays = listOf(stay("DE", "2025-01-01", "2025-12-31")),
@@ -203,12 +203,12 @@ class Calculate183DaysTest {
             timeZone = tz,
             now = LocalDate(2026, 6, 1).atStartOfDayIn(tz),
         )
-        assertEquals(null, result)
+        assertEquals(ResidencyProjection.NoData, result)
     }
 
     @Test
-    fun projectionReturnsNullWhenAlreadyOverThreshold() {
-        // 200 days in DE this tax year — already over 183, no projection meaningful.
+    fun projectionAlreadyOverWhenPastThreshold() {
+        // 200 days in DE this tax year — already over 183.
         val window = calendarYearWindow(2026)
         val result = projectResidencyThreshold(
             stays = listOf(stay("DE", "2026-01-01", "2026-07-19")),
@@ -218,14 +218,15 @@ class Calculate183DaysTest {
             timeZone = tz,
             now = LocalDate(2026, 7, 19).atStartOfDayIn(tz),
         )
-        assertEquals(null, result)
+        assertEquals(ResidencyProjection.AlreadyOver, result)
     }
 
     @Test
-    fun projectionAtFullCadenceHitsThresholdInRemainingDaysLeft() {
-        // User has been in DE for the entire year so far (90 cadence days = 90 country
-        // days). Days-in-year as of today (Jun 1 in a non-leap year) = 152.
-        // Remaining to 183 = 31, cadence = 1.0, so projection = today + 31 days = Jul 2.
+    fun projectionOpenStayUsesUnitCadence() {
+        // Even though the previous 90 days only contain ~47 country days, the open
+        // stay forces cadence to 1.0 — projection = today + (183 - currentDays).
+        // Days-in-year as of Jun 1 = 152 (Jan 1..Jun 1 = 152 in a non-leap year).
+        // Remaining = 31 → projected = Jul 2.
         val window = calendarYearWindow(2026)
         val result = projectResidencyThreshold(
             stays = listOf(stay("DE", "2026-01-01", null)),
@@ -235,42 +236,68 @@ class Calculate183DaysTest {
             timeZone = tz,
             now = LocalDate(2026, 6, 1).atStartOfDayIn(tz),
         )
-        assertEquals(LocalDate(2026, 7, 2), result)
+        assertEquals(
+            ResidencyProjection.CrossesIn(LocalDate(2026, 7, 2)),
+            result,
+        )
     }
 
     @Test
-    fun projectionAtHalfCadenceProjectsFurther() {
-        // Two 45-day stays in the last 90 days = 45 cadence days, cadence = 0.5.
-        // Days in year as of today (May 1) = 30 (Jan 1-30 only).
-        // Remaining 153 / 0.5 = 306 days → projection May 1 + 306 = Mar 3 2027.
-        // That's beyond the calendar-year window, so null.
+    fun projectionFreshlyArrivedOpenStayHitsThresholdLater() {
+        // Open stay started 30 days ago. Without the open-stay rule, last-90-day
+        // cadence would be 30/90 = 0.33 and the projection would land past year
+        // end. With cadence forced to 1.0, projection = today + (183 - 30) days.
         val window = calendarYearWindow(2026)
         val result = projectResidencyThreshold(
-            stays = listOf(stay("DE", "2026-01-01", "2026-01-30")),
+            stays = listOf(stay("VN", "2026-04-30", null)),
+            countryCode = "VN",
+            today = LocalDate(2026, 5, 29),
+            taxYearWindow = window,
+            timeZone = tz,
+            now = LocalDate(2026, 5, 29).atStartOfDayIn(tz),
+        )
+        assertEquals(
+            ResidencyProjection.CrossesIn(LocalDate(2026, 10, 29)),
+            result,
+        )
+    }
+
+    @Test
+    fun projectionNeverThisYearWhenCadenceTooLow() {
+        // 45-day stay sitting inside the cadence window (Feb 1 .. May 1):
+        // cadence = 45 / 90 = 0.5. Days-in-year as of May 1 = 45.
+        // Remaining 138 / 0.5 = 276 days → projection May 1 + 276 = Feb 1 2027.
+        // Past calendar-year end → NeverThisYear.
+        val window = calendarYearWindow(2026)
+        val result = projectResidencyThreshold(
+            stays = listOf(stay("DE", "2026-02-15", "2026-03-31")),
             countryCode = "DE",
             today = LocalDate(2026, 5, 1),
             taxYearWindow = window,
             timeZone = tz,
             now = LocalDate(2026, 5, 1).atStartOfDayIn(tz),
         )
-        assertEquals(null, result)
+        assertEquals(ResidencyProjection.NeverThisYear, result)
     }
 
     @Test
     fun projectionRespectsCustomThreshold() {
-        // Threshold = 60 instead of 183. Today = Jun 1; days-in-year so far = 31
-        // (Jan 1-31 only). Cadence = 0 in the last 90 days → null.
+        // Threshold = 60. Open stay since Jan 1, today Jan 15 → cadence forced to 1.0
+        // by open stay rule. Remaining 60 - 15 = 45 days → Mar 1.
         val window = calendarYearWindow(2026)
         val result = projectResidencyThreshold(
-            stays = listOf(stay("DE", "2026-01-01", "2026-01-31")),
+            stays = listOf(stay("DE", "2026-01-01", null)),
             countryCode = "DE",
-            today = LocalDate(2026, 6, 1),
+            today = LocalDate(2026, 1, 15),
             taxYearWindow = window,
             threshold = 60,
             timeZone = tz,
-            now = LocalDate(2026, 6, 1).atStartOfDayIn(tz),
+            now = LocalDate(2026, 1, 15).atStartOfDayIn(tz),
         )
-        assertEquals(null, result)
+        assertEquals(
+            ResidencyProjection.CrossesIn(LocalDate(2026, 3, 1)),
+            result,
+        )
     }
 
     private fun instant(yyyymmdd: String): Instant =

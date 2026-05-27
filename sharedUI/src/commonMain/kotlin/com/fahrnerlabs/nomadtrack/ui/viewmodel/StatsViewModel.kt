@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
+import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import kotlinx.datetime.atStartOfDayIn
@@ -60,10 +61,19 @@ class StatsViewModel(
         val countries = daysByCountry.entries
             .sortedByDescending { it.value }
             .map { (code, days) ->
+                val projection = projectResidencyThreshold(
+                    stays = stays,
+                    countryCode = code,
+                    today = today,
+                    taxYearWindow = window,
+                    timeZone = tz,
+                    now = now,
+                )
                 CountryStatUi(
                     countryCode = code,
                     countryName = CountryCatalog.nameFor(code),
                     days = days,
+                    projectionLabel = formatProjectionLabel(projection, periodLabel, tz),
                 )
             }
         return StatsUiState(
