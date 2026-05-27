@@ -29,6 +29,11 @@ deleteByStay:
 DELETE FROM evidence
 WHERE stay_id = :stayId;
 
+reparentEvidence:
+UPDATE evidence
+SET stay_id = :toStayId
+WHERE stay_id = :fromStayId;
+
 selectAll:
 SELECT *
 FROM evidence

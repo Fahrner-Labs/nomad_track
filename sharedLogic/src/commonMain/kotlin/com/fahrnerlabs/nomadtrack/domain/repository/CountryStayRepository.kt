@@ -61,4 +61,15 @@ interface CountryStayRepository {
      * ID, or throws if [atInstant] is outside the original (entry, exit) range.
      */
     suspend fun splitStay(id: Long, atInstant: Instant): Long
+
+    /**
+     * Merge two same-country stays into one. The earlier (by entry timestamp) stay
+     * survives and absorbs the later one. Result spans [first.entry, second.exit];
+     * confidence is the max of the two; source is MANUAL if either is MANUAL, else
+     * EDITED. Notes are concatenated with a separator. Evidence attached to the
+     * second row is reparented to the first. Returns the surviving row's ID.
+     *
+     * Throws when the two stays belong to different countries.
+     */
+    suspend fun mergeStays(firstId: Long, secondId: Long): Long
 }

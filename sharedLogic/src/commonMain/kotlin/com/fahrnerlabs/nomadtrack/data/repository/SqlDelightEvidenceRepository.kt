@@ -54,6 +54,12 @@ class SqlDelightEvidenceRepository(
     override suspend fun deleteAll() {
         withContext(ioDispatcher) { queries.deleteAll() }
     }
+
+    override suspend fun reparent(fromStayId: Long, toStayId: Long) {
+        withContext(ioDispatcher) {
+            queries.reparentEvidence(toStayId = toStayId, fromStayId = fromStayId)
+        }
+    }
 }
 
 private fun EvidenceRow.toDomain(): Evidence = Evidence(

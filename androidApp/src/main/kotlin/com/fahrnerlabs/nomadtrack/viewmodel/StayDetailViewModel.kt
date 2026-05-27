@@ -48,12 +48,23 @@ class StayDetailViewModel(
         stayFlow,
         evidenceRepository.observeForStay(stayId),
         visaRepository.observeAll(),
-    ) { stay, evidence, visas ->
-        stay?.let {
+        stayRepository.observeAll(),
+    ) { stay, evidence, visas, allStays ->
+        stay?.let { current ->
+            val sameCountry = allStays.filter {
+                it.countryCode == current.countryCode && it.id != current.id
+            }
+            val previous = sameCountry
+                .filter { it.entryAt < current.entryAt }
+                .maxByOrNull { it.entryAt }
+            val next = sameCountry
+                .filter { it.entryAt > current.entryAt }
+                .minByOrNull { it.entryAt }
             StayDetailState(
-                stay = it,
+                stay = current,
                 evidence = evidence,
-                applicableVisas = visas.filter { visa -> visa.overlapsStay(it) },
+                applicableVisas = visas.filter { visa -> visa.overlapsStay(current) },
+                mergeCandidates = MergeCandidates(previous = previous, next = next),
             )
         }
     }.stateIn(
@@ -90,6 +101,19 @@ class StayDetailViewModel(
                 evidenceRepository.deleteById(evidence.id)
                 evidenceFileStore.delete(evidence.filePath)
             }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
+        }
+    }
+
+    fun mergeWith(otherStayId: Long, onResult: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                stayRepository.mergeStays(stayId, otherStayId)
+                Unit
+            }
+            result.onFailure { error -> log.e(error) { "mergeWith $otherStayId failed" } }
+            _busy.value = false
+            onResult(result)
         }
     }
 
@@ -166,4 +190,10 @@ data class StayDetailState(
     val stay: CountryStay,
     val evidence: List<Evidence>,
     val applicableVisas: List<Visa> = emptyList(),
+    val mergeCandidates: MergeCandidates = MergeCandidates(),
+)
+
+data class MergeCandidates(
+    val previous: CountryStay? = null,
+    val next: CountryStay? = null,
 )

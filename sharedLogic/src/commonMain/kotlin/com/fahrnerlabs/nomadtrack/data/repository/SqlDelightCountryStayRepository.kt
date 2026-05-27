@@ -181,11 +181,65 @@ class SqlDelightCountryStayRepository(
         }
     }
 
+    override suspend fun mergeStays(firstId: Long, secondId: Long): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            val a = queries.selectById(firstId).executeAsOneOrNull()
+                ?: error("Stay $firstId not found")
+            val b = queries.selectById(secondId).executeAsOneOrNull()
+                ?: error("Stay $secondId not found")
+            require(a.country_code == b.country_code) {
+                "Cannot merge stays from different countries"
+            }
+            val (earlier, later) = if (a.entry_timestamp <= b.entry_timestamp) a to b else b to a
+
+            val mergedSource = when {
+                StaySource.fromDbValue(earlier.source) == StaySource.MANUAL ||
+                    StaySource.fromDbValue(later.source) == StaySource.MANUAL -> StaySource.MANUAL
+                else -> StaySource.EDITED
+            }
+            val mergedConfidence = maxConfidence(
+                StayConfidence.fromDbValue(earlier.confidence),
+                StayConfidence.fromDbValue(later.confidence),
+            )
+            val mergedNotes = listOfNotNull(earlier.notes, later.notes)
+                .filter { it.isNotBlank() }
+                .joinToString("\n---\n")
+                .ifBlank { null }
+
+            queries.updateStay(
+                countryCode = earlier.country_code,
+                entryEpochMs = earlier.entry_timestamp,
+                exitEpochMs = later.exit_timestamp,
+                confidence = mergedConfidence.dbValue,
+                notes = mergedNotes,
+                source = mergedSource.dbValue,
+                id = earlier.id,
+            )
+            database.evidenceQueries.reparentEvidence(
+                toStayId = earlier.id,
+                fromStayId = later.id,
+            )
+            queries.deleteById(later.id)
+            earlier.id
+        }
+    }
+
     private fun promoteSourceForEdit(current: StaySource?): StaySource = when (current) {
         StaySource.AUTO -> StaySource.EDITED
         StaySource.MANUAL -> StaySource.MANUAL
         StaySource.EDITED -> StaySource.EDITED
         null -> StaySource.EDITED
+    }
+
+    private fun maxConfidence(a: StayConfidence, b: StayConfidence): StayConfidence {
+        val rank: (StayConfidence) -> Int = {
+            when (it) {
+                StayConfidence.HIGH -> 3
+                StayConfidence.MEDIUM -> 2
+                StayConfidence.LOW -> 1
+            }
+        }
+        return if (rank(a) >= rank(b)) a else b
     }
 }
 

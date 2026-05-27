@@ -73,6 +73,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
+import com.fahrnerlabs.nomadtrack.viewmodel.MergeCandidates
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -182,6 +183,20 @@ fun StayDetailScreen(
                     onVisaClick = onVisaClick,
                     onAddVisaClick = onAddVisaClick,
                 )
+            }
+            if (!isEditing && (current.mergeCandidates.previous != null || current.mergeCandidates.next != null)) {
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    MergeSection(
+                        candidates = current.mergeCandidates,
+                        busy = busy,
+                        onConfirmMerge = { otherStayId ->
+                            viewModel.mergeWith(otherStayId) { result ->
+                                if (result.isSuccess) onBack()
+                            }
+                        },
+                    )
+                }
             }
             item {
                 Spacer(Modifier.height(8.dp))
@@ -450,6 +465,110 @@ private fun EvidenceEmptyState() {
         emoji = "📸",
         text = "No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.",
     )
+}
+
+@Composable
+private fun MergeSection(
+    candidates: MergeCandidates,
+    busy: Boolean,
+    onConfirmMerge: (otherStayId: Long) -> Unit,
+) {
+    val tz = TimeZone.currentSystemDefault()
+    var pendingMerge by remember { mutableStateOf<CountryStay?>(null) }
+    Text(
+        text = "Merge with neighbor",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Spacer(Modifier.height(8.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        candidates.previous?.let { prev ->
+            MergeCandidateRow(
+                label = "Merge with previous",
+                stay = prev,
+                tz = tz,
+                onClick = { pendingMerge = prev },
+            )
+        }
+        candidates.next?.let { next ->
+            MergeCandidateRow(
+                label = "Merge with next",
+                stay = next,
+                tz = tz,
+                onClick = { pendingMerge = next },
+            )
+        }
+    }
+    pendingMerge?.let { other ->
+        val entry = other.entryAt.toLocalDateTime(tz).date
+        val exit = other.exitAt?.toLocalDateTime(tz)?.date?.toString() ?: "now"
+        AlertDialog(
+            onDismissRequest = { pendingMerge = null },
+            title = { Text("Merge stays?") },
+            text = {
+                Text(
+                    "The two stays in ${CountryCatalog.nameFor(other.countryCode)} " +
+                        "($entry – $exit and this one) will be combined into a single " +
+                        "stay spanning the full range. Notes are concatenated and any " +
+                        "attached evidence moves with the merged stay. This cannot be undone.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        onConfirmMerge(other.id)
+                        pendingMerge = null
+                    },
+                ) { Text("Merge") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingMerge = null }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun MergeCandidateRow(
+    label: String,
+    stay: CountryStay,
+    tz: TimeZone,
+    onClick: () -> Unit,
+) {
+    val entry = stay.entryAt.toLocalDateTime(tz).date
+    val exit = stay.exitAt?.toLocalDateTime(tz)?.date?.toString() ?: "now"
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SharedCountryFlag(
+                countryCode = stay.countryCode,
+                transitionKey = "merge-candidate-${stay.id}",
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "$entry – $exit",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
