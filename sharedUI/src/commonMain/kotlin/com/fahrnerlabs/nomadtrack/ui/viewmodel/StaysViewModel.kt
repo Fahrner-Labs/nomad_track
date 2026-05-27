@@ -4,21 +4,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 private const val MS_PER_DAY = 86_400_000L
 
 class StaysViewModel(
-    stayRepository: CountryStayRepository,
+    private val stayRepository: CountryStayRepository,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
+
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
     val state: StateFlow<StaysUiState> = stayRepository.observeAll()
         .map { stays ->
@@ -31,6 +40,59 @@ class StaysViewModel(
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
             initialValue = StaysUiState(emptyList()),
         )
+
+    fun addManualStay(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        if (exitAt != null && exitAt < entryAt) {
+            onResult(Result.failure(IllegalArgumentException("Exit must be on or after entry")))
+            return
+        }
+        viewModelScope.launch {
+            _busy.value = true
+            val result = runCatching {
+                val newId = if (exitAt == null) {
+                    stayRepository.insertOpenStay(
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        entryLat = null,
+                        entryLng = null,
+                        confidence = confidence,
+                        source = StaySource.MANUAL,
+                    )
+                } else {
+                    stayRepository.insertClosedStay(
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        exitAt = exitAt,
+                        entryLat = null,
+                        entryLng = null,
+                        exitLat = null,
+                        exitLng = null,
+                        confidence = confidence,
+                        source = StaySource.MANUAL,
+                    )
+                }
+                if (notes != null) {
+                    stayRepository.updateStay(
+                        id = newId,
+                        countryCode = countryCode,
+                        entryAt = entryAt,
+                        exitAt = exitAt,
+                        confidence = confidence,
+                        notes = notes,
+                    )
+                }
+            }
+            _busy.value = false
+            onResult(result)
+        }
+    }
 
     private fun toUi(stay: CountryStay): RecentStayUi {
         val entry = stay.entryAt.toEpochMilliseconds()

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -24,11 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.coroutines.delay
+import kotlin.time.Instant
 
 private const val SKELETON_GRACE_MS = 180L
 
@@ -36,11 +40,21 @@ private const val SKELETON_GRACE_MS = 180L
 @Composable
 fun StaysScreen(
     state: StaysUiState,
+    busy: Boolean,
     onStayClick: (Long) -> Unit,
+    onAddStay: (
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit,
+    ) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    var showAddSheet by remember { mutableStateOf(false) }
     Scaffold(
         modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -61,6 +75,11 @@ fun StaysScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAddSheet = true }) {
+                Text(text = "+", style = MaterialTheme.typography.headlineMedium)
+            }
         },
     ) { innerPadding ->
         var skeletonGracePeriod by remember { mutableStateOf(true) }
@@ -95,5 +114,17 @@ fun StaysScreen(
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
             }
         }
+    }
+
+    if (showAddSheet) {
+        AddStaySheet(
+            busy = busy,
+            onDismiss = { showAddSheet = false },
+            onSubmit = { country, entry, exit, confidence, notes ->
+                onAddStay(country, entry, exit, confidence, notes) { result ->
+                    if (result.isSuccess) showAddSheet = false
+                }
+            },
+        )
     }
 }

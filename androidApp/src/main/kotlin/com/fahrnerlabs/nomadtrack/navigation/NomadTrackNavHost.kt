@@ -102,9 +102,14 @@ fun NomadTrackNavHost(
             ) {
                 val staysVm: StaysViewModel = koinViewModel()
                 val state by staysVm.state.collectAsStateWithLifecycle()
+                val busy by staysVm.busy.collectAsStateWithLifecycle()
                 StaysScreen(
                     state = state,
+                    busy = busy,
                     onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    onAddStay = { country, entry, exit, confidence, notes, onResult ->
+                        staysVm.addManualStay(country, entry, exit, confidence, notes, onResult)
+                    },
                     contentPadding = contentPadding,
                 )
             }
