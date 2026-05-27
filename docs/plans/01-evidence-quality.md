@@ -4,8 +4,8 @@
 
 ## Items
 
-### 1. Manual stay correction
-Add, edit, delete, split, merge stays.
+### 1. Manual stay correction ✅ DONE
+Add, edit, delete, split, merge stays. Shipped across six commits (e918b86…dae06e9). Source column distinguishes auto/manual/edited; the detector only mutates auto rows. Edit, split, merge promote auto → edited.
 
 - **Domain**: extend `CountryStayRepository` with `update()`, `delete()`, `splitAt(stayId, instant)` (closes existing at instant, opens new from instant), `merge(idA, idB)` (idA's exit = idB's exit; deletes idB).
 - **Schema migration**: add `source TEXT NOT NULL DEFAULT 'auto'` column to `country_stays` — values `auto | manual | edited`. Visible in PDF/CSV exports for evidentiary transparency.
