@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
+import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
@@ -58,10 +59,16 @@ class OverviewViewModel(
         val nowInstant = clock.now()
         val nowMs = nowInstant.toEpochMilliseconds()
         val timeZone = TimeZone.currentSystemDefault()
-        val year = nowInstant.toLocalDateTime(timeZone).year
+        val today = nowInstant.toLocalDateTime(timeZone).date
         val daysByCountry = calculateDaysInCountries(
             stays = all,
-            window = calendarYearWindow(year),
+            window = calendarYearWindow(today.year),
+            timeZone = timeZone,
+            now = nowInstant,
+        )
+        val schengenDays = calculateSchengenDays(
+            stays = all,
+            referenceDate = today,
             timeZone = timeZone,
             now = nowInstant,
         )
@@ -72,13 +79,10 @@ class OverviewViewModel(
                 countryCode = currentCode ?: EMPTY_COUNTRY_CODE,
                 daysInWindow = currentCode?.let { daysByCountry[it] } ?: 0,
                 windowLabel = currentCode
-                    ?.let { "$it · $year calendar year" }
+                    ?.let { "$it · ${today.year} calendar year" }
                     ?: "Set tracking to see your year-to-date count",
             ),
-            schengen = SchengenUi(
-                daysInWindow = 0,
-                windowLabel = "Calculation coming in step 12",
-            ),
+            schengen = SchengenUi(daysInWindow = schengenDays),
             recentStays = all
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }

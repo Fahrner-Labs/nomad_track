@@ -1,0 +1,107 @@
+package com.fahrnerlabs.nomadtrack.domain.usecase
+
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class CalculateSchengenTest {
+
+    private val tz = TimeZone.UTC
+    private val refDate = LocalDate(2026, 6, 15)
+    private val refNow = LocalDate(2026, 6, 15).atStartOfDayIn(tz)
+
+    @Test
+    fun emptyStaysReturnsZero() {
+        assertEquals(0, run(stays = emptyList()))
+    }
+
+    @Test
+    fun staySchengenAndInsideWindowCounts() {
+        assertEquals(10, run(stays = listOf(stay("DE", "2026-04-01", "2026-04-10"))))
+    }
+
+    @Test
+    fun nonSchengenCountryIsExcluded() {
+        // GB is not Schengen
+        assertEquals(0, run(stays = listOf(stay("GB", "2026-04-01", "2026-04-10"))))
+    }
+
+    @Test
+    fun stayEntirelyBeforeWindowIsExcluded() {
+        // Window starts 2025-12-18 (180 days ending 2026-06-15)
+        assertEquals(0, run(stays = listOf(stay("DE", "2025-01-01", "2025-03-01"))))
+    }
+
+    @Test
+    fun stayIsClippedAtWindowStart() {
+        // 2025-12-15..2025-12-25 clipped to 2025-12-18..2025-12-25 = 8 days
+        assertEquals(8, run(stays = listOf(stay("DE", "2025-12-15", "2025-12-25"))))
+    }
+
+    @Test
+    fun openStayUsesNowAsEffectiveExit() {
+        // 2026-06-01..2026-06-15 (now) = 15 days
+        assertEquals(15, run(stays = listOf(stay("DE", "2026-06-01", null))))
+    }
+
+    @Test
+    fun adjacentSchengenStaysShareBoundaryDayAsOne() {
+        val de = stay("DE", "2026-03-10", "2026-03-15")
+        val fr = stay("FR", "2026-03-15", "2026-03-20")
+        // Union: Mar 10..Mar 20 = 11 days, NOT 12
+        assertEquals(11, run(stays = listOf(de, fr)))
+    }
+
+    @Test
+    fun mixOfSchengenAndNonSchengenOnlyCountsSchengen() {
+        val de = stay("DE", "2026-04-01", "2026-04-10")
+        val gb = stay("GB", "2026-04-10", "2026-04-15")
+        assertEquals(10, run(stays = listOf(de, gb)))
+    }
+
+    @Test
+    fun monacoIsCountedAsSchengen() {
+        assertEquals(5, run(stays = listOf(stay("MC", "2026-05-01", "2026-05-05"))))
+    }
+
+    @Test
+    fun windowSizeIsExactly180Days() {
+        // Stay that covers the entire 180-day window
+        val stay = stay("DE", "2025-01-01", null)
+        assertEquals(SCHENGEN_WINDOW_DAYS, run(stays = listOf(stay)))
+    }
+
+    @Test
+    fun overlappingStaysInSameCountryDoNotDoubleCount() {
+        // Two stays in DE that share days — set semantics keeps each day once
+        val a = stay("DE", "2026-04-01", "2026-04-10")
+        val b = stay("DE", "2026-04-05", "2026-04-15")
+        // Union 2026-04-01..2026-04-15 = 15 days
+        assertEquals(15, run(stays = listOf(a, b)))
+    }
+
+    private fun run(stays: List<CountryStay>): Int = calculateSchengenDays(
+        stays = stays,
+        referenceDate = refDate,
+        timeZone = tz,
+        now = refNow,
+    )
+
+    private fun stay(country: String, entry: String, exit: String?): CountryStay = CountryStay(
+        id = 0,
+        countryCode = country,
+        entryAt = LocalDate.parse(entry).atStartOfDayIn(tz),
+        exitAt = exit?.let { LocalDate.parse(it).atStartOfDayIn(tz) },
+        entryLat = null,
+        entryLng = null,
+        exitLat = null,
+        exitLng = null,
+        confidence = StayConfidence.HIGH,
+        notes = null,
+    )
+
+}
