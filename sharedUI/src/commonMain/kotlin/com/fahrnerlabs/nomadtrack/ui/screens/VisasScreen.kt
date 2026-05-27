@@ -22,13 +22,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
+import kotlinx.coroutines.delay
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
@@ -72,29 +80,67 @@ fun VisasScreen(
             )
         },
     ) { innerPadding ->
+        var skeletonGracePeriod by remember { mutableStateOf(true) }
+        LaunchedEffect(Unit) {
+            delay(SKELETON_GRACE_MS)
+            skeletonGracePeriod = false
+        }
         if (state.visas.isEmpty()) {
-            EmptyState(
-                emoji = "🛂",
-                title = "No visas yet",
-                caption = "Log a visa you've been issued or applied for. We'll warn you when one's about to expire.",
-                contentPadding = innerPadding,
-                actionLabel = "Add visa",
-                onAction = onAddVisaClick,
-            )
+            if (skeletonGracePeriod) {
+                SkeletonList(contentPadding = innerPadding)
+            } else {
+                EmptyState(
+                    emoji = "🛂",
+                    title = "No visas yet",
+                    caption = "Log a visa you've been issued or applied for. We'll warn you when one's about to expire.",
+                    contentPadding = innerPadding,
+                    actionLabel = "Add visa",
+                    onAction = onAddVisaClick,
+                )
+            }
             return@Scaffold
         }
+        val (active, expired) = state.visas.partition { !it.isExpired }
+        val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding,
         ) {
-            items(state.visas, key = { it.id }) { visa ->
-                VisaRow(
-                    visa = visa,
-                    modifier = Modifier
-                        .clickable { onVisaClick(visa.id) }
-                        .padding(horizontal = 16.dp),
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            if (active.isNotEmpty()) {
+                if (hasBothSections) {
+                    item {
+                        SectionLabel(
+                            text = "Active",
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+                items(active, key = { it.id }) { visa ->
+                    VisaRow(
+                        visa = visa,
+                        modifier = Modifier
+                            .clickable { onVisaClick(visa.id) }
+                            .padding(horizontal = 16.dp),
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                }
+            }
+            if (expired.isNotEmpty()) {
+                item {
+                    SectionLabel(
+                        text = "Expired",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+                items(expired, key = { it.id }) { visa ->
+                    VisaRow(
+                        visa = visa,
+                        modifier = Modifier
+                            .clickable { onVisaClick(visa.id) }
+                            .padding(horizontal = 16.dp),
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                }
             }
         }
     }
@@ -164,3 +210,4 @@ private fun DaysRemainingPill(visa: VisaUi) {
 }
 
 private const val URGENT_THRESHOLD = 14
+private const val SKELETON_GRACE_MS = 180L

@@ -32,6 +32,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
@@ -135,38 +136,13 @@ private fun StatBlock(value: String, label: String) {
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi) {
-    Card(
+    StatCard(
+        title = "Schengen 90 / 180",
+        valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
+        ratio = schengen.ratio,
+        caption = schengen.windowLabel,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Schengen 90 / 180",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "${schengen.daysInWindow} / ${schengen.threshold}",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(8.dp))
-            LinearProgressIndicator(
-                progress = { schengen.ratio },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = schengen.windowLabel,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    )
 }
 
 @Composable

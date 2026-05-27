@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
@@ -260,60 +261,6 @@ private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Mo
         modifier = modifier,
     )
 }
-
-@Composable
-private fun StatCard(
-    title: String,
-    valueLabel: String,
-    ratio: Float,
-    caption: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val (container, onContainer) = when {
-        ratio >= STAT_CARD_CRITICAL -> MaterialTheme.colorScheme.errorContainer to
-            MaterialTheme.colorScheme.onErrorContainer
-        ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
-            MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
-    }
-    Card(
-        modifier = modifier,
-        onClick = onClick,
-        colors = CardDefaults.cardColors(
-            containerColor = container,
-            contentColor = onContainer,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = onContainer.copy(alpha = 0.75f),
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = valueLabel,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(
-                progress = { ratio },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = caption,
-                style = MaterialTheme.typography.labelMedium,
-                color = onContainer.copy(alpha = 0.75f),
-            )
-        }
-    }
-}
-
-private const val STAT_CARD_WARNING = 0.8f
-private const val STAT_CARD_CRITICAL = 0.95f
 
 @Composable
 private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {

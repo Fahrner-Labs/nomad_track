@@ -8,7 +8,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,26 +16,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 
-private data class StepCardData(
-    val index: Int,
+private data class Step(
+    val emoji: String,
     val title: String,
     val description: String,
     val granted: Boolean,
@@ -60,45 +57,93 @@ fun PermissionOnboardingScreen(
         ActivityResultContracts.RequestPermission(),
     ) { }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
-            .verticalScroll(rememberScrollState()),
-    ) {
-        Intro()
-        Spacer(Modifier.height(24.dp))
-        ForegroundStep(state) {
+    val foreground = Step(
+        emoji = "📍",
+        title = "Location while app is open",
+        description = "Detects your country when you are using the app.",
+        granted = state.foregroundGranted,
+        active = state.nextNeeded == PermissionStep.Foreground,
+        cta = "Allow location",
+        onCta = {
             foregroundLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION,
                 ),
             )
-        }
-        BackgroundStep(state) {
-            singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-        }
-        NotificationsStep(state) {
-            singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        BatteryStep(state) { launchBatteryOptimizationRequest(context) }
-        Spacer(Modifier.height(16.dp))
-        AppSettingsEscapeHatch()
+        },
+    )
+    val background = Step(
+        emoji = "🌍",
+        title = "Location in the background",
+        description = "Detect border crossings even when the app is closed. " +
+            "Android opens system settings — choose \"Allow all the time\".",
+        granted = state.backgroundGranted,
+        active = state.nextNeeded == PermissionStep.Background,
+        cta = "Allow in background",
+        onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
+    )
+    val notifications = Step(
+        emoji = "🔔",
+        title = "Notifications",
+        description = "Required for the persistent tracking notification.",
+        granted = state.notificationsGranted,
+        active = state.nextNeeded == PermissionStep.Notifications,
+        cta = "Allow notifications",
+        onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+    )
+    val battery = Step(
+        emoji = "🪫",
+        title = "Disable battery optimization",
+        description = "Stops Android Doze from pausing the tracker. Without this, " +
+            "ping intervals stretch from 30 min to several hours.",
+        granted = state.batteryOptimizationIgnored,
+        active = state.nextNeeded == PermissionStep.BatteryOptimization,
+        cta = "Disable optimization",
+        onCta = { launchBatteryOptimizationRequest(context) },
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+    ) {
+        Hero()
+        Spacer(Modifier.height(24.dp))
+
+        SectionLabel("Required")
+        Spacer(Modifier.height(8.dp))
+        StepRow(foreground)
+        StepRow(background)
+        StepRow(notifications)
+
+        Spacer(Modifier.height(20.dp))
+        SectionLabel("Recommended")
+        Spacer(Modifier.height(8.dp))
+        StepRow(battery)
+
+        Spacer(Modifier.height(20.dp))
+        EscapeHatch()
+
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onFinished,
             enabled = state.isFullyGranted,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
         ) {
-            Text(if (state.isFullyConfigured) "All set" else "Finish setup")
+            Text(
+                text = if (state.isFullyConfigured) "All set" else "Finish setup",
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
+        Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun Intro() {
+private fun Hero() {
     Text(
         text = "Set up tracking",
         style = MaterialTheme.typography.headlineMedium,
@@ -107,90 +152,82 @@ private fun Intro() {
     Spacer(Modifier.height(8.dp))
     Text(
         text = "NomadTrack records which country you are in so you can prove residence days. " +
-            "Data lives on this device unless you opt into sync.",
+            "Data stays on this device.",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
 @Composable
-private fun ForegroundStep(state: LocationPermissionsState, onCta: () -> Unit) {
-    StepCard(
-        StepCardData(
-            index = 1,
-            title = "Location while app is open",
-            description = "Detects your country when you are using the app.",
-            granted = state.foregroundGranted,
-            active = state.nextNeeded == PermissionStep.Foreground,
-            cta = "Allow location",
-            onCta = onCta,
-        ),
-    )
+private fun StepRow(step: Step) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = step.emoji,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = step.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f),
+                )
+                if (step.granted) {
+                    Text(
+                        text = "✓",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = step.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!step.granted) {
+                Spacer(Modifier.height(10.dp))
+                FilledTonalButton(
+                    onClick = step.onCta,
+                    enabled = step.active,
+                ) {
+                    Text(step.cta)
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun BackgroundStep(state: LocationPermissionsState, onCta: () -> Unit) {
-    StepCard(
-        StepCardData(
-            index = 2,
-            title = "Location in the background",
-            description = "Lets us detect border crossings even when the app is closed. " +
-                "Android opens system settings — choose \"Allow all the time\".",
-            granted = state.backgroundGranted,
-            active = state.nextNeeded == PermissionStep.Background,
-            cta = "Allow in background",
-            onCta = onCta,
-        ),
-    )
-}
-
-@Composable
-private fun NotificationsStep(state: LocationPermissionsState, onCta: () -> Unit) {
-    StepCard(
-        StepCardData(
-            index = 3,
-            title = "Notifications",
-            description = "Required for the persistent tracking notification.",
-            granted = state.notificationsGranted,
-            active = state.nextNeeded == PermissionStep.Notifications,
-            cta = "Allow notifications",
-            onCta = onCta,
-        ),
-    )
-}
-
-@Composable
-private fun BatteryStep(state: LocationPermissionsState, onCta: () -> Unit) {
-    StepCard(
-        StepCardData(
-            index = 4,
-            title = "Battery optimization (recommended)",
-            description = "Stops Android Doze Mode from pausing the tracker after a few " +
-                "hours. Without this, ping intervals can stretch from 30 min to several hours.",
-            granted = state.batteryOptimizationIgnored,
-            active = state.nextNeeded == PermissionStep.BatteryOptimization,
-            cta = "Disable battery optimization",
-            onCta = onCta,
-        ),
-    )
-}
-
-@Composable
-private fun AppSettingsEscapeHatch() {
+private fun EscapeHatch() {
     val context = LocalContext.current
     Text(
-        text = "Need to change a \"don't ask again\" choice? Open app settings.",
+        text = "Need to change a \"don't ask again\" choice?",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(Modifier.height(8.dp))
-    OutlinedButton(
+    Spacer(Modifier.height(4.dp))
+    TextButton(
         onClick = {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.fromParts("package", context.packageName, null)
             }
             context.startActivity(intent)
         },
+        contentPadding = PaddingValues(0.dp),
     ) {
         Text("Open app settings")
     }
@@ -202,60 +239,4 @@ private fun launchBatteryOptimizationRequest(context: Context) {
         data = Uri.fromParts("package", context.packageName, null)
     }
     context.startActivity(intent)
-}
-
-@Composable
-private fun StepCard(data: StepCardData) {
-    val containerColor = when {
-        data.granted -> MaterialTheme.colorScheme.secondaryContainer
-        data.active -> MaterialTheme.colorScheme.surface
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            StepCardHeader(title = "${data.index}. ${data.title}", granted = data.granted)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = data.description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!data.granted) {
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = data.onCta, enabled = data.active) {
-                    Text(data.cta)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepCardHeader(title: String, granted: Boolean) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        if (granted) {
-            Box(
-                modifier = Modifier.padding(start = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = "Granted",
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
-        }
-    }
 }

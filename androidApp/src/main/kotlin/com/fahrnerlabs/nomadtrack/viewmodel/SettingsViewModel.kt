@@ -38,9 +38,9 @@ class SettingsViewModel(
         userPreferences.setHomeCountryCode(code)
     }
 
-    fun exportToCsv(uri: Uri) = runExport { csvExportController.export(uri) }
+    fun exportToCsv(uri: Uri) = runExport(uri) { csvExportController.export(uri) }
 
-    fun exportToPdf(uri: Uri) = runExport { pdfExportController.export(uri) }
+    fun exportToPdf(uri: Uri) = runExport(uri) { pdfExportController.export(uri) }
 
     fun backupTo(uri: Uri) {
         viewModelScope.launch {
@@ -53,6 +53,7 @@ class SettingsViewModel(
                         pings = summary.pings,
                         visas = summary.visas,
                         visaEvidence = summary.visaEvidence,
+                        savedUri = uri,
                     )
                 },
                 onFailure = { error ->
@@ -82,11 +83,13 @@ class SettingsViewModel(
         }
     }
 
-    private fun runExport(block: suspend () -> Result<Int>) {
+    private fun runExport(uri: Uri, block: suspend () -> Result<Int>) {
         viewModelScope.launch {
             _exportStatus.value = ExportStatus.InProgress
             block().fold(
-                onSuccess = { count -> _exportStatus.value = ExportStatus.Success(count) },
+                onSuccess = { count ->
+                    _exportStatus.value = ExportStatus.Success(count = count, savedUri = uri)
+                },
                 onFailure = { error ->
                     _exportStatus.value = ExportStatus.Failed(error.message ?: "Export failed")
                 },
@@ -98,7 +101,7 @@ class SettingsViewModel(
 sealed interface ExportStatus {
     data object Idle : ExportStatus
     data object InProgress : ExportStatus
-    data class Success(val count: Int) : ExportStatus
+    data class Success(val count: Int, val savedUri: Uri) : ExportStatus
     data class Failed(val message: String) : ExportStatus
 }
 
@@ -112,6 +115,7 @@ sealed interface BackupStatus {
         val pings: Int,
         val visas: Int,
         val visaEvidence: Int,
+        val savedUri: Uri,
     ) : BackupStatus
     data class ImportSuccess(
         val stays: Int,

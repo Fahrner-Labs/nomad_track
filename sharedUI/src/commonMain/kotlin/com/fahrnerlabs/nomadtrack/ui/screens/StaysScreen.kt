@@ -16,12 +16,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
+import kotlinx.coroutines.delay
+
+private const val SKELETON_GRACE_MS = 180L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,13 +63,22 @@ fun StaysScreen(
             )
         },
     ) { innerPadding ->
+        var skeletonGracePeriod by remember { mutableStateOf(true) }
+        LaunchedEffect(Unit) {
+            delay(SKELETON_GRACE_MS)
+            skeletonGracePeriod = false
+        }
         if (state.stays.isEmpty()) {
-            EmptyState(
-                emoji = "🗺️",
-                title = "No stays yet",
-                caption = "Enable tracking from Settings and your country stays will appear here.",
-                contentPadding = innerPadding,
-            )
+            if (skeletonGracePeriod) {
+                SkeletonList(contentPadding = innerPadding)
+            } else {
+                EmptyState(
+                    emoji = "🗺️",
+                    title = "No stays yet",
+                    caption = "Enable tracking from Settings and your country stays will appear here.",
+                    contentPadding = innerPadding,
+                )
+            }
             return@Scaffold
         }
         LazyColumn(

@@ -7,6 +7,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -65,6 +68,10 @@ fun NomadTrackNavHost(
             navController = navController,
             startDestination = NomadTrackRoute.Overview,
             modifier = modifier,
+            enterTransition = { fadeIn(animationSpec = tween(220)) },
+            exitTransition = { fadeOut(animationSpec = tween(180)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
+            popExitTransition = { fadeOut(animationSpec = tween(180)) },
         ) {
         composable<NomadTrackRoute.Overview> {
             CompositionLocalProvider(
@@ -225,6 +232,9 @@ private fun SettingsRoute(
 
     var showRestoreConfirm by remember { mutableStateOf(false) }
 
+    val exportUri = (exportStatus as? ExportStatus.Success)?.savedUri
+    val backupUri = (backupStatus as? BackupStatus.ExportSuccess)?.savedUri
+
     SettingsScreen(
         isTrackingEnabled = isTracking,
         hasAllPermissions = permissions.isFullyGranted,
@@ -249,6 +259,9 @@ private fun SettingsRoute(
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
         onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
         onRestoreClick = { showRestoreConfirm = true },
+        onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
+        onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
+        appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
         contentPadding = contentPadding,
     )
 
@@ -298,6 +311,15 @@ private fun BackupStatus.toMessage(): String? = when (this) {
     is BackupStatus.ImportSuccess ->
         "Restored $stays stays, $evidence stay photos, $visas visas, $visaEvidence visa photos, $pings pings ✓"
     is BackupStatus.Failed -> "Failed: $message"
+}
+
+private fun openSavedFile(context: android.content.Context, uri: Uri) {
+    val mime = context.contentResolver.getType(uri) ?: "*/*"
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, mime)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching { context.startActivity(intent) }
 }
 
 private fun defaultFilename(extension: String, prefix: String = "nomadtrack-stays"): String {

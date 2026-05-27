@@ -56,16 +56,35 @@ fun SettingsScreen(
     onExportPdfClick: () -> Unit,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
+    onOpenExport: (() -> Unit)?,
+    onOpenBackup: (() -> Unit)?,
+    appVersion: String,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showHomeCountryPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(exportMessage) {
-        exportMessage?.let { snackbarHostState.showSnackbar(it) }
+    LaunchedEffect(exportMessage, onOpenExport) {
+        val message = exportMessage ?: return@LaunchedEffect
+        val action = onOpenExport
+        val result = snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = if (action != null) "Open" else null,
+        )
+        if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+            action()
+        }
     }
-    LaunchedEffect(backupMessage) {
-        backupMessage?.let { snackbarHostState.showSnackbar(it) }
+    LaunchedEffect(backupMessage, onOpenBackup) {
+        val message = backupMessage ?: return@LaunchedEffect
+        val action = onOpenBackup
+        val result = snackbarHostState.showSnackbar(
+            message = message,
+            actionLabel = if (action != null) "Open" else null,
+        )
+        if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+            action()
+        }
     }
     Scaffold(
         modifier = modifier.fillMaxSize().padding(contentPadding),
@@ -167,6 +186,12 @@ fun SettingsScreen(
             subtitle = "Raw location data the tracker has recorded",
             onClick = onDiagnosticsClick,
         )
+        SectionSpacer()
+
+        SectionLabel("About")
+        Spacer(Modifier.height(4.dp))
+        AboutRow(version = appVersion)
+        Spacer(Modifier.height(24.dp))
     }
     }
 
@@ -270,6 +295,31 @@ private fun SettingsActionRow(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun AboutRow(version: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(text = "🧭", style = MaterialTheme.typography.titleLarge)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "NomadTrack",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = "Version $version",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

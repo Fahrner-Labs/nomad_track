@@ -26,8 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -60,6 +58,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
@@ -183,28 +182,12 @@ private fun EditorForm(
         )
         Spacer(Modifier.height(12.dp))
 
-        Box(modifier = Modifier.fillMaxWidth()) {
-            PickerField(
-                label = "Type",
-                value = type.displayLabel(),
-                placeholder = "Pick a visa type",
-                onClick = { typeDropdownOpen = true },
-            )
-            DropdownMenu(
-                expanded = typeDropdownOpen,
-                onDismissRequest = { typeDropdownOpen = false },
-            ) {
-                VisaType.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option.displayLabel()) },
-                        onClick = {
-                            type = option
-                            typeDropdownOpen = false
-                        },
-                    )
-                }
-            }
-        }
+        PickerField(
+            label = "Type",
+            value = type.displayLabel(),
+            placeholder = "Pick a visa type",
+            onClick = { typeDropdownOpen = true },
+        )
         Spacer(Modifier.height(12.dp))
 
         AnimatedVisibility(
@@ -349,6 +332,17 @@ private fun EditorForm(
             )
         }
         Spacer(Modifier.height(24.dp))
+    }
+
+    if (typeDropdownOpen) {
+        OptionsBottomSheet(
+            title = "Visa type",
+            options = VisaType.entries,
+            selected = type,
+            labelOf = { it.displayLabel() },
+            onDismiss = { typeDropdownOpen = false },
+            onSelect = { type = it },
+        )
     }
 
     if (showCountryPicker) {
