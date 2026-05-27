@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,12 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 
 @Suppress("LongParameterList")
 @Composable
@@ -58,44 +59,102 @@ fun SettingsScreen(
             .fillMaxSize()
             .padding(contentPadding)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Text(
             text = "Settings",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
 
-        TrackingCard(
-            isTrackingEnabled = isTrackingEnabled,
+        SectionLabel("Tracking")
+        Spacer(Modifier.height(4.dp))
+        TrackingToggleRow(
+            enabled = isTrackingEnabled,
             hasAllPermissions = hasAllPermissions,
-            batteryOptimizationIgnored = batteryOptimizationIgnored,
-            onToggleTracking = onToggleTracking,
-            onSetupTrackingClick = onSetupTrackingClick,
-            onDisableBatteryOptimizationClick = onDisableBatteryOptimizationClick,
+            onToggle = onToggleTracking,
         )
-        Spacer(Modifier.height(12.dp))
-        HomeCountryCard(
-            homeCountryCode = homeCountryCode,
+        if (!hasAllPermissions) {
+            SectionDivider()
+            SettingsActionRow(
+                emoji = "🔐",
+                title = "Set up tracking",
+                subtitle = "Grant location, background, and notification permissions",
+                onClick = onSetupTrackingClick,
+            )
+        } else if (!batteryOptimizationIgnored) {
+            SectionDivider()
+            SettingsActionRow(
+                emoji = "🪫",
+                title = "Disable battery optimization",
+                subtitle = "Doze mode can pause tracking after a few hours",
+                onClick = onDisableBatteryOptimizationClick,
+            )
+        }
+        SectionSpacer()
+
+        SectionLabel("Personalization")
+        Spacer(Modifier.height(4.dp))
+        SettingsActionRow(
+            emoji = "🏠",
+            title = "Home country",
+            subtitle = homeCountryCode
+                ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
+                ?: "Not set — 183-day card follows current country",
             onClick = { showHomeCountryPicker = true },
         )
-        Spacer(Modifier.height(12.dp))
-        ExportCard(
-            exportInProgress = exportInProgress,
-            exportMessage = exportMessage,
-            onExportCsvClick = onExportCsvClick,
-            onExportPdfClick = onExportPdfClick,
+        SectionSpacer()
+
+        SectionLabel("Data")
+        Spacer(Modifier.height(4.dp))
+        SettingsActionRow(
+            emoji = "📄",
+            title = "Export stays as CSV",
+            subtitle = if (exportInProgress) "Working…" else null,
+            onClick = onExportCsvClick,
+            enabled = !exportInProgress,
         )
-        Spacer(Modifier.height(12.dp))
-        BackupCard(
-            backupInProgress = backupInProgress,
-            backupMessage = backupMessage,
-            onBackupClick = onBackupClick,
-            onRestoreClick = onRestoreClick,
+        SectionDivider()
+        SettingsActionRow(
+            emoji = "📑",
+            title = "Export stays as PDF",
+            subtitle = null,
+            onClick = onExportPdfClick,
+            enabled = !exportInProgress,
         )
-        Spacer(Modifier.height(12.dp))
-        DiagnosticsCard(onDiagnosticsClick = onDiagnosticsClick)
+        exportMessage?.let {
+            StatusMessage(it)
+        }
+        SectionDivider()
+        SettingsActionRow(
+            emoji = "📦",
+            title = "Backup to ZIP",
+            subtitle = if (backupInProgress) "Working…" else "Stays, evidence, visas, pings",
+            onClick = onBackupClick,
+            enabled = !backupInProgress,
+        )
+        SectionDivider()
+        SettingsActionRow(
+            emoji = "♻️",
+            title = "Restore from backup",
+            subtitle = "Replaces all data on this device",
+            onClick = onRestoreClick,
+            enabled = !backupInProgress,
+        )
+        backupMessage?.let {
+            StatusMessage(it)
+        }
+        SectionSpacer()
+
+        SectionLabel("Troubleshoot")
+        Spacer(Modifier.height(4.dp))
+        SettingsActionRow(
+            emoji = "🔧",
+            title = "Recent pings",
+            subtitle = "Raw location data the tracker has recorded",
+            onClick = onDiagnosticsClick,
+        )
     }
 
     if (showHomeCountryPicker) {
@@ -112,188 +171,76 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun HomeCountryCard(homeCountryCode: String?, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Home country",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(4.dp))
-            val subtitle = homeCountryCode
-                ?.let { "$it · ${CountryCatalog.nameFor(it)} — drives the 183-day card" }
-                ?: "Not set — the 183-day card uses your current country"
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = onClick) {
-                Text(if (homeCountryCode == null) "Pick home country" else "Change")
-            }
-        }
-    }
-}
-
-@Composable
-private fun BackupCard(
-    backupInProgress: Boolean,
-    backupMessage: String?,
-    onBackupClick: () -> Unit,
-    onRestoreClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Backup",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Save a ZIP archive (stays + evidence + pings) to anywhere. " +
-                    "Restoring replaces all data on this device.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = onBackupClick, enabled = !backupInProgress) {
-                Text(if (backupInProgress) "Working…" else "Export backup")
-            }
-            TextButton(onClick = onRestoreClick, enabled = !backupInProgress) {
-                Text("Restore from backup")
-            }
-            backupMessage?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun TrackingCard(
-    isTrackingEnabled: Boolean,
+private fun TrackingToggleRow(
+    enabled: Boolean,
     hasAllPermissions: Boolean,
-    batteryOptimizationIgnored: Boolean,
-    onToggleTracking: (Boolean) -> Unit,
-    onSetupTrackingClick: () -> Unit,
-    onDisableBatteryOptimizationClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Location tracking",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = if (isTrackingEnabled) {
-                            "On — polled every 6 h plus a wake-up on border crossings"
-                        } else {
-                            "Off"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = isTrackingEnabled,
-                    onCheckedChange = onToggleTracking,
-                    enabled = hasAllPermissions,
-                )
-            }
-            if (!hasAllPermissions) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "Grant location, background, and notification permissions to enable.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(4.dp))
-                TextButton(onClick = onSetupTrackingClick) {
-                    Text("Set up tracking")
-                }
-            } else if (!batteryOptimizationIgnored) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "⚠ Battery optimization is active — tracking may pause after a few hours.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(4.dp))
-                TextButton(onClick = onDisableBatteryOptimizationClick) {
-                    Text("Disable battery optimization")
-                }
-            }
+        Text(text = "📍", style = MaterialTheme.typography.titleLarge)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Location tracking",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = if (enabled) {
+                    "On — polled every 6h plus border-crossing wake-ups"
+                } else if (!hasAllPermissions) {
+                    "Off — permissions needed first"
+                } else {
+                    "Off"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        Switch(
+            checked = enabled,
+            onCheckedChange = onToggle,
+            enabled = hasAllPermissions,
+        )
     }
 }
 
 @Composable
-private fun ExportCard(
-    exportInProgress: Boolean,
-    exportMessage: String?,
-    onExportCsvClick: () -> Unit,
-    onExportPdfClick: () -> Unit,
+private fun SettingsActionRow(
+    emoji: String,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Export",
-                style = MaterialTheme.typography.titleMedium,
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
+                color = if (enabled) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Download your country stays for tax filings or bank requests.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = onExportCsvClick, enabled = !exportInProgress) {
-                Text(if (exportInProgress) "Exporting…" else "Export stays as CSV")
-            }
-            TextButton(onClick = onExportPdfClick, enabled = !exportInProgress) {
-                Text("Export stays as PDF")
-            }
-            exportMessage?.let {
+            subtitle?.let {
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
@@ -301,34 +248,34 @@ private fun ExportCard(
                 )
             }
         }
+        Text(
+            text = "›",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 @Composable
-private fun DiagnosticsCard(onDiagnosticsClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Diagnostics",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "View the raw location pings the tracker has recorded.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            TextButton(onClick = onDiagnosticsClick) {
-                Text("View recent pings")
-            }
-        }
+private fun StatusMessage(text: String) {
+    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
+}
+
+@Composable
+private fun SectionDivider() {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant,
+        modifier = Modifier.padding(start = 40.dp),
+    )
+}
+
+@Composable
+private fun SectionSpacer() {
+    Spacer(Modifier.height(24.dp))
 }

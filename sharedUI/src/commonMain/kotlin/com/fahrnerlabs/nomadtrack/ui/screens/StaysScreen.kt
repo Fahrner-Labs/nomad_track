@@ -1,27 +1,29 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StaysScreen(
     state: StaysUiState,
@@ -29,51 +31,51 @@ fun StaysScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    if (state.stays.isEmpty()) {
-        EmptyState(modifier = modifier, contentPadding = contentPadding)
-        return
-    }
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = contentPadding,
-    ) {
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(
-                    text = "All stays",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold,
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            LargeTopAppBar(
+                title = {
+                    Column {
+                        Text("All stays")
+                        if (state.stays.isNotEmpty()) {
+                            Text(
+                                text = "${state.stays.size} recorded",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { innerPadding ->
+        if (state.stays.isEmpty()) {
+            EmptyState(
+                emoji = "🗺️",
+                title = "No stays yet",
+                caption = "Enable tracking from Settings and your country stays will appear here.",
+                contentPadding = innerPadding,
+            )
+            return@Scaffold
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = innerPadding,
+        ) {
+            items(state.stays, key = { it.id }) { stay ->
+                StayRow(
+                    stay = stay,
+                    modifier = Modifier
+                        .clickable { onStayClick(stay.id) }
+                        .padding(horizontal = 16.dp),
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "${state.stays.size} recorded",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
             }
         }
-        items(state.stays, key = { it.id }) { stay ->
-            StayRow(
-                stay = stay,
-                modifier = Modifier
-                    .clickable { onStayClick(stay.id) }
-                    .padding(horizontal = 16.dp),
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-        }
-    }
-}
-
-@Composable
-private fun EmptyState(modifier: Modifier, contentPadding: PaddingValues) {
-    Box(
-        modifier = modifier.fillMaxSize().padding(contentPadding).padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "No stays yet. Enable tracking from Settings.",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

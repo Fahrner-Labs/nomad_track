@@ -48,6 +48,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
@@ -297,14 +298,8 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
 
 @Composable
 private fun EvidenceEmptyState() {
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    InlineEmptyState(
+        emoji = "📸",
+        text = "No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.",
+    )
 }

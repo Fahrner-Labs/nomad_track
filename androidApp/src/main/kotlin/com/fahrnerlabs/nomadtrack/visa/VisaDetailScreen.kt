@@ -54,6 +54,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
+import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -240,10 +241,9 @@ private fun VisaBody(
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
-            Text(
+            InlineEmptyState(
+                emoji = "📸",
                 text = "No evidence yet. Attach a photo of the visa page or a PDF (e-visa, permit).",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             evidence.forEach { item ->

@@ -17,22 +17,28 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VisasScreen(
     state: VisasUiState,
@@ -41,9 +47,28 @@ fun VisasScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.padding(contentPadding),
+        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            LargeTopAppBar(
+                title = {
+                    Column {
+                        Text("Visas")
+                        if (state.visas.isNotEmpty()) {
+                            Text(
+                                text = "${state.visas.size} on file",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                windowInsets = WindowInsets(0, 0, 0, 0),
+                scrollBehavior = scrollBehavior,
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddVisaClick,
@@ -53,28 +78,20 @@ fun VisasScreen(
         },
     ) { innerPadding ->
         if (state.visas.isEmpty()) {
-            EmptyVisasState(innerPadding)
+            EmptyState(
+                emoji = "🛂",
+                title = "No visas yet",
+                caption = "Log a visa you've been issued or applied for. We'll warn you when one's about to expire.",
+                contentPadding = innerPadding,
+                actionLabel = "Add visa",
+                onAction = onAddVisaClick,
+            )
             return@Scaffold
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding,
         ) {
-            item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(
-                        text = "Visas",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${state.visas.size} on file",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
             items(state.visas, key = { it.id }) { visa ->
                 VisaRow(
                     visa = visa,
@@ -88,26 +105,6 @@ fun VisasScreen(
     }
 }
 
-@Composable
-private fun EmptyVisasState(innerPadding: PaddingValues) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(innerPadding).padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "No visas yet",
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Tap “Add visa” to log a visa you've been issued or applied for.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @Composable
 private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {

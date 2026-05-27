@@ -1,7 +1,6 @@
 package com.fahrnerlabs.nomadtrack.diagnostics
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +28,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import java.text.SimpleDateFormat
@@ -88,16 +88,10 @@ fun DiagnosticsScreen(
 
 @Composable
 private fun EmptyState() {
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "No pings yet. Enable tracking from Settings.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    InlineEmptyState(
+        emoji = "📡",
+        text = "No pings yet. Enable tracking from Settings.",
+    )
 }
 
 @Composable
