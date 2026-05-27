@@ -34,6 +34,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
@@ -46,6 +47,7 @@ fun OverviewScreen(
     on183DayCardClick: () -> Unit,
     onSchengenCardClick: () -> Unit,
     onStayClick: (Long) -> Unit,
+    onAddVisaClick: (countryCode: String) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
@@ -55,6 +57,10 @@ fun OverviewScreen(
     ) {
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                state.visaPrompt?.let { prompt ->
+                    VisaPromptCard(prompt = prompt, onClick = { onAddVisaClick(prompt.countryCode) })
+                    Spacer(Modifier.height(12.dp))
+                }
                 CurrentStayCard(state.currentStay)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -225,6 +231,40 @@ private fun StatCard(
     }
 }
 
+@Composable
+private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = countryCodeToFlag(prompt.countryCode),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "No visa on file for ${prompt.countryName}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Tap to add visa details, or mark \"no visa needed\" to silence this.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
 @Suppress("UnusedPrivateMember")
 @Composable
 private fun OverviewScreenPreviewHelper() {
@@ -234,5 +274,6 @@ private fun OverviewScreenPreviewHelper() {
         on183DayCardClick = {},
         onSchengenCardClick = {},
         onStayClick = {},
+        onAddVisaClick = {},
     )
 }

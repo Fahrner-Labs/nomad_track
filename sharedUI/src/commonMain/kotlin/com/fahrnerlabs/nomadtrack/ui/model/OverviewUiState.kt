@@ -8,6 +8,13 @@ data class OverviewUiState(
     val rule183: Rule183Ui,
     val schengen: SchengenUi,
     val recentStays: List<RecentStayUi>,
+    val visaPrompt: VisaPromptUi? = null,
+)
+
+@Immutable
+data class VisaPromptUi(
+    val countryCode: String,
+    val countryName: String,
 )
 
 @Immutable

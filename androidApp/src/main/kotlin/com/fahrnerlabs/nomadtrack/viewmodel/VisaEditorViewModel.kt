@@ -14,6 +14,7 @@ import kotlin.time.Instant
 
 class VisaEditorViewModel(
     private val visaId: Long?,
+    private val initialCountryCode: String?,
     private val visaRepository: VisaRepository,
 ) : ViewModel() {
 
@@ -30,7 +31,7 @@ class VisaEditorViewModel(
     init {
         viewModelScope.launch {
             _initial.value = if (visaId == null) {
-                VisaFormFields.empty()
+                VisaFormFields.empty().copy(countryCode = initialCountryCode.orEmpty())
             } else {
                 visaRepository.getById(visaId)?.let { visa ->
                     VisaFormFields(

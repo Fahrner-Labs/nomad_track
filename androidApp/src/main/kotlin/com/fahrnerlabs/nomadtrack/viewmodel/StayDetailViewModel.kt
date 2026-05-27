@@ -7,8 +7,10 @@ import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +27,7 @@ class StayDetailViewModel(
     private val stayId: Long,
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
+    private val visaRepository: VisaRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -36,13 +39,26 @@ class StayDetailViewModel(
     val state: StateFlow<StayDetailState?> = combine(
         flow { emit(stayRepository.getById(stayId)) },
         evidenceRepository.observeForStay(stayId),
-    ) { stay, evidence ->
-        stay?.let { StayDetailState(it, evidence) }
+        visaRepository.observeAll(),
+    ) { stay, evidence, visas ->
+        stay?.let {
+            StayDetailState(
+                stay = it,
+                evidence = evidence,
+                applicableVisas = visas.filter { visa -> visa.overlapsStay(it) },
+            )
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = null,
     )
+
+    private fun Visa.overlapsStay(stay: CountryStay): Boolean {
+        if (countryCode != stay.countryCode) return false
+        val stayEnd = stay.exitAt ?: clock.now()
+        return validFrom <= stayEnd && validUntil >= stay.entryAt
+    }
 
     fun addEvidence(uri: Uri, type: EvidenceType) {
         viewModelScope.launch {
@@ -80,4 +96,5 @@ class StayDetailViewModel(
 data class StayDetailState(
     val stay: CountryStay,
     val evidence: List<Evidence>,
+    val applicableVisas: List<Visa> = emptyList(),
 )

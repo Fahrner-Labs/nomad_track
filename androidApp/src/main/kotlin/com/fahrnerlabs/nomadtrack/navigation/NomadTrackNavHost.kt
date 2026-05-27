@@ -64,6 +64,11 @@ fun NomadTrackNavHost(
                 on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                 onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                 onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                onAddVisaClick = { countryCode ->
+                    navController.navigate(
+                        NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
+                    )
+                },
                 contentPadding = contentPadding,
             )
         }
@@ -104,6 +109,7 @@ fun NomadTrackNavHost(
             val route = backStackEntry.toRoute<NomadTrackRoute.VisaEditor>()
             VisaEditorScreen(
                 visaId = route.visaId,
+                initialCountryCode = route.initialCountryCode,
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
                 contentPadding = contentPadding,
@@ -129,6 +135,14 @@ fun NomadTrackNavHost(
             StayDetailScreen(
                 stayId = route.stayId,
                 onBack = { navController.popBackStack() },
+                onVisaClick = { visaId ->
+                    navController.navigate(NomadTrackRoute.VisaDetail(visaId))
+                },
+                onAddVisaClick = { countryCode ->
+                    navController.navigate(
+                        NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
+                    )
+                },
                 contentPadding = contentPadding,
             )
         }

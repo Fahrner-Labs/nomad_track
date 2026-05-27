@@ -59,12 +59,15 @@ private val visaDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
 @Composable
 fun VisaEditorScreen(
     visaId: Long?,
+    initialCountryCode: String?,
     onBack: () -> Unit,
     onSaved: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel: VisaEditorViewModel = koinViewModel(parameters = { parametersOf(visaId) })
+    val viewModel: VisaEditorViewModel = koinViewModel(
+        parameters = { parametersOf(visaId, initialCountryCode) },
+    )
     val initial by viewModel.initial.collectAsState()
     val result by viewModel.result.collectAsState()
 

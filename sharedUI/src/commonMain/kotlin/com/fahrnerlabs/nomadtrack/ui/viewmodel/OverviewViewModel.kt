@@ -6,9 +6,11 @@ import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
@@ -17,6 +19,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -34,6 +37,7 @@ class OverviewViewModel(
     private val sampleDataSeeder: SampleDataSeeder,
     private val pingRepository: LocationPingRepository,
     private val userPreferences: UserPreferences,
+    private val visaRepository: VisaRepository,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -46,8 +50,9 @@ class OverviewViewModel(
         stayRepository.observeAll(),
         pingRepository.observeRecent(limit = 1),
         userPreferences.homeCountryCode,
-    ) { current, all, recentPings, homeCountry ->
-        buildUiState(current, all, recentPings.firstOrNull(), homeCountry)
+        visaRepository.observeAll(),
+    ) { current, all, recentPings, homeCountry, visas ->
+        buildUiState(current, all, recentPings.firstOrNull(), homeCountry, visas)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
@@ -59,6 +64,7 @@ class OverviewViewModel(
         all: List<CountryStay>,
         lastPing: LocationPing?,
         homeCountryCode: String?,
+        visas: List<Visa>,
     ): OverviewUiState {
         val nowInstant = clock.now()
         val nowMs = nowInstant.toEpochMilliseconds()
@@ -77,6 +83,16 @@ class OverviewViewModel(
             now = nowInstant,
         )
         val currentCode = current?.countryCode
+        val visaPrompt = if (currentCode != null && currentCode != homeCountryCode &&
+            visas.none { it.matchesActiveFor(currentCode, nowInstant) }
+        ) {
+            VisaPromptUi(
+                countryCode = currentCode,
+                countryName = CountryCatalog.nameFor(currentCode),
+            )
+        } else {
+            null
+        }
         val rule183Country = homeCountryCode ?: currentCode
         val rule183Label = when {
             homeCountryCode != null -> "$homeCountryCode · home · ${today.year}"
@@ -96,8 +112,12 @@ class OverviewViewModel(
                 .sortedByDescending { it.entryAt }
                 .take(RECENT_STAYS_LIMIT)
                 .map(::toRecentUi),
+            visaPrompt = visaPrompt,
         )
     }
+
+    private fun Visa.matchesActiveFor(countryCode: String, now: kotlin.time.Instant): Boolean =
+        this.countryCode == countryCode && validFrom <= now && validUntil >= now
 
     private fun CountryStay.toCurrentUi(nowEpochMs: Long, lastPing: LocationPing?): CurrentStayUi {
         val entry = entryAt.toEpochMilliseconds()

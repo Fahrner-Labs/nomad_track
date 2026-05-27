@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +21,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -42,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
@@ -56,6 +61,8 @@ import kotlin.time.Clock
 fun StayDetailScreen(
     stayId: Long,
     onBack: () -> Unit,
+    onVisaClick: (Long) -> Unit,
+    onAddVisaClick: (countryCode: String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -104,6 +111,15 @@ fun StayDetailScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { StayHeader(current.stay) }
+            item {
+                Spacer(Modifier.height(8.dp))
+                VisaSection(
+                    stayCountryCode = current.stay.countryCode,
+                    applicableVisas = current.applicableVisas,
+                    onVisaClick = onVisaClick,
+                    onAddVisaClick = onAddVisaClick,
+                )
+            }
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -196,6 +212,81 @@ private fun StayHeader(stay: CountryStay) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun VisaSection(
+    stayCountryCode: String,
+    applicableVisas: List<Visa>,
+    onVisaClick: (Long) -> Unit,
+    onAddVisaClick: (countryCode: String) -> Unit,
+) {
+    Text(
+        text = "Applicable visa(s)",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+    Spacer(Modifier.height(8.dp))
+    if (applicableVisas.isEmpty()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "No visa on file for this stay.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { onAddVisaClick(stayCountryCode) }) {
+                    Text("Add visa")
+                }
+            }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            applicableVisas.forEach { visa ->
+                VisaLinkRow(visa = visa, onClick = { onVisaClick(visa.id) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
+    val tz = TimeZone.currentSystemDefault()
+    val from = visa.validFrom.toLocalDateTime(tz).date
+    val until = visa.validUntil.toLocalDateTime(tz).date
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = visa.type.displayLabel(),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = "$from – $until",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            visa.documentNumber?.takeIf { it.isNotBlank() }?.let { doc ->
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Doc · $doc",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
     }
 }
 
