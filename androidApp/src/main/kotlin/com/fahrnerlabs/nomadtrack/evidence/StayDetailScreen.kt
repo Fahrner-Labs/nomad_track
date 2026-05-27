@@ -88,6 +88,7 @@ fun StayDetailScreen(
     onBack: () -> Unit,
     onVisaClick: (Long) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
+    onCountryClick: (countryCode: String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -168,7 +169,7 @@ fun StayDetailScreen(
                     )
                 }
             } else {
-                item { StayHeader(current.stay) }
+                item { StayHeader(current.stay, onCountryClick = onCountryClick) }
             }
             item {
                 Spacer(Modifier.height(8.dp))
@@ -312,7 +313,7 @@ fun StayDetailScreen(
 }
 
 @Composable
-private fun StayHeader(stay: CountryStay) {
+private fun StayHeader(stay: CountryStay, onCountryClick: (String) -> Unit) {
     val tz = TimeZone.currentSystemDefault()
     val entryDate = stay.entryAt.toLocalDateTime(tz).date
     val exitDate = stay.exitAt?.toLocalDateTime(tz)?.date
@@ -322,7 +323,7 @@ private fun StayHeader(stay: CountryStay) {
     val isOpen = stay.exitAt == null
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onCountryClick(stay.countryCode) },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

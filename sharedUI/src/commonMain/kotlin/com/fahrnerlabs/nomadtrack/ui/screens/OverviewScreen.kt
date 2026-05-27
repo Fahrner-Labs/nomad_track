@@ -70,6 +70,7 @@ fun OverviewScreen(
     on183DayCardClick: () -> Unit,
     onSchengenCardClick: () -> Unit,
     onStayClick: (Long) -> Unit,
+    onCountryClick: (countryCode: String) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
     onFillGap: (
         countryCode: String,
@@ -140,7 +141,10 @@ fun OverviewScreen(
                         }
                     }
                 }
-                CurrentStayCard(state.currentStay)
+                CurrentStayCard(
+                    currentStay = state.currentStay,
+                    onCountryClick = { code -> onCountryClick(code) },
+                )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Rule183Card(
@@ -259,9 +263,11 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CurrentStayCard(currentStay: CurrentStayUi?) {
+private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String) -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().let {
+            if (currentStay != null) it.clickable { onCountryClick(currentStay.countryCode) } else it
+        },
         colors = CardDefaults.cardColors(
             containerColor = if (currentStay != null) {
                 MaterialTheme.colorScheme.primaryContainer
@@ -465,6 +471,7 @@ private fun OverviewScreenPreviewHelper() {
         on183DayCardClick = {},
         onSchengenCardClick = {},
         onStayClick = {},
+        onCountryClick = {},
         onAddVisaClick = {},
         onFillGap = { _, _, _, _, _ -> },
     )

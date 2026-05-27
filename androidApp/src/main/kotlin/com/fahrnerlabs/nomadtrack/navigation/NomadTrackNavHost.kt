@@ -38,11 +38,13 @@ import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
 import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
@@ -89,6 +91,7 @@ fun NomadTrackNavHost(
                     on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                     onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
                     onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
                     onAddVisaClick = { countryCode ->
                         navController.navigate(
                             NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
@@ -219,9 +222,29 @@ fun NomadTrackNavHost(
                         NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
                     )
                 },
+                onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
                 contentPadding = contentPadding,
             )
             }
+        }
+        composable<NomadTrackRoute.CountryDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.CountryDetail>()
+            val viewModel: CountryDetailViewModel = koinViewModel(
+                parameters = { org.koin.core.parameter.parametersOf(route.countryCode) },
+            )
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            CountryDetailScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+                onAddVisaClick = { countryCode ->
+                    navController.navigate(
+                        NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
+                    )
+                },
+                contentPadding = contentPadding,
+            )
         }
         }
     }
