@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 
 @Suppress("LongParameterList")
@@ -43,6 +44,7 @@ fun SettingsScreen(
     hasAllPermissions: Boolean,
     batteryOptimizationIgnored: Boolean,
     homeCountryCode: String?,
+    taxYearStartMonth: Int,
     exportInProgress: Boolean,
     exportMessage: String?,
     backupInProgress: Boolean,
@@ -51,6 +53,7 @@ fun SettingsScreen(
     onSetupTrackingClick: () -> Unit,
     onDisableBatteryOptimizationClick: () -> Unit,
     onHomeCountryChange: (String?) -> Unit,
+    onTaxYearStartMonthChange: (Int) -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
@@ -63,6 +66,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showHomeCountryPicker by remember { mutableStateOf(false) }
+    var showTaxYearStartPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(exportMessage, onOpenExport) {
         val message = exportMessage ?: return@LaunchedEffect
@@ -141,6 +145,14 @@ fun SettingsScreen(
                 ?: "Not set — 183-day card follows current country",
             onClick = { showHomeCountryPicker = true },
         )
+        SectionDivider()
+        SettingsActionRow(
+            emoji = "📅",
+            title = "Tax year start",
+            subtitle = "${monthName(taxYearStartMonth)} · " +
+                if (taxYearStartMonth == 1) "calendar year" else "cross-year",
+            onClick = { showTaxYearStartPicker = true },
+        )
         SectionSpacer()
 
         SectionLabel("Data")
@@ -206,6 +218,36 @@ fun SettingsScreen(
             noneDescription = "The 183-day card will follow whichever country you're currently in.",
         )
     }
+
+    if (showTaxYearStartPicker) {
+        RadioOptionPickerDialog(
+            title = "Tax year starts in",
+            options = (1..12).toList(),
+            initialSelection = taxYearStartMonth,
+            labelOf = { monthName(it) },
+            onDismiss = { showTaxYearStartPicker = false },
+            onConfirm = { month ->
+                onTaxYearStartMonthChange(month)
+                showTaxYearStartPicker = false
+            },
+        )
+    }
+}
+
+private fun monthName(month: Int): String = when (month) {
+    1 -> "January"
+    2 -> "February"
+    3 -> "March"
+    4 -> "April"
+    5 -> "May"
+    6 -> "June"
+    7 -> "July"
+    8 -> "August"
+    9 -> "September"
+    10 -> "October"
+    11 -> "November"
+    12 -> "December"
+    else -> month.toString()
 }
 
 @Composable

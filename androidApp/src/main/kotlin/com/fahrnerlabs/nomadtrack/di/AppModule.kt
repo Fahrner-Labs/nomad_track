@@ -37,7 +37,7 @@ val appModule = module {
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver) }
-    single { StayPdfExportController(get(), androidContext().contentResolver) }
+    single { StayPdfExportController(get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { NewCountryPromptCoordinator(androidContext(), get(), get()) }
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }

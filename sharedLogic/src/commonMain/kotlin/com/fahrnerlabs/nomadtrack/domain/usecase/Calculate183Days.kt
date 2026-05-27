@@ -1,9 +1,11 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -40,3 +42,33 @@ fun calculateDaysInCountries(
 
 fun calendarYearWindow(year: Int): ClosedRange<LocalDate> =
     LocalDate(year, 1, 1)..LocalDate(year, 12, 31)
+
+/**
+ * The tax year containing [referenceDate], where the tax year starts on day 1 of
+ * [startMonth] (1..12). For [startMonth] == 1 this is just the calendar year of
+ * [referenceDate]. For [startMonth] == 4 (UK / India / HK) and a reference date in
+ * March, this returns Apr 1 of the previous year through Mar 31 of the reference
+ * year.
+ */
+fun taxYearWindow(referenceDate: LocalDate, startMonth: Int): ClosedRange<LocalDate> {
+    require(startMonth in 1..12) { "startMonth must be 1..12, was $startMonth" }
+    val startYear = if (referenceDate.monthNumber >= startMonth) {
+        referenceDate.year
+    } else {
+        referenceDate.year - 1
+    }
+    val start = LocalDate(startYear, startMonth, 1)
+    val end = LocalDate(startYear + 1, startMonth, 1).minus(1, DateTimeUnit.DAY)
+    return start..end
+}
+
+/**
+ * Human-readable label for the tax year, e.g. "2026" when [startMonth] is January
+ * or "tax year 2025/26" when it spans two calendar years.
+ */
+fun taxYearLabel(window: ClosedRange<LocalDate>, startMonth: Int): String {
+    if (startMonth == 1) return window.start.year.toString()
+    val startYear = window.start.year
+    val endYearShort = ((startYear + 1) % 100).toString().padStart(2, '0')
+    return "tax year $startYear/$endYearShort"
+}

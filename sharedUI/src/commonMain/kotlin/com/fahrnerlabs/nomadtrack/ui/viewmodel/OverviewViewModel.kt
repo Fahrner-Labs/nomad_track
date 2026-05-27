@@ -17,10 +17,11 @@ import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
@@ -128,9 +129,10 @@ class OverviewViewModel(
         stayRepository.observeAll(),
         pingRepository.observeSince(gapWindowStart),
         userPreferences.homeCountryCode,
+        userPreferences.taxYearStartMonth,
         visaRepository.observeAll(),
-    ) { all, recentPings, homeCountry, visas ->
-        buildUiState(all, recentPings, homeCountry, visas)
+    ) { all, recentPings, homeCountry, taxYearStartMonth, visas ->
+        buildUiState(all, recentPings, homeCountry, taxYearStartMonth, visas)
     }.stateIn(
         scope = viewModelScope,
         // Home tab — keep the upstream alive across tab switches so newly-added
@@ -144,6 +146,7 @@ class OverviewViewModel(
         all: List<CountryStay>,
         recentPings: List<LocationPing>,
         homeCountryCode: String?,
+        taxYearStartMonth: Int,
         visas: List<Visa>,
     ): OverviewUiState {
         val lastPing = recentPings.maxByOrNull { it.timestamp }
@@ -160,9 +163,11 @@ class OverviewViewModel(
             now = nowInstant,
         )
         val coveredDays = computeCoveredDays(all, timeZone, nowInstant)
+        val taxWindow = taxYearWindow(today, taxYearStartMonth)
+        val taxYearLabel = taxYearLabel(taxWindow, taxYearStartMonth)
         val daysByCountry = calculateDaysInCountries(
             stays = all,
-            window = calendarYearWindow(today.year),
+            window = taxWindow,
             timeZone = timeZone,
             now = nowInstant,
         )
@@ -195,8 +200,8 @@ class OverviewViewModel(
         }
         val rule183Country = homeCountryCode ?: currentCode
         val rule183Label = when {
-            homeCountryCode != null -> "$homeCountryCode · home · ${today.year}"
-            currentCode != null -> "$currentCode · ${today.year} calendar year"
+            homeCountryCode != null -> "$homeCountryCode · home · $taxYearLabel"
+            currentCode != null -> "$currentCode · $taxYearLabel"
             else -> "Set a home country in Settings"
         }
         return OverviewUiState(

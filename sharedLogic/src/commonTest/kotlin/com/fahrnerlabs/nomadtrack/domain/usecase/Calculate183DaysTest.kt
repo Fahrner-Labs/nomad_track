@@ -149,6 +149,48 @@ class Calculate183DaysTest {
         assertEquals(LocalDate(2026, 12, 31), window.endInclusive)
     }
 
+    @Test
+    fun taxYearWindowJanStartMatchesCalendarYear() {
+        val window = taxYearWindow(LocalDate(2026, 5, 15), startMonth = 1)
+        assertEquals(LocalDate(2026, 1, 1), window.start)
+        assertEquals(LocalDate(2026, 12, 31), window.endInclusive)
+        assertEquals("2026", taxYearLabel(window, startMonth = 1))
+    }
+
+    @Test
+    fun taxYearWindowAprilStartReferenceInMayReturnsCurrentYearWindow() {
+        // UK: tax year April N to March N+1. May 2026 falls in 2026/27.
+        val window = taxYearWindow(LocalDate(2026, 5, 15), startMonth = 4)
+        assertEquals(LocalDate(2026, 4, 1), window.start)
+        assertEquals(LocalDate(2027, 3, 31), window.endInclusive)
+        assertEquals("tax year 2026/27", taxYearLabel(window, startMonth = 4))
+    }
+
+    @Test
+    fun taxYearWindowAprilStartReferenceInFebReturnsPreviousYearWindow() {
+        // February 2026 falls in 2025/26 (started April 2025).
+        val window = taxYearWindow(LocalDate(2026, 2, 15), startMonth = 4)
+        assertEquals(LocalDate(2025, 4, 1), window.start)
+        assertEquals(LocalDate(2026, 3, 31), window.endInclusive)
+        assertEquals("tax year 2025/26", taxYearLabel(window, startMonth = 4))
+    }
+
+    @Test
+    fun taxYearWindowJulStartHandlesAustraliaBoundary() {
+        // Australia: tax year July N to June N+1. June 30 2026 is the last day of 2025/26.
+        val window = taxYearWindow(LocalDate(2026, 6, 30), startMonth = 7)
+        assertEquals(LocalDate(2025, 7, 1), window.start)
+        assertEquals(LocalDate(2026, 6, 30), window.endInclusive)
+    }
+
+    @Test
+    fun taxYearWindowReferenceOnStartDayBelongsToNewYear() {
+        // On Apr 1 itself the user has rolled into the next tax year.
+        val window = taxYearWindow(LocalDate(2026, 4, 1), startMonth = 4)
+        assertEquals(LocalDate(2026, 4, 1), window.start)
+        assertEquals(LocalDate(2027, 3, 31), window.endInclusive)
+    }
+
     private fun instant(yyyymmdd: String): Instant =
         LocalDate.parse(yyyymmdd).atStartOfDayIn(tz)
 

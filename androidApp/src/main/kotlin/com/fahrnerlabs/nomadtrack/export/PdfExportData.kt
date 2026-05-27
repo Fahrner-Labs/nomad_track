@@ -8,7 +8,7 @@ data class PdfExportData(
     val stays: List<CountryStay>,
     val schengenDays: Int,
     val daysByCountry: Map<String, Int>,
-    val year: Int,
+    val periodLabel: String,
     val generatedAt: Instant,
     val timeZone: TimeZone,
 )

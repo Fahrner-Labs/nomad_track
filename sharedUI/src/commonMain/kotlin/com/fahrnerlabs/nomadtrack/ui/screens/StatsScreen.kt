@@ -55,7 +55,7 @@ fun StatsScreen(
                     Column {
                         Text("Stats")
                         Text(
-                            text = "Calendar year ${state.year}",
+                            text = state.periodLabel,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -74,13 +74,13 @@ fun StatsScreen(
             SummaryCard(
                 totalDays = state.totalDaysTracked,
                 countriesVisited = state.countriesVisited,
-                year = state.year,
+                periodLabel = state.periodLabel,
             )
         }
         item { SchengenCard(state.schengen) }
         item {
             Text(
-                text = "Days by country (${state.year})",
+                text = "Days by country (${state.periodLabel})",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -99,7 +99,7 @@ fun StatsScreen(
 }
 
 @Composable
-private fun SummaryCard(totalDays: Int, countriesVisited: Int, year: Int) {
+private fun SummaryCard(totalDays: Int, countriesVisited: Int, periodLabel: String) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         colors = CardDefaults.cardColors(
@@ -112,8 +112,8 @@ private fun SummaryCard(totalDays: Int, countriesVisited: Int, year: Int) {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             StatBlock(value = totalDays.toString(), label = "tracked days")
-            StatBlock(value = countriesVisited.toString(), label = "countries visited")
-            StatBlock(value = year.toString(), label = "year")
+            StatBlock(value = countriesVisited.toString(), label = "countries")
+            StatBlock(value = periodLabel, label = "period")
         }
     }
 }

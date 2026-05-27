@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 data class StatsUiState(
-    val year: Int,
+    val periodLabel: String,
     val totalDaysTracked: Int,
     val countriesVisited: Int,
     val schengen: SchengenUi,

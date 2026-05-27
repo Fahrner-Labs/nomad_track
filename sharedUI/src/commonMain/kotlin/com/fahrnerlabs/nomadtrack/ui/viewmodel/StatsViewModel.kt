@@ -4,16 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -21,24 +23,29 @@ import kotlin.time.Clock
 
 class StatsViewModel(
     stayRepository: CountryStayRepository,
+    userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
-    val state: StateFlow<StatsUiState> = stayRepository.observeAll()
-        .map { stays -> compute(stays) }
+    val state: StateFlow<StatsUiState> = combine(
+        stayRepository.observeAll(),
+        userPreferences.taxYearStartMonth,
+    ) { stays, taxYearStartMonth -> compute(stays, taxYearStartMonth) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = emptyState(clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).year),
+            initialValue = emptyState(),
         )
 
-    private fun compute(stays: List<CountryStay>): StatsUiState {
+    private fun compute(stays: List<CountryStay>, taxYearStartMonth: Int): StatsUiState {
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
         val today = now.toLocalDateTime(tz).date
+        val window = taxYearWindow(today, taxYearStartMonth)
+        val periodLabel = taxYearLabel(window, taxYearStartMonth)
         val daysByCountry = calculateDaysInCountries(
             stays = stays,
-            window = calendarYearWindow(today.year),
+            window = window,
             timeZone = tz,
             now = now,
         )
@@ -53,7 +60,7 @@ class StatsViewModel(
                 )
             }
         return StatsUiState(
-            year = today.year,
+            periodLabel = periodLabel,
             totalDaysTracked = daysByCountry.values.sum(),
             countriesVisited = daysByCountry.size,
             schengen = SchengenUi(daysInWindow = schengenDays),
@@ -61,8 +68,8 @@ class StatsViewModel(
         )
     }
 
-    private fun emptyState(year: Int): StatsUiState = StatsUiState(
-        year = year,
+    private fun emptyState(): StatsUiState = StatsUiState(
+        periodLabel = "—",
         totalDaysTracked = 0,
         countriesVisited = 0,
         schengen = SchengenUi(daysInWindow = 0),

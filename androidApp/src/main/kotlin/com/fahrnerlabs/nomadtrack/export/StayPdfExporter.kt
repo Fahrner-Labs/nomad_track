@@ -76,7 +76,7 @@ object StayPdfExporter {
             y += LINE_HEIGHT
             listOf(
                 "Recorded stays: ${data.stays.size}",
-                "Reporting year: ${data.year}",
+                "Reporting year: ${data.periodLabel}",
                 "Schengen (rolling 180 days): ${data.schengenDays} / 90 days",
             ).forEach { line ->
                 canvas.drawText(line, MARGIN, y, body)
@@ -86,7 +86,7 @@ object StayPdfExporter {
         }
 
         fun drawCountryBreakdown(data: PdfExportData) {
-            canvas.drawText("Days by country (${data.year})", MARGIN, y, section)
+            canvas.drawText("Days by country (${data.periodLabel})", MARGIN, y, section)
             y += LINE_HEIGHT
             val entries = data.daysByCountry.entries.sortedByDescending { it.value }
             if (entries.isEmpty()) {
