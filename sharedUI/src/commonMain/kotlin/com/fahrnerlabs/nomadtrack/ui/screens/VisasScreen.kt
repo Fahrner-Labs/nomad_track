@@ -2,20 +2,15 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -109,22 +104,14 @@ fun VisasScreen(
 @Composable
 private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            modifier = Modifier.size(40.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = countryCodeToFlag(visa.countryCode),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-        }
+        Text(
+            text = countryCodeToFlag(visa.countryCode),
+            style = MaterialTheme.typography.headlineSmall,
+        )
         Column(modifier = Modifier.weight(1f)) {
             val titleLabel = buildString {
                 append(visa.countryName)
@@ -135,21 +122,22 @@ private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
             Text(
                 text = titleLabel,
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
             )
             val rangeLabel = "${formatDayMonth(visa.validFromEpochMs)} – " +
                 formatDayMonth(visa.validUntilEpochMs)
             Text(
                 text = rangeLabel,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DaysRemainingChip(visa)
+        DaysRemainingPill(visa)
     }
 }
 
 @Composable
-private fun DaysRemainingChip(visa: VisaUi) {
+private fun DaysRemainingPill(visa: VisaUi) {
     val container = when {
         visa.isExpired -> MaterialTheme.colorScheme.surfaceVariant
         visa.daysRemaining <= URGENT_THRESHOLD -> MaterialTheme.colorScheme.primaryContainer
@@ -161,26 +149,16 @@ private fun DaysRemainingChip(visa: VisaUi) {
         else -> MaterialTheme.colorScheme.onSecondaryContainer
     }
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(20.dp),
         color = container,
         contentColor = onContainer,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = if (visa.isExpired) "Expired" else visa.daysRemaining.toString(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (!visa.isExpired) {
-                Text(
-                    text = "days left",
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-        }
+        Text(
+            text = if (visa.isExpired) "Expired" else "${visa.daysRemaining}d left",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
     }
 }
 

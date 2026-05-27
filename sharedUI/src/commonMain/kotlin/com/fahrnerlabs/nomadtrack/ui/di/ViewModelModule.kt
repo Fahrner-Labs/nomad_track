@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.di
 
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
@@ -11,4 +12,5 @@ val viewModelModule = module {
     factory { StaysViewModel(get()) }
     factory { StatsViewModel(get()) }
     factory { VisasViewModel(get()) }
+    factory { BottomNavBadgesViewModel(get()) }
 }

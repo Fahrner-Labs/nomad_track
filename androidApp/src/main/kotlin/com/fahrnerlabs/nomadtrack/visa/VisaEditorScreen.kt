@@ -1,5 +1,11 @@
 package com.fahrnerlabs.nomadtrack.visa
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -106,7 +113,7 @@ fun VisaEditorScreen(
             Box(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
-            ) { Text("Loading…") }
+            ) { CircularProgressIndicator() }
             return@Scaffold
         }
         EditorForm(
@@ -153,7 +160,8 @@ private fun EditorForm(
             .fillMaxSize()
             .padding(innerPadding)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .animateContentSize(),
     ) {
         SectionLabel("About this visa")
         Spacer(Modifier.height(8.dp))
@@ -200,26 +208,32 @@ private fun EditorForm(
         }
         Spacer(Modifier.height(12.dp))
 
-        if (countryIsSchengen) {
-            Text(
-                text = "Visa coverage",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = effectiveScope == VisaScope.SINGLE,
-                    onClick = { scope = VisaScope.SINGLE },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                ) { Text("This country") }
-                SegmentedButton(
-                    selected = effectiveScope == VisaScope.SCHENGEN,
-                    onClick = { scope = VisaScope.SCHENGEN },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                ) { Text("Whole Schengen") }
+        AnimatedVisibility(
+            visible = countryIsSchengen,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                Text(
+                    text = "Visa coverage",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = effectiveScope == VisaScope.SINGLE,
+                        onClick = { scope = VisaScope.SINGLE },
+                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                    ) { Text("This country") }
+                    SegmentedButton(
+                        selected = effectiveScope == VisaScope.SCHENGEN,
+                        onClick = { scope = VisaScope.SCHENGEN },
+                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                    ) { Text("Whole Schengen") }
+                }
+                Spacer(Modifier.height(12.dp))
             }
-            Spacer(Modifier.height(12.dp))
         }
 
         OutlinedTextField(

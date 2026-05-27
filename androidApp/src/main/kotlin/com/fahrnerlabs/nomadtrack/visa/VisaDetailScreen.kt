@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -127,7 +129,7 @@ fun VisaDetailScreen(
             Box(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
-            ) { Text("Loading…") }
+            ) { CircularProgressIndicator() }
             return@Scaffold
         }
         VisaBody(
@@ -270,23 +272,28 @@ private fun HeaderCard(visa: Visa) {
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = countryCodeToFlag(visa.countryCode),
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.height(8.dp))
-            val titleLabel = buildString {
-                append(visa.countryCode)
-                append(" · ")
-                append(CountryCatalog.nameFor(visa.countryCode))
-                if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
+            Spacer(Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = CountryCatalog.nameFor(visa.countryCode),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (visa.scope == VisaScope.SCHENGEN) {
+                    Text(
+                        text = "Schengen visa",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
-            Text(
-                text = titleLabel,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
         }
     }
 }

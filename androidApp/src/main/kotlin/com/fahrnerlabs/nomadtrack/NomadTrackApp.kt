@@ -5,6 +5,8 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -15,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -23,6 +26,8 @@ import androidx.navigation.compose.rememberNavController
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import kotlin.reflect.KClass
 
 private data class BottomTab(
@@ -51,12 +56,15 @@ fun NomadTrackApp() {
                 navController.handleDeepLink(intent)
             }
         }
+        val badgesVm: BottomNavBadgesViewModel = koinViewModel()
+        val expiringSoon by badgesVm.visasExpiringSoon.collectAsStateWithLifecycle()
 
         Scaffold(
             bottomBar = {
                 NavigationBar {
                     bottomTabs.forEach { tab ->
                         val selected = currentDestination.matches(tab.routeClass)
+                        val badgeCount = if (tab.route is NomadTrackRoute.Visas) expiringSoon else 0
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
@@ -72,7 +80,17 @@ fun NomadTrackApp() {
                                     }
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (badgeCount > 0) {
+                                            Badge { Text(badgeCount.toString()) }
+                                        }
+                                    },
+                                ) {
+                                    Icon(tab.icon, contentDescription = null)
+                                }
+                            },
                             label = { Text(tab.label) },
                         )
                     }

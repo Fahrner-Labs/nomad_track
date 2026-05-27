@@ -1,5 +1,10 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -87,9 +92,20 @@ fun OverviewScreen(
     ) {
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                state.visaPrompt?.let { prompt ->
-                    VisaPromptCard(prompt = prompt, onClick = { onAddVisaClick(prompt.countryCode) })
-                    Spacer(Modifier.height(12.dp))
+                AnimatedVisibility(
+                    visible = state.visaPrompt != null,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    state.visaPrompt?.let { prompt ->
+                        Column {
+                            VisaPromptCard(
+                                prompt = prompt,
+                                onClick = { onAddVisaClick(prompt.countryCode) },
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
+                    }
                 }
                 CurrentStayCard(state.currentStay)
                 Spacer(Modifier.height(12.dp))
@@ -166,7 +182,7 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?) {
         ) {
             Text(
                 text = countryCodeToFlag(currentStay.countryCode),
-                style = MaterialTheme.typography.displayLarge,
+                style = MaterialTheme.typography.headlineLarge,
             )
             Spacer(Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -175,13 +191,12 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?) {
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.height(2.dp))
-                val cityAndSince = buildString {
+                Spacer(Modifier.height(4.dp))
+                val sinceLabel = buildString {
                     currentStay.cityLabel?.let { append(it).append(" · ") }
                     append("since ").append(formatDayMonth(currentStay.sinceEpochMs))
-                    append(" (").append(currentStay.daysInCountry).append("d)")
                 }
-                Text(text = cityAndSince, style = MaterialTheme.typography.bodyMedium)
+                Text(text = sinceLabel, style = MaterialTheme.typography.bodyMedium)
                 currentStay.lastPingEpochMs?.let { ping ->
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -189,6 +204,18 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?) {
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
+            }
+            Spacer(Modifier.size(12.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = currentStay.daysInCountry.toString(),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "days",
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }

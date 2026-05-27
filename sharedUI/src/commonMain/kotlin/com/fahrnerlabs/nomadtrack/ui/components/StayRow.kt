@@ -1,50 +1,44 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 /**
- * One stay rendered as a row — country flag in a circle, name + date range, duration on the right.
+ * One stay rendered as a row — flag, name + date range, duration on the right.
  * Reused by both Overview's "Recent stays" section and the full Stays tab.
  */
 @Composable
 fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Surface(
-            modifier = Modifier.size(36.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = countryCodeToFlag(stay.countryCode),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-        }
+        Text(
+            text = countryCodeToFlag(stay.countryCode),
+            style = MaterialTheme.typography.headlineSmall,
+        )
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = stay.countryName, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stay.countryName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
             val range = buildString {
                 append(formatDayMonth(stay.entryEpochMs))
                 append(" – ")
@@ -52,7 +46,7 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
             }
             Text(
                 text = range,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -60,6 +54,7 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
         Text(
             text = "${stay.durationDays}d",
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

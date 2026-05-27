@@ -10,7 +10,7 @@ private val Indigo500 = Color(0xFF5664E0)
 private val Indigo700 = Color(0xFF3B47B5)
 private val Teal400 = Color(0xFF26B6A8)
 private val Teal700 = Color(0xFF12806F)
-private val Sand100 = Color(0xFFFAF6EE)
+private val Neutral98 = Color(0xFFF7F7F9)
 private val Slate900 = Color(0xFF1A1C24)
 private val Slate800 = Color(0xFF252834)
 
@@ -23,7 +23,7 @@ val LightColors = lightColorScheme(
     onSecondary = Color.White,
     secondaryContainer = Color(0xFFCFF4EE),
     onSecondaryContainer = Teal700,
-    background = Sand100,
+    background = Neutral98,
     onBackground = Slate900,
     surface = Color.White,
     onSurface = Slate900,
