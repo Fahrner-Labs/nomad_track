@@ -1,0 +1,22 @@
+-- Migrates DB from version 1 → version 2.
+-- Adds the visas table for the visa-tracking feature.
+-- Fresh installs run the CREATE TABLE from Visas.sq directly; this migration only
+-- affects users who installed before the visa feature was added.
+
+CREATE TABLE visas (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    country_code TEXT NOT NULL,
+    type TEXT NOT NULL,
+    scope TEXT NOT NULL DEFAULT 'single',
+    document_number TEXT,
+    issued_at INTEGER,
+    valid_from INTEGER NOT NULL,
+    valid_until INTEGER NOT NULL,
+    max_stay_days INTEGER,
+    multi_entry INTEGER NOT NULL,
+    notes TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_visas_country ON visas(country_code);
+CREATE INDEX idx_visas_valid_until ON visas(valid_until);

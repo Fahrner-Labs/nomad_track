@@ -72,6 +72,7 @@ sqldelight {
         create("NomadTrackDatabase") {
             packageName.set("com.fahrnerlabs.nomadtrack.data.database")
             generateAsync.set(false)
+            verifyMigrations.set(true)
         }
     }
 }
