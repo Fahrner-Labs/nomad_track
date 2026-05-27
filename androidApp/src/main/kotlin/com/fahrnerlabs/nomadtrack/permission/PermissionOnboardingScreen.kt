@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.permission
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -50,6 +51,7 @@ fun PermissionOnboardingScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     val state = rememberLocationPermissionsState()
     val foregroundLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -81,15 +83,16 @@ fun PermissionOnboardingScreen(
         NotificationsStep(state) {
             singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        Spacer(Modifier.height(8.dp))
-        BatteryOptimizationHint()
+        BatteryStep(state) { launchBatteryOptimizationRequest(context) }
+        Spacer(Modifier.height(16.dp))
+        AppSettingsEscapeHatch()
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onFinished,
             enabled = state.isFullyGranted,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text(if (state.isFullyGranted) "All set" else "Finish setup")
+            Text(if (state.isFullyConfigured) "All set" else "Finish setup")
         }
     }
 }
@@ -157,11 +160,26 @@ private fun NotificationsStep(state: LocationPermissionsState, onCta: () -> Unit
 }
 
 @Composable
-private fun BatteryOptimizationHint() {
+private fun BatteryStep(state: LocationPermissionsState, onCta: () -> Unit) {
+    StepCard(
+        StepCardData(
+            index = 4,
+            title = "Battery optimization (recommended)",
+            description = "Stops Android Doze Mode from pausing the tracker after a few " +
+                "hours. Without this, ping intervals can stretch from 30 min to several hours.",
+            granted = state.batteryOptimizationIgnored,
+            active = state.nextNeeded == PermissionStep.BatteryOptimization,
+            cta = "Disable battery optimization",
+            onCta = onCta,
+        ),
+    )
+}
+
+@Composable
+private fun AppSettingsEscapeHatch() {
     val context = LocalContext.current
     Text(
-        text = "Optional: exempt NomadTrack from battery optimization so Android doesn't put " +
-            "tracking to sleep.",
+        text = "Need to change a \"don't ask again\" choice? Open app settings.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -176,6 +194,14 @@ private fun BatteryOptimizationHint() {
     ) {
         Text("Open app settings")
     }
+}
+
+@Suppress("DEPRECATION")
+private fun launchBatteryOptimizationRequest(context: Context) {
+    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+        data = Uri.fromParts("package", context.packageName, null)
+    }
+    context.startActivity(intent)
 }
 
 @Composable

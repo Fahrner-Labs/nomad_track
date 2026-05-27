@@ -26,12 +26,14 @@ import androidx.compose.ui.unit.dp
 fun SettingsScreen(
     isTrackingEnabled: Boolean,
     hasAllPermissions: Boolean,
+    batteryOptimizationIgnored: Boolean,
     exportInProgress: Boolean,
     exportMessage: String?,
     backupInProgress: Boolean,
     backupMessage: String?,
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
+    onDisableBatteryOptimizationClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
@@ -56,8 +58,10 @@ fun SettingsScreen(
         TrackingCard(
             isTrackingEnabled = isTrackingEnabled,
             hasAllPermissions = hasAllPermissions,
+            batteryOptimizationIgnored = batteryOptimizationIgnored,
             onToggleTracking = onToggleTracking,
             onSetupTrackingClick = onSetupTrackingClick,
+            onDisableBatteryOptimizationClick = onDisableBatteryOptimizationClick,
         )
         Spacer(Modifier.height(12.dp))
         ExportCard(
@@ -127,8 +131,10 @@ private fun BackupCard(
 private fun TrackingCard(
     isTrackingEnabled: Boolean,
     hasAllPermissions: Boolean,
+    batteryOptimizationIgnored: Boolean,
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
+    onDisableBatteryOptimizationClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -172,6 +178,17 @@ private fun TrackingCard(
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = onSetupTrackingClick) {
                     Text("Set up tracking")
+                }
+            } else if (!batteryOptimizationIgnored) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "⚠ Battery optimization is active — tracking may pause after a few hours.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                TextButton(onClick = onDisableBatteryOptimizationClick) {
+                    Text("Disable battery optimization")
                 }
             }
         }

@@ -1,5 +1,8 @@
 package com.fahrnerlabs.nomadtrack.navigation
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -90,6 +94,7 @@ private fun SettingsRoute(
     navController: NavHostController,
     contentPadding: PaddingValues,
 ) {
+    val context = LocalContext.current
     val settingsVm: SettingsViewModel = koinViewModel()
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
     val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
@@ -117,6 +122,7 @@ private fun SettingsRoute(
     SettingsScreen(
         isTrackingEnabled = isTracking,
         hasAllPermissions = permissions.isFullyGranted,
+        batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
         exportInProgress = exportStatus is ExportStatus.InProgress,
         exportMessage = exportStatus.toMessage(),
         backupInProgress = backupStatus is BackupStatus.Exporting ||
@@ -124,6 +130,12 @@ private fun SettingsRoute(
         backupMessage = backupStatus.toMessage(),
         onToggleTracking = settingsVm::setTrackingEnabled,
         onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+        onDisableBatteryOptimizationClick = {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.fromParts("package", context.packageName, null)
+            }
+            context.startActivity(intent)
+        },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
