@@ -17,9 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -59,7 +55,6 @@ fun AddStaySheet(
         countryCode: String,
         entryAt: Instant,
         exitAt: Instant?,
-        confidence: StayConfidence,
         notes: String?,
     ) -> Unit,
     initialCountryCode: String? = null,
@@ -75,7 +70,6 @@ fun AddStaySheet(
     var entryAt by remember { mutableStateOf(todayAtNoon) }
     var exitAt by remember { mutableStateOf<Instant?>(today.atStartOfDayIn(tz)) }
     var stillHere by remember { mutableStateOf(false) }
-    var confidence by remember { mutableStateOf(StayConfidence.MEDIUM) }
     var notes by remember { mutableStateOf("") }
     var errorText by remember { mutableStateOf<String?>(null) }
     var showCountryPicker by remember { mutableStateOf(country.isBlank()) }
@@ -131,14 +125,6 @@ fun AddStaySheet(
                     onClick = { showExitPicker = true },
                 )
             }
-            Column {
-                Text(text = "Confidence", style = MaterialTheme.typography.labelMedium)
-                Spacer(Modifier.height(4.dp))
-                ConfidenceSegmented(
-                    selected = confidence,
-                    onChange = { confidence = it },
-                )
-            }
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
@@ -172,7 +158,6 @@ fun AddStaySheet(
                             country,
                             entryAt,
                             effectiveExit,
-                            confidence,
                             notes.trim().ifBlank { null },
                         )
                     },
@@ -219,26 +204,6 @@ private fun FieldRow(label: String, value: String, onClick: () -> Unit) {
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(2.dp))
         Text(text = value, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ConfidenceSegmented(
-    selected: StayConfidence,
-    onChange: (StayConfidence) -> Unit,
-) {
-    val options = listOf(StayConfidence.LOW, StayConfidence.MEDIUM, StayConfidence.HIGH)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, value ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(value.name.lowercase().replaceFirstChar { it.titlecase() })
-            }
-        }
     }
 }
 

@@ -26,6 +26,10 @@ class SqlDelightEvidenceRepository(
             rows.map(EvidenceRow::toDomain)
         }
 
+    override suspend fun getForStay(stayId: Long): List<Evidence> = withContext(ioDispatcher) {
+        queries.selectByStay(stayId).executeAsList().map(EvidenceRow::toDomain)
+    }
+
     override suspend fun getAll(): List<Evidence> = withContext(ioDispatcher) {
         queries.selectAll().executeAsList().map(EvidenceRow::toDomain)
     }

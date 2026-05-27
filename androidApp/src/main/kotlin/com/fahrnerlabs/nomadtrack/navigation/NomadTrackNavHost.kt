@@ -107,8 +107,8 @@ fun NomadTrackNavHost(
                     state = state,
                     busy = busy,
                     onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                    onAddStay = { country, entry, exit, confidence, notes, onResult ->
-                        staysVm.addManualStay(country, entry, exit, confidence, notes, onResult)
+                    onAddStay = { country, entry, exit, notes, onResult ->
+                        staysVm.addManualStay(country, entry, exit, notes, onResult)
                     },
                     contentPadding = contentPadding,
                 )

@@ -123,6 +123,12 @@ class SqlDelightCountryStayRepository(
         }
     }
 
+    override suspend fun updateConfidence(id: Long, confidence: StayConfidence) {
+        withContext(ioDispatcher) {
+            queries.updateConfidence(confidence = confidence.dbValue, id = id)
+        }
+    }
+
     override suspend fun updateStay(
         id: Long,
         countryCode: String,

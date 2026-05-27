@@ -7,6 +7,7 @@ import kotlin.time.Instant
 
 interface EvidenceRepository {
     fun observeForStay(stayId: Long): Flow<List<Evidence>>
+    suspend fun getForStay(stayId: Long): List<Evidence>
     suspend fun getAll(): List<Evidence>
     suspend fun insert(stayId: Long, type: EvidenceType, filePath: String, createdAt: Instant): Long
     suspend fun deleteById(id: Long)

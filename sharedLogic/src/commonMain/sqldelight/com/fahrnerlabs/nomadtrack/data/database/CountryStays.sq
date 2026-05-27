@@ -89,6 +89,11 @@ SET exit_timestamp = :exitEpochMs,
     source = :source
 WHERE id = :id;
 
+updateConfidence:
+UPDATE country_stays
+SET confidence = :confidence
+WHERE id = :id;
+
 deleteById:
 DELETE FROM country_stays
 WHERE id = :id;

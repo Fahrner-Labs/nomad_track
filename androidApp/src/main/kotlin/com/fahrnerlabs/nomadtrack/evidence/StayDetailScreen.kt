@@ -40,9 +40,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,7 +60,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
-import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
@@ -161,12 +157,11 @@ fun StayDetailScreen(
                         stay = current.stay,
                         busy = busy,
                         onCancel = { isEditing = false },
-                        onSave = { country, entry, exit, confidence, notes ->
+                        onSave = { country, entry, exit, notes ->
                             viewModel.saveEdit(
                                 countryCode = country,
                                 entryAt = entry,
                                 exitAt = exit,
-                                confidence = confidence,
                                 notes = notes,
                             ) { result -> if (result.isSuccess) isEditing = false }
                         },
@@ -581,7 +576,6 @@ private fun StayEditCard(
         countryCode: String,
         entryAt: Instant,
         exitAt: Instant?,
-        confidence: StayConfidence,
         notes: String?,
     ) -> Unit,
 ) {
@@ -590,7 +584,6 @@ private fun StayEditCard(
     var entryAt by remember(stay.id) { mutableStateOf(stay.entryAt) }
     var exitAt by remember(stay.id) { mutableStateOf(stay.exitAt) }
     var stillHere by remember(stay.id) { mutableStateOf(stay.exitAt == null) }
-    var confidence by remember(stay.id) { mutableStateOf(stay.confidence) }
     var notes by remember(stay.id) { mutableStateOf(stay.notes.orEmpty()) }
     var errorText by remember { mutableStateOf<String?>(null) }
     var showCountryPicker by remember { mutableStateOf(false) }
@@ -642,14 +635,6 @@ private fun StayEditCard(
                     onClick = { showExitPicker = true },
                 )
             }
-            Column {
-                Text(text = "Confidence", style = MaterialTheme.typography.labelMedium)
-                Spacer(Modifier.height(4.dp))
-                ConfidenceSelector(
-                    selected = confidence,
-                    onChange = { confidence = it },
-                )
-            }
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
@@ -683,7 +668,6 @@ private fun StayEditCard(
                             country,
                             entryAt,
                             effectiveExit,
-                            confidence,
                             notes.trim().ifBlank { null },
                         )
                     },
@@ -729,26 +713,6 @@ private fun EditFieldRow(label: String, value: String, onClick: () -> Unit) {
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(2.dp))
         Text(text = value, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ConfidenceSelector(
-    selected: StayConfidence,
-    onChange: (StayConfidence) -> Unit,
-) {
-    val options = listOf(StayConfidence.LOW, StayConfidence.MEDIUM, StayConfidence.HIGH)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, value ->
-            SegmentedButton(
-                selected = value == selected,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(value.name.lowercase().replaceFirstChar { it.titlecase() })
-            }
-        }
     }
 }
 

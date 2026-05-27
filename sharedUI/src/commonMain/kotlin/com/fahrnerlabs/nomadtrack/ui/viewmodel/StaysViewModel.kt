@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,8 +19,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Instant
-
-private const val MS_PER_DAY = 86_400_000L
 
 class StaysViewModel(
     private val stayRepository: CountryStayRepository,
@@ -45,7 +44,6 @@ class StaysViewModel(
         countryCode: String,
         entryAt: Instant,
         exitAt: Instant?,
-        confidence: StayConfidence,
         notes: String?,
         onResult: (Result<Unit>) -> Unit = {},
     ) {
@@ -56,13 +54,16 @@ class StaysViewModel(
         viewModelScope.launch {
             _busy.value = true
             val result = runCatching {
+                // New manual stays start with no evidence → confidence floor is LOW.
+                // Adding evidence later recomputes via calculateManualStayConfidence.
+                val initialConfidence = StayConfidence.LOW
                 val newId = if (exitAt == null) {
                     stayRepository.insertOpenStay(
                         countryCode = countryCode,
                         entryAt = entryAt,
                         entryLat = null,
                         entryLng = null,
-                        confidence = confidence,
+                        confidence = initialConfidence,
                         source = StaySource.MANUAL,
                     )
                 } else {
@@ -74,7 +75,7 @@ class StaysViewModel(
                         entryLng = null,
                         exitLat = null,
                         exitLng = null,
-                        confidence = confidence,
+                        confidence = initialConfidence,
                         source = StaySource.MANUAL,
                     )
                 }
@@ -84,7 +85,7 @@ class StaysViewModel(
                         countryCode = countryCode,
                         entryAt = entryAt,
                         exitAt = exitAt,
-                        confidence = confidence,
+                        confidence = initialConfidence,
                         notes = notes,
                     )
                 }
@@ -95,17 +96,13 @@ class StaysViewModel(
     }
 
     private fun toUi(stay: CountryStay): RecentStayUi {
-        val entry = stay.entryAt.toEpochMilliseconds()
-        val exit = stay.exitAt?.toEpochMilliseconds()
-        val effectiveExit = exit ?: clock.now().toEpochMilliseconds()
-        val durationDays = ((effectiveExit - entry) / MS_PER_DAY).toInt().coerceAtLeast(1)
         return RecentStayUi(
             id = stay.id,
             countryCode = stay.countryCode,
             countryName = CountryCatalog.nameFor(stay.countryCode),
-            entryEpochMs = entry,
-            exitEpochMs = exit,
-            durationDays = durationDays,
+            entryEpochMs = stay.entryAt.toEpochMilliseconds(),
+            exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
+            durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, clock.now()),
         )
     }
 

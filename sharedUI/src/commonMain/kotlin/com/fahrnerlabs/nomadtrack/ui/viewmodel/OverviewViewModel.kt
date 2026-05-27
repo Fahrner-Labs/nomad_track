@@ -17,6 +17,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.calendarYearWindow
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
+import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
@@ -35,7 +36,6 @@ import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
 private const val RECENT_PINGS_FOR_PENDING = 5L
-private const val MS_PER_DAY = 86_400_000L
 
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
@@ -60,7 +60,10 @@ class OverviewViewModel(
         buildUiState(current, all, recentPings, homeCountry, visas)
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+        // Home tab — keep the upstream alive across tab switches so newly-added
+        // stays show up the instant the user navigates back, without a brief flash
+        // of stale data from the cached StateFlow value.
+        started = SharingStarted.Lazily,
         initialValue = emptyState(),
     )
 
@@ -73,7 +76,6 @@ class OverviewViewModel(
     ): OverviewUiState {
         val lastPing = recentPings.firstOrNull()
         val nowInstant = clock.now()
-        val nowMs = nowInstant.toEpochMilliseconds()
         val timeZone = TimeZone.currentSystemDefault()
         val today = nowInstant.toLocalDateTime(timeZone).date
         val daysByCountry = calculateDaysInCountries(
@@ -116,7 +118,7 @@ class OverviewViewModel(
             else -> "Set a home country in Settings"
         }
         return OverviewUiState(
-            currentStay = current?.toCurrentUi(nowMs, lastPing),
+            currentStay = current?.toCurrentUi(nowInstant, lastPing),
             rule183 = Rule183Ui(
                 countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
                 daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
@@ -127,7 +129,7 @@ class OverviewViewModel(
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }
                 .take(RECENT_STAYS_LIMIT)
-                .map(::toRecentUi),
+                .map { toRecentUi(it, nowInstant) },
             visaPrompt = visaPrompt,
             pendingStay = pendingStay,
         )
@@ -136,30 +138,25 @@ class OverviewViewModel(
     private fun Visa.matchesActiveFor(countryCode: String, now: kotlin.time.Instant): Boolean =
         covers(countryCode) && validFrom <= now && validUntil >= now
 
-    private fun CountryStay.toCurrentUi(nowEpochMs: Long, lastPing: LocationPing?): CurrentStayUi {
-        val entry = entryAt.toEpochMilliseconds()
-        val days = ((nowEpochMs - entry) / MS_PER_DAY).toInt().coerceAtLeast(0)
+    private fun CountryStay.toCurrentUi(now: kotlin.time.Instant, lastPing: LocationPing?): CurrentStayUi {
         return CurrentStayUi(
             countryCode = countryCode,
             countryName = CountryCatalog.nameFor(countryCode),
             cityLabel = null,
-            sinceEpochMs = entry,
-            daysInCountry = days,
+            sinceEpochMs = entryAt.toEpochMilliseconds(),
+            daysInCountry = inclusiveStayDays(entryAt, exitAt = null, now = now),
             lastPingEpochMs = lastPing?.timestamp?.toEpochMilliseconds(),
         )
     }
 
-    private fun toRecentUi(stay: CountryStay): RecentStayUi {
-        val entry = stay.entryAt.toEpochMilliseconds()
-        val exit = stay.exitAt?.toEpochMilliseconds()
-        val durationDays = exit?.let { ((it - entry) / MS_PER_DAY).toInt() } ?: 0
+    private fun toRecentUi(stay: CountryStay, now: kotlin.time.Instant): RecentStayUi {
         return RecentStayUi(
             id = stay.id,
             countryCode = stay.countryCode,
             countryName = CountryCatalog.nameFor(stay.countryCode),
-            entryEpochMs = entry,
-            exitEpochMs = exit,
-            durationDays = durationDays,
+            entryEpochMs = stay.entryAt.toEpochMilliseconds(),
+            exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
+            durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, now),
         )
     }
 
@@ -171,7 +168,6 @@ class OverviewViewModel(
     )
 
     private companion object {
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
         const val EMPTY_COUNTRY_CODE = "—"
     }
 }

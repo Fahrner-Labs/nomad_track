@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
@@ -46,7 +45,6 @@ fun StaysScreen(
         countryCode: String,
         entryAt: Instant,
         exitAt: Instant?,
-        confidence: StayConfidence,
         notes: String?,
         onResult: (Result<Unit>) -> Unit,
     ) -> Unit,
@@ -120,8 +118,8 @@ fun StaysScreen(
         AddStaySheet(
             busy = busy,
             onDismiss = { showAddSheet = false },
-            onSubmit = { country, entry, exit, confidence, notes ->
-                onAddStay(country, entry, exit, confidence, notes) { result ->
+            onSubmit = { country, entry, exit, notes ->
+                onAddStay(country, entry, exit, notes) { result ->
                     if (result.isSuccess) showAddSheet = false
                 }
             },
