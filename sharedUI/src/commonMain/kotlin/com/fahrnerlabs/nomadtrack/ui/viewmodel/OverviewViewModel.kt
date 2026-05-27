@@ -105,7 +105,7 @@ class OverviewViewModel(
                 countryName = CountryCatalog.nameFor(pending.countryCode),
                 pingCount = pending.pingCount,
                 minPings = StayDetectionConfig.DEFAULT_MIN_PINGS,
-                elapsedMs = (nowInstant - pending.firstPingAt).inWholeMilliseconds,
+                elapsedMs = (pending.lastPingAt - pending.firstPingAt).inWholeMilliseconds,
                 minDurationMs = StayDetectionConfig.DEFAULT_MIN_DURATION.inWholeMilliseconds,
             )
         }
