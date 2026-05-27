@@ -1,0 +1,17 @@
+# UX/UI Improvement Plan
+
+Four batches, ordered by leverage. Implement one batch at a time. Each batch file specs its items individually with open questions and a recommended in-batch order.
+
+## Status
+
+- [ ] **Batch 1 — [Evidence quality](01-evidence-quality.md)** (items 1–4) — manual correction, gap warnings, confidence display, evidence chips
+- [ ] **Batch 2 — [Predictive math](02-predictive-math.md)** (items 5–7) — Schengen next entry, residency projection, tax-year config
+- [ ] **Batch 3 — [Information architecture](03-information-architecture.md)** (items 8–10) — country detail, map view, tracking health
+- [ ] **Batch 4 — [Reliability & trust](04-reliability-trust.md)** (items 11–12) — backup status, auto-backup
+
+## Working agreement
+
+- Re-spec each item just before implementing — these files are starting points, not contracts.
+- One batch in flight at a time.
+- Each item gets its own commit (or a small group when it spans domain + UI).
+- Tick the checkbox above when a batch is complete; take stock before starting the next.
