@@ -19,6 +19,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val taxYearStartMonth: StateFlow<Int> = _taxYearStartMonth.asStateFlow()
 
+    private val _useSimplifiedProjection = MutableStateFlow(
+        prefs.getBoolean(KEY_SIMPLIFIED_PROJECTION, DEFAULT_USE_SIMPLIFIED),
+    )
+    override val useSimplifiedProjection: StateFlow<Boolean> = _useSimplifiedProjection.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -32,10 +37,17 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _taxYearStartMonth.value = clamped
     }
 
+    override fun setUseSimplifiedProjection(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SIMPLIFIED_PROJECTION, enabled).apply()
+        _useSimplifiedProjection.value = enabled
+    }
+
     private companion object {
         const val PREFS_NAME = "nomadtrack_user"
         const val KEY_HOME_COUNTRY = "home_country_code"
         const val KEY_TAX_YEAR_START_MONTH = "tax_year_start_month"
+        const val KEY_SIMPLIFIED_PROJECTION = "use_simplified_projection"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
+        const val DEFAULT_USE_SIMPLIFIED = true
     }
 }

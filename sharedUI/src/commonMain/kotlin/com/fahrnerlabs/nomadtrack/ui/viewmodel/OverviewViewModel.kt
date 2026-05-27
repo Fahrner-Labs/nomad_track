@@ -128,14 +128,19 @@ class OverviewViewModel(
                 .atStartOfDayIn(TimeZone.currentSystemDefault())
         }
 
+    private val prefsFlow = combine(
+        userPreferences.homeCountryCode,
+        userPreferences.taxYearStartMonth,
+        userPreferences.useSimplifiedProjection,
+    ) { home, month, simplified -> PrefsSnapshot(home, month, simplified) }
+
     val state: StateFlow<OverviewUiState> = combine(
         stayRepository.observeAll(),
         pingRepository.observeSince(gapWindowStart),
-        userPreferences.homeCountryCode,
-        userPreferences.taxYearStartMonth,
+        prefsFlow,
         visaRepository.observeAll(),
-    ) { all, recentPings, homeCountry, taxYearStartMonth, visas ->
-        buildUiState(all, recentPings, homeCountry, taxYearStartMonth, visas)
+    ) { all, recentPings, prefs, visas ->
+        buildUiState(all, recentPings, prefs, visas)
     }.stateIn(
         scope = viewModelScope,
         // Home tab — keep the upstream alive across tab switches so newly-added
@@ -148,10 +153,12 @@ class OverviewViewModel(
     private fun buildUiState(
         all: List<CountryStay>,
         recentPings: List<LocationPing>,
-        homeCountryCode: String?,
-        taxYearStartMonth: Int,
+        prefs: PrefsSnapshot,
         visas: List<Visa>,
     ): OverviewUiState {
+        val homeCountryCode = prefs.homeCountryCode
+        val taxYearStartMonth = prefs.taxYearStartMonth
+        val simplifiedProjection = prefs.useSimplifiedProjection
         val lastPing = recentPings.maxByOrNull { it.timestamp }
         val current = all.firstOrNull { it.exitAt == null }
         val nowInstant = clock.now()
@@ -230,6 +237,7 @@ class OverviewViewModel(
                 taxYearWindow = taxWindow,
                 timeZone = timeZone,
                 now = nowInstant,
+                simplified = simplifiedProjection,
             )
             formatProjectionLabel(projection, taxYearLabel, timeZone)
         }
@@ -297,6 +305,12 @@ class OverviewViewModel(
         rule183 = Rule183Ui(countryCode = "", daysInWindow = 0, windowLabel = "—"),
         schengen = SchengenUi(daysInWindow = 0, windowLabel = "—"),
         recentStays = emptyList(),
+    )
+
+    private data class PrefsSnapshot(
+        val homeCountryCode: String?,
+        val taxYearStartMonth: Int,
+        val useSimplifiedProjection: Boolean,
     )
 
     private companion object {

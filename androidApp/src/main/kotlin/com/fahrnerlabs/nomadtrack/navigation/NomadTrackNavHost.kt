@@ -223,6 +223,7 @@ private fun SettingsRoute(
     val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
     val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
     val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
+    val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
     val permissions = rememberLocationPermissionsState()
 
     val csvLauncher = rememberLauncherForActivityResult(
@@ -252,6 +253,7 @@ private fun SettingsRoute(
         batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
         homeCountryCode = homeCountryCode,
         taxYearStartMonth = taxYearStartMonth,
+        useSimplifiedProjection = useSimplifiedProjection,
         exportInProgress = exportStatus is ExportStatus.InProgress,
         exportMessage = exportStatus.toMessage(),
         backupInProgress = backupStatus is BackupStatus.Exporting ||
@@ -267,6 +269,7 @@ private fun SettingsRoute(
         },
         onHomeCountryChange = settingsVm::setHomeCountry,
         onTaxYearStartMonthChange = settingsVm::setTaxYearStartMonth,
+        onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.Diagnostics) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },

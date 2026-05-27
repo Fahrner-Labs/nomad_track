@@ -388,10 +388,8 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val caption = buildString {
         append(rule.windowLabel)
-        rule.projectionLabel?.let { label ->
-            append(" · ")
-            append(label)
-        }
+        append('\n')
+        append(rule.projectionLabel.orEmpty())
     }
     StatCard(
         title = "183-day rule",
@@ -407,8 +405,9 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
 private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val caption = buildString {
         append(schengen.windowLabel)
+        append('\n')
         schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-            append(" · Next 90 d: ")
+            append("Next 90 d: ")
             append(formatDayMonth(epochMs))
         }
     }

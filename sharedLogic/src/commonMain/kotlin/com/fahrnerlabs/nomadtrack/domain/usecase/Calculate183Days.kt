@@ -116,6 +116,7 @@ fun projectResidencyThreshold(
     cadenceWindowDays: Int = 90,
     timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
+    simplified: Boolean = false,
 ): ResidencyProjection {
     require(cadenceWindowDays > 0) { "cadenceWindowDays must be > 0" }
 
@@ -123,18 +124,20 @@ fun projectResidencyThreshold(
     if (daysInYear >= threshold) return ResidencyProjection.AlreadyOver
 
     val hasOpenStayHere = stays.any { it.exitAt == null && it.countryCode == countryCode }
-    val cadence: Double = if (hasOpenStayHere) {
-        1.0
-    } else {
-        val cadenceStart = today.minus(cadenceWindowDays - 1, DateTimeUnit.DAY)
-        val recentDays = calculateDaysInCountries(
-            stays = stays,
-            window = cadenceStart..today,
-            timeZone = timeZone,
-            now = now,
-        )[countryCode] ?: 0
-        if (recentDays == 0) return ResidencyProjection.NoData
-        recentDays.toDouble() / cadenceWindowDays
+    val cadence: Double = when {
+        simplified -> 1.0
+        hasOpenStayHere -> 1.0
+        else -> {
+            val cadenceStart = today.minus(cadenceWindowDays - 1, DateTimeUnit.DAY)
+            val recentDays = calculateDaysInCountries(
+                stays = stays,
+                window = cadenceStart..today,
+                timeZone = timeZone,
+                now = now,
+            )[countryCode] ?: 0
+            if (recentDays == 0) return ResidencyProjection.NoData
+            recentDays.toDouble() / cadenceWindowDays
+        }
     }
 
     val daysNeeded = ceil((threshold - daysInYear).toDouble() / cadence).toInt()

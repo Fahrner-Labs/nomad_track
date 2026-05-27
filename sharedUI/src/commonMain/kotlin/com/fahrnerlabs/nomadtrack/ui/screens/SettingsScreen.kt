@@ -45,6 +45,7 @@ fun SettingsScreen(
     batteryOptimizationIgnored: Boolean,
     homeCountryCode: String?,
     taxYearStartMonth: Int,
+    useSimplifiedProjection: Boolean,
     exportInProgress: Boolean,
     exportMessage: String?,
     backupInProgress: Boolean,
@@ -54,6 +55,7 @@ fun SettingsScreen(
     onDisableBatteryOptimizationClick: () -> Unit,
     onHomeCountryChange: (String?) -> Unit,
     onTaxYearStartMonthChange: (Int) -> Unit,
+    onUseSimplifiedProjectionChange: (Boolean) -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
@@ -152,6 +154,18 @@ fun SettingsScreen(
             subtitle = "${monthName(taxYearStartMonth)} · " +
                 if (taxYearStartMonth == 1) "calendar year" else "cross-year",
             onClick = { showTaxYearStartPicker = true },
+        )
+        SectionDivider()
+        SettingsToggleRow(
+            emoji = "🧮",
+            title = "Simplified 183-day estimate",
+            subtitle = if (useSimplifiedProjection) {
+                "Assumes 100% future presence in each country — easier to read while you build intuition."
+            } else {
+                "Uses last-90-day cadence (1.0 only for countries you're currently in)."
+            },
+            checked = useSimplifiedProjection,
+            onCheckedChange = onUseSimplifiedProjectionChange,
         )
         SectionSpacer()
 
@@ -334,6 +348,41 @@ private fun SettingsActionRow(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun SettingsToggleRow(
+    emoji: String,
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            subtitle?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

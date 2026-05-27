@@ -24,6 +24,7 @@ class SettingsViewModel(
     val isTracking: StateFlow<Boolean> = trackingController.isTracking
     val homeCountryCode: StateFlow<String?> = userPreferences.homeCountryCode
     val taxYearStartMonth: StateFlow<Int> = userPreferences.taxYearStartMonth
+    val useSimplifiedProjection: StateFlow<Boolean> = userPreferences.useSimplifiedProjection
 
     private val _exportStatus = MutableStateFlow<ExportStatus>(ExportStatus.Idle)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
@@ -41,6 +42,10 @@ class SettingsViewModel(
 
     fun setTaxYearStartMonth(month: Int) {
         userPreferences.setTaxYearStartMonth(month)
+    }
+
+    fun setUseSimplifiedProjection(enabled: Boolean) {
+        userPreferences.setUseSimplifiedProjection(enabled)
     }
 
     fun exportToCsv(uri: Uri) = runExport(uri) { csvExportController.export(uri) }

@@ -33,14 +33,19 @@ class StatsViewModel(
     val state: StateFlow<StatsUiState> = combine(
         stayRepository.observeAll(),
         userPreferences.taxYearStartMonth,
-    ) { stays, taxYearStartMonth -> compute(stays, taxYearStartMonth) }
+        userPreferences.useSimplifiedProjection,
+    ) { stays, taxYearStartMonth, simplified -> compute(stays, taxYearStartMonth, simplified) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
             initialValue = emptyState(),
         )
 
-    private fun compute(stays: List<CountryStay>, taxYearStartMonth: Int): StatsUiState {
+    private fun compute(
+        stays: List<CountryStay>,
+        taxYearStartMonth: Int,
+        simplified: Boolean,
+    ): StatsUiState {
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
         val today = now.toLocalDateTime(tz).date
@@ -68,6 +73,7 @@ class StatsViewModel(
                     taxYearWindow = window,
                     timeZone = tz,
                     now = now,
+                    simplified = simplified,
                 )
                 CountryStatUi(
                     countryCode = code,

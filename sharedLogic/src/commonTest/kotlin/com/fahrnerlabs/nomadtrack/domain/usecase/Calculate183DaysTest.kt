@@ -281,6 +281,27 @@ class Calculate183DaysTest {
     }
 
     @Test
+    fun projectionSimplifiedForcesUnitCadenceEvenWithoutRecentPresence() {
+        // No presence in cadence window AND no open stay → would normally be NoData.
+        // Simplified mode forces cadence to 1.0. Days-in-year as of May 1 = 30
+        // (Jan 1-30 only). Remaining 153 → projection May 1 + 153 = Oct 1.
+        val window = calendarYearWindow(2026)
+        val result = projectResidencyThreshold(
+            stays = listOf(stay("DE", "2026-01-01", "2026-01-30")),
+            countryCode = "DE",
+            today = LocalDate(2026, 5, 1),
+            taxYearWindow = window,
+            timeZone = tz,
+            now = LocalDate(2026, 5, 1).atStartOfDayIn(tz),
+            simplified = true,
+        )
+        assertEquals(
+            ResidencyProjection.CrossesIn(LocalDate(2026, 10, 1)),
+            result,
+        )
+    }
+
+    @Test
     fun projectionRespectsCustomThreshold() {
         // Threshold = 60. Open stay since Jan 1, today Jan 15 → cadence forced to 1.0
         // by open stay rule. Remaining 60 - 15 = 45 days → Mar 1.
