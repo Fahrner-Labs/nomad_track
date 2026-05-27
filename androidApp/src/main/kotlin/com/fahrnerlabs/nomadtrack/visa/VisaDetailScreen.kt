@@ -50,6 +50,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -202,6 +203,10 @@ private fun VisaBody(
         HeaderCard(visa)
         Spacer(Modifier.height(12.dp))
         DetailRow("Type", visa.type.displayLabel())
+        DetailRow(
+            label = "Coverage",
+            value = if (visa.scope == VisaScope.SCHENGEN) "Whole Schengen area" else "Issuing country only",
+        )
         visa.documentNumber?.let { DetailRow("Document #", it) }
         visa.issuedAt?.let { DetailRow("Issued", visaDateFormat.format(Date(it.toEpochMilliseconds()))) }
         DetailRow("Valid from", visaDateFormat.format(Date(visa.validFrom.toEpochMilliseconds())))
@@ -271,8 +276,14 @@ private fun HeaderCard(visa: Visa) {
                 style = MaterialTheme.typography.displayLarge,
             )
             Spacer(Modifier.height(8.dp))
+            val titleLabel = buildString {
+                append(visa.countryCode)
+                append(" · ")
+                append(CountryCatalog.nameFor(visa.countryCode))
+                if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
+            }
             Text(
-                text = "${visa.countryCode} · ${CountryCatalog.nameFor(visa.countryCode)}",
+                text = titleLabel,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )

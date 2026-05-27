@@ -129,8 +129,14 @@ private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
             }
         }
         Column(modifier = Modifier.weight(1f)) {
+            val titleLabel = buildString {
+                append(visa.countryName)
+                append(" · ")
+                append(visa.typeLabel)
+                if (visa.isSchengenScope) append(" · Schengen")
+            }
             Text(
-                text = "${visa.countryName} · ${visa.typeLabel}",
+                text = titleLabel,
                 style = MaterialTheme.typography.titleMedium,
             )
             val rangeLabel = "${formatDayMonth(visa.validFromEpochMs)} – " +

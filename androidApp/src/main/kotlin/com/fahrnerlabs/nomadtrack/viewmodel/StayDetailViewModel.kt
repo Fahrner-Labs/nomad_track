@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
@@ -55,7 +56,7 @@ class StayDetailViewModel(
     )
 
     private fun Visa.overlapsStay(stay: CountryStay): Boolean {
-        if (countryCode != stay.countryCode) return false
+        if (!covers(stay.countryCode)) return false
         val stayEnd = stay.exitAt ?: clock.now()
         return validFrom <= stayEnd && validUntil >= stay.entryAt
     }

@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -117,7 +118,7 @@ class OverviewViewModel(
     }
 
     private fun Visa.matchesActiveFor(countryCode: String, now: kotlin.time.Instant): Boolean =
-        this.countryCode == countryCode && validFrom <= now && validUntil >= now
+        covers(countryCode) && validFrom <= now && validUntil >= now
 
     private fun CountryStay.toCurrentUi(nowEpochMs: Long, lastPing: LocationPing?): CurrentStayUi {
         val entry = entryAt.toEpochMilliseconds()

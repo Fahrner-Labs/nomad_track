@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -40,6 +41,7 @@ class VisasViewModel(
             countryCode = visa.countryCode,
             countryName = CountryCatalog.nameFor(visa.countryCode),
             typeLabel = visa.type.displayLabel(),
+            isSchengenScope = visa.scope == VisaScope.SCHENGEN,
             validFromEpochMs = visa.validFrom.toEpochMilliseconds(),
             validUntilEpochMs = validUntilMs,
             daysRemaining = daysRemaining.coerceAtLeast(0),

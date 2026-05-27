@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.notifications
 
 import android.content.Context
+import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
@@ -33,5 +34,5 @@ class NewCountryPromptCoordinator(
     }
 
     private suspend fun hasActiveVisa(countryCode: String, now: Instant): Boolean =
-        visaRepository.getByCountry(countryCode).any { it.validFrom <= now && it.validUntil >= now }
+        visaRepository.getActiveAt(now).any { it.covers(countryCode) }
 }

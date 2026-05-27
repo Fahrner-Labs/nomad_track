@@ -13,6 +13,7 @@ data class VisaUi(
     val countryCode: String,
     val countryName: String,
     val typeLabel: String,
+    val isSchengenScope: Boolean,
     val validFromEpochMs: Long,
     val validUntilEpochMs: Long,
     val daysRemaining: Int,

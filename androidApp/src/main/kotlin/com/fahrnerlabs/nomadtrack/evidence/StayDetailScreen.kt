@@ -47,6 +47,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
@@ -269,8 +270,12 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
         ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            val titleLabel = buildString {
+                append(visa.type.displayLabel())
+                if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
+            }
             Text(
-                text = visa.type.displayLabel(),
+                text = titleLabel,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )

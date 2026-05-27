@@ -39,6 +39,7 @@ class VisaEditorViewModel(
                     VisaFormFields(
                         countryCode = visa.countryCode,
                         type = visa.type,
+                        scope = visa.scope,
                         documentNumber = visa.documentNumber.orEmpty(),
                         issuedAtEpochMs = visa.issuedAt?.toEpochMilliseconds(),
                         validFromEpochMs = visa.validFrom.toEpochMilliseconds(),
@@ -71,7 +72,7 @@ class VisaEditorViewModel(
                     visaRepository.insert(
                         countryCode = countryCode,
                         type = fields.type,
-                        scope = VisaScope.SINGLE,
+                        scope = fields.scope,
                         documentNumber = fields.documentNumber.takeIf { it.isNotBlank() },
                         issuedAt = fields.issuedAtEpochMs?.let(Instant::fromEpochMilliseconds),
                         validFrom = Instant.fromEpochMilliseconds(validFrom),
@@ -85,7 +86,7 @@ class VisaEditorViewModel(
                         id = visaId,
                         countryCode = countryCode,
                         type = fields.type,
-                        scope = VisaScope.SINGLE,
+                        scope = fields.scope,
                         documentNumber = fields.documentNumber.takeIf { it.isNotBlank() },
                         issuedAt = fields.issuedAtEpochMs?.let(Instant::fromEpochMilliseconds),
                         validFrom = Instant.fromEpochMilliseconds(validFrom),
@@ -117,6 +118,7 @@ class VisaEditorViewModel(
 data class VisaFormFields(
     val countryCode: String,
     val type: VisaType,
+    val scope: VisaScope,
     val documentNumber: String,
     val issuedAtEpochMs: Long?,
     val validFromEpochMs: Long?,
@@ -129,6 +131,7 @@ data class VisaFormFields(
         fun empty(): VisaFormFields = VisaFormFields(
             countryCode = "",
             type = VisaType.TOURIST,
+            scope = VisaScope.SINGLE,
             documentNumber = "",
             issuedAtEpochMs = null,
             validFromEpochMs = null,

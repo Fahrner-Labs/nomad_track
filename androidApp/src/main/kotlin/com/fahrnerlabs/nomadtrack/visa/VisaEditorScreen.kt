@@ -20,6 +20,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
 import com.fahrnerlabs.nomadtrack.ui.components.CountryPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
@@ -119,6 +122,7 @@ private fun EditorForm(
 ) {
     var countryCode by remember { mutableStateOf(initial.countryCode) }
     var type by remember { mutableStateOf(initial.type) }
+    var scope by remember { mutableStateOf(initial.scope) }
     var documentNumber by remember { mutableStateOf(initial.documentNumber) }
     var issuedAt by remember { mutableStateOf(initial.issuedAtEpochMs) }
     var validFrom by remember { mutableStateOf(initial.validFromEpochMs) }
@@ -130,6 +134,10 @@ private fun EditorForm(
     var showCountryPicker by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<DateField?>(null) }
     var typeDropdownOpen by remember { mutableStateOf(false) }
+
+    val countryIsSchengen = countryCode in SCHENGEN_COUNTRIES
+    val effectiveScope = if (countryIsSchengen) scope else VisaScope.SINGLE
+    val countryLabel = if (effectiveScope == VisaScope.SCHENGEN) "Issuing country *" else "Country *"
 
     Column(
         modifier = Modifier
@@ -144,7 +152,7 @@ private fun EditorForm(
                 ?: "",
             onValueChange = {},
             readOnly = true,
-            label = { Text("Country *") },
+            label = { Text(countryLabel) },
             placeholder = { Text("Tap to pick") },
             modifier = Modifier.fillMaxWidth(),
             trailingIcon = {
@@ -180,6 +188,14 @@ private fun EditorForm(
             }
         }
         Spacer(Modifier.height(12.dp))
+
+        if (countryIsSchengen) {
+            ScopePicker(
+                selected = effectiveScope,
+                onSelect = { scope = it },
+            )
+            Spacer(Modifier.height(12.dp))
+        }
 
         OutlinedTextField(
             value = documentNumber,
@@ -253,6 +269,7 @@ private fun EditorForm(
                     VisaFormFields(
                         countryCode = countryCode,
                         type = type,
+                        scope = effectiveScope,
                         documentNumber = documentNumber,
                         issuedAtEpochMs = issuedAt,
                         validFromEpochMs = validFrom,
@@ -341,6 +358,39 @@ private fun DateField(
         },
         modifier = modifier,
     )
+}
+
+@Composable
+private fun ScopePicker(selected: VisaScope, onSelect: (VisaScope) -> Unit) {
+    Column {
+        Text(
+            text = "Visa coverage",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(4.dp))
+        ScopeOption(
+            label = "This country only",
+            selected = selected == VisaScope.SINGLE,
+            onSelect = { onSelect(VisaScope.SINGLE) },
+        )
+        ScopeOption(
+            label = "Whole Schengen area",
+            selected = selected == VisaScope.SCHENGEN,
+            onSelect = { onSelect(VisaScope.SCHENGEN) },
+        )
+    }
+}
+
+@Composable
+private fun ScopeOption(label: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 private enum class DateField { VALID_FROM, VALID_UNTIL, ISSUED_AT }
