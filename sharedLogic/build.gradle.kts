@@ -18,7 +18,8 @@ kotlin {
         }
     }
 
-    androidLibrary {
+    @Suppress("UnstableApiUsage")
+    android {
         namespace = "com.fahrnerlabs.nomadtrack.sharedLogic"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()

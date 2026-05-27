@@ -9,7 +9,8 @@ plugins {
 
 kotlin {
     
-    androidLibrary {
+    @Suppress("UnstableApiUsage")
+    android {
        namespace = "com.fahrnerlabs.nomadtrack.sharedUI"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
