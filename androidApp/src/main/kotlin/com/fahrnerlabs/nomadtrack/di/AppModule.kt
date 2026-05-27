@@ -11,6 +11,11 @@ import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
+import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsVisaReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
 import com.fahrnerlabs.nomadtrack.tracking.GeofenceManager
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
@@ -31,6 +36,10 @@ val appModule = module {
     single { StayCsvExportController(get(), androidContext().contentResolver) }
     single { StayPdfExportController(get(), androidContext().contentResolver) }
     single { EvidenceFileStore(androidContext()) }
+    single { NewCountryPromptCoordinator(androidContext(), get(), get()) }
+    single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
+    single { ScanForExpiryRemindersUseCase(get(), get()) }
+    single { VisaReminderTriggers(androidContext(), get()) }
     single { BackupBuilder(get(), get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get()) }
     single {
@@ -46,7 +55,7 @@ val appModule = module {
     factory { DiagnosticsViewModel(get()) }
     factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get(), get()) }
     factory { (visaId: Long?, initialCountryCode: String?) ->
-        VisaEditorViewModel(visaId, initialCountryCode, get())
+        VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }
-    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get()) }
+    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
 }

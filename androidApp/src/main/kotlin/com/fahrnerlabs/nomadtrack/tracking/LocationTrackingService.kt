@@ -21,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
+import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -44,6 +45,7 @@ class LocationTrackingService : Service() {
     private val pingRepository: LocationPingRepository by inject()
     private val reverseGeocoder: ReverseGeocoder by inject()
     private val processNewPings: ProcessNewPingsUseCase by inject()
+    private val newCountryPromptCoordinator: NewCountryPromptCoordinator by inject()
     private val geofenceManager: GeofenceManager by inject()
 
     private val pingMutex = Mutex()
@@ -145,6 +147,7 @@ class LocationTrackingService : Service() {
                     source = PingSource.GPS,
                 )
                 runCatching { processNewPings() }
+                    .onSuccess { mutations -> newCountryPromptCoordinator.handle(mutations) }
                     .onFailure { error -> log.w(error) { "stay processing failed" } }
                 runCatching { geofenceManager.ensureFenceFor(location.latitude, location.longitude) }
                     .onFailure { error -> log.w(error) { "geofence anchor failed" } }

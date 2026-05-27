@@ -1,0 +1,119 @@
+package com.fahrnerlabs.nomadtrack.notifications
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.core.app.NotificationCompat
+import androidx.core.content.getSystemService
+import com.fahrnerlabs.nomadtrack.MainActivity
+import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+
+/**
+ * Owns the two visa-related notification channels and the helpers to fire them.
+ * Channels are registered once at app start via [ensureChannels]; emission is via
+ * [postNewCountryPrompt] and [postExpiryReminder].
+ */
+object VisaNotifications {
+
+    const val CHANNEL_NEW_COUNTRY = "visa_new_country"
+    const val CHANNEL_EXPIRY = "visa_expiry"
+
+    private const val NOTIFICATION_TAG_NEW_COUNTRY = "visa_new_country"
+    private const val NOTIFICATION_TAG_EXPIRY = "visa_expiry"
+
+    fun ensureChannels(context: Context) {
+        val manager = context.getSystemService<NotificationManager>() ?: return
+        if (manager.getNotificationChannel(CHANNEL_NEW_COUNTRY) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_NEW_COUNTRY,
+                    context.getString(R.string.visa_new_country_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.visa_new_country_channel_description)
+                },
+            )
+        }
+        if (manager.getNotificationChannel(CHANNEL_EXPIRY) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_EXPIRY,
+                    context.getString(R.string.visa_expiry_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.visa_expiry_channel_description)
+                },
+            )
+        }
+    }
+
+    fun postNewCountryPrompt(context: Context, countryCode: String) {
+        val manager = context.getSystemService<NotificationManager>() ?: return
+        val countryName = CountryCatalog.nameFor(countryCode)
+        val pendingIntent = deeplinkPendingIntent(
+            context = context,
+            uri = "$DEEPLINK_SCHEME://visa-editor?initialCountryCode=$countryCode".toUri(),
+            requestCode = ("nc-$countryCode").hashCode(),
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_NEW_COUNTRY)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("New country: $countryName")
+            .setContentText("Tap to add visa details, or mark \"no visa needed\".")
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIFICATION_TAG_NEW_COUNTRY, countryCode.hashCode(), notification)
+    }
+
+    fun postExpiryReminder(
+        context: Context,
+        visaId: Long,
+        countryCode: String,
+        daysUntilExpiry: Int,
+    ) {
+        val manager = context.getSystemService<NotificationManager>() ?: return
+        val countryName = CountryCatalog.nameFor(countryCode)
+        val title = when (daysUntilExpiry) {
+            0 -> "Visa expires today — $countryName"
+            1 -> "Visa expires tomorrow — $countryName"
+            else -> "Visa expires in $daysUntilExpiry days — $countryName"
+        }
+        val pendingIntent = deeplinkPendingIntent(
+            context = context,
+            uri = "$DEEPLINK_SCHEME://visa-detail?visaId=$visaId".toUri(),
+            requestCode = ("exp-$visaId-$daysUntilExpiry").hashCode(),
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_EXPIRY)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText("Tap to review or renew.")
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIFICATION_TAG_EXPIRY, ("$visaId-$daysUntilExpiry").hashCode(), notification)
+    }
+
+    private fun deeplinkPendingIntent(
+        context: Context,
+        uri: Uri,
+        requestCode: Int,
+    ): PendingIntent {
+        val intent = Intent(Intent.ACTION_VIEW, uri, context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun String.toUri(): Uri = Uri.parse(this)
+
+    const val DEEPLINK_SCHEME = "nomadtrack"
+}

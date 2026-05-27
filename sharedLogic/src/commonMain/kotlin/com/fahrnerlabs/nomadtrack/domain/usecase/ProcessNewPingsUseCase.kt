@@ -22,12 +22,13 @@ class ProcessNewPingsUseCase(
     private val clock: Clock = Clock.System,
     private val fallbackLookback: Duration = DEFAULT_LOOKBACK,
 ) {
-    suspend operator fun invoke() {
+    suspend operator fun invoke(): List<StayMutation> {
         val openStay = stayRepository.getCurrent()
         val from = openStay?.entryAt ?: (clock.now() - fallbackLookback)
         val pings = pingRepository.getSince(from)
         val mutations = detectStays(pings, openStay, config)
         for (mutation in mutations) apply(mutation)
+        return mutations
     }
 
     private suspend fun apply(mutation: StayMutation) {

@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.playServices.location)
     implementation(libs.kotlinx.coroutines.playServices)
     implementation(libs.kermit)
+    implementation(libs.androidx.work.runtime.ktx)
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)

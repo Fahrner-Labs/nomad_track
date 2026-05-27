@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +26,7 @@ class VisaDetailViewModel(
     private val visaRepository: VisaRepository,
     private val visaEvidenceRepository: VisaEvidenceRepository,
     private val evidenceFileStore: EvidenceFileStore,
+    private val reminderTriggers: VisaReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -61,6 +63,7 @@ class VisaDetailViewModel(
     fun delete() {
         viewModelScope.launch {
             visaRepository.deleteById(visaId)
+            reminderTriggers.onVisaDeleted(visaId)
             _deleted.value = true
         }
     }

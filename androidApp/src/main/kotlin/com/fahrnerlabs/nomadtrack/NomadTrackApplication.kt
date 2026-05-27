@@ -8,6 +8,8 @@ import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
 import com.fahrnerlabs.nomadtrack.di.geocoderModule
 import com.fahrnerlabs.nomadtrack.di.repositoryModule
+import com.fahrnerlabs.nomadtrack.notifications.VisaExpiryScannerWorker
+import com.fahrnerlabs.nomadtrack.notifications.VisaNotifications
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.ui.di.viewModelModule
@@ -33,6 +35,8 @@ class NomadTrackApplication : Application() {
             )
         }
         LocationTrackingService.ensureNotificationChannel(this)
+        VisaNotifications.ensureChannels(this)
+        VisaExpiryScannerWorker.schedulePeriodic(this)
         if (get<TrackingPreferences>().isEnabled.value) {
             val intent = Intent(this, LocationTrackingService::class.java).apply {
                 action = LocationTrackingService.ACTION_START

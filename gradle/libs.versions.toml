@@ -34,6 +34,7 @@ sqldelight = "2.1.0"
 supabase = "3.1.4"
 playServicesLocation = "21.3.0"
 maplibre = "11.7.1"
+androidx-work = "2.10.0"
 
 # Quality / test
 detekt = "1.23.7"
@@ -110,6 +111,7 @@ supabase-storage = { module = "io.github.jan-tennert.supabase:storage-kt", versi
 # Android-only platform libs
 playServices-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

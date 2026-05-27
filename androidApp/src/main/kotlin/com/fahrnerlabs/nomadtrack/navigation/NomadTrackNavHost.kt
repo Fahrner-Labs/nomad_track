@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
@@ -96,7 +97,11 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.VisaDetail> { backStackEntry ->
+        composable<NomadTrackRoute.VisaDetail>(
+            deepLinks = listOf(
+                navDeepLink<NomadTrackRoute.VisaDetail>(basePath = "nomadtrack://visa-detail"),
+            ),
+        ) { backStackEntry ->
             val route = backStackEntry.toRoute<NomadTrackRoute.VisaDetail>()
             VisaDetailScreen(
                 visaId = route.visaId,
@@ -105,7 +110,11 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.VisaEditor> { backStackEntry ->
+        composable<NomadTrackRoute.VisaEditor>(
+            deepLinks = listOf(
+                navDeepLink<NomadTrackRoute.VisaEditor>(basePath = "nomadtrack://visa-editor"),
+            ),
+        ) { backStackEntry ->
             val route = backStackEntry.toRoute<NomadTrackRoute.VisaEditor>()
             VisaEditorScreen(
                 visaId = route.visaId,

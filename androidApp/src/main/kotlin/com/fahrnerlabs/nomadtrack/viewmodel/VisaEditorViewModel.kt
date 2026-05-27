@@ -6,6 +6,7 @@ import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +17,7 @@ class VisaEditorViewModel(
     private val visaId: Long?,
     private val initialCountryCode: String?,
     private val visaRepository: VisaRepository,
+    private val reminderTriggers: VisaReminderTriggers,
 ) : ViewModel() {
 
     private val log = Logger.withTag(TAG)
@@ -95,7 +97,10 @@ class VisaEditorViewModel(
                     visaId
                 }
             }.fold(
-                onSuccess = { _result.value = SaveResult.Saved },
+                onSuccess = { savedId ->
+                    reminderTriggers.onVisaSaved(savedId)
+                    _result.value = SaveResult.Saved
+                },
                 onFailure = { error ->
                     log.e(error) { "Save visa failed" }
                     _result.value = SaveResult.InvalidInput(error.message ?: "Save failed")

@@ -4,4 +4,9 @@
     <string name="tracking_notification_channel_description">Persistent notification while NomadTrack records your location.</string>
     <string name="tracking_notification_title">Tracking your country</string>
     <string name="tracking_notification_text">NomadTrack is recording location pings in the background.</string>
+
+    <string name="visa_new_country_channel_name">New-country visa prompt</string>
+    <string name="visa_new_country_channel_description">Fires once when you enter a country without a visa on file.</string>
+    <string name="visa_expiry_channel_name">Visa expiry reminders</string>
+    <string name="visa_expiry_channel_description">Reminders 30, 7, and 1 days before a visa expires.</string>
 </resources>
