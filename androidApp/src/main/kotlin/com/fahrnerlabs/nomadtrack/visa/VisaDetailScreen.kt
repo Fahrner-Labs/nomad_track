@@ -103,6 +103,7 @@ fun VisaDetailScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Visa") },
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")

@@ -53,6 +53,7 @@ fun DiagnosticsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Recent pings") },
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

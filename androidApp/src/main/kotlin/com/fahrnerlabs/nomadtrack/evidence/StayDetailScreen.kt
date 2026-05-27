@@ -81,6 +81,7 @@ fun StayDetailScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Stay detail") },
+                windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
