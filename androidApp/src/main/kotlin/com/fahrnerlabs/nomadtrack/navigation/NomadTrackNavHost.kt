@@ -30,6 +30,8 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
@@ -61,8 +63,20 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.Stays> { StaysScreen(contentPadding = contentPadding) }
-        composable<NomadTrackRoute.Stats> { StatsScreen(contentPadding = contentPadding) }
+        composable<NomadTrackRoute.Stays> {
+            val staysVm: StaysViewModel = koinViewModel()
+            val state by staysVm.state.collectAsStateWithLifecycle()
+            StaysScreen(
+                state = state,
+                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.Stats> {
+            val statsVm: StatsViewModel = koinViewModel()
+            val state by statsVm.state.collectAsStateWithLifecycle()
+            StatsScreen(state = state, contentPadding = contentPadding)
+        }
         composable<NomadTrackRoute.Settings> {
             SettingsRoute(navController = navController, contentPadding = contentPadding)
         }

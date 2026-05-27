@@ -1,8 +1,12 @@
 package com.fahrnerlabs.nomadtrack.ui.di
 
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
     factory { OverviewViewModel(get(), get(), get()) }
+    factory { StaysViewModel(get()) }
+    factory { StatsViewModel(get()) }
 }
