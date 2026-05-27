@@ -1,13 +1,8 @@
 package com.fahrnerlabs.nomadtrack.visa
 
-import android.content.Context
-import android.content.Intent
-import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,15 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -49,24 +41,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
+import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
@@ -75,7 +61,6 @@ import java.util.Date
 import java.util.Locale
 
 private val visaDateFormat = SimpleDateFormat("dd MMM yyyy", Locale.US)
-private val evidenceTimeFormat = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale.US)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -237,7 +222,8 @@ private fun VisaBody(
             evidence.forEach { item ->
                 val file = fileStore.fileFor(item.filePath)
                 EvidenceRow(
-                    evidence = item,
+                    typeLabel = item.type.name.replace('_', ' '),
+                    createdAt = item.createdAt,
                     file = file,
                     onClick = { onOpenEvidence(file) },
                     onDelete = { onDeleteEvidence(item) },
@@ -246,89 +232,6 @@ private fun VisaBody(
             }
         }
     }
-}
-
-@Composable
-private fun EvidenceRow(
-    evidence: VisaEvidence,
-    file: File,
-    onClick: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Thumbnail(file)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "${evidence.type.name.replace('_', ' ')} · ${file.extension.uppercase().ifBlank { "FILE" }}",
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                text = evidenceTimeFormat.format(Date(evidence.createdAt.toEpochMilliseconds())),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontFamily = FontFamily.Monospace,
-            )
-        }
-        IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete evidence")
-        }
-    }
-}
-
-@Composable
-private fun Thumbnail(file: File) {
-    val shape = RoundedCornerShape(8.dp)
-    val box = Modifier
-        .size(56.dp)
-        .clip(shape)
-        .background(MaterialTheme.colorScheme.surfaceVariant)
-    if (file.extension.equals("pdf", ignoreCase = true)) {
-        Box(modifier = box, contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Filled.PictureAsPdf,
-                contentDescription = "PDF document",
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        return
-    }
-    var bitmap by remember(file.absolutePath) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(file.absolutePath) {
-        bitmap = withContext(Dispatchers.IO) {
-            if (file.exists()) BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() else null
-        }
-    }
-    val current = bitmap
-    if (current == null) {
-        Box(modifier = box)
-    } else {
-        androidx.compose.foundation.Image(
-            bitmap = current,
-            contentDescription = null,
-            modifier = box,
-            contentScale = ContentScale.Crop,
-        )
-    }
-}
-
-private fun openEvidence(context: Context, file: File) {
-    if (!file.exists()) return
-    val authority = "${context.packageName}.fileprovider"
-    val uri = FileProvider.getUriForFile(context, authority, file)
-    val mime = context.contentResolver.getType(uri) ?: "*/*"
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, mime)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    runCatching { context.startActivity(intent) }
 }
 
 @Composable
