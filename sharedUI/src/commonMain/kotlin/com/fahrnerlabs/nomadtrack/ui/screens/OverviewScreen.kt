@@ -292,11 +292,7 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
     val elapsedH = (pending.elapsedMs / 3_600_000L).coerceAtLeast(0)
     val minH = pending.minDurationMs / 3_600_000L
     val durationPart = "$elapsedH h / $minH h"
-    return when {
-        !pending.pingsMet && !pending.durationMet -> "Confirming stay · $pingsPart · $durationPart"
-        !pending.pingsMet -> "Confirming stay · $pingsPart"
-        else -> "Confirming stay · $durationPart"
-    }
+    return "Confirming stay · $pingsPart · $durationPart"
 }
 
 @Composable

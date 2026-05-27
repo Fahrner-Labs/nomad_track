@@ -20,10 +20,7 @@ data class PendingStayUi(
     val minPings: Int,
     val elapsedMs: Long,
     val minDurationMs: Long,
-) {
-    val pingsMet: Boolean get() = pingCount >= minPings
-    val durationMet: Boolean get() = elapsedMs >= minDurationMs
-}
+)
 
 @Immutable
 data class VisaPromptUi(
