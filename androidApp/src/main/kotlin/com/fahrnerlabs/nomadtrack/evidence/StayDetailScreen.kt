@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.evidence
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -57,13 +64,15 @@ fun StayDetailScreen(
 
     val context = LocalContext.current
 
+    var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
+
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri -> uri?.let(viewModel::addEvidence) }
+    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.PHOTO } }
 
     val documentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let(viewModel::addEvidence) }
+    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.OTHER } }
 
     Scaffold(
         modifier = modifier.padding(contentPadding),
@@ -130,7 +139,7 @@ fun StayDetailScreen(
                 items(current.evidence, key = { it.id }) { evidence ->
                     val file = viewModel.fileStore().fileFor(evidence.filePath)
                     EvidenceRow(
-                        typeLabel = evidence.type.name.replace('_', ' '),
+                        typeLabel = evidence.type.displayLabel(),
                         createdAt = evidence.createdAt,
                         file = file,
                         onClick = { openEvidence(context, file) },
@@ -140,6 +149,20 @@ fun StayDetailScreen(
                 }
             }
         }
+    }
+
+    pendingEvidence?.let { (uri, defaultType) ->
+        RadioOptionPickerDialog(
+            title = "What kind of evidence?",
+            options = EvidenceType.entries,
+            initialSelection = defaultType,
+            labelOf = { it.displayLabel() },
+            onDismiss = { pendingEvidence = null },
+            onConfirm = { type ->
+                viewModel.addEvidence(uri, type)
+                pendingEvidence = null
+            },
+        )
     }
 }
 

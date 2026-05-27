@@ -12,6 +12,8 @@ data class VisaEvidence(
 
 enum class VisaEvidenceType {
     VISA_PAGE,
+    E_VISA,
+    APPROVAL_LETTER,
     PERMIT,
     ENTRY_STAMP,
     EXIT_STAMP,
@@ -23,6 +25,8 @@ enum class VisaEvidenceType {
     companion object {
         fun fromDbValue(value: String): VisaEvidenceType = when (value.lowercase()) {
             "visa_page" -> VISA_PAGE
+            "e_visa" -> E_VISA
+            "approval_letter" -> APPROVAL_LETTER
             "permit" -> PERMIT
             "entry_stamp" -> ENTRY_STAMP
             "exit_stamp" -> EXIT_STAMP

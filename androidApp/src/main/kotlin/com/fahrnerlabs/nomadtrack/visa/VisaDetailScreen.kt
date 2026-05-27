@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.visa
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,9 +48,11 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
+import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
+import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
@@ -81,13 +84,15 @@ fun VisaDetailScreen(
 
     val context = LocalContext.current
 
+    var pendingEvidence by remember { mutableStateOf<Pair<Uri, VisaEvidenceType>?>(null) }
+
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri -> uri?.let(viewModel::addEvidence) }
+    ) { uri -> uri?.let { pendingEvidence = it to VisaEvidenceType.VISA_PAGE } }
 
     val documentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let(viewModel::addEvidence) }
+    ) { uri -> uri?.let { pendingEvidence = it to VisaEvidenceType.E_VISA } }
 
     LaunchedEffect(deleted) { if (deleted) onBack() }
 
@@ -152,6 +157,20 @@ fun VisaDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    pendingEvidence?.let { (uri, defaultType) ->
+        RadioOptionPickerDialog(
+            title = "What kind of evidence?",
+            options = VisaEvidenceType.entries,
+            initialSelection = defaultType,
+            labelOf = { it.displayLabel() },
+            onDismiss = { pendingEvidence = null },
+            onConfirm = { type ->
+                viewModel.addEvidence(uri, type)
+                pendingEvidence = null
             },
         )
     }
@@ -222,7 +241,7 @@ private fun VisaBody(
             evidence.forEach { item ->
                 val file = fileStore.fileFor(item.filePath)
                 EvidenceRow(
-                    typeLabel = item.type.name.replace('_', ' '),
+                    typeLabel = item.type.displayLabel(),
                     createdAt = item.createdAt,
                     file = file,
                     onClick = { onOpenEvidence(file) },

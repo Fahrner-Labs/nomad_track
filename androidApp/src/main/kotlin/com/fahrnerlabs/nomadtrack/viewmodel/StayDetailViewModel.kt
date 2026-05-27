@@ -44,14 +44,14 @@ class StayDetailViewModel(
         initialValue = null,
     )
 
-    fun addEvidence(uri: Uri) {
+    fun addEvidence(uri: Uri, type: EvidenceType) {
         viewModelScope.launch {
             _busy.value = true
             runCatching {
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
                     stayId = stayId,
-                    type = EvidenceType.PHOTO,
+                    type = type,
                     filePath = relPath,
                     createdAt = clock.now(),
                 )

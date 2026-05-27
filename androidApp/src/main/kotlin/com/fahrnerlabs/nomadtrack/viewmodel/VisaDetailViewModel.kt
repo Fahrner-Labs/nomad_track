@@ -65,14 +65,14 @@ class VisaDetailViewModel(
         }
     }
 
-    fun addEvidence(uri: Uri) {
+    fun addEvidence(uri: Uri, type: VisaEvidenceType) {
         viewModelScope.launch {
             _busy.value = true
             runCatching {
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Visa(visaId))
                 visaEvidenceRepository.insert(
                     visaId = visaId,
-                    type = VisaEvidenceType.VISA_PAGE,
+                    type = type,
                     filePath = relPath,
                     createdAt = clock.now(),
                 )
