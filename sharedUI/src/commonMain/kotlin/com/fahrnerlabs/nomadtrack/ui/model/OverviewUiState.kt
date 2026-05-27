@@ -67,6 +67,9 @@ data class SchengenUi(
     val daysInWindow: Int,
     val threshold: Int = THRESHOLD_DAYS,
     val windowLabel: String = "Rolling 180-day window",
+    /** Earliest day for a re-entry that gets the full 90-day allowance, or
+     *  null when full headroom is already available today. */
+    val nextFullAllowanceEpochMs: Long? = null,
 ) {
     val ratio: Float get() = (daysInWindow.toFloat() / threshold).coerceIn(0f, 1f)
 

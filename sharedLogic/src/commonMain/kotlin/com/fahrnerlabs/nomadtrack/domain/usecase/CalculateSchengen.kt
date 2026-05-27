@@ -57,3 +57,64 @@ fun calculateSchengenDays(
     }
     return daysInWindow.size
 }
+
+/**
+ * The earliest dates a user could re-enter Schengen given the prior 180-day window.
+ * Both fields are forward-walking searches; they return [referenceDate] when the
+ * user already has the corresponding headroom available today.
+ *
+ *   - [earliestReentry]: first date the 180-day backward window contains ≤ 89 days
+ *     of Schengen presence. Sufficient for a 1-day stay.
+ *   - [fullAllowance]: first date the user could enter and stay the full
+ *     [SCHENGEN_THRESHOLD_DAYS] days without exceeding 90/180. Requires zero
+ *     Schengen presence in the preceding 90 days.
+ *
+ * The walk is capped at one year forward; if no eligible date is found within
+ * that horizon the cap day is returned so callers always get a usable answer.
+ */
+data class SchengenReentry(
+    val earliestReentry: LocalDate,
+    val fullAllowance: LocalDate,
+)
+
+fun nextSafeSchengenEntry(
+    stays: List<CountryStay>,
+    referenceDate: LocalDate,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    now: Instant = Clock.System.now(),
+    schengenCountries: Set<String> = SCHENGEN_COUNTRIES,
+): SchengenReentry {
+    val schengenDays: Set<LocalDate> = buildSet {
+        for (stay in stays) {
+            if (stay.countryCode !in schengenCountries) continue
+            val entryDate = stay.entryAt.toLocalDateTime(timeZone).date
+            val exitDate = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
+            var d = entryDate
+            while (d <= exitDate) {
+                add(d)
+                d = d.plus(1, DateTimeUnit.DAY)
+            }
+        }
+    }
+
+    val maxLookAhead = 365
+    val capDate = referenceDate.plus(maxLookAhead, DateTimeUnit.DAY)
+
+    fun daysInBackwardWindow(at: LocalDate, span: Int): Int {
+        val from = at.minus(span, DateTimeUnit.DAY)
+        val to = at.minus(1, DateTimeUnit.DAY)
+        return schengenDays.count { it in from..to }
+    }
+
+    var earliest = referenceDate
+    while (earliest <= capDate && daysInBackwardWindow(earliest, SCHENGEN_WINDOW_DAYS) > SCHENGEN_THRESHOLD_DAYS - 1) {
+        earliest = earliest.plus(1, DateTimeUnit.DAY)
+    }
+
+    var full = referenceDate
+    while (full <= capDate && daysInBackwardWindow(full, SCHENGEN_THRESHOLD_DAYS) > 0) {
+        full = full.plus(1, DateTimeUnit.DAY)
+    }
+
+    return SchengenReentry(earliestReentry = earliest, fullAllowance = full)
+}

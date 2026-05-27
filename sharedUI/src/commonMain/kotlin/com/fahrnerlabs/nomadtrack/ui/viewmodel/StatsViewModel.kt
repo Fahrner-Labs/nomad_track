@@ -8,8 +8,10 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
+import kotlinx.datetime.atStartOfDayIn
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
@@ -50,6 +52,11 @@ class StatsViewModel(
             now = now,
         )
         val schengenDays = calculateSchengenDays(stays, today, tz, now)
+        val schengenReentry = nextSafeSchengenEntry(stays, today, tz, now)
+        val schengenNextFullEpochMs = schengenReentry.fullAllowance
+            .takeIf { it > today }
+            ?.atStartOfDayIn(tz)
+            ?.toEpochMilliseconds()
         val countries = daysByCountry.entries
             .sortedByDescending { it.value }
             .map { (code, days) ->
@@ -63,7 +70,10 @@ class StatsViewModel(
             periodLabel = periodLabel,
             totalDaysTracked = daysByCountry.values.sum(),
             countriesVisited = daysByCountry.size,
-            schengen = SchengenUi(daysInWindow = schengenDays),
+            schengen = SchengenUi(
+                daysInWindow = schengenDays,
+                nextFullAllowanceEpochMs = schengenNextFullEpochMs,
+            ),
             countries = countries,
         )
     }

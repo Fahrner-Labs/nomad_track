@@ -398,11 +398,18 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val caption = buildString {
+        append(schengen.windowLabel)
+        schengen.nextFullAllowanceEpochMs?.let { epochMs ->
+            append(" · Next 90 d: ")
+            append(formatDayMonth(epochMs))
+        }
+    }
     StatCard(
         title = "Schengen",
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
-        caption = schengen.windowLabel,
+        caption = caption,
         onClick = onClick,
         modifier = modifier,
     )

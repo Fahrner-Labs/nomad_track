@@ -37,6 +37,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,11 +137,18 @@ private fun StatBlock(value: String, label: String) {
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi) {
+    val caption = buildString {
+        append(schengen.windowLabel)
+        schengen.nextFullAllowanceEpochMs?.let { epochMs ->
+            append(" · Next 90 d: ")
+            append(formatDayMonth(epochMs))
+        }
+    }
     StatCard(
         title = "Schengen 90 / 180",
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
-        caption = schengen.windowLabel,
+        caption = caption,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }

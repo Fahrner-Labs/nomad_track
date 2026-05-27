@@ -84,6 +84,69 @@ class CalculateSchengenTest {
         assertEquals(15, run(stays = listOf(a, b)))
     }
 
+    @Test
+    fun nextSafeEntryWithNoSchengenHistoryIsToday() {
+        val result = nextSafeSchengenEntry(
+            stays = emptyList(),
+            referenceDate = refDate,
+            timeZone = tz,
+            now = refNow,
+        )
+        assertEquals(refDate, result.earliestReentry)
+        assertEquals(refDate, result.fullAllowance)
+    }
+
+    @Test
+    fun nextSafeEntryAfterContinuous90DayMaxedStay() {
+        // User just exited Schengen yesterday after maxing out 90 days (Mar 17 → Jun 14
+        // inclusive = 90 days). Today (Jun 15) the trailing window has 90 days, so
+        // re-entry needs at least one day to roll out.
+        val maxed = stay("DE", "2026-03-17", "2026-06-14")
+        val result = nextSafeSchengenEntry(
+            stays = listOf(maxed),
+            referenceDate = refDate,
+            timeZone = tz,
+            now = refNow,
+        )
+        // Earliest 1-day re-entry: Mar 17 must roll out of the 180-day backward
+        // window, i.e. D-180 > Mar 17 → D ≥ Sep 14.
+        assertEquals(LocalDate(2026, 9, 14), result.earliestReentry)
+        // Full 90-day allowance: D-90 must be > Jun 14 (last Schengen day) → D ≥ Sep 13.
+        assertEquals(LocalDate(2026, 9, 13), result.fullAllowance)
+    }
+
+    @Test
+    fun nextSafeEntryWhenStaysAreOutsideWindowReturnsToday() {
+        // A stay older than 180 days from refDate has no bearing on next re-entry.
+        val old = stay("DE", "2024-01-01", "2024-03-01")
+        val result = nextSafeSchengenEntry(
+            stays = listOf(old),
+            referenceDate = refDate,
+            timeZone = tz,
+            now = refNow,
+        )
+        assertEquals(refDate, result.earliestReentry)
+        assertEquals(refDate, result.fullAllowance)
+    }
+
+    @Test
+    fun nextSafeEntryWithThirtyRecentDaysAllowsImmediateButNotFull() {
+        // 30 days in Schengen ending yesterday → today the 180-d window has 30 days
+        // of presence, well under 90. So earliest = today. But full 90-day allowance
+        // requires zero presence in past 90 days → 90 days after the last presence
+        // day (May 14) → Aug 12.
+        val recent = stay("DE", "2026-04-15", "2026-05-14")
+        val result = nextSafeSchengenEntry(
+            stays = listOf(recent),
+            referenceDate = refDate,
+            timeZone = tz,
+            now = refNow,
+        )
+        assertEquals(refDate, result.earliestReentry)
+        // D-90 must be > May 14 (last Schengen day) → D ≥ Aug 13.
+        assertEquals(LocalDate(2026, 8, 13), result.fullAllowance)
+    }
+
     private fun run(stays: List<CountryStay>): Int = calculateSchengenDays(
         stays = stays,
         referenceDate = refDate,

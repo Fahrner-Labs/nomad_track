@@ -20,6 +20,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
@@ -177,6 +178,16 @@ class OverviewViewModel(
             timeZone = timeZone,
             now = nowInstant,
         )
+        val schengenReentry = nextSafeSchengenEntry(
+            stays = all,
+            referenceDate = today,
+            timeZone = timeZone,
+            now = nowInstant,
+        )
+        val schengenNextFullEpochMs = schengenReentry.fullAllowance
+            .takeIf { it > today }
+            ?.atStartOfDayIn(timeZone)
+            ?.toEpochMilliseconds()
         val currentCode = current?.countryCode
         val visaPrompt = if (currentCode != null && currentCode != homeCountryCode &&
             visas.none { it.matchesActiveFor(currentCode, nowInstant) }
@@ -211,7 +222,10 @@ class OverviewViewModel(
                 daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
                 windowLabel = rule183Label,
             ),
-            schengen = SchengenUi(daysInWindow = schengenDays),
+            schengen = SchengenUi(
+                daysInWindow = schengenDays,
+                nextFullAllowanceEpochMs = schengenNextFullEpochMs,
+            ),
             recentStays = all
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }

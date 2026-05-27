@@ -34,7 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
-import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 
 @Suppress("LongParameterList")
@@ -220,16 +220,13 @@ fun SettingsScreen(
     }
 
     if (showTaxYearStartPicker) {
-        RadioOptionPickerDialog(
+        OptionsBottomSheet(
             title = "Tax year starts in",
             options = (1..12).toList(),
-            initialSelection = taxYearStartMonth,
+            selected = taxYearStartMonth,
             labelOf = { monthName(it) },
             onDismiss = { showTaxYearStartPicker = false },
-            onConfirm = { month ->
-                onTaxYearStartMonthChange(month)
-                showTaxYearStartPicker = false
-            },
+            onSelect = onTaxYearStartMonthChange,
         )
     }
 }
