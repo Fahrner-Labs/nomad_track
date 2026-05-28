@@ -1,0 +1,15 @@
+-- Migrates DB from version 6 → version 7.
+-- Adds evidence-dates columns so the day-confidence scorer can tie a piece
+-- of evidence to the day(s) it actually pertains to, not the day the user
+-- added it to the app. Pre-migration rows keep NULL on both columns; the
+-- scorer treats null-dated evidence as "uniform across the stay" (today's
+-- behaviour) so no existing rows lose contribution. See Phase 1 of
+-- docs/plans/06-evidence-taxonomy.md.
+--
+-- Single-date evidence (a receipt, a passport stamp) is stored with
+-- end_date_epoch_days = NULL. Date-range evidence (a hotel booking, a
+-- mobile-bill period) sets both columns. start <= end is a UI invariant,
+-- not a DB constraint.
+
+ALTER TABLE evidence ADD COLUMN start_date_epoch_days INTEGER;
+ALTER TABLE evidence ADD COLUMN end_date_epoch_days INTEGER;

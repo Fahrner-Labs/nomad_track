@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 
 class ShareReceiverViewModel(
@@ -62,17 +64,20 @@ class ShareReceiverViewModel(
         val tz = TimeZone.currentSystemDefault()
         val now = clock.now()
 
-        val exifLatLng = if (incoming.mimeType.startsWith("image/")) {
-            exifReader.readLatLng(incoming.uri)
+        val exif = if (incoming.mimeType.startsWith("image/")) {
+            exifReader.read(incoming.uri)
         } else {
             null
         }
+        val exifLatLng = exif?.latLng
+        val exifCaptureDate = exif?.captureDate
         val exifCountry = exifLatLng?.let { (lat, lng) ->
             runCatching { reverseGeocoder.resolveCountryCode(lat, lng) }.getOrNull()
         }
 
         val item = IncomingShareItem(
             mimeType = incoming.mimeType,
+            exifTimestamp = exifCaptureDate?.atStartOfDayIn(tz),
             exifLatitude = exifLatLng?.first,
             exifLongitude = exifLatLng?.second,
             exifCountryCode = exifCountry,
@@ -91,6 +96,7 @@ class ShareReceiverViewModel(
             geotagCountryCode = exifCountry,
             geotagLatitude = exifLatLng?.first,
             geotagLongitude = exifLatLng?.second,
+            selectedDate = exifCaptureDate,
             suggestions = suggestions.map { suggestion ->
                 val stay = staysById[suggestion.stayId]
                 val (entryEpochMs, exitEpochMs) = stay?.let {
@@ -124,6 +130,12 @@ class ShareReceiverViewModel(
         }
     }
 
+    fun selectDate(date: LocalDate?) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) current.copy(selectedDate = date) else current
+        }
+    }
+
     fun attach(onResult: (Result<Long>) -> Unit) {
         val ready = _state.value as? ShareReceiverState.Ready ?: return
         val stayId = ready.selectedStayId ?: return
@@ -139,6 +151,7 @@ class ShareReceiverViewModel(
                     latitude = ready.geotagLatitude,
                     longitude = ready.geotagLongitude,
                     geotagCountryCode = ready.geotagCountryCode,
+                    startDate = ready.selectedDate,
                 )
             }
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = false) else it }
@@ -169,6 +182,7 @@ sealed interface ShareReceiverState {
         val geotagCountryCode: String?,
         val geotagLatitude: Double?,
         val geotagLongitude: Double?,
+        val selectedDate: LocalDate?,
         val suggestions: List<ShareSuggestionUi>,
         val selectedStayId: Long?,
         val selectedType: EvidenceType,

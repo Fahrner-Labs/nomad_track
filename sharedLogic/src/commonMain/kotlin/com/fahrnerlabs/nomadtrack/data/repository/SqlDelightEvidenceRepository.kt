@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.data.database.Evidence as EvidenceRow
 
@@ -47,6 +48,8 @@ class SqlDelightEvidenceRepository(
         latitude: Double?,
         longitude: Double?,
         geotagCountryCode: String?,
+        startDate: LocalDate?,
+        endDate: LocalDate?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertEvidence(
@@ -57,6 +60,8 @@ class SqlDelightEvidenceRepository(
                 latitude = latitude,
                 longitude = longitude,
                 geotag_country_code = geotagCountryCode,
+                start_date_epoch_days = startDate?.toEpochDays(),
+                end_date_epoch_days = endDate?.toEpochDays(),
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -86,4 +91,6 @@ private fun EvidenceRow.toDomain(): Evidence = Evidence(
     latitude = latitude,
     longitude = longitude,
     geotagCountryCode = geotag_country_code,
+    startDate = start_date_epoch_days?.let(LocalDate::fromEpochDays),
+    endDate = end_date_epoch_days?.let(LocalDate::fromEpochDays),
 )

@@ -42,6 +42,8 @@ class BackupBuilder(
                 latitude = it.latitude,
                 longitude = it.longitude,
                 geotagCountryCode = it.geotagCountryCode,
+                startDateEpochDays = it.startDate?.toEpochDays(),
+                endDateEpochDays = it.endDate?.toEpochDays(),
             )
         }
         val pings = pingRepository.getAll().map {

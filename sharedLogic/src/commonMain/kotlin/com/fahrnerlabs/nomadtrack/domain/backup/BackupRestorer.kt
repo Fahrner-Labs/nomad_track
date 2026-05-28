@@ -12,6 +12,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /**
@@ -64,6 +65,8 @@ class BackupRestorer(
                 latitude = backup.latitude,
                 longitude = backup.longitude,
                 geotagCountryCode = backup.geotagCountryCode,
+                startDate = backup.startDateEpochDays?.let(LocalDate::fromEpochDays),
+                endDate = backup.endDateEpochDays?.let(LocalDate::fromEpochDays),
             )
             evidenceRestored++
         }

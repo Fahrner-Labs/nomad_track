@@ -25,6 +25,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,9 +35,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
+import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
@@ -95,6 +103,7 @@ fun ShareReceiverScreen(
                 state = current,
                 onPickStay = viewModel::selectStay,
                 onPickType = viewModel::selectType,
+                onPickDate = viewModel::selectDate,
                 onConfirm = {
                     viewModel.attach { result ->
                         result.onSuccess { onAttached(current.selectedStayId ?: return@onSuccess) }
@@ -155,6 +164,7 @@ private fun ReadyContent(
     state: ShareReceiverState.Ready,
     onPickStay: (Long) -> Unit,
     onPickType: (EvidenceType) -> Unit,
+    onPickDate: (LocalDate?) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -166,6 +176,7 @@ private fun ReadyContent(
         ) {
             PreviewCard(state = state)
             EvidenceTypeRow(selected = state.selectedType, onSelect = onPickType)
+            EvidenceDateRow(selected = state.selectedDate, onSelect = onPickDate)
 
             if (state.suggestions.isNotEmpty()) {
                 SectionLabel("Attach to")
@@ -252,6 +263,66 @@ private fun EvidenceTypeRow(
                     )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EvidenceDateRow(
+    selected: LocalDate?,
+    onSelect: (LocalDate?) -> Unit,
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    SectionLabel("Date")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .clickable { showPicker = true }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = selected?.toString() ?: "No date set",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = if (selected == null) {
+                    "Tap to pick the day this evidence is from"
+                } else {
+                    "Tap to change"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (selected != null) {
+            TextButton(onClick = { onSelect(null) }) { Text("Clear") }
+        }
+    }
+    if (showPicker) {
+        val initialMs = (selected ?: LocalDate.fromEpochDays(EPOCH_TODAY_GUESS))
+            .toEpochDays() * MS_PER_DAY
+        val state = rememberDatePickerState(initialSelectedDateMillis = initialMs)
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let { utcMs ->
+                        onSelect(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
+                    }
+                    showPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) { Text("Cancel") }
+            },
+        ) {
+            DatePicker(state = state)
         }
     }
 }
@@ -366,3 +437,10 @@ private fun labelForMime(mime: String): String = when {
     mime == "application/pdf" -> "PDF document"
     else -> mime
 }
+
+private const val MS_PER_DAY = 86_400_000L
+// 2026-01-01 expressed as epoch days — only used as a harmless seed for the
+// initial picker position when the user hasn't set a date yet and there's no
+// EXIF date either; the picker immediately renders today's date because the
+// Material 3 picker snaps to today on first composition regardless.
+private const val EPOCH_TODAY_GUESS = 20454

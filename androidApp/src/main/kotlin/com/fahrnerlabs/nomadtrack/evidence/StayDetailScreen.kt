@@ -100,6 +100,7 @@ fun StayDetailScreen(
     val context = LocalContext.current
 
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
+    var pendingDateForAttach by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
     var isEditing by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSplitPicker by remember { mutableStateOf(false) }
@@ -265,8 +266,24 @@ fun StayDetailScreen(
             labelOf = { it.displayLabel() },
             onDismiss = { pendingEvidence = null },
             onConfirm = { type ->
-                viewModel.addEvidence(uri, type)
+                pendingDateForAttach = uri to type
                 pendingEvidence = null
+            },
+        )
+    }
+
+    pendingDateForAttach?.let { (uri, type) ->
+        EvidenceDatePickerDialog(
+            initialDate = Clock.System.now()
+                .toLocalDateTime(TimeZone.currentSystemDefault()).date,
+            onDismiss = { pendingDateForAttach = null },
+            onSkip = {
+                viewModel.addEvidence(uri, type, startDate = null)
+                pendingDateForAttach = null
+            },
+            onPicked = { date ->
+                viewModel.addEvidence(uri, type, startDate = date)
+                pendingDateForAttach = null
             },
         )
     }
@@ -728,6 +745,46 @@ private fun EditFieldRow(label: String, value: String, onClick: () -> Unit) {
         Text(text = label, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(2.dp))
         Text(text = value, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * Date picker for attaching evidence — the "when is this from" step that runs
+ * after the type picker. Includes a Skip button so the user can attach without
+ * a date (which falls back to "uniform across the stay" in the scorer).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EvidenceDatePickerDialog(
+    initialDate: LocalDate,
+    onDismiss: () -> Unit,
+    onSkip: () -> Unit,
+    onPicked: (LocalDate) -> Unit,
+) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate.toEpochDays() * MS_PER_DAY,
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { utcMs ->
+                    onPicked(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
+                } ?: onSkip()
+            }) { Text("Set date") }
+        },
+        dismissButton = {
+            TextButton(onClick = onSkip) { Text("Skip") }
+        },
+    ) {
+        Column {
+            Text(
+                text = "When is this evidence from?",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            )
+            DatePicker(state = state)
+        }
     }
 }
 

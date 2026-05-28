@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.domain.model
 
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 data class Evidence(
@@ -14,6 +15,12 @@ data class Evidence(
     /** ISO 3166-1 alpha-2 country resolved from [latitude]/[longitude] via the offline geocoder
      *  at insert time. Used by the day-confidence scorer to boost photos that match the stay. */
     val geotagCountryCode: String? = null,
+    /** The first day this evidence pertains to. NULL for legacy rows; the scorer falls back to
+     *  "uniform across the stay" when null. For single-date evidence (a receipt, stamp), only
+     *  [startDate] is set and [endDate] stays NULL. For ranges (hotel, mobile-bill period),
+     *  both fields are set with start <= end. */
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
 )
 
 enum class EvidenceType {

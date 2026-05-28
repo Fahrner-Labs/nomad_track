@@ -145,6 +145,62 @@ class CalculateDayConfidenceTest {
     }
 
     @Test
+    fun datedReceiptOnlyCoversItsOwnDay() {
+        // 5-day stay; a receipt is tied specifically to day 3. Day 3 sees the
+        // 0.40 docFactor; days 1, 2, 4, 5 see 0 from this evidence (and since
+        // there are no pings, they fall to LOW).
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-05", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val receipt = evidence(EvidenceType.RECEIPT).copy(startDate = LocalDate.parse("2026-05-03"))
+        val days = calculateDayConfidence(stay, emptyList(), listOf(receipt), tz, now = exit)
+        assertEquals(5, days.size)
+        assertEquals(0.0, days[0].docFactor)
+        assertEquals(0.0, days[1].docFactor)
+        assertEquals(0.40, days[2].docFactor, "receipt's own day")
+        assertEquals(0.0, days[3].docFactor)
+        assertEquals(0.0, days[4].docFactor)
+    }
+
+    @Test
+    fun hotelDateRangeBoostsCheckInThroughCheckout() {
+        // 7-day stay, hotel booked nights 3 to 5 (covers day 3, day 4, day 5).
+        // Days 3-5 get hotel's 0.80 docFactor; days 1, 2, 6, 7 stay at 0.
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-07", 23, 59)
+        val stay = stay("VN", entry, exit)
+        val hotel = evidence(EvidenceType.HOTEL_BOOKING).copy(
+            startDate = LocalDate.parse("2026-05-03"),
+            endDate = LocalDate.parse("2026-05-05"),
+        )
+        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), tz, now = exit)
+        assertEquals(7, days.size)
+        assertEquals(0.0, days[0].docFactor)
+        assertEquals(0.0, days[1].docFactor)
+        assertEquals(0.80, days[2].docFactor)
+        assertEquals(0.80, days[3].docFactor)
+        assertEquals(0.80, days[4].docFactor)
+        assertEquals(0.0, days[5].docFactor)
+        assertEquals(0.0, days[6].docFactor)
+    }
+
+    @Test
+    fun undatedEvidenceStillCoversAllDays() {
+        // Legacy (null-dated) evidence must still contribute uniformly across the
+        // stay — preserves pre-plan-6 behaviour so existing rows don't lose their
+        // signal after the migration.
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-03", 23, 59)
+        val stay = stay("VN", entry, exit)
+        val hotel = evidence(EvidenceType.HOTEL_BOOKING)  // null dates
+        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), tz, now = exit)
+        assertEquals(3, days.size)
+        for (d in days) {
+            assertEquals(0.80, d.docFactor, "legacy null-dated hotel covers ${d.date}")
+        }
+    }
+
+    @Test
     fun photoWithNoGeotagStaysWeak() {
         val entry = at("2026-05-01", 0)
         val exit = at("2026-05-01", 23, 59)

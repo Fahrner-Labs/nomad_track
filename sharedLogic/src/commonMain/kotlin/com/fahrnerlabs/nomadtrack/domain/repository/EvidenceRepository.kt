@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.domain.repository
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 interface EvidenceRepository {
@@ -18,6 +19,8 @@ interface EvidenceRepository {
         latitude: Double? = null,
         longitude: Double? = null,
         geotagCountryCode: String? = null,
+        startDate: LocalDate? = null,
+        endDate: LocalDate? = null,
     ): Long
     suspend fun deleteById(id: Long)
     suspend fun deleteAll()

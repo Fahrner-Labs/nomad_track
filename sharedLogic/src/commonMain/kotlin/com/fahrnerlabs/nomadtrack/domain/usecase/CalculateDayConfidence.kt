@@ -35,11 +35,17 @@ import kotlin.time.Instant
  * three consecutive days, so a lone weak day inside a verified stretch is
  * almost certainly the same country, just with sparser direct evidence.
  *
- * **Document contributions vary by where in the stay the day falls** — a
- * boarding pass attached to the stay implies presence on the entry day, not
- * day 14. Passport stamps could be entry or exit so they contribute at both
- * ends. Hotel bookings and photos contribute uniformly across the stay
- * because our model doesn't (yet) carry per-document date ranges.
+ * **Document contributions also depend on the evidence's own date.** When
+ * `Evidence.startDate` is set, the row only contributes on the days it
+ * actually covers (single date, or `[start, end]` range). Legacy rows with
+ * a null start date contribute uniformly across the whole stay — the same
+ * behaviour we had before plan 6 phase 1 introduced dates.
+ *
+ * **Type-based contributions still vary by where in the stay the day
+ * falls** — a boarding pass without an explicit date implies presence on
+ * the entry day, not day 14. Passport stamps could be entry or exit so
+ * they contribute at both ends. Hotel bookings and photos default to
+ * uniform-across-stay unless the user gave them dates.
  *
  * **Phase 3a — source-quality weighting**: each ping carries an effective
  * weight derived from its accuracy and whether it was emitted by a mock
@@ -98,9 +104,9 @@ fun calculateDayConfidence(
             date == effectiveExit -> DayPosition.EXIT
             else -> DayPosition.INTERIOR
         }
-        val contributions = evidence.map { e ->
-            e.type to contributionFor(e, stay.countryCode, position)
-        }
+        val contributions = evidence
+            .filter { it.coversDay(date) }
+            .map { e -> e.type to contributionFor(e, stay.countryCode, position) }
         val overlapping = contributions.filter { it.second > 0.0 }.map { it.first }
         val docFactor = contributions.maxOfOrNull { it.second } ?: 0.0
 
@@ -154,6 +160,22 @@ internal fun applyNeighborSmoothing(days: List<DayConfidence>): List<DayConfiden
 }
 
 private val STRONG_BANDS = setOf(StayConfidence.HIGH, StayConfidence.VERIFIED)
+
+/**
+ * Returns true when this evidence row's date(s) cover [date]. The three branches:
+ *   - both null → legacy / undated evidence → covers every day of the stay
+ *     (preserves the pre-plan-6 behaviour where evidence didn't carry a date
+ *     and contributed uniformly across the stay it was attached to)
+ *   - start set, end null → single-date evidence (a stamp, a receipt) → only
+ *     covers its own day
+ *   - both set → date-range evidence (a hotel booking, a mobile-bill period)
+ *     → covers every day in `[start, end]` inclusive
+ */
+private fun Evidence.coversDay(date: LocalDate): Boolean = when {
+    startDate == null -> true
+    endDate == null -> startDate == date
+    else -> date in startDate..endDate
+}
 
 /**
  * Per-ping weight in `[0, 1]` combining GPS accuracy and mock-provider penalty.

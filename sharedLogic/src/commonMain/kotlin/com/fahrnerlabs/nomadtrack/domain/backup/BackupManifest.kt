@@ -41,6 +41,8 @@ data class BackupEvidence(
     val latitude: Double? = null,
     val longitude: Double? = null,
     @SerialName("geotag_country_code") val geotagCountryCode: String? = null,
+    @SerialName("start_date_epoch_days") val startDateEpochDays: Long? = null,
+    @SerialName("end_date_epoch_days") val endDateEpochDays: Long? = null,
 )
 
 @Serializable

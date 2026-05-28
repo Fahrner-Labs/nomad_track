@@ -6,14 +6,16 @@ CREATE TABLE evidence (
     created_at INTEGER NOT NULL,
     latitude REAL,
     longitude REAL,
-    geotag_country_code TEXT
+    geotag_country_code TEXT,
+    start_date_epoch_days INTEGER,
+    end_date_epoch_days INTEGER
 );
 
 CREATE INDEX idx_evidence_stay ON evidence(stay_id);
 
 insertEvidence:
-INSERT INTO evidence(stay_id, type, file_path, created_at, latitude, longitude, geotag_country_code)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO evidence(stay_id, type, file_path, created_at, latitude, longitude, geotag_country_code, start_date_epoch_days, end_date_epoch_days)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();
