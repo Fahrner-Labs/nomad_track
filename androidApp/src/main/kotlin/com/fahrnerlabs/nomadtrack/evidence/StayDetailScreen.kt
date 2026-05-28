@@ -236,6 +236,7 @@ fun StayDetailScreen(
                             openEvidence(context, viewModel.fileStore().fileFor(e.filePath))
                         },
                         onRemoveEvidence = { e -> viewModel.removeEvidence(e) },
+                        onUpdateCrossingDates = viewModel::updateCrossingDates,
                     )
                 }
             }

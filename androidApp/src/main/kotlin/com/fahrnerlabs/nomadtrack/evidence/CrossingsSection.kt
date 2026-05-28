@@ -1,6 +1,5 @@
 package com.fahrnerlabs.nomadtrack.evidence
 
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,16 +17,24 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
@@ -35,8 +42,13 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /**
  * Border-crossing rows on StayDetail: the entry crossing (always — every
@@ -60,8 +72,10 @@ fun CrossingsSection(
     onPickDocForExit: () -> Unit,
     onOpenEvidence: (Evidence) -> Unit,
     onRemoveEvidence: (Evidence) -> Unit,
+    onUpdateCrossingDates: (crossingId: Long, departureAt: Instant, arrivalAt: Instant) -> Unit,
 ) {
     if (entryCrossing == null) return
+    var editing by remember { mutableStateOf<BorderCrossing?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = "Border events",
@@ -70,7 +84,8 @@ fun CrossingsSection(
         )
         Text(
             text = "Attach the file that documents the crossing itself — boarding pass, " +
-                "passport stamp photo, immigration record.",
+                "passport stamp photo, immigration record. Tap a date to widen it into a " +
+                "multi-day transit (long-haul flight, date-line crossing).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -82,6 +97,7 @@ fun CrossingsSection(
             onPickDoc = onPickDocForEntry,
             onOpenEvidence = onOpenEvidence,
             onRemoveEvidence = onRemoveEvidence,
+            onEditDates = { editing = entryCrossing },
         )
         exitCrossing?.let {
             CrossingRow(
@@ -92,8 +108,19 @@ fun CrossingsSection(
                 onPickDoc = onPickDocForExit,
                 onOpenEvidence = onOpenEvidence,
                 onRemoveEvidence = onRemoveEvidence,
+                onEditDates = { editing = it },
             )
         }
+    }
+    editing?.let { crossing ->
+        EditCrossingDatesDialog(
+            crossing = crossing,
+            onDismiss = { editing = null },
+            onConfirm = { depAt, arrAt ->
+                onUpdateCrossingDates(crossing.id, depAt, arrAt)
+                editing = null
+            },
+        )
     }
 }
 
@@ -106,6 +133,7 @@ private fun CrossingRow(
     onPickDoc: () -> Unit,
     onOpenEvidence: (Evidence) -> Unit,
     onRemoveEvidence: (Evidence) -> Unit,
+    onEditDates: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -158,7 +186,12 @@ private fun CrossingRow(
             Text(
                 text = dateLabel,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable(onClick = onEditDates)
+                    .padding(vertical = 2.dp),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AttachChip(text = "📷 Photo", onClick = onPickPhoto)
@@ -228,3 +261,157 @@ private fun CrossingEvidenceRow(
  *  existing platform intent. Routed through this file so the call site
  *  stays simple. */
 fun openEvidenceFile(context: android.content.Context, file: java.io.File) = openEvidence(context, file)
+
+/**
+ * Two-date editor for a [BorderCrossing]. The user picks the day they left
+ * the previous country (departure) and the day they arrived in the new
+ * country (arrival). Single-day crossings have both equal; long-haul or
+ * date-line crossings get an arrival strictly later than the departure.
+ * Validates `arrival >= departure` before letting the user confirm.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditCrossingDatesDialog(
+    crossing: BorderCrossing,
+    onDismiss: () -> Unit,
+    onConfirm: (departureAt: Instant, arrivalAt: Instant) -> Unit,
+) {
+    val tz = TimeZone.currentSystemDefault()
+    val initialDeparture = crossing.departureAt.toLocalDateTime(tz).date
+    val initialArrival = crossing.arrivalAt.toLocalDateTime(tz).date
+    var depDate by remember { mutableStateOf(initialDeparture) }
+    var arrDate by remember { mutableStateOf(initialArrival) }
+    var showDeparturePicker by remember { mutableStateOf(false) }
+    var showArrivalPicker by remember { mutableStateOf(false) }
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Crossing dates") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = "When the journey spans more than one calendar day (long-haul " +
+                        "flight, date-line crossing), set arrival later than departure.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                DateFieldRow(
+                    label = "Departed",
+                    sublabel = crossing.fromCountryCode?.let {
+                        "from ${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}"
+                    } ?: "from previous country",
+                    date = depDate,
+                    onClick = { showDeparturePicker = true },
+                )
+                DateFieldRow(
+                    label = "Arrived",
+                    sublabel = crossing.toCountryCode?.let {
+                        "in ${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}"
+                    } ?: "in next country",
+                    date = arrDate,
+                    onClick = { showArrivalPicker = true },
+                )
+                if (arrDate < depDate) {
+                    Text(
+                        text = "Arrival must be on or after departure.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = arrDate >= depDate,
+                onClick = {
+                    val depInstant = LocalDateTime(depDate, LocalTime(12, 0)).toInstant(tz)
+                    val arrInstant = LocalDateTime(arrDate, LocalTime(12, 0)).toInstant(tz)
+                    onConfirm(depInstant, arrInstant)
+                },
+            ) { Text("Save") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
+
+    if (showDeparturePicker) {
+        SingleDatePicker(
+            initial = depDate,
+            onDismiss = { showDeparturePicker = false },
+            onPicked = { picked ->
+                depDate = picked
+                showDeparturePicker = false
+            },
+        )
+    }
+    if (showArrivalPicker) {
+        SingleDatePicker(
+            initial = arrDate,
+            onDismiss = { showArrivalPicker = false },
+            onPicked = { picked ->
+                arrDate = picked
+                showArrivalPicker = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun DateFieldRow(
+    label: String,
+    sublabel: String,
+    date: LocalDate,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
+            Text(
+                text = sublabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = date.toString(),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SingleDatePicker(
+    initial: LocalDate,
+    onDismiss: () -> Unit,
+    onPicked: (LocalDate) -> Unit,
+) {
+    val msPerDay = 86_400_000L
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initial.toEpochDays() * msPerDay,
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { utcMs ->
+                    onPicked(LocalDate.fromEpochDays((utcMs / msPerDay).toInt()))
+                } ?: onDismiss()
+            }) { Text("OK") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    ) {
+        DatePicker(state = state)
+    }
+}

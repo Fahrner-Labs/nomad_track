@@ -206,6 +206,41 @@ class StayDetailViewModel(
     }
 
     /**
+     * Edits the departure + arrival instants of a crossing. Used by the
+     * entry/exit "edit dates" dialog to widen a same-day crossing into a
+     * multi-day transit (long-haul flight, date-line skip, etc.). The
+     * derivation engine reads the new departure/arrival into the adjacent
+     * stays — extending the previous stay's exit and shrinking the
+     * following stay's entry — without any further plumbing.
+     */
+    fun updateCrossingDates(crossingId: Long, departureAt: Instant, arrivalAt: Instant) {
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching {
+                val existing = crossingsRepository.getById(crossingId)
+                    ?: error("Crossing $crossingId not found")
+                val nextSource = when (existing.source) {
+                    com.fahrnerlabs.nomadtrack.domain.model.CrossingSource.AUTO,
+                    com.fahrnerlabs.nomadtrack.domain.model.CrossingSource.BASELINE ->
+                        com.fahrnerlabs.nomadtrack.domain.model.CrossingSource.EDITED
+                    else -> existing.source
+                }
+                crossingsRepository.update(
+                    id = crossingId,
+                    departureAt = departureAt,
+                    arrivalAt = arrivalAt,
+                    fromCountryCode = existing.fromCountryCode,
+                    toCountryCode = existing.toCountryCode,
+                    notes = existing.notes,
+                    source = nextSource,
+                )
+                stayFlow.value = stayRepository.getById(stayId)
+            }.onFailure { error -> log.e(error) { "updateCrossingDates failed for $crossingId" } }
+            _busy.value = false
+        }
+    }
+
+    /**
      * Attaches evidence directly to a [BorderCrossing] event (entry or exit).
      * Differs from [addEvidence] in that the new evidence row carries
      * `crossing_id` instead of `country_code` / `start_date` — it documents
