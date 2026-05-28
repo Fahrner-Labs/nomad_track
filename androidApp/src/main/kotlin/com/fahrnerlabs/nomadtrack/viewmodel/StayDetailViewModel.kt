@@ -114,7 +114,12 @@ class StayDetailViewModel(
         return scoreToBand(avg)
     }
 
-    fun addEvidence(uri: Uri, type: EvidenceType, startDate: LocalDate? = null) {
+    fun addEvidence(
+        uri: Uri,
+        type: EvidenceType,
+        startDate: LocalDate? = null,
+        endDate: LocalDate? = null,
+    ) {
         viewModelScope.launch {
             _busy.value = true
             runCatching {
@@ -122,11 +127,11 @@ class StayDetailViewModel(
                 // (the copy strips the source's content-resolver grant). Only photos
                 // carry useful geotags; skipping the read for other types keeps the
                 // common path fast.
-                val exif = if (type == EvidenceType.PHOTO) exifReader.read(uri) else null
+                val exif = if (type == EvidenceType.VISUAL) exifReader.read(uri) else null
                 val geotagCountry = exif?.latLng?.let { (lat, lng) ->
                     runCatching { reverseGeocoder.resolveCountryCode(lat, lng) }.getOrNull()
                 }
-                val effectiveDate = startDate ?: exif?.captureDate
+                val effectiveStart = startDate ?: exif?.captureDate
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
                     stayId = stayId,
@@ -136,7 +141,8 @@ class StayDetailViewModel(
                     latitude = exif?.latLng?.first,
                     longitude = exif?.latLng?.second,
                     geotagCountryCode = geotagCountry,
-                    startDate = effectiveDate,
+                    startDate = effectiveStart,
+                    endDate = endDate,
                 )
                 refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)

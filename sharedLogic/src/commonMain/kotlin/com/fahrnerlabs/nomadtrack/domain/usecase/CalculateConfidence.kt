@@ -28,6 +28,5 @@ fun calculateManualStayConfidence(evidence: List<EvidenceType>): StayConfidence 
 }
 
 private val STRONG_EVIDENCE_TYPES = setOf(
-    EvidenceType.PASSPORT_STAMP,
-    EvidenceType.BOARDING_PASS,
+    EvidenceType.BORDER_CROSSING,
 )

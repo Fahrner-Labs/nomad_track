@@ -96,7 +96,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stay),
             pings = pings,
-            evidenceByStayId = mapOf(1L to listOf(evidence(stayId = 1, type = EvidenceType.PASSPORT_STAMP))),
+            evidenceByStayId = mapOf(1L to listOf(evidence(stayId = 1, type = EvidenceType.BORDER_CROSSING))),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,

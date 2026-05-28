@@ -202,39 +202,37 @@ private fun contributionFor(
     evidence: Evidence,
     stayCountryCode: String,
     position: DayPosition,
-): Double = when (evidence.type) {
-    // Stamps mark a border crossing — entry OR exit. We can't distinguish
-    // which from the data we capture today, so they contribute fully at
-    // both ends and weakly on interior days as general stay context.
-    EvidenceType.PASSPORT_STAMP -> if (position == DayPosition.INTERIOR) 0.30 else 1.0
-
-    // Boarding passes / flight bookings document the entry-day arrival.
-    EvidenceType.BOARDING_PASS,
-    EvidenceType.FLIGHT_BOOKING -> when (position) {
-        DayPosition.ENTRY, DayPosition.BOUNDARY_BOTH -> 1.0
-        else -> 0.30
+): Double {
+    // With a date set, [Evidence.coversDay] has already filtered the
+    // evidence to days it explicitly applies to, so the contribution can
+    // be the base rate for the category. Undated evidence (legacy rows or
+    // the user skipped the date picker) falls back to position-aware logic
+    // for BORDER_CROSSING — stamps still hit entry/exit harder than
+    // interior — and uniform contribution for the rest.
+    val dated = evidence.startDate != null
+    return when (evidence.type) {
+        EvidenceType.BORDER_CROSSING -> when {
+            dated -> 1.0
+            position == DayPosition.INTERIOR -> 0.30
+            else -> 1.0
+        }
+        EvidenceType.LODGING -> 0.80
+        EvidenceType.DAILY_ACTIVITY -> 0.40
+        // Communication contracts (SIM, mobile bills) prove continuous
+        // presence over the billing period — between a receipt and a hotel
+        // for strength.
+        EvidenceType.COMMUNICATION -> 0.60
+        // Identity / right-to-be is *about* you being entitled to be there,
+        // not direct presence. Moderate weight; user can stack it with
+        // pings and lodging for VERIFIED days.
+        EvidenceType.IDENTITY -> 0.50
+        // Geotag-matched photos get the boost; mismatched + no-geotag stay
+        // weak so a screenshot or pre-trip photo doesn't artificially lift
+        // the score.
+        EvidenceType.VISUAL ->
+            if (evidence.geotagCountryCode == stayCountryCode) 0.60 else 0.20
+        EvidenceType.OTHER -> 0.30
     }
-
-    // Hotel bookings and rentals cover the whole stay uniformly (the data
-    // model doesn't carry per-booking date ranges yet — that's a future
-    // schema change to scope properly with the "days I have receipts for"
-    // distinction).
-    EvidenceType.HOTEL_BOOKING -> 0.80
-
-    // Train/bus tickets are typically arrival or intra-stay travel.
-    EvidenceType.TRANSPORT_TICKET -> when (position) {
-        DayPosition.ENTRY, DayPosition.BOUNDARY_BOTH -> 0.60
-        else -> 0.40
-    }
-
-    EvidenceType.RECEIPT -> 0.40
-
-    // Phase 3b: photos with EXIF geotags matching the stay's country get a
-    // meaningful boost. No-geotag and wrong-country geotag fall through to the
-    // weak 0.20 — see top-of-file rationale on why mismatches are not punished.
-    EvidenceType.PHOTO -> if (evidence.geotagCountryCode == stayCountryCode) 0.60 else 0.20
-
-    EvidenceType.OTHER -> 0.30
 }
 
 private const val HOURS_PER_BUCKET = 6

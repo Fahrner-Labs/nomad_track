@@ -4,14 +4,25 @@ import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 
 fun EvidenceType.displayLabel(): String = when (this) {
-    EvidenceType.PASSPORT_STAMP -> "Passport stamp"
-    EvidenceType.BOARDING_PASS -> "Boarding pass"
-    EvidenceType.FLIGHT_BOOKING -> "Flight booking"
-    EvidenceType.HOTEL_BOOKING -> "Hotel booking"
-    EvidenceType.TRANSPORT_TICKET -> "Transport ticket"
-    EvidenceType.RECEIPT -> "Receipt"
-    EvidenceType.PHOTO -> "Photo"
+    EvidenceType.BORDER_CROSSING -> "Border crossing"
+    EvidenceType.LODGING -> "Lodging"
+    EvidenceType.DAILY_ACTIVITY -> "Daily activity"
+    EvidenceType.COMMUNICATION -> "Comms / utilities"
+    EvidenceType.IDENTITY -> "Identity / right-to-be"
+    EvidenceType.VISUAL -> "Photo / video"
     EvidenceType.OTHER -> "Other"
+}
+
+/**
+ * True for categories whose evidence typically spans a date range
+ * (hotel stays, mobile bills, visa validity) — UI uses this to pick
+ * between a single-date picker and a date-range picker.
+ */
+fun EvidenceType.isDateRangeType(): Boolean = when (this) {
+    EvidenceType.LODGING,
+    EvidenceType.COMMUNICATION,
+    EvidenceType.IDENTITY -> true
+    else -> false
 }
 
 fun VisaEvidenceType.displayLabel(): String = when (this) {

@@ -31,6 +31,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,6 +72,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
+import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
 import com.fahrnerlabs.nomadtrack.viewmodel.MergeCandidates
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import kotlinx.datetime.LocalDate
@@ -107,7 +110,7 @@ fun StayDetailScreen(
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.PHOTO } }
+    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.VISUAL } }
 
     val documentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -273,19 +276,35 @@ fun StayDetailScreen(
     }
 
     pendingDateForAttach?.let { (uri, type) ->
-        EvidenceDatePickerDialog(
-            initialDate = Clock.System.now()
-                .toLocalDateTime(TimeZone.currentSystemDefault()).date,
-            onDismiss = { pendingDateForAttach = null },
-            onSkip = {
-                viewModel.addEvidence(uri, type, startDate = null)
-                pendingDateForAttach = null
-            },
-            onPicked = { date ->
-                viewModel.addEvidence(uri, type, startDate = date)
-                pendingDateForAttach = null
-            },
-        )
+        val today = remember {
+            Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        }
+        if (type.isDateRangeType()) {
+            EvidenceDateRangePickerDialog(
+                onDismiss = { pendingDateForAttach = null },
+                onSkip = {
+                    viewModel.addEvidence(uri, type, startDate = null, endDate = null)
+                    pendingDateForAttach = null
+                },
+                onPicked = { start, end ->
+                    viewModel.addEvidence(uri, type, startDate = start, endDate = end)
+                    pendingDateForAttach = null
+                },
+            )
+        } else {
+            EvidenceDatePickerDialog(
+                initialDate = today,
+                onDismiss = { pendingDateForAttach = null },
+                onSkip = {
+                    viewModel.addEvidence(uri, type, startDate = null, endDate = null)
+                    pendingDateForAttach = null
+                },
+                onPicked = { date ->
+                    viewModel.addEvidence(uri, type, startDate = date, endDate = null)
+                    pendingDateForAttach = null
+                },
+            )
+        }
     }
 
     if (showSplitPicker) {
@@ -784,6 +803,53 @@ private fun EvidenceDatePickerDialog(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
             )
             DatePicker(state = state)
+        }
+    }
+}
+
+/**
+ * Date-range variant of [EvidenceDatePickerDialog] for LODGING /
+ * COMMUNICATION / IDENTITY evidence — the categories that span multiple
+ * days. Skip still attaches with both dates null (uniform-across-stay).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EvidenceDateRangePickerDialog(
+    onDismiss: () -> Unit,
+    onSkip: () -> Unit,
+    onPicked: (LocalDate, LocalDate) -> Unit,
+) {
+    val state = rememberDateRangePickerState()
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
+                onClick = {
+                    val s = state.selectedStartDateMillis
+                    val e = state.selectedEndDateMillis
+                    if (s != null && e != null) {
+                        onPicked(
+                            LocalDate.fromEpochDays((s / MS_PER_DAY).toInt()),
+                            LocalDate.fromEpochDays((e / MS_PER_DAY).toInt()),
+                        )
+                    } else {
+                        onSkip()
+                    }
+                },
+            ) { Text("Set range") }
+        },
+        dismissButton = {
+            TextButton(onClick = onSkip) { Text("Skip") }
+        },
+    ) {
+        Column {
+            Text(
+                text = "When does this evidence cover?",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            )
+            DateRangePicker(state = state)
         }
     }
 }

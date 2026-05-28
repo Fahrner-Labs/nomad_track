@@ -16,11 +16,11 @@ class CalculateConfidenceTest {
     fun singleWeakEvidenceIsMedium() {
         assertEquals(
             StayConfidence.MEDIUM,
-            calculateManualStayConfidence(listOf(EvidenceType.PHOTO)),
+            calculateManualStayConfidence(listOf(EvidenceType.VISUAL)),
         )
         assertEquals(
             StayConfidence.MEDIUM,
-            calculateManualStayConfidence(listOf(EvidenceType.RECEIPT)),
+            calculateManualStayConfidence(listOf(EvidenceType.DAILY_ACTIVITY)),
         )
     }
 
@@ -28,23 +28,15 @@ class CalculateConfidenceTest {
     fun twoWeakEvidenceIsHigh() {
         assertEquals(
             StayConfidence.HIGH,
-            calculateManualStayConfidence(listOf(EvidenceType.PHOTO, EvidenceType.RECEIPT)),
+            calculateManualStayConfidence(listOf(EvidenceType.VISUAL, EvidenceType.DAILY_ACTIVITY)),
         )
     }
 
     @Test
-    fun passportStampAloneIsHigh() {
+    fun borderCrossingAloneIsHigh() {
         assertEquals(
             StayConfidence.HIGH,
-            calculateManualStayConfidence(listOf(EvidenceType.PASSPORT_STAMP)),
-        )
-    }
-
-    @Test
-    fun boardingPassAloneIsHigh() {
-        assertEquals(
-            StayConfidence.HIGH,
-            calculateManualStayConfidence(listOf(EvidenceType.BOARDING_PASS)),
+            calculateManualStayConfidence(listOf(EvidenceType.BORDER_CROSSING)),
         )
     }
 
@@ -53,7 +45,7 @@ class CalculateConfidenceTest {
         assertEquals(
             StayConfidence.HIGH,
             calculateManualStayConfidence(
-                listOf(EvidenceType.PASSPORT_STAMP, EvidenceType.PHOTO),
+                listOf(EvidenceType.BORDER_CROSSING, EvidenceType.VISUAL),
             ),
         )
     }

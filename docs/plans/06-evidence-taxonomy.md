@@ -95,7 +95,7 @@ Today the scorer is `docFactor = max(contribution)`. With dated daily-activity e
 
 ## Phases
 
-**Phase 1 — dates (high-value, contained):**
+**Phase 1 — dates (high-value, contained):** ✅ DONE
 - Schema migration adds the two columns
 - `Evidence` model gains `startDate`, `endDate`
 - Backup format gains the two fields (default null for older manifests)
@@ -103,7 +103,7 @@ Today the scorer is `docFactor = max(contribution)`. With dated daily-activity e
 - Scorer becomes date-aware (`coversThisDay` filter)
 - Tests for date-coverage scoring
 
-**Phase 2 — taxonomy + range UI:**
+**Phase 2 — taxonomy + range UI:** ✅ DONE
 - `EvidenceCategory` enum (7 values) added, `EvidenceType` deprecated or kept as legacy DB string layer
 - Category chip row in UI replaces existing types
 - Date-range picker for LODGING / COMMUNICATION / IDENTITY

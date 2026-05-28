@@ -27,6 +27,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +58,7 @@ import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverState
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareSuggestionUi
@@ -103,7 +106,8 @@ fun ShareReceiverScreen(
                 state = current,
                 onPickStay = viewModel::selectStay,
                 onPickType = viewModel::selectType,
-                onPickDate = viewModel::selectDate,
+                onPickStartDate = viewModel::selectStartDate,
+                onPickDateRange = viewModel::selectDateRange,
                 onConfirm = {
                     viewModel.attach { result ->
                         result.onSuccess { onAttached(current.selectedStayId ?: return@onSuccess) }
@@ -164,7 +168,8 @@ private fun ReadyContent(
     state: ShareReceiverState.Ready,
     onPickStay: (Long) -> Unit,
     onPickType: (EvidenceType) -> Unit,
-    onPickDate: (LocalDate?) -> Unit,
+    onPickStartDate: (LocalDate?) -> Unit,
+    onPickDateRange: (LocalDate?, LocalDate?) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -176,7 +181,13 @@ private fun ReadyContent(
         ) {
             PreviewCard(state = state)
             EvidenceTypeRow(selected = state.selectedType, onSelect = onPickType)
-            EvidenceDateRow(selected = state.selectedDate, onSelect = onPickDate)
+            EvidenceDateRow(
+                type = state.selectedType,
+                start = state.selectedStartDate,
+                end = state.selectedEndDate,
+                onSelectStart = onPickStartDate,
+                onSelectRange = onPickDateRange,
+            )
 
             if (state.suggestions.isNotEmpty()) {
                 SectionLabel("Attach to")
@@ -238,11 +249,12 @@ private fun EvidenceTypeRow(
 ) {
     SectionLabel("Kind of evidence")
     val choices = listOf(
-        EvidenceType.PHOTO,
-        EvidenceType.PASSPORT_STAMP,
-        EvidenceType.BOARDING_PASS,
-        EvidenceType.HOTEL_BOOKING,
-        EvidenceType.RECEIPT,
+        EvidenceType.VISUAL,
+        EvidenceType.BORDER_CROSSING,
+        EvidenceType.LODGING,
+        EvidenceType.DAILY_ACTIVITY,
+        EvidenceType.COMMUNICATION,
+        EvidenceType.IDENTITY,
         EvidenceType.OTHER,
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,11 +282,15 @@ private fun EvidenceTypeRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EvidenceDateRow(
-    selected: LocalDate?,
-    onSelect: (LocalDate?) -> Unit,
+    type: EvidenceType,
+    start: LocalDate?,
+    end: LocalDate?,
+    onSelectStart: (LocalDate?) -> Unit,
+    onSelectRange: (LocalDate?, LocalDate?) -> Unit,
 ) {
     var showPicker by remember { mutableStateOf(false) }
-    SectionLabel("Date")
+    val isRange = type.isDateRangeType()
+    SectionLabel(if (isRange) "Date range" else "Date")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -286,45 +302,126 @@ private fun EvidenceDateRow(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = selected?.toString() ?: "No date set",
+                text = formatDateLabel(isRange, start, end),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = if (selected == null) {
-                    "Tap to pick the day this evidence is from"
-                } else {
-                    "Tap to change"
-                },
+                text = formatDateHint(isRange, start, end),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (selected != null) {
-            TextButton(onClick = { onSelect(null) }) { Text("Clear") }
+        if (start != null || end != null) {
+            TextButton(onClick = {
+                if (isRange) onSelectRange(null, null) else onSelectStart(null)
+            }) { Text("Clear") }
         }
     }
     if (showPicker) {
-        val initialMs = (selected ?: LocalDate.fromEpochDays(EPOCH_TODAY_GUESS))
-            .toEpochDays() * MS_PER_DAY
-        val state = rememberDatePickerState(initialSelectedDateMillis = initialMs)
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { utcMs ->
-                        onSelect(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
-                    }
+        if (isRange) {
+            DateRangePickerDialog(
+                initialStart = start,
+                initialEnd = end,
+                onDismiss = { showPicker = false },
+                onConfirm = { newStart, newEnd ->
+                    onSelectRange(newStart, newEnd)
                     showPicker = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Cancel") }
-            },
-        ) {
-            DatePicker(state = state)
+                },
+            )
+        } else {
+            SingleDatePickerDialog(
+                initial = start,
+                onDismiss = { showPicker = false },
+                onConfirm = { picked ->
+                    onSelectStart(picked)
+                    showPicker = false
+                },
+            )
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SingleDatePickerDialog(
+    initial: LocalDate?,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalDate) -> Unit,
+) {
+    val initialMs = (initial ?: LocalDate.fromEpochDays(EPOCH_TODAY_GUESS))
+        .toEpochDays() * MS_PER_DAY
+    val state = rememberDatePickerState(initialSelectedDateMillis = initialMs)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = {
+                state.selectedDateMillis?.let { utcMs ->
+                    onConfirm(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
+                } ?: onDismiss()
+            }) { Text("OK") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    ) {
+        DatePicker(state = state)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateRangePickerDialog(
+    initialStart: LocalDate?,
+    initialEnd: LocalDate?,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalDate, LocalDate) -> Unit,
+) {
+    val state = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = initialStart?.let { it.toEpochDays() * MS_PER_DAY },
+        initialSelectedEndDateMillis = initialEnd?.let { it.toEpochDays() * MS_PER_DAY },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
+                onClick = {
+                    val s = state.selectedStartDateMillis
+                    val e = state.selectedEndDateMillis
+                    if (s != null && e != null) {
+                        onConfirm(
+                            LocalDate.fromEpochDays((s / MS_PER_DAY).toInt()),
+                            LocalDate.fromEpochDays((e / MS_PER_DAY).toInt()),
+                        )
+                    } else {
+                        onDismiss()
+                    }
+                },
+            ) { Text("OK") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    ) {
+        DateRangePicker(state = state)
+    }
+}
+
+private fun formatDateLabel(isRange: Boolean, start: LocalDate?, end: LocalDate?): String = when {
+    !isRange -> start?.toString() ?: "No date set"
+    start == null && end == null -> "No range set"
+    start != null && end != null -> "$start – $end"
+    start != null -> "$start – (pick end)"
+    else -> "(pick start) – $end"
+}
+
+private fun formatDateHint(isRange: Boolean, start: LocalDate?, end: LocalDate?): String = when {
+    !isRange && start == null -> "Tap to pick the day this evidence is from"
+    !isRange -> "Tap to change"
+    isRange && start == null && end == null ->
+        "Tap to pick the period this evidence covers"
+    else -> "Tap to change"
 }
 
 @Composable

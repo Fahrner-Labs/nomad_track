@@ -9,7 +9,7 @@ data class Evidence(
     val type: EvidenceType,
     val filePath: String,
     val createdAt: Instant,
-    /** EXIF latitude when [type] == [EvidenceType.PHOTO] and the photo carried geotag metadata. */
+    /** EXIF latitude when the photo carried geotag metadata. */
     val latitude: Double? = null,
     val longitude: Double? = null,
     /** ISO 3166-1 alpha-2 country resolved from [latitude]/[longitude] via the offline geocoder
@@ -23,27 +23,70 @@ data class Evidence(
     val endDate: LocalDate? = null,
 )
 
+/**
+ * Evidence categorised by *what it proves*. The previous flat enum (photo /
+ * passport stamp / hotel booking / …) lived in the DB as the same `type`
+ * column; pre-Plan-6-Phase-2 strings still parse via [fromDbValue], mapping
+ * onto the closest new category. No DB migration was needed — the scorer
+ * now keys off these seven values and treats date metadata (when present)
+ * as the source of *when* a piece of evidence applies, while the category
+ * determines *how strongly* it counts on those days.
+ */
 enum class EvidenceType {
-    PASSPORT_STAMP,
-    BOARDING_PASS,
-    FLIGHT_BOOKING,
-    HOTEL_BOOKING,
-    TRANSPORT_TICKET,
-    RECEIPT,
-    PHOTO,
+    /** Stamps, boarding passes, flight bookings — anything that documents
+     *  a border crossing. With a date set, applies to that day; without,
+     *  applies most strongly on entry / exit days of the stay. */
+    BORDER_CROSSING,
+
+    /** Hotel reservations, Airbnb stays, rental contracts — proves "I had
+     *  a roof in country X" over a date range. Defaults to uniform across
+     *  the stay when undated. */
+    LODGING,
+
+    /** Restaurant receipts, taxi rides, ATM withdrawals, shop purchases,
+     *  bus/train tickets — point-in-time activity. Compounds when many
+     *  receipts span many days of a stay. */
+    DAILY_ACTIVITY,
+
+    /** SIM card purchase, mobile bill, internet contract — proves continuous
+     *  presence over a billing period. Range-typed evidence in the UI. */
+    COMMUNICATION,
+
+    /** Visa, residence permit, work permit, travel insurance, medical
+     *  records, timesheets — not direct presence but legitimacy / right-to-
+     *  be / employment tie. Range-typed in the UI. */
+    IDENTITY,
+
+    /** Geotagged photos / videos. The scorer's geotag-vs-stay-country check
+     *  applies here for the strongest contribution. */
+    VISUAL,
+
+    /** Catch-all weak evidence for anything that doesn't fit elsewhere. */
     OTHER;
 
     val dbValue: String get() = name.lowercase()
 
     companion object {
         fun fromDbValue(value: String): EvidenceType = when (value.lowercase()) {
-            "passport_stamp" -> PASSPORT_STAMP
-            "boarding_pass" -> BOARDING_PASS
-            "flight_booking" -> FLIGHT_BOOKING
-            "hotel_booking" -> HOTEL_BOOKING
-            "transport_ticket" -> TRANSPORT_TICKET
-            "receipt" -> RECEIPT
-            "photo" -> PHOTO
+            // Pre-Plan-6-Phase-2 strings — kept here so existing rows continue
+            // to deserialise. New rows write the new strings; old rows get
+            // remapped to the closest category at read time.
+            "passport_stamp",
+            "boarding_pass",
+            "flight_booking" -> BORDER_CROSSING
+            "hotel_booking" -> LODGING
+            "transport_ticket",
+            "receipt" -> DAILY_ACTIVITY
+            "photo" -> VISUAL
+
+            // Current category strings
+            "border_crossing" -> BORDER_CROSSING
+            "lodging" -> LODGING
+            "daily_activity" -> DAILY_ACTIVITY
+            "communication" -> COMMUNICATION
+            "identity" -> IDENTITY
+            "visual" -> VISUAL
+
             else -> OTHER
         }
     }

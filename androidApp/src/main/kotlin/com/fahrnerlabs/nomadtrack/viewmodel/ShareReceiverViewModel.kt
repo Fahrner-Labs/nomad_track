@@ -96,7 +96,8 @@ class ShareReceiverViewModel(
             geotagCountryCode = exifCountry,
             geotagLatitude = exifLatLng?.first,
             geotagLongitude = exifLatLng?.second,
-            selectedDate = exifCaptureDate,
+            selectedStartDate = exifCaptureDate,
+            selectedEndDate = null,
             suggestions = suggestions.map { suggestion ->
                 val stay = staysById[suggestion.stayId]
                 val (entryEpochMs, exitEpochMs) = stay?.let {
@@ -130,9 +131,19 @@ class ShareReceiverViewModel(
         }
     }
 
-    fun selectDate(date: LocalDate?) {
+    fun selectStartDate(date: LocalDate?) {
         _state.update { current ->
-            if (current is ShareReceiverState.Ready) current.copy(selectedDate = date) else current
+            if (current is ShareReceiverState.Ready) current.copy(selectedStartDate = date) else current
+        }
+    }
+
+    fun selectDateRange(start: LocalDate?, end: LocalDate?) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) {
+                current.copy(selectedStartDate = start, selectedEndDate = end)
+            } else {
+                current
+            }
         }
     }
 
@@ -151,7 +162,8 @@ class ShareReceiverViewModel(
                     latitude = ready.geotagLatitude,
                     longitude = ready.geotagLongitude,
                     geotagCountryCode = ready.geotagCountryCode,
-                    startDate = ready.selectedDate,
+                    startDate = ready.selectedStartDate,
+                    endDate = ready.selectedEndDate,
                 )
             }
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = false) else it }
@@ -161,7 +173,7 @@ class ShareReceiverViewModel(
     }
 
     private fun defaultEvidenceTypeFor(mimeType: String): EvidenceType = when {
-        mimeType.startsWith("image/") -> EvidenceType.PHOTO
+        mimeType.startsWith("image/") -> EvidenceType.VISUAL
         mimeType == "application/pdf" -> EvidenceType.OTHER
         else -> EvidenceType.OTHER
     }
@@ -182,7 +194,8 @@ sealed interface ShareReceiverState {
         val geotagCountryCode: String?,
         val geotagLatitude: Double?,
         val geotagLongitude: Double?,
-        val selectedDate: LocalDate?,
+        val selectedStartDate: LocalDate?,
+        val selectedEndDate: LocalDate?,
         val suggestions: List<ShareSuggestionUi>,
         val selectedStayId: Long?,
         val selectedType: EvidenceType,
