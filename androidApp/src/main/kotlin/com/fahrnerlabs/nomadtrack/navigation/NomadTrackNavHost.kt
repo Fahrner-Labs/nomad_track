@@ -35,6 +35,7 @@ import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
 import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
+import com.fahrnerlabs.nomadtrack.share.ShareReceiverScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
 import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
@@ -250,6 +251,27 @@ fun NomadTrackNavHost(
                 state = state,
                 onBack = { navController.popBackStack() },
                 onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.ShareReceiver>(
+            deepLinks = listOf(
+                navDeepLink<NomadTrackRoute.ShareReceiver>(basePath = "nomadtrack://share-receiver"),
+            ),
+        ) {
+            ShareReceiverScreen(
+                onClose = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(NomadTrackRoute.Overview) {
+                            popUpTo(NomadTrackRoute.Overview) { inclusive = true }
+                        }
+                    }
+                },
+                onAttached = { stayId ->
+                    navController.navigate(NomadTrackRoute.StayDetail(stayId)) {
+                        popUpTo(NomadTrackRoute.Overview)
+                    }
+                },
                 contentPadding = contentPadding,
             )
         }

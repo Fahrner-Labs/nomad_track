@@ -12,6 +12,7 @@ import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
+import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
@@ -26,6 +27,7 @@ import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
@@ -44,6 +46,7 @@ val appModule = module {
     single { StayPdfExportController(get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
+    single { ShareIntakeHolder() }
     single { NewCountryPromptCoordinator(androidContext(), get(), get()) }
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single { ScanForExpiryRemindersUseCase(get(), get()) }
@@ -72,4 +75,5 @@ val appModule = module {
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }
     factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
+    factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get()) }
 }

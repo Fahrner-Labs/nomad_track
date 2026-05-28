@@ -47,4 +47,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object WeakDays : NomadTrackRoute
+
+    @Serializable
+    data object ShareReceiver : NomadTrackRoute
 }
