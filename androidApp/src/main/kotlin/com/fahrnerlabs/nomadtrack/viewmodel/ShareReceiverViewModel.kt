@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.IncomingShareItem
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.suggestStaysForShare
@@ -31,6 +32,7 @@ class ShareReceiverViewModel(
     private val shareIntake: ShareIntakeHolder,
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
+    private val crossingsRepository: BorderCrossingRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
@@ -84,6 +86,14 @@ class ShareReceiverViewModel(
         )
 
         val allStays = stayRepository.getAll()
+        val allCrossings = crossingsRepository.getAll().sortedBy { it.departureAt }
+        // Precompute exit-crossing id per stay so the UI can dim the "Border
+        // crossing out" option for open stays (no exit yet).
+        val exitCrossingIdByStay: Map<Long, Long> = allStays.associate { stay ->
+            val exitId = allCrossings
+                .firstOrNull { it.departureAt > stay.entryAt }?.id
+            stay.id to (exitId ?: 0L)
+        }
         val suggestions = suggestStaysForShare(item, allStays, now, tz)
         val staysById = allStays.associateBy { it.id }
         val pickedStayId = suggestions.firstOrNull()?.stayId
@@ -111,12 +121,20 @@ class ShareReceiverViewModel(
                     confidence = suggestion.confidence,
                     entryEpochMs = entryEpochMs,
                     exitEpochMs = exitEpochMs,
+                    exitCrossingId = exitCrossingIdByStay[suggestion.stayId]?.takeIf { it != 0L },
                 )
             },
             selectedStayId = pickedStayId,
             selectedType = defaultType,
+            selectedAnchor = ShareAnchor.Stay,
             busy = false,
         )
+    }
+
+    fun selectAnchor(anchor: ShareAnchor) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) current.copy(selectedAnchor = anchor) else current
+        }
     }
 
     fun selectStay(stayId: Long) {
@@ -150,22 +168,54 @@ class ShareReceiverViewModel(
     fun attach(onResult: (Result<Long>) -> Unit) {
         val ready = _state.value as? ShareReceiverState.Ready ?: return
         val stayId = ready.selectedStayId ?: return
+        val pickedSuggestion = ready.suggestions.firstOrNull { it.stayId == stayId }
         viewModelScope.launch {
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = true) else it }
             val result = runCatching {
                 val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
-                val stay = stayRepository.getById(stayId)
-                evidenceRepository.insert(
-                    type = ready.selectedType,
-                    filePath = relPath,
-                    createdAt = clock.now(),
-                    latitude = ready.geotagLatitude,
-                    longitude = ready.geotagLongitude,
-                    geotagCountryCode = ready.geotagCountryCode,
-                    startDate = ready.selectedStartDate,
-                    endDate = ready.selectedEndDate,
-                    countryCode = stay?.countryCode,
-                )
+                when (ready.selectedAnchor) {
+                    ShareAnchor.Stay -> {
+                        // (country, date) anchor — the existing path.
+                        val stay = stayRepository.getById(stayId)
+                        evidenceRepository.insert(
+                            type = ready.selectedType,
+                            filePath = relPath,
+                            createdAt = clock.now(),
+                            latitude = ready.geotagLatitude,
+                            longitude = ready.geotagLongitude,
+                            geotagCountryCode = ready.geotagCountryCode,
+                            startDate = ready.selectedStartDate,
+                            endDate = ready.selectedEndDate,
+                            countryCode = stay?.countryCode,
+                        )
+                    }
+                    ShareAnchor.EntryCrossing -> {
+                        // The derived stay's id IS the entry crossing's id —
+                        // attach directly to it.
+                        evidenceRepository.insert(
+                            type = ready.selectedType,
+                            filePath = relPath,
+                            createdAt = clock.now(),
+                            latitude = ready.geotagLatitude,
+                            longitude = ready.geotagLongitude,
+                            geotagCountryCode = ready.geotagCountryCode,
+                            crossingId = stayId,
+                        )
+                    }
+                    ShareAnchor.ExitCrossing -> {
+                        val exitId = pickedSuggestion?.exitCrossingId
+                            ?: error("Selected stay has no exit crossing")
+                        evidenceRepository.insert(
+                            type = ready.selectedType,
+                            filePath = relPath,
+                            createdAt = clock.now(),
+                            latitude = ready.geotagLatitude,
+                            longitude = ready.geotagLongitude,
+                            geotagCountryCode = ready.geotagCountryCode,
+                            crossingId = exitId,
+                        )
+                    }
+                }
             }
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = false) else it }
             result.onFailure { error -> log.e(error) { "attach failed for stay $stayId" } }
@@ -200,8 +250,26 @@ sealed interface ShareReceiverState {
         val suggestions: List<ShareSuggestionUi>,
         val selectedStayId: Long?,
         val selectedType: EvidenceType,
+        val selectedAnchor: ShareAnchor,
         val busy: Boolean,
     ) : ShareReceiverState
+}
+
+/**
+ * What the shared file documents — anchors the new evidence row either
+ * by (country, date) (the stay), or by a crossing event's id.
+ */
+enum class ShareAnchor {
+    /** Day(s) the user spent inside the country during the stay. */
+    Stay,
+    /** The border-crossing event that *opened* the stay. The derived
+     *  stay's id is the entry crossing's id, so attach uses that
+     *  directly. */
+    EntryCrossing,
+    /** The border-crossing event that *closed* the stay (its
+     *  chronologically next crossing). Only available for closed stays —
+     *  the UI dims this option when no exit crossing exists. */
+    ExitCrossing,
 }
 
 data class ShareSuggestionUi(
@@ -212,4 +280,5 @@ data class ShareSuggestionUi(
     val confidence: SuggestionConfidence,
     val entryEpochMs: Long,
     val exitEpochMs: Long?,
+    val exitCrossingId: Long? = null,
 )

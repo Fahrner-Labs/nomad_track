@@ -59,6 +59,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
+import com.fahrnerlabs.nomadtrack.viewmodel.ShareAnchor
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverState
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareSuggestionUi
@@ -106,6 +107,7 @@ fun ShareReceiverScreen(
                 state = current,
                 onPickStay = viewModel::selectStay,
                 onPickType = viewModel::selectType,
+                onPickAnchor = viewModel::selectAnchor,
                 onPickStartDate = viewModel::selectStartDate,
                 onPickDateRange = viewModel::selectDateRange,
                 onConfirm = {
@@ -168,12 +170,15 @@ private fun ReadyContent(
     state: ShareReceiverState.Ready,
     onPickStay: (Long) -> Unit,
     onPickType: (EvidenceType) -> Unit,
+    onPickAnchor: (ShareAnchor) -> Unit,
     onPickStartDate: (LocalDate?) -> Unit,
     onPickDateRange: (LocalDate?, LocalDate?) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val scroll = rememberScrollState()
+    val pickedSuggestion = state.suggestions.firstOrNull { it.stayId == state.selectedStayId }
+    val hasExitCrossing = pickedSuggestion?.exitCrossingId != null
     Column(modifier = modifier.verticalScroll(scroll)) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -181,13 +186,20 @@ private fun ReadyContent(
         ) {
             PreviewCard(state = state)
             EvidenceTypeRow(selected = state.selectedType, onSelect = onPickType)
-            EvidenceDateRow(
-                type = state.selectedType,
-                start = state.selectedStartDate,
-                end = state.selectedEndDate,
-                onSelectStart = onPickStartDate,
-                onSelectRange = onPickDateRange,
+            AnchorRow(
+                selected = state.selectedAnchor,
+                hasExit = hasExitCrossing,
+                onSelect = onPickAnchor,
             )
+            if (state.selectedAnchor == ShareAnchor.Stay) {
+                EvidenceDateRow(
+                    type = state.selectedType,
+                    start = state.selectedStartDate,
+                    end = state.selectedEndDate,
+                    onSelectStart = onPickStartDate,
+                    onSelectRange = onPickDateRange,
+                )
+            }
 
             if (state.suggestions.isNotEmpty()) {
                 SectionLabel("Attach to")
@@ -238,6 +250,38 @@ private fun PreviewCard(state: ShareReceiverState.Ready) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AnchorRow(
+    selected: ShareAnchor,
+    hasExit: Boolean,
+    onSelect: (ShareAnchor) -> Unit,
+) {
+    SectionLabel("What does this document?")
+    val choices = listOf(
+        ShareAnchor.Stay to "Day(s) in country",
+        ShareAnchor.EntryCrossing to "Border crossing in",
+        ShareAnchor.ExitCrossing to "Border crossing out",
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        choices.forEach { (anchor, label) ->
+            val enabled = anchor != ShareAnchor.ExitCrossing || hasExit
+            AssistChip(
+                onClick = { if (enabled) onSelect(anchor) },
+                enabled = enabled,
+                label = { Text(label) },
+                colors = if (anchor == selected) {
+                    AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                } else {
+                    AssistChipDefaults.assistChipColors()
+                },
+            )
         }
     }
 }

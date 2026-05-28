@@ -76,6 +76,6 @@ val appModule = module {
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }
     factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
-    factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get()) }
+    factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get(), get()) }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
 }
