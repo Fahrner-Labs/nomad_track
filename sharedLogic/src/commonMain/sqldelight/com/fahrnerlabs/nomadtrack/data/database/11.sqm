@@ -1,0 +1,47 @@
+-- Migrates DB from version 11 → version 12 (Plan 7 commit 7 — cleanup).
+--
+-- Drops the legacy surfaces left behind by the Plan 7 migration sequence:
+--   * country_stays table — stays are derived from border_crossings
+--   * evidence.stay_id column — evidence is anchored by (country_code,
+--     start_date_epoch_days, end_date_epoch_days) or by crossing_id
+--
+-- SQLite doesn't support ALTER TABLE DROP COLUMN until 3.35, and the
+-- AndroidX SQLite runtime that ships with the SDK levels we support
+-- can be older. The portable approach is to rebuild evidence with the
+-- columns we want, copy the surviving data across, drop the old table,
+-- and rename the new one in.
+
+CREATE TABLE evidence_v12 (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    latitude REAL,
+    longitude REAL,
+    geotag_country_code TEXT,
+    start_date_epoch_days INTEGER,
+    end_date_epoch_days INTEGER,
+    country_code TEXT,
+    crossing_id INTEGER REFERENCES border_crossings(id) ON DELETE CASCADE
+);
+
+INSERT INTO evidence_v12 (
+    id, type, file_path, created_at,
+    latitude, longitude, geotag_country_code,
+    start_date_epoch_days, end_date_epoch_days,
+    country_code, crossing_id
+)
+SELECT
+    id, type, file_path, created_at,
+    latitude, longitude, geotag_country_code,
+    start_date_epoch_days, end_date_epoch_days,
+    country_code, crossing_id
+FROM evidence;
+
+DROP TABLE evidence;
+ALTER TABLE evidence_v12 RENAME TO evidence;
+
+CREATE INDEX idx_evidence_country_date ON evidence(country_code, start_date_epoch_days);
+CREATE INDEX idx_evidence_crossing ON evidence(crossing_id);
+
+DROP TABLE country_stays;

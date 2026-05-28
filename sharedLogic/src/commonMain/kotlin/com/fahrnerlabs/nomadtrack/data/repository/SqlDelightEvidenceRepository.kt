@@ -24,11 +24,6 @@ class SqlDelightEvidenceRepository(
 
     private val queries get() = database.evidenceQueries
 
-    override fun observeForStay(stayId: Long): Flow<List<Evidence>> =
-        queries.selectByStay(stayId).asFlow().mapToList(ioDispatcher).map { rows ->
-            rows.map(EvidenceRow::toDomain)
-        }
-
     override fun observeForCountryWindow(
         country: String,
         fromAt: Instant,
@@ -46,21 +41,21 @@ class SqlDelightEvidenceRepository(
         }
     }
 
+    override fun observeForCrossing(crossingId: Long): Flow<List<Evidence>> =
+        queries.selectByCrossing(crossingId).asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(EvidenceRow::toDomain)
+        }
+
     override fun observeAll(): Flow<List<Evidence>> =
         queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
             rows.map(EvidenceRow::toDomain)
         }
-
-    override suspend fun getForStay(stayId: Long): List<Evidence> = withContext(ioDispatcher) {
-        queries.selectByStay(stayId).executeAsList().map(EvidenceRow::toDomain)
-    }
 
     override suspend fun getAll(): List<Evidence> = withContext(ioDispatcher) {
         queries.selectAll().executeAsList().map(EvidenceRow::toDomain)
     }
 
     override suspend fun insert(
-        stayId: Long?,
         type: EvidenceType,
         filePath: String,
         createdAt: Instant,
@@ -74,7 +69,6 @@ class SqlDelightEvidenceRepository(
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertEvidence(
-                stay_id = stayId,
                 type = type.dbValue,
                 file_path = filePath,
                 created_at = createdAt.toEpochMilliseconds(),
@@ -97,17 +91,10 @@ class SqlDelightEvidenceRepository(
     override suspend fun deleteAll() {
         withContext(ioDispatcher) { queries.deleteAll() }
     }
-
-    override suspend fun reparent(fromStayId: Long, toStayId: Long) {
-        withContext(ioDispatcher) {
-            queries.reparentEvidence(toStayId = toStayId, fromStayId = fromStayId)
-        }
-    }
 }
 
 private fun EvidenceRow.toDomain(): Evidence = Evidence(
     id = id,
-    stayId = stay_id,
     type = EvidenceType.fromDbValue(type),
     filePath = file_path,
     createdAt = Instant.fromEpochMilliseconds(created_at),

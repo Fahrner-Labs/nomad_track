@@ -156,8 +156,6 @@ class ShareReceiverViewModel(
                 val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
                 val stay = stayRepository.getById(stayId)
                 evidenceRepository.insert(
-                    // Plan 7 commit 6: anchor by (country, date) instead of stayId.
-                    stayId = null,
                     type = ready.selectedType,
                     filePath = relPath,
                     createdAt = clock.now(),

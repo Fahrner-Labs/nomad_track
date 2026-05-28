@@ -96,7 +96,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stay),
             pings = pings,
-            evidence = listOf(evidence(stayId = 1, type = EvidenceType.BORDER_CROSSING, country = "DE")),
+            evidence = listOf(evidence(stayId = 1, type = EvidenceType.IDENTITY, country = "DE")),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -160,12 +160,14 @@ class FindWeakDaysTest {
         stayId: Long,
         type: EvidenceType,
         country: String? = null,
-    ): Evidence = Evidence(
-        id = 0,
-        stayId = stayId,
-        type = type,
-        filePath = "test/$type",
-        createdAt = Instant.fromEpochMilliseconds(0L),
-        countryCode = country,
-    )
+    ): Evidence {
+        @Suppress("UNUSED_PARAMETER") val unusedStayId = stayId  // legacy test arg, no longer modeled
+        return Evidence(
+            id = 0,
+            type = type,
+            filePath = "test/$type",
+            createdAt = Instant.fromEpochMilliseconds(0L),
+            countryCode = country,
+        )
+    }
 }

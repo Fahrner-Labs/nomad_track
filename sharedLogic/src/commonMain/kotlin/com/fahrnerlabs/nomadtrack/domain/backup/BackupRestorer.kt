@@ -55,10 +55,18 @@ class BackupRestorer(
 
         var evidenceRestored = 0
         for (backup in manifest.evidence) {
-            val newStayId = stayIdMap[backup.stayId] ?: continue
-            val newFilePath = stayEvidenceFileResolver(newStayId, backup) ?: continue
+            // Plan 7 commit 7: evidence is anchored by (country, date) or by
+            // crossing_id. Older backups carry stayId — map it back to a
+            // country_code via the freshly-restored stays so the row lands
+            // somewhere defensible. Newer backups carry countryCode +
+            // crossingId directly.
+            val resolvedCountry = backup.countryCode
+                ?: backup.stayId?.let { stayIdMap[it] }?.let { newStayId ->
+                    manifest.stays.firstOrNull { it.id == backup.stayId }?.countryCode
+                }
+            val resolverStayId = backup.stayId?.let { stayIdMap[it] } ?: 0L
+            val newFilePath = stayEvidenceFileResolver(resolverStayId, backup) ?: continue
             evidenceRepository.insert(
-                stayId = newStayId,
                 type = EvidenceType.fromDbValue(backup.type),
                 filePath = newFilePath,
                 createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
@@ -67,6 +75,8 @@ class BackupRestorer(
                 geotagCountryCode = backup.geotagCountryCode,
                 startDate = backup.startDateEpochDays?.let(LocalDate::fromEpochDays),
                 endDate = backup.endDateEpochDays?.let(LocalDate::fromEpochDays),
+                countryCode = resolvedCountry,
+                crossingId = null,
             )
             evidenceRestored++
         }

@@ -35,7 +35,6 @@ class BackupBuilder(
         val evidence = evidenceRepository.getAll().map {
             BackupEvidence(
                 id = it.id,
-                stayId = it.stayId,
                 type = it.type.dbValue,
                 filePath = it.filePath,
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
@@ -44,6 +43,8 @@ class BackupBuilder(
                 geotagCountryCode = it.geotagCountryCode,
                 startDateEpochDays = it.startDate?.toEpochDays(),
                 endDateEpochDays = it.endDate?.toEpochDays(),
+                countryCode = it.countryCode,
+                crossingId = it.crossingId,
             )
         }
         val pings = pingRepository.getAll().map {

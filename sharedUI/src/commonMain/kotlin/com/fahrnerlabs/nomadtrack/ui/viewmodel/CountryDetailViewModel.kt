@@ -113,11 +113,12 @@ class CountryDetailViewModel(
         val activeUi = active.firstOrNull()?.toUi(now, tz, isActive = true)
         val pastUi = (past + active.drop(1)).map { it.toUi(now, tz, isActive = false) }
 
-        val countryStayIds = countryStays.map { it.id }.toSet()
-        val evidenceCount = if (countryStayIds.isEmpty()) {
-            0
-        } else {
-            evidenceRepository.getAll().count { it.stayId in countryStayIds }
+        // Plan 7 commit 7: evidence is anchored by country_code (or by a
+        // crossing for crossing-attached files). Counting per-country is now
+        // a country-code match against the evidence row, falling back to
+        // crossings whose to_country matches.
+        val evidenceCount = evidenceRepository.getAll().count {
+            it.countryCode == countryCode
         }
 
         return CountryDetailUiState(

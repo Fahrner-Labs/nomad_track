@@ -34,7 +34,7 @@ data class BackupStay(
 @Serializable
 data class BackupEvidence(
     val id: Long,
-    @SerialName("stay_id") val stayId: Long? = null,
+    @SerialName("stay_id") val stayId: Long? = null,  // legacy field, restored as countryCode fallback
     val type: String,
     @SerialName("file_path") val filePath: String,
     @SerialName("created_at") val createdAtEpochMs: Long,
@@ -43,6 +43,8 @@ data class BackupEvidence(
     @SerialName("geotag_country_code") val geotagCountryCode: String? = null,
     @SerialName("start_date_epoch_days") val startDateEpochDays: Long? = null,
     @SerialName("end_date_epoch_days") val endDateEpochDays: Long? = null,
+    @SerialName("country_code") val countryCode: String? = null,
+    @SerialName("crossing_id") val crossingId: Long? = null,
 )
 
 @Serializable

@@ -1,6 +1,5 @@
 CREATE TABLE evidence (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    stay_id INTEGER,
     type TEXT NOT NULL,
     file_path TEXT NOT NULL,
     created_at INTEGER NOT NULL,
@@ -13,22 +12,15 @@ CREATE TABLE evidence (
     crossing_id INTEGER REFERENCES border_crossings(id) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_evidence_stay ON evidence(stay_id);
 CREATE INDEX idx_evidence_country_date ON evidence(country_code, start_date_epoch_days);
 CREATE INDEX idx_evidence_crossing ON evidence(crossing_id);
 
 insertEvidence:
-INSERT INTO evidence(stay_id, type, file_path, created_at, latitude, longitude, geotag_country_code, start_date_epoch_days, end_date_epoch_days, country_code, crossing_id)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO evidence(type, file_path, created_at, latitude, longitude, geotag_country_code, start_date_epoch_days, end_date_epoch_days, country_code, crossing_id)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();
-
-selectByStay:
-SELECT *
-FROM evidence
-WHERE stay_id = :stayId
-ORDER BY created_at DESC;
 
 selectByCountryAndDateRange:
 SELECT *
@@ -36,10 +28,8 @@ FROM evidence
 WHERE country_code = :countryCode
   AND crossing_id IS NULL
   AND (
-    -- Date-anchored evidence: any overlap with the asked range
     (start_date_epoch_days IS NOT NULL AND start_date_epoch_days <= :toEpochDays
       AND (end_date_epoch_days IS NULL OR end_date_epoch_days >= :fromEpochDays))
-    -- Date-less but country-anchored: still relevant (legacy / uniform)
     OR start_date_epoch_days IS NULL
   )
 ORDER BY created_at DESC;
@@ -50,18 +40,15 @@ FROM evidence
 WHERE crossing_id = :crossingId
 ORDER BY created_at DESC;
 
+selectByCountry:
+SELECT *
+FROM evidence
+WHERE country_code = :countryCode AND crossing_id IS NULL
+ORDER BY created_at DESC;
+
 deleteById:
 DELETE FROM evidence
 WHERE id = :id;
-
-deleteByStay:
-DELETE FROM evidence
-WHERE stay_id = :stayId;
-
-reparentEvidence:
-UPDATE evidence
-SET stay_id = :toStayId
-WHERE stay_id = :fromStayId;
 
 selectAll:
 SELECT *

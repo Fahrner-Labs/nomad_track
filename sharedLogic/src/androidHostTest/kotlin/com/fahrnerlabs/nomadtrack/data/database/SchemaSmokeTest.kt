@@ -71,36 +71,37 @@ class SchemaSmokeTest {
     }
 
     @Test
-    fun `opens a stay then closes it`() {
-        db.countryStaysQueries.insertStay(
-            country_code = "DE",
-            entry_timestamp = BERLIN_TIMESTAMP_MS,
-            exit_timestamp = null,
-            entry_lat = BERLIN_LAT,
-            entry_lng = BERLIN_LNG,
-            exit_lat = null,
-            exit_lng = null,
-            confidence = "high",
+    fun `crossings open a stay and an exit-only marker closes it`() {
+        // Plan 7 commit 7: country_stays is gone. Stays are derived from
+        // border_crossings, so this test exercises the schema by inserting
+        // an entry crossing + an exit-only marker and checking they
+        // round-trip.
+        db.borderCrossingsQueries.insertCrossing(
+            departure_at_utc_ms = BERLIN_TIMESTAMP_MS,
+            arrival_at_utc_ms = BERLIN_TIMESTAMP_MS,
+            from_country_code = null,
+            to_country_code = "DE",
             notes = null,
-            source = "auto",
+            source = "baseline",
+            created_at = BERLIN_TIMESTAMP_MS,
+        )
+        val entryId = db.borderCrossingsQueries.lastInsertedId().executeAsOne()
+
+        db.borderCrossingsQueries.insertCrossing(
+            departure_at_utc_ms = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
+            arrival_at_utc_ms = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
+            from_country_code = "DE",
+            to_country_code = null,
+            notes = null,
+            source = "manual",
+            created_at = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
         )
 
-        val open = db.countryStaysQueries.selectCurrent().executeAsOneOrNull()
-        assertNotNull(open)
-        assertEquals("DE", open.country_code)
-        assertNull(open.exit_timestamp)
-
-        val stayId = db.countryStaysQueries.lastInsertedId().executeAsOne()
-        db.countryStaysQueries.closeStay(
-            exitEpochMs = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
-            exitLat = BERLIN_LAT + 0.1,
-            exitLng = BERLIN_LNG + 0.1,
-            id = stayId,
-        )
-
-        val closed = db.countryStaysQueries.selectById(stayId).executeAsOne()
-        assertEquals(BERLIN_TIMESTAMP_MS + ONE_DAY_MS, closed.exit_timestamp)
-        assertNull(db.countryStaysQueries.selectCurrent().executeAsOneOrNull())
+        val all = db.borderCrossingsQueries.selectAll().executeAsList()
+        assertEquals(2, all.size)
+        assertEquals("DE", all[0].to_country_code)
+        assertNull(all[1].to_country_code, "exit-only marker has no destination")
+        assertEquals(entryId, all[0].id)
     }
 
     private companion object {

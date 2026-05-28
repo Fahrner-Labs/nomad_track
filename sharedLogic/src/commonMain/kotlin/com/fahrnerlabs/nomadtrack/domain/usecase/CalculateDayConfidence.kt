@@ -209,13 +209,9 @@ private fun contributionFor(
     // the user skipped the date picker) falls back to position-aware logic
     // for BORDER_CROSSING — stamps still hit entry/exit harder than
     // interior — and uniform contribution for the rest.
-    val dated = evidence.startDate != null
+    @Suppress("UNUSED_PARAMETER") val unusedDated = evidence.startDate != null
+    @Suppress("UNUSED_PARAMETER") val unusedPosition = position
     return when (evidence.type) {
-        EvidenceType.BORDER_CROSSING -> when {
-            dated -> 1.0
-            position == DayPosition.INTERIOR -> 0.30
-            else -> 1.0
-        }
         EvidenceType.LODGING -> 0.80
         EvidenceType.DAILY_ACTIVITY -> 0.40
         // Communication contracts (SIM, mobile bills) prove continuous

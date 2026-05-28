@@ -4,7 +4,6 @@ import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 
 fun EvidenceType.displayLabel(): String = when (this) {
-    EvidenceType.BORDER_CROSSING -> "Border crossing"
     EvidenceType.LODGING -> "Lodging"
     EvidenceType.DAILY_ACTIVITY -> "Daily activity"
     EvidenceType.COMMUNICATION -> "Comms / utilities"

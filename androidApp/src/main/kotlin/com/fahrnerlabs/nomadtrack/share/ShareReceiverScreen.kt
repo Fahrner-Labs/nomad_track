@@ -250,7 +250,6 @@ private fun EvidenceTypeRow(
     SectionLabel("Kind of evidence")
     val choices = listOf(
         EvidenceType.VISUAL,
-        EvidenceType.BORDER_CROSSING,
         EvidenceType.LODGING,
         EvidenceType.DAILY_ACTIVITY,
         EvidenceType.COMMUNICATION,

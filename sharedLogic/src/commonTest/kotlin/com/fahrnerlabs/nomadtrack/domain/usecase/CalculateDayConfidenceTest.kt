@@ -69,21 +69,21 @@ class CalculateDayConfidenceTest {
     }
 
     @Test
-    fun passportStampLiftsEntryAndExitAndSmoothsInterior() {
-        // Stay: 2026-05-01 to 2026-05-03 (3 days). Passport stamp attached.
-        // Day 1 (entry) and day 3 (exit): doc contribution 1.0 → score 0.80 → VERIFIED.
-        // Day 2 (interior): raw doc contribution 0.30 → raw score 0.24 → LOW.
-        // After neighbor smoothing: VERIFIED + VERIFIED neighbors → boost day 2 to
-        //   0.7 * 1.0 + 0.3 * 0.24 = 0.772 → HIGH.
+    fun identityEvidenceLiftsEveryDayUniformly() {
+        // A visa or residence permit (IDENTITY) covers the whole stay uniformly
+        // at 0.50 → score 0.40 → MEDIUM on every day. Plan 7 removed the
+        // entry/exit-boundary boost that the old BORDER_CROSSING category
+        // carried — border events now live on the crossing itself, not on
+        // evidence attached to a stay.
         val entry = at("2026-05-01", 0)
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("DE", entry, exit)
-        val evidence = listOf(evidence(EvidenceType.BORDER_CROSSING))
+        val evidence = listOf(evidence(EvidenceType.IDENTITY))
         val days = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit)
         assertEquals(3, days.size)
-        assertEquals(StayConfidence.VERIFIED, days[0].band, "entry day with stamp")
-        assertEquals(StayConfidence.HIGH, days[1].band, "interior day smoothed up by VERIFIED neighbors")
-        assertEquals(StayConfidence.VERIFIED, days[2].band, "exit day with stamp")
+        for (day in days) {
+            assertEquals(StayConfidence.MEDIUM, day.band, "identity uniformly lifts day ${day.date} to MEDIUM")
+        }
     }
 
     @Test
@@ -292,8 +292,8 @@ class CalculateDayConfidenceTest {
 
     @Test
     fun bothStrongPingsAndStampReachVerified() {
-        // 4-bucket pings + passport stamp on entry day → pingFactor 1.0, docFactor 1.0
-        // score = 0.8 + 0.2 = 1.0 → VERIFIED.
+        // 4-bucket pings + IDENTITY evidence on a single-day stay →
+        // pingFactor 1.0, docFactor 0.50, score = 0.8*1.0 + 0.2*0.5 = 0.9 → VERIFIED.
         val entry = at("2026-05-01", 0)
         val exit = at("2026-05-01", 23, 59)
         val stay = stay("DE", entry, exit)
@@ -303,9 +303,9 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 14),
             ping("DE", "2026-05-01", 20),
         )
-        val evidence = listOf(evidence(EvidenceType.BORDER_CROSSING))
+        val evidence = listOf(evidence(EvidenceType.IDENTITY))
         val day = calculateDayConfidence(stay, pings, evidence, tz, now = exit).single()
-        assertEquals(1.0, day.score)
+        assertEquals(0.9, day.score, absoluteTolerance = 1e-9)
         assertEquals(StayConfidence.VERIFIED, day.band)
     }
 
@@ -391,7 +391,6 @@ class CalculateDayConfidenceTest {
 
     private fun evidence(type: EvidenceType, geotag: String? = null): Evidence = Evidence(
         id = 0,
-        stayId = 1,
         type = type,
         filePath = "test/$type",
         createdAt = Instant.fromEpochMilliseconds(0L),

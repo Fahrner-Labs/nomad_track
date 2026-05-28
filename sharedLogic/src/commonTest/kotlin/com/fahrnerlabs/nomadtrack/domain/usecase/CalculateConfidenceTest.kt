@@ -36,7 +36,7 @@ class CalculateConfidenceTest {
     fun borderCrossingAloneIsHigh() {
         assertEquals(
             StayConfidence.HIGH,
-            calculateManualStayConfidence(listOf(EvidenceType.BORDER_CROSSING)),
+            calculateManualStayConfidence(listOf(EvidenceType.IDENTITY)),
         )
     }
 
@@ -45,7 +45,7 @@ class CalculateConfidenceTest {
         assertEquals(
             StayConfidence.HIGH,
             calculateManualStayConfidence(
-                listOf(EvidenceType.BORDER_CROSSING, EvidenceType.VISUAL),
+                listOf(EvidenceType.IDENTITY, EvidenceType.VISUAL),
             ),
         )
     }

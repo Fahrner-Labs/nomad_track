@@ -17,14 +17,12 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * Plan 7 commit 5: `country_stays` is no longer written to. All stay state
- * lives in `border_crossings`, and reads compute derived stays from there.
- * This class is now a compatibility adapter — every method translates the
- * old "stay-centric" API into crossings operations. The `country_stays`
- * table sticks around as a vestige to avoid breaking the evidence
- * `stay_id` soft reference; the cleanup commit drops it.
+ * Plan 7 commit 7: `country_stays` is now gone from the schema. This class
+ * is a compatibility adapter — every method on the old stay-centric API
+ * translates into operations on `border_crossings`. Derived stays come
+ * from [deriveStays] over the crossings list.
  *
- * Notes / confidence on stays are now derived:
+ * Notes / confidence on stays are derived:
  *   - notes: lives on the entry crossing's `notes` field
  *   - confidence: derived from day-score averages (Plan 5)
  *   - source: derived from the entry crossing's source enum
@@ -37,7 +35,6 @@ class SqlDelightCountryStayRepository(
 ) : CountryStayRepository {
 
     private val crossingsQueries get() = database.borderCrossingsQueries
-    private val evidenceQueries get() = database.evidenceQueries
 
     override fun observeAll(): Flow<List<CountryStay>> =
         crossingsRepository.observeAll().map { crossings ->
@@ -67,26 +64,16 @@ class SqlDelightCountryStayRepository(
     }
 
     override suspend fun deleteAll() {
-        withContext(ioDispatcher) {
-            database.transactionWithResult {
-                crossingsQueries.deleteAll()
-                // Drop the legacy table's rows too — they're unused but would
-                // otherwise stick around forever and confuse anyone poking at
-                // the SQLite file with sqlite3.
-                database.countryStaysQueries.deleteAll()
-            }
-        }
+        withContext(ioDispatcher) { crossingsQueries.deleteAll() }
     }
 
     override suspend fun deleteById(id: Long) {
-        withContext(ioDispatcher) {
-            database.transactionWithResult {
-                // FK CASCADE on evidence.stay_id is gone in migration 9, so we
-                // explicitly drop the evidence rows whose soft-reference matches.
-                evidenceQueries.deleteByStay(id)
-                crossingsQueries.deleteById(id)
-            }
-        }
+        // Plan 7 commit 7: evidence is anchored by (country, date) — deleting
+        // a stay no longer cascades its evidence away because the same
+        // evidence might attribute to other stays in the same country at
+        // adjacent dates. The entry crossing for this stay goes; evidence
+        // re-attributes naturally via the derivation engine.
+        withContext(ioDispatcher) { crossingsQueries.deleteById(id) }
     }
 
     override suspend fun insertOpenStay(
@@ -301,7 +288,10 @@ class SqlDelightCountryStayRepository(
                 source = mergedSource,
                 id = earlier.id,
             )
-            evidenceQueries.reparentEvidence(toStayId = earlier.id, fromStayId = later.id)
+            // Plan 7 commit 7: evidence is anchored by (country, date), not
+            // by stayId, so merging stays no longer requires moving evidence
+            // rows around — the derivation engine re-attributes them to the
+            // surviving stay automatically.
             // Wipe the later entry crossing and any exit-only markers that sat
             // in the gap between them — they would otherwise read in derivation
             // as a spurious mid-stay close.

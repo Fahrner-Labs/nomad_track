@@ -144,12 +144,6 @@ class StayDetailViewModel(
                     ?: error("Stay $stayId disappeared mid-addEvidence")
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
-                    // Plan 7 commit 6: new evidence is anchored by (country,
-                    // date) — stayId stays NULL going forward. The owning
-                    // stay is derived at read time from the country + date
-                    // overlap, so re-deriving stays from edited crossings
-                    // won't strand evidence.
-                    stayId = null,
                     type = type,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -160,7 +154,6 @@ class StayDetailViewModel(
                     endDate = endDate,
                     countryCode = stay.countryCode,
                 )
-                refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "addEvidence failed for $uri" } }
             _busy.value = false
@@ -172,7 +165,6 @@ class StayDetailViewModel(
             runCatching {
                 evidenceRepository.deleteById(evidence.id)
                 evidenceFileStore.delete(evidence.filePath)
-                refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
         }
@@ -183,7 +175,6 @@ class StayDetailViewModel(
             _busy.value = true
             val result = runCatching {
                 val survivorId = stayRepository.mergeStays(stayId, otherStayId)
-                refreshConfidence(survivorId)
                 Unit
             }
             result.onFailure { error -> log.e(error) { "mergeWith $otherStayId failed" } }
@@ -199,8 +190,6 @@ class StayDetailViewModel(
                 val newSecondHalfId = stayRepository.splitStay(stayId, atInstant)
                 // Both halves switch from AUTO to EDITED (if applicable); the new
                 // row has no evidence and the original keeps whatever was attached.
-                refreshConfidence(stayId)
-                refreshConfidence(newSecondHalfId)
                 stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "splitStay failed for stay $stayId" } }
@@ -253,22 +242,11 @@ class StayDetailViewModel(
                     confidence = existing.confidence,
                     notes = notes,
                 )
-                refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "saveEdit failed for stay $stayId" } }
             _busy.value = false
             onResult(result)
-        }
-    }
-
-    private suspend fun refreshConfidence(targetStayId: Long) {
-        val stay = stayRepository.getById(targetStayId) ?: return
-        if (stay.source == StaySource.AUTO) return
-        val evidenceTypes = evidenceRepository.getForStay(targetStayId).map { it.type }
-        val newConfidence = calculateManualStayConfidence(evidenceTypes)
-        if (newConfidence != stay.confidence) {
-            stayRepository.updateConfidence(targetStayId, newConfidence)
         }
     }
 

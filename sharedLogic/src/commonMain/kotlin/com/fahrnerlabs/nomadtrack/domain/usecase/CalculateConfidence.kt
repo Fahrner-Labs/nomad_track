@@ -27,6 +27,14 @@ fun calculateManualStayConfidence(evidence: List<EvidenceType>): StayConfidence 
     }
 }
 
+/**
+ * Identity / right-to-be evidence (visas, residence permits, work permits) is
+ * the strongest signal that survives Plan 7's removal of the BORDER_CROSSING
+ * evidence category — border-crossing events themselves now live in
+ * [com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing], and any
+ * stamp-photo evidence attached to them is typed by the file (VISUAL / OTHER)
+ * rather than by the event it documents.
+ */
 private val STRONG_EVIDENCE_TYPES = setOf(
-    EvidenceType.BORDER_CROSSING,
+    EvidenceType.IDENTITY,
 )

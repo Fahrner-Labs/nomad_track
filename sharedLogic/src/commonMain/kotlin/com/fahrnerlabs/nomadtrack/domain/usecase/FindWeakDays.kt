@@ -78,23 +78,19 @@ fun findWeakDays(
  * Evidence applies to a stay when its country matches AND its date range
  * overlaps the stay's window. Crossing-attached evidence ([Evidence.crossingId]
  * non-null) belongs to a crossing event, not a stay, so it's excluded here.
- * Legacy null-anchored evidence (stayId set but countryCode null) falls
- * back to a stayId match for the transition period until the cleanup
- * commit drops stay_id entirely.
+ * Evidence without a [Evidence.countryCode] (orphaned by some other path)
+ * is excluded — the migration backfilled country_code from the legacy
+ * stay_id link, so this should be empty in practice.
  */
 private fun Evidence.appliesToStay(stay: CountryStay, now: Instant): Boolean {
     if (crossingId != null) return false
-    // Modern anchor: country + date overlap (date null means "uniform per stay").
-    if (countryCode != null) {
-        if (countryCode != stay.countryCode) return false
-        val stayEnd = stay.exitAt ?: now
-        if (startDate == null) return true
-        val startInstant = startDate.atStartOfDay(stayEnd)
-        val endInstant = (endDate ?: startDate).atStartOfDay(stayEnd)
-        return startInstant <= stayEnd && endInstant >= stay.entryAt
-    }
-    // Legacy soft-reference fallback.
-    return stayId == stay.id
+    val country = countryCode ?: return false
+    if (country != stay.countryCode) return false
+    val stayEnd = stay.exitAt ?: now
+    if (startDate == null) return true
+    val startInstant = startDate.atStartOfDay(stayEnd)
+    val endInstant = (endDate ?: startDate).atStartOfDay(stayEnd)
+    return startInstant <= stayEnd && endInstant >= stay.entryAt
 }
 
 private fun LocalDate.atStartOfDay(reference: Instant): Instant {
