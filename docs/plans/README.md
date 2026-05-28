@@ -8,6 +8,7 @@ Four batches, ordered by leverage. Implement one batch at a time. Each batch fil
 - [x] **Batch 2 — [Predictive math](02-predictive-math.md)** (items 5–7) — Schengen next entry, residency projection, tax-year config
 - [x] **Batch 3 — [Information architecture](03-information-architecture.md)** (items 8–10) — country detail, map view, tracking health
 - [x] **Batch 4 — [Reliability & trust](04-reliability-trust.md)** (items 11–12) — backup status, auto-backup
+- [ ] **Plan 5 — [Day-level confidence](05-day-confidence.md)** — per-day evidence scoring, replacing the 3-band per-stay chip with a derived 4-band scheme
 
 ## Working agreement
 

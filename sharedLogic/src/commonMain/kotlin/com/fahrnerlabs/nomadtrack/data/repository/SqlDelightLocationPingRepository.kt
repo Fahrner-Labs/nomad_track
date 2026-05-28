@@ -42,6 +42,14 @@ class SqlDelightLocationPingRepository(
             .map(Location_pings::toDomain)
     }
 
+    override suspend fun getInRange(from: Instant, to: Instant): List<LocationPing> =
+        withContext(ioDispatcher) {
+            queries.selectInRange(
+                fromEpochMs = from.toEpochMilliseconds(),
+                toEpochMs = to.toEpochMilliseconds(),
+            ).executeAsList().map(Location_pings::toDomain)
+        }
+
     override suspend fun insert(
         timestamp: Instant,
         latitude: Double,
@@ -49,6 +57,7 @@ class SqlDelightLocationPingRepository(
         accuracyMeters: Double?,
         countryCode: String?,
         source: PingSource,
+        isMock: Boolean,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertPing(
@@ -58,6 +67,7 @@ class SqlDelightLocationPingRepository(
                 accuracy_meters = accuracyMeters,
                 country_code = countryCode,
                 source = source.dbValue,
+                is_mock = if (isMock) 1L else 0L,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -86,4 +96,5 @@ private fun Location_pings.toDomain(): LocationPing = LocationPing(
     accuracyMeters = accuracy_meters,
     countryCode = country_code,
     source = PingSource.fromDbValue(source),
+    isMock = is_mock != 0L,
 )

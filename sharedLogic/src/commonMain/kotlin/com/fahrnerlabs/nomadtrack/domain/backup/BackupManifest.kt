@@ -49,6 +49,7 @@ data class BackupPing(
     @SerialName("accuracy_meters") val accuracyMeters: Double?,
     @SerialName("country_code") val countryCode: String?,
     val source: String,
+    @SerialName("is_mock") val isMock: Boolean = false,
 )
 
 @Serializable

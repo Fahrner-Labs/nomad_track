@@ -34,6 +34,7 @@ class SchemaSmokeTest {
             accuracy_meters = 15.0,
             country_code = "DE",
             source = "gps",
+            is_mock = 0L,
         )
 
         val count = db.locationPingsQueries.countAll().executeAsOne()
@@ -49,6 +50,7 @@ class SchemaSmokeTest {
             accuracy_meters = null,
             country_code = null,
             source = "gps",
+            is_mock = 0L,
         )
         db.locationPingsQueries.insertPing(
             timestamp = BERLIN_TIMESTAMP_MS + ONE_HOUR_MS,
@@ -57,6 +59,7 @@ class SchemaSmokeTest {
             accuracy_meters = null,
             country_code = "DE",
             source = "gps",
+            is_mock = 0L,
         )
 
         val ungeocoded = db.locationPingsQueries

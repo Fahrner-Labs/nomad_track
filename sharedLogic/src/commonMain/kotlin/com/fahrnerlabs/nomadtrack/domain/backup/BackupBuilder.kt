@@ -50,6 +50,7 @@ class BackupBuilder(
                 accuracyMeters = it.accuracyMeters,
                 countryCode = it.countryCode,
                 source = it.source.dbValue,
+                isMock = it.isMock,
             )
         }
         val visas = visaRepository.getAll().map {

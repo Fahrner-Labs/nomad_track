@@ -236,6 +236,7 @@ class SqlDelightCountryStayRepository(
     private fun maxConfidence(a: StayConfidence, b: StayConfidence): StayConfidence {
         val rank: (StayConfidence) -> Int = {
             when (it) {
+                StayConfidence.VERIFIED -> 4
                 StayConfidence.HIGH -> 3
                 StayConfidence.MEDIUM -> 2
                 StayConfidence.LOW -> 1

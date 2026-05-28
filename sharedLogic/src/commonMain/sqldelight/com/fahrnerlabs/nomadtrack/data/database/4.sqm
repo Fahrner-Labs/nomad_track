@@ -1,0 +1,8 @@
+-- Migrates DB from version 4 → version 5.
+-- Adds the is_mock column to location_pings so future confidence scoring can
+-- discount pings that were emitted by Android's mock-location provider
+-- (fake-GPS apps). The column is populated from this version onward but is
+-- not yet read by the scoring algorithm — that arrives with Phase 3 of the
+-- day-confidence work (see docs/plans/05-day-confidence.md).
+
+ALTER TABLE location_pings ADD COLUMN is_mock INTEGER NOT NULL DEFAULT 0;

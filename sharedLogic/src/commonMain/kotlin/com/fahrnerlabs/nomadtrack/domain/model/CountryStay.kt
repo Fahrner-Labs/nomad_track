@@ -17,12 +17,13 @@ data class CountryStay(
 )
 
 enum class StayConfidence {
-    HIGH, MEDIUM, LOW;
+    VERIFIED, HIGH, MEDIUM, LOW;
 
     val dbValue: String get() = name.lowercase()
 
     companion object {
         fun fromDbValue(value: String): StayConfidence = when (value.lowercase()) {
+            "verified" -> VERIFIED
             "high" -> HIGH
             "medium" -> MEDIUM
             "low" -> LOW

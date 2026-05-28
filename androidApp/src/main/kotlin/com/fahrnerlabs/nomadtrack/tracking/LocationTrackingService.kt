@@ -145,6 +145,7 @@ class LocationTrackingService : Service() {
                     accuracyMeters = location.accuracy.toDouble(),
                     countryCode = countryCode,
                     source = PingSource.GPS,
+                    isMock = location.isFromMockProvider,
                 )
                 runCatching { processNewPings() }
                     .onSuccess { mutations -> newCountryPromptCoordinator.handle(mutations) }

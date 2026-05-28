@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
@@ -169,7 +170,19 @@ fun StayDetailScreen(
                     )
                 }
             } else {
-                item { StayHeader(current.stay, onCountryClick = onCountryClick) }
+                item {
+                    StayHeader(
+                        stay = current.stay,
+                        derivedConfidence = current.derivedConfidence,
+                        onCountryClick = onCountryClick,
+                    )
+                }
+            }
+            if (!isEditing && current.dayConfidences.isNotEmpty()) {
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    DayByDayEvidenceSection(days = current.dayConfidences)
+                }
             }
             item {
                 Spacer(Modifier.height(8.dp))
@@ -313,7 +326,11 @@ fun StayDetailScreen(
 }
 
 @Composable
-private fun StayHeader(stay: CountryStay, onCountryClick: (String) -> Unit) {
+private fun StayHeader(
+    stay: CountryStay,
+    derivedConfidence: StayConfidence,
+    onCountryClick: (String) -> Unit,
+) {
     val tz = TimeZone.currentSystemDefault()
     val entryDate = stay.entryAt.toLocalDateTime(tz).date
     val exitDate = stay.exitAt?.toLocalDateTime(tz)?.date
@@ -354,11 +371,8 @@ private fun StayHeader(stay: CountryStay, onCountryClick: (String) -> Unit) {
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = "${stay.confidence.name.lowercase()} confidence",
-                    style = MaterialTheme.typography.labelMedium,
-                )
+                Spacer(Modifier.height(6.dp))
+                BandChip(band = derivedConfidence)
             }
             Spacer(Modifier.size(12.dp))
             Column(horizontalAlignment = Alignment.End) {

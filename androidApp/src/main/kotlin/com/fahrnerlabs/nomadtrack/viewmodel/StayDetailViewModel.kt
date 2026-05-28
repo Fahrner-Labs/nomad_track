@@ -5,32 +5,43 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.DayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDayConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateManualStayConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.scoreToBand
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StayDetailViewModel(
     private val stayId: Long,
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
     private val visaRepository: VisaRepository,
+    private val pingRepository: LocationPingRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -45,39 +56,57 @@ class StayDetailViewModel(
         viewModelScope.launch { stayFlow.value = stayRepository.getById(stayId) }
     }
 
-    val state: StateFlow<StayDetailState?> = combine(
-        stayFlow,
-        evidenceRepository.observeForStay(stayId),
-        visaRepository.observeAll(),
-        stayRepository.observeAll(),
-    ) { stay, evidence, visas, allStays ->
-        stay?.let { current ->
-            val sameCountry = allStays.filter {
-                it.countryCode == current.countryCode && it.id != current.id
+    val state: StateFlow<StayDetailState?> = stayFlow
+        .flatMapLatest { stay ->
+            if (stay == null) {
+                flowOf<StayDetailState?>(null)
+            } else {
+                combine(
+                    evidenceRepository.observeForStay(stayId),
+                    visaRepository.observeAll(),
+                    stayRepository.observeAll(),
+                    pingRepository.observeSince(stay.entryAt),
+                ) { evidence, visas, allStays, pings ->
+                    val tz = TimeZone.currentSystemDefault()
+                    val now = clock.now()
+                    val days = calculateDayConfidence(stay, pings, evidence, tz, now)
+                    val derived = derivedBandFor(days)
+                    val sameCountry = allStays.filter {
+                        it.countryCode == stay.countryCode && it.id != stay.id
+                    }
+                    val previous = sameCountry
+                        .filter { it.entryAt < stay.entryAt }
+                        .maxByOrNull { it.entryAt }
+                    val next = sameCountry
+                        .filter { it.entryAt > stay.entryAt }
+                        .minByOrNull { it.entryAt }
+                    StayDetailState(
+                        stay = stay,
+                        evidence = evidence,
+                        applicableVisas = visas.filter { it.overlapsStay(stay) },
+                        mergeCandidates = MergeCandidates(previous = previous, next = next),
+                        dayConfidences = days,
+                        derivedConfidence = derived,
+                    )
+                }
             }
-            val previous = sameCountry
-                .filter { it.entryAt < current.entryAt }
-                .maxByOrNull { it.entryAt }
-            val next = sameCountry
-                .filter { it.entryAt > current.entryAt }
-                .minByOrNull { it.entryAt }
-            StayDetailState(
-                stay = current,
-                evidence = evidence,
-                applicableVisas = visas.filter { visa -> visa.overlapsStay(current) },
-                mergeCandidates = MergeCandidates(previous = previous, next = next),
-            )
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = null,
-    )
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+            initialValue = null,
+        )
 
     private fun Visa.overlapsStay(stay: CountryStay): Boolean {
         if (!covers(stay.countryCode)) return false
         val stayEnd = stay.exitAt ?: clock.now()
         return validFrom <= stayEnd && validUntil >= stay.entryAt
+    }
+
+    private fun derivedBandFor(days: List<DayConfidence>): StayConfidence {
+        if (days.isEmpty()) return StayConfidence.LOW
+        val avg = days.sumOf { it.score } / days.size
+        return scoreToBand(avg)
     }
 
     fun addEvidence(uri: Uri, type: EvidenceType) {
@@ -216,6 +245,8 @@ data class StayDetailState(
     val evidence: List<Evidence>,
     val applicableVisas: List<Visa> = emptyList(),
     val mergeCandidates: MergeCandidates = MergeCandidates(),
+    val dayConfidences: List<DayConfidence> = emptyList(),
+    val derivedConfidence: StayConfidence = StayConfidence.LOW,
 )
 
 data class MergeCandidates(

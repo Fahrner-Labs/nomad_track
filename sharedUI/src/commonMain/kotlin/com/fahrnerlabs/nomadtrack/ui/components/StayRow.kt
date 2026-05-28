@@ -82,6 +82,11 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
 @Composable
 private fun ConfidenceChip(confidence: StayConfidence) {
     val (label, bg, fg) = when (confidence) {
+        StayConfidence.VERIFIED -> Triple(
+            "Verified",
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer,
+        )
         StayConfidence.HIGH -> Triple(
             "High",
             MaterialTheme.colorScheme.primaryContainer,

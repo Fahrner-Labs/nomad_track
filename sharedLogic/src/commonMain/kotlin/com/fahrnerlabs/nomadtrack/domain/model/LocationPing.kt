@@ -10,6 +10,7 @@ data class LocationPing(
     val accuracyMeters: Double?,
     val countryCode: String?,
     val source: PingSource,
+    val isMock: Boolean = false,
 )
 
 enum class PingSource {

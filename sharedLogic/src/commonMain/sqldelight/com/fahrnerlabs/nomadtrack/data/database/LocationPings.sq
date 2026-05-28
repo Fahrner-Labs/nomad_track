@@ -5,15 +5,16 @@ CREATE TABLE location_pings (
     longitude REAL NOT NULL,
     accuracy_meters REAL,
     country_code TEXT,
-    source TEXT NOT NULL
+    source TEXT NOT NULL,
+    is_mock INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX idx_pings_timestamp ON location_pings(timestamp);
 CREATE INDEX idx_pings_country_code ON location_pings(country_code);
 
 insertPing:
-INSERT INTO location_pings(timestamp, latitude, longitude, accuracy_meters, country_code, source)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT INTO location_pings(timestamp, latitude, longitude, accuracy_meters, country_code, source, is_mock)
+VALUES (?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();

@@ -63,7 +63,7 @@ val appModule = module {
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get()) }
     factory { MapViewModel(get(), get()) }
-    factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get(), get()) }
+    factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get(), get(), get()) }
     factory { (visaId: Long?, initialCountryCode: String?) ->
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }

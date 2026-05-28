@@ -10,6 +10,7 @@ interface LocationPingRepository {
     fun observeSince(from: Instant): Flow<List<LocationPing>>
     suspend fun getAll(): List<LocationPing>
     suspend fun getSince(from: Instant): List<LocationPing>
+    suspend fun getInRange(from: Instant, to: Instant): List<LocationPing>
     suspend fun insert(
         timestamp: Instant,
         latitude: Double,
@@ -17,6 +18,7 @@ interface LocationPingRepository {
         accuracyMeters: Double?,
         countryCode: String?,
         source: PingSource,
+        isMock: Boolean = false,
     ): Long
     suspend fun count(): Long
     suspend fun deleteOlderThan(cutoff: Instant)

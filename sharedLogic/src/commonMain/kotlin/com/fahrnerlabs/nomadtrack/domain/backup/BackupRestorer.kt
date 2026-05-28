@@ -73,6 +73,7 @@ class BackupRestorer(
                 accuracyMeters = backup.accuracyMeters,
                 countryCode = backup.countryCode,
                 source = PingSource.fromDbValue(backup.source),
+                isMock = backup.isMock,
             )
         }
 
