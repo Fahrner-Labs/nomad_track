@@ -25,9 +25,10 @@ object StayPdfExporter {
 
     private const val COL_COUNTRY_X = MARGIN
     private const val COL_ENTRY_X = MARGIN + 130f
-    private const val COL_EXIT_X = MARGIN + 240f
-    private const val COL_DAYS_X = MARGIN + 350f
-    private const val COL_CONF_X = MARGIN + 410f
+    private const val COL_EXIT_X = MARGIN + 230f
+    private const val COL_DAYS_X = MARGIN + 330f
+    private const val COL_CONF_X = MARGIN + 380f
+    private const val COL_SOURCE_X = MARGIN + 440f
 
     fun write(data: PdfExportData, output: OutputStream) {
         val pdf = PdfDocument()
@@ -122,6 +123,7 @@ object StayPdfExporter {
             canvas.drawText("Exit", COL_EXIT_X, y, headerCell)
             canvas.drawText("Days", COL_DAYS_X, y, headerCell)
             canvas.drawText("Conf.", COL_CONF_X, y, headerCell)
+            canvas.drawText("Source", COL_SOURCE_X, y, headerCell)
             y += 4
             canvas.drawLine(MARGIN, y, PAGE_WIDTH - MARGIN, y, rule)
             y += LINE_HEIGHT
@@ -140,6 +142,7 @@ object StayPdfExporter {
             canvas.drawText(exitLocal?.date?.toString() ?: "—", COL_EXIT_X, y, body)
             canvas.drawText(days.toString(), COL_DAYS_X, y, body)
             canvas.drawText(stay.confidence.name, COL_CONF_X, y, body)
+            canvas.drawText(stay.source.name, COL_SOURCE_X, y, body)
             y += ROW_HEIGHT
         }
 

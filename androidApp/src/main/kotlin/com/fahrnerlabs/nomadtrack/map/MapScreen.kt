@@ -165,6 +165,11 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
                 // two-finger gestures otherwise scramble the headings.
                 map.uiSettings.isRotateGesturesEnabled = false
                 map.uiSettings.isTiltGesturesEnabled = false
+                // Cap zoom — the bundled GeoJSON is country-level only; deeper zoom
+                // just renders giant pixelated polygons, and zooming out past 0
+                // shows an unhelpful tiny world.
+                map.setMinZoomPreference(0.5)
+                map.setMaxZoomPreference(6.0)
                 map.setStyle(Style.Builder().fromJson(styleJson)) {
                     map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                         .target(LatLng(20.0, 0.0))
