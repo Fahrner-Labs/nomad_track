@@ -20,17 +20,26 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
+import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
+import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 private data class Step(
     val emoji: String,
@@ -50,6 +59,16 @@ fun PermissionOnboardingScreen(
 ) {
     val context = LocalContext.current
     val state = rememberLocationPermissionsState()
+    val onboardingVm: OnboardingViewModel = koinViewModel()
+    val baselineState by onboardingVm.state.collectAsStateWithLifecycle()
+    // Kick off the country resolve the first time the user reaches a state
+    // where they've granted the foreground permission. The resolve is one-
+    // shot and idempotent.
+    LaunchedEffect(state.foregroundGranted, baselineState) {
+        if (state.foregroundGranted && baselineState is BaselineResolveState.Idle) {
+            onboardingVm.resolveCurrentCountry()
+        }
+    }
     val foregroundLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { }
@@ -125,20 +144,124 @@ fun PermissionOnboardingScreen(
         StepRow(battery)
 
         Spacer(Modifier.height(20.dp))
+        SectionLabel("Where are you starting from?")
+        Spacer(Modifier.height(8.dp))
+        BaselineCountryRow(
+            state = baselineState,
+            onConfirm = onboardingVm::confirmBaseline,
+            onRetry = onboardingVm::resolveCurrentCountry,
+            onSkip = onboardingVm::skip,
+        )
+
+        Spacer(Modifier.height(20.dp))
         EscapeHatch()
 
         Spacer(Modifier.height(24.dp))
         Button(
             onClick = onFinished,
-            enabled = state.isFullyGranted,
+            enabled = state.isFullyGranted && baselineState.isResolvedOrSkipped,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
         ) {
             Text(
-                text = if (state.isFullyConfigured) "All set" else "Finish setup",
+                text = if (state.isFullyConfigured && baselineState is BaselineResolveState.Confirmed) {
+                    "All set"
+                } else {
+                    "Finish setup"
+                },
                 style = MaterialTheme.typography.titleMedium,
             )
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+private val BaselineResolveState.isResolvedOrSkipped: Boolean
+    get() = this is BaselineResolveState.Confirmed || this is BaselineResolveState.Skipped
+
+@Composable
+private fun BaselineCountryRow(
+    state: BaselineResolveState,
+    onConfirm: () -> Unit,
+    onRetry: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = "🌍",
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            when (state) {
+                BaselineResolveState.Idle -> {
+                    Text(
+                        text = "Waiting for location permission…",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                BaselineResolveState.Resolving -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.height(16.dp).sizeIn(maxWidth = 16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(Modifier.height(0.dp))
+                        Text(
+                            text = "  Resolving your current country…",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+                is BaselineResolveState.Resolved -> {
+                    Text(
+                        text = "You appear to be in ${countryCodeToFlag(state.countryCode)} ${state.countryName}.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = "We'll use this as the starting point for your stay history.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = onConfirm) { Text("Confirm") }
+                        OutlinedButton(onClick = onRetry) { Text("Retry") }
+                        TextButton(onClick = onSkip) { Text("Skip") }
+                    }
+                }
+                is BaselineResolveState.Confirmed -> {
+                    Text(
+                        text = "Starting in ${countryCodeToFlag(state.countryCode)} ${state.countryName} ✓",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+                is BaselineResolveState.Failed -> {
+                    Text(
+                        text = state.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = onRetry) { Text("Try again") }
+                        TextButton(onClick = onSkip) { Text("Skip") }
+                    }
+                }
+                BaselineResolveState.Skipped -> {
+                    Text(
+                        text = "Skipped — you can add stays manually later.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 
