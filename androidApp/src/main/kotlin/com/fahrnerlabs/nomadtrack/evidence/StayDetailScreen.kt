@@ -102,19 +102,37 @@ fun StayDetailScreen(
 
     val context = LocalContext.current
 
+    // Picker state. `attachTarget` decides where the picked file lands:
+    // STAY (regular evidence attached to the country+date) or one of the
+    // two crossings (boundary evidence). The crossing pickers skip the
+    // date-picker step since a crossing already carries its own dates.
+    var attachTarget by remember { mutableStateOf<AttachTarget>(AttachTarget.Stay) }
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
     var pendingDateForAttach by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
+    var pendingCrossingAttach by remember { mutableStateOf<Triple<Long, Uri, EvidenceType>?>(null) }
     var isEditing by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSplitPicker by remember { mutableStateOf(false) }
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
-    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.VISUAL } }
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        when (val target = attachTarget) {
+            AttachTarget.Stay -> pendingEvidence = uri to EvidenceType.VISUAL
+            is AttachTarget.Crossing -> pendingCrossingAttach = Triple(target.crossingId, uri, EvidenceType.VISUAL)
+        }
+    }
 
     val documentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let { pendingEvidence = it to EvidenceType.OTHER } }
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        when (val target = attachTarget) {
+            AttachTarget.Stay -> pendingEvidence = uri to EvidenceType.OTHER
+            is AttachTarget.Crossing -> pendingCrossingAttach = Triple(target.crossingId, uri, EvidenceType.OTHER)
+        }
+    }
 
     Scaffold(
         modifier = modifier.padding(contentPadding),
@@ -179,6 +197,45 @@ fun StayDetailScreen(
                         stay = current.stay,
                         derivedConfidence = current.derivedConfidence,
                         onCountryClick = onCountryClick,
+                    )
+                }
+            }
+            if (!isEditing && current.entryCrossing != null) {
+                item {
+                    Spacer(Modifier.height(8.dp))
+                    CrossingsSection(
+                        entryCrossing = current.entryCrossing,
+                        exitCrossing = current.exitCrossing,
+                        entryEvidence = current.entryCrossingEvidence,
+                        exitEvidence = current.exitCrossingEvidence,
+                        onPickPhotoForEntry = {
+                            attachTarget = AttachTarget.Crossing(current.entryCrossing.id)
+                            photoLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                            )
+                        },
+                        onPickDocForEntry = {
+                            attachTarget = AttachTarget.Crossing(current.entryCrossing.id)
+                            documentLauncher.launch(arrayOf("application/pdf"))
+                        },
+                        onPickPhotoForExit = {
+                            current.exitCrossing?.id?.let { id ->
+                                attachTarget = AttachTarget.Crossing(id)
+                                photoLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            }
+                        },
+                        onPickDocForExit = {
+                            current.exitCrossing?.id?.let { id ->
+                                attachTarget = AttachTarget.Crossing(id)
+                                documentLauncher.launch(arrayOf("application/pdf"))
+                            }
+                        },
+                        onOpenEvidence = { e ->
+                            openEvidence(context, viewModel.fileStore().fileFor(e.filePath))
+                        },
+                        onRemoveEvidence = { e -> viewModel.removeEvidence(e) },
                     )
                 }
             }
@@ -271,6 +328,23 @@ fun StayDetailScreen(
             onConfirm = { type ->
                 pendingDateForAttach = uri to type
                 pendingEvidence = null
+            },
+        )
+    }
+
+    // Crossing-attach: pick the type then attach directly — no date picker,
+    // the crossing already carries its own date.
+    pendingCrossingAttach?.let { (crossingId, uri, defaultType) ->
+        RadioOptionPickerDialog(
+            title = "What kind of evidence?",
+            options = EvidenceType.entries,
+            initialSelection = defaultType,
+            labelOf = { it.displayLabel() },
+            onDismiss = { pendingCrossingAttach = null },
+            onConfirm = { type ->
+                viewModel.addCrossingEvidence(crossingId, uri, type)
+                pendingCrossingAttach = null
+                attachTarget = AttachTarget.Stay
             },
         )
     }
@@ -751,6 +825,18 @@ private fun StayEditCard(
             onPicked = { exitAt = it; showExitPicker = false },
         )
     }
+}
+
+/**
+ * Routes picker results from the platform photo/document launchers to the
+ * right attach destination. The picker callback can't change at launch
+ * time, so a single set of launchers is shared between the stay-evidence
+ * flow and the per-crossing flows; this sealed type holds the current
+ * target so the result lambda knows where to dispatch.
+ */
+private sealed interface AttachTarget {
+    data object Stay : AttachTarget
+    data class Crossing(val crossingId: Long) : AttachTarget
 }
 
 @Composable

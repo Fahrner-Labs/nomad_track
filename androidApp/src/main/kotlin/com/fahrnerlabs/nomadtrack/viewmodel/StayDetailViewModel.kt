@@ -4,21 +4,21 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.DayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
-import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDayConfidence
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateManualStayConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.scoreToBand
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -45,6 +46,7 @@ class StayDetailViewModel(
     private val evidenceRepository: EvidenceRepository,
     private val visaRepository: VisaRepository,
     private val pingRepository: LocationPingRepository,
+    private val crossingsRepository: BorderCrossingRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
@@ -67,22 +69,36 @@ class StayDetailViewModel(
                 flowOf<StayDetailState?>(null)
             } else {
                 combine(
-                    // Plan 7 commit 6: evidence is anchored by (country, date)
-                    // instead of stay_id. The query also returns null-dated
-                    // (legacy) evidence whose country_code matches — keeps
-                    // pre-Plan-7 attachments visible.
-                    evidenceRepository.observeForCountryWindow(
-                        country = stay.countryCode,
-                        fromAt = stay.entryAt,
-                        toAt = stay.exitAt ?: clock.now(),
-                    ),
+                    // Plan 7 commit 9: subscribe to ALL evidence + ALL crossings
+                    // so we can split the list into stay-evidence (date+country
+                    // anchor) and crossing-evidence (crossing_id anchor) in one
+                    // pass. The five-arg combine is the typed overload — going
+                    // wider would need a vararg combine that drops type info.
+                    evidenceRepository.observeAll(),
                     visaRepository.observeAll(),
                     stayRepository.observeAll(),
                     pingRepository.observeSince(stay.entryAt),
-                ) { evidence, visas, allStays, pings ->
+                    crossingsRepository.observeAll(),
+                ) { allEvidence, visas, allStays, pings, allCrossings ->
                     val tz = TimeZone.currentSystemDefault()
                     val now = clock.now()
-                    val days = calculateDayConfidence(stay, pings, evidence, tz, now)
+                    val stayEnd = stay.exitAt ?: now
+                    val stayEvidence = allEvidence.filter { it.matchesStayWindow(stay, stayEnd, tz) }
+                    val entryCrossing = allCrossings.firstOrNull { it.id == stay.id }
+                    // The stay's exit crossing is the next crossing in chronological
+                    // order after the entry crossing. Same convention deriveStays uses.
+                    val exitCrossing = entryCrossing?.let { entry ->
+                        allCrossings
+                            .filter { it.departureAt > entry.arrivalAt }
+                            .minByOrNull { it.departureAt }
+                    }
+                    val entryCrossingEvidence = entryCrossing?.let { entry ->
+                        allEvidence.filter { it.crossingId == entry.id }
+                    } ?: emptyList()
+                    val exitCrossingEvidence = exitCrossing?.let { exit ->
+                        allEvidence.filter { it.crossingId == exit.id }
+                    } ?: emptyList()
+                    val days = calculateDayConfidence(stay, pings, stayEvidence, tz, now)
                     val derived = derivedBandFor(days)
                     val sameCountry = allStays.filter {
                         it.countryCode == stay.countryCode && it.id != stay.id
@@ -95,11 +111,15 @@ class StayDetailViewModel(
                         .minByOrNull { it.entryAt }
                     StayDetailState(
                         stay = stay,
-                        evidence = evidence,
+                        evidence = stayEvidence,
                         applicableVisas = visas.filter { it.overlapsStay(stay) },
                         mergeCandidates = MergeCandidates(previous = previous, next = next),
                         dayConfidences = days,
                         derivedConfidence = derived,
+                        entryCrossing = entryCrossing,
+                        exitCrossing = exitCrossing,
+                        entryCrossingEvidence = entryCrossingEvidence,
+                        exitCrossingEvidence = exitCrossingEvidence,
                     )
                 }
             }
@@ -109,6 +129,21 @@ class StayDetailViewModel(
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
             initialValue = null,
         )
+
+    /**
+     * In-memory replica of `selectByCountryAndDateRange` — we read all
+     * evidence in one stream now (so the same list can yield both stay-
+     * window and crossing-attached evidence) and filter at the consumer.
+     */
+    private fun Evidence.matchesStayWindow(stay: CountryStay, stayEnd: Instant, tz: TimeZone): Boolean {
+        if (crossingId != null) return false
+        if (countryCode != stay.countryCode) return false
+        val fromDay = stay.entryAt.toLocalDateTime(tz).date
+        val toDay = stayEnd.toLocalDateTime(tz).date
+        val start = startDate ?: return true
+        val end = endDate ?: start
+        return start <= toDay && end >= fromDay
+    }
 
     private fun Visa.overlapsStay(stay: CountryStay): Boolean {
         if (!covers(stay.countryCode)) return false
@@ -167,6 +202,37 @@ class StayDetailViewModel(
                 evidenceFileStore.delete(evidence.filePath)
                 stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
+        }
+    }
+
+    /**
+     * Attaches evidence directly to a [BorderCrossing] event (entry or exit).
+     * Differs from [addEvidence] in that the new evidence row carries
+     * `crossing_id` instead of `country_code` / `start_date` — it documents
+     * the border event itself (the flight, the stamp), not presence on a
+     * specific calendar day inside the stay window.
+     */
+    fun addCrossingEvidence(crossingId: Long, uri: Uri, type: EvidenceType) {
+        viewModelScope.launch {
+            _busy.value = true
+            runCatching {
+                val exif = if (type == EvidenceType.VISUAL) exifReader.read(uri) else null
+                val geotagCountry = exif?.latLng?.let { (lat, lng) ->
+                    runCatching { reverseGeocoder.resolveCountryCode(lat, lng) }.getOrNull()
+                }
+                val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
+                evidenceRepository.insert(
+                    type = type,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                    latitude = exif?.latLng?.first,
+                    longitude = exif?.latLng?.second,
+                    geotagCountryCode = geotagCountry,
+                    crossingId = crossingId,
+                )
+                stayFlow.value = stayRepository.getById(stayId)
+            }.onFailure { error -> log.e(error) { "addCrossingEvidence failed for $uri" } }
+            _busy.value = false
         }
     }
 
@@ -265,6 +331,14 @@ data class StayDetailState(
     val mergeCandidates: MergeCandidates = MergeCandidates(),
     val dayConfidences: List<DayConfidence> = emptyList(),
     val derivedConfidence: StayConfidence = StayConfidence.LOW,
+    /** The crossing that opened this stay. NULL for legacy stays with no
+     *  matching crossing row (shouldn't happen post-Plan-7-migration). */
+    val entryCrossing: BorderCrossing? = null,
+    /** The crossing that closes this stay (the next chronological crossing).
+     *  NULL for the open stay. */
+    val exitCrossing: BorderCrossing? = null,
+    val entryCrossingEvidence: List<Evidence> = emptyList(),
+    val exitCrossingEvidence: List<Evidence> = emptyList(),
 )
 
 data class MergeCandidates(
