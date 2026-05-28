@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.export
 import android.content.ContentResolver
 import android.net.Uri
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
@@ -18,6 +19,7 @@ import kotlin.time.Clock
 
 class StayPdfExportController(
     private val stayRepository: CountryStayRepository,
+    private val crossingsRepository: BorderCrossingRepository,
     private val contentResolver: ContentResolver,
     private val userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
@@ -26,6 +28,7 @@ class StayPdfExportController(
     suspend fun export(uri: Uri): Result<Int> = withContext(ioDispatcher) {
         runCatching {
             val stays = stayRepository.observeAll().first()
+            val crossings = crossingsRepository.observeAll().first()
             val tz = TimeZone.currentSystemDefault()
             val now = clock.now()
             val today = now.toLocalDateTime(tz).date
@@ -33,6 +36,7 @@ class StayPdfExportController(
             val window = taxYearWindow(today, startMonth)
             val data = PdfExportData(
                 stays = stays,
+                crossings = crossings,
                 schengenDays = calculateSchengenDays(stays, today, tz, now),
                 daysByCountry = calculateDaysInCountries(stays, window, tz, now),
                 periodLabel = taxYearLabel(window, startMonth),

@@ -10,7 +10,7 @@ Four batches, ordered by leverage. Implement one batch at a time. Each batch fil
 - [x] **Batch 4 — [Reliability & trust](04-reliability-trust.md)** (items 11–12) — backup status, auto-backup
 - [x] **Plan 5 — [Day-level confidence](05-day-confidence.md)** — per-day evidence scoring, replacing the 3-band per-stay chip with a derived 4-band scheme
 - [x] **Plan 6 — [Evidence dates + taxonomy](06-evidence-taxonomy.md)** — dates on evidence rows + 7-category taxonomy so the scorer can tie a flight booking to the actual flight day
-- [ ] **Plan 7 — [Crossings as source of truth](07-border-crossings.md)** — `border_crossings` becomes the structural truth; `country_stays` deleted, stays derived; evidence anchored on (date, country) or on a crossing. Re-architecture (no legacy data to migrate)
+- [x] **Plan 7 — [Crossings as source of truth](07-border-crossings.md)** — `border_crossings` becomes the structural truth; `country_stays` deleted, stays derived; evidence anchored on (date, country) or on a crossing. Re-architecture (no legacy data to migrate)
 
 ## Working agreement
 

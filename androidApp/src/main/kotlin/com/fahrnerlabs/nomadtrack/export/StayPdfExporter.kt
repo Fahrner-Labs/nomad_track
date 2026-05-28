@@ -5,8 +5,10 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -30,6 +32,11 @@ object StayPdfExporter {
     private const val COL_CONF_X = MARGIN + 380f
     private const val COL_SOURCE_X = MARGIN + 440f
 
+    // Crossings log columns
+    private const val COL_CROSS_FROM_X = MARGIN + 170f
+    private const val COL_CROSS_TO_X = MARGIN + 290f
+    private const val COL_CROSS_SOURCE_X = MARGIN + 410f
+
     fun write(data: PdfExportData, output: OutputStream) {
         val pdf = PdfDocument()
         try {
@@ -37,6 +44,7 @@ object StayPdfExporter {
             ctx.drawHeader(data)
             ctx.drawSummary(data)
             ctx.drawCountryBreakdown(data)
+            ctx.drawCrossingsLog(data)
             ctx.drawStaysTable(data)
             ctx.finishPage()
             pdf.writeTo(output)
@@ -100,6 +108,58 @@ object StayPdfExporter {
                 }
             }
             y += 8
+        }
+
+        fun drawCrossingsLog(data: PdfExportData) {
+            // Plan 7's "first thing the auditor wants" view: chronological
+            // entries and exits with date(s), origin, destination, and source.
+            // Long-haul crossings show both departure and arrival dates side
+            // by side so transit days are explicit.
+            canvas.drawText("Border crossings log (${data.crossings.size})", MARGIN, y, section)
+            y += LINE_HEIGHT
+            if (data.crossings.isEmpty()) {
+                canvas.drawText("No crossings recorded yet.", MARGIN, y, body)
+                y += LINE_HEIGHT
+                y += 8
+                return
+            }
+            drawCrossingsHeader()
+            for (crossing in data.crossings.sortedBy { it.departureAt }) {
+                ensureSpaceFor(ROW_HEIGHT)
+                drawCrossingRow(crossing, data.timeZone)
+            }
+            y += 8
+        }
+
+        private fun drawCrossingsHeader() {
+            canvas.drawText("Date(s)", MARGIN, y, headerCell)
+            canvas.drawText("From", COL_CROSS_FROM_X, y, headerCell)
+            canvas.drawText("To", COL_CROSS_TO_X, y, headerCell)
+            canvas.drawText("Source", COL_CROSS_SOURCE_X, y, headerCell)
+            y += 4
+            canvas.drawLine(MARGIN, y, PAGE_WIDTH - MARGIN, y, rule)
+            y += LINE_HEIGHT
+        }
+
+        private fun drawCrossingRow(crossing: BorderCrossing, tz: TimeZone) {
+            val depDate: LocalDate = crossing.departureAt.toLocalDateTime(tz).date
+            val arrDate: LocalDate = crossing.arrivalAt.toLocalDateTime(tz).date
+            val dateLabel = if (depDate == arrDate) {
+                depDate.toString()
+            } else {
+                "$depDate → $arrDate"
+            }
+            val from = crossing.fromCountryCode?.let {
+                "$it ${CountryCatalog.nameFor(it)}"
+            } ?: "—"
+            val to = crossing.toCountryCode?.let {
+                "$it ${CountryCatalog.nameFor(it)}"
+            } ?: "(exit)"
+            canvas.drawText(dateLabel, MARGIN, y, body)
+            canvas.drawText(from, COL_CROSS_FROM_X, y, body)
+            canvas.drawText(to, COL_CROSS_TO_X, y, body)
+            canvas.drawText(crossing.source.name.lowercase(), COL_CROSS_SOURCE_X, y, body)
+            y += ROW_HEIGHT
         }
 
         fun drawStaysTable(data: PdfExportData) {

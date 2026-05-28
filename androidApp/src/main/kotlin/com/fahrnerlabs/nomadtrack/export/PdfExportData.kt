@@ -1,11 +1,13 @@
 package com.fahrnerlabs.nomadtrack.export
 
+import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 data class PdfExportData(
     val stays: List<CountryStay>,
+    val crossings: List<BorderCrossing>,
     val schengenDays: Int,
     val daysByCountry: Map<String, Int>,
     val periodLabel: String,

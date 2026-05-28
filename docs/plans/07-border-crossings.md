@@ -124,14 +124,19 @@ Onboarding is now gating: until the baseline exists, the app can't derive any st
 - Stay-level stacking / compounding (Plan 5 stretch goal, still deferred)
 - Direction inference from PDF text / boarding-pass OCR (out of scope)
 
-## Order of commits
+## Order of commits ✅ ALL DONE
 
-1. **Schema rebuild** — new `border_crossings` + restructured `evidence`. `country_stays` dropped. Domain models for `BorderCrossing` + updated `Evidence`. Repository contracts.
-2. **Derivation engine + repository wiring** — `deriveStays` use case + `CountryStayRepository.observeAll()` switches to the derived flow. Day-confidence scorer updated for the date+country anchor. Tests updated.
-3. **Detector flip** — `DetectCrossings`, `ProcessNewPingsUseCase` emits crossings. Pending-stay → pending-crossing.
-4. **Onboarding baseline step** — adds the final country-confirm screen + writes the BASELINE crossing.
-5. **UI refit** — AddStaySheet emits two crossings, StayDetailScreen entry/exit attach rows, share-receiver routing, BORDER_CROSSING dropped from in-app picker.
-6. **PDF section** — Border crossings log.
+1. ✅ **Foundation** — schema, BorderCrossing model + repo, DeriveStays use case + tests (additive only)
+2. ✅ **Seed crossings on stay insert** — country_stays + border_crossings stay in lock-step on insert
+3. ✅ **Sync writes + exit-only crossings** — closeStay/updateStay/deleteById mirror to crossings; to_country becomes nullable
+4. ✅ **Reads via derivation + merge/split sync** — CountryStayRepository reads now derive from crossings
+5. ✅ **Stop country_stays writes + drop evidence FK** — vestige table only
+6. ✅ **Evidence anchor switch (country, date)** — non-crossing evidence anchored by (country_code, start_date_epoch_days, end_date_epoch_days)
+7. ✅ **Drop country_stays + stay_id + BORDER_CROSSING** — cleanup capstone
+8. ✅ **Onboarding baseline crossing seed** — fresh installs land with a starting country
+9. ✅ **Entry/exit crossing rows + crossing-attach** — StayDetail surfaces border events as their own section
+10. ✅ **Edit crossing dates** — long-haul support via the new EditCrossingDates dialog
+11. ✅ **PDF crossings log section** — chronological entries/exits in the export
 
 Each commit lands a green build + tests; nothing depends on the next step. If the user's testing reveals issues we pause between commits without leaving things half-shipped.
 
