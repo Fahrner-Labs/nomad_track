@@ -14,27 +14,36 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /**
- * Per-day evidence scoring for a single stay. Phase 1 of the day-confidence
- * roadmap (see `docs/plans/05-day-confidence.md`) — uses only ping coverage
- * and document overlap. Smoothing across neighbor days arrives in Phase 2;
- * mock-location / GPS-accuracy multipliers and photo geotag matching arrive
- * in Phase 3.
+ * Per-day evidence scoring for a single stay. See
+ * `docs/plans/05-day-confidence.md` for the full roadmap.
  *
- * **Formula:**
+ * **Formula** (Phase 1):
  * ```
  *   pingFactor = coverageBuckets / 4    // 4 six-hour buckets per day
  *   docFactor  = max contribution of any evidence on this day
- *   score      = 0.8 * max(pingFactor, docFactor) + 0.2 * min(...)
+ *   raw        = 0.8 * max(pingFactor, docFactor) + 0.2 * min(...)
  * ```
  * The asymmetric weighting deliberately rewards a single strong source (a day
  * with great pings *or* a passport stamp reaches HIGH on its own) while still
  * giving the both-present case the lift it needs to reach VERIFIED.
+ *
+ * **Phase 2 — neighbor smoothing**: after the raw pass, an interior day with
+ * raw score below [NEIGHBOR_BOOST_THRESHOLD] gets pulled up toward the
+ * average of its neighbors when *both* neighbors are HIGH-or-better. The
+ * boost is asymmetric — a strong day surrounded by weak days is **not**
+ * pulled down. The justification: you can't have been in DE → VN → DE on
+ * three consecutive days, so a lone weak day inside a verified stretch is
+ * almost certainly the same country, just with sparser direct evidence.
  *
  * **Document contributions vary by where in the stay the day falls** — a
  * boarding pass attached to the stay implies presence on the entry day, not
  * day 14. Passport stamps could be entry or exit so they contribute at both
  * ends. Hotel bookings and photos contribute uniformly across the stay
  * because our model doesn't (yet) carry per-document date ranges.
+ *
+ * **Phase 3** will add a mock-location penalty (using the `is_mock` column
+ * populated since Phase 1), a GPS-accuracy floor, and photo geotag matching
+ * against the country polygon.
  *
  * @param stay the stay to evaluate; `countryCode`, `entryAt`, and `exitAt`
  *             define the date window and the country pings must match
@@ -98,7 +107,7 @@ fun calculateDayConfidence(
         )
         date = date.plus(DatePeriod(days = 1))
     }
-    return days
+    return applyNeighborSmoothing(days)
 }
 
 fun scoreToBand(score: Double): StayConfidence = when {
@@ -107,6 +116,31 @@ fun scoreToBand(score: Double): StayConfidence = when {
     score >= MEDIUM_THRESHOLD -> StayConfidence.MEDIUM
     else -> StayConfidence.LOW
 }
+
+/**
+ * Lone-weak-day boost: an interior day whose raw score is below
+ * [NEIGHBOR_BOOST_THRESHOLD] gets pulled toward the average of its two
+ * neighbors when both neighbors are HIGH or VERIFIED. Asymmetric by design —
+ * strong days flanked by weak days are not pulled down, so real anomalies
+ * stay visible.
+ */
+internal fun applyNeighborSmoothing(days: List<DayConfidence>): List<DayConfidence> {
+    if (days.size < 3) return days
+    return days.mapIndexed { index, day ->
+        if (index == 0 || index == days.lastIndex) return@mapIndexed day
+        if (day.score >= NEIGHBOR_BOOST_THRESHOLD) return@mapIndexed day
+        val prev = days[index - 1]
+        val next = days[index + 1]
+        if (prev.band !in STRONG_BANDS || next.band !in STRONG_BANDS) return@mapIndexed day
+        val neighborAvg = (prev.score + next.score) / 2.0
+        val boosted = (NEIGHBOR_WEIGHT * neighborAvg + (1.0 - NEIGHBOR_WEIGHT) * day.score)
+            .coerceIn(0.0, 1.0)
+        if (boosted <= day.score) return@mapIndexed day
+        day.copy(score = boosted, band = scoreToBand(boosted))
+    }
+}
+
+private val STRONG_BANDS = setOf(StayConfidence.HIGH, StayConfidence.VERIFIED)
 
 private enum class DayPosition { ENTRY, EXIT, INTERIOR, BOUNDARY_BOTH }
 
@@ -150,3 +184,5 @@ private const val SECONDARY_WEIGHT = 0.20
 private const val VERIFIED_THRESHOLD = 0.80
 private const val HIGH_THRESHOLD = 0.60
 private const val MEDIUM_THRESHOLD = 0.40
+private const val NEIGHBOR_BOOST_THRESHOLD = 0.50
+private const val NEIGHBOR_WEIGHT = 0.70

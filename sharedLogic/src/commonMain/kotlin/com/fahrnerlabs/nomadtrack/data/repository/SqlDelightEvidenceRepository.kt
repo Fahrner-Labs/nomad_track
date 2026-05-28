@@ -26,6 +26,11 @@ class SqlDelightEvidenceRepository(
             rows.map(EvidenceRow::toDomain)
         }
 
+    override fun observeAll(): Flow<List<Evidence>> =
+        queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(EvidenceRow::toDomain)
+        }
+
     override suspend fun getForStay(stayId: Long): List<Evidence> = withContext(ioDispatcher) {
         queries.selectByStay(stayId).executeAsList().map(EvidenceRow::toDomain)
     }

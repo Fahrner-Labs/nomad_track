@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
@@ -12,6 +13,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
@@ -19,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
+import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
@@ -51,11 +54,13 @@ import kotlin.time.Clock
 private const val RECENT_STAYS_LIMIT = 5
 private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
+private const val RECENT_PING_WINDOW_DAYS = 90
 
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
     private val sampleDataSeeder: SampleDataSeeder,
     private val pingRepository: LocationPingRepository,
+    private val evidenceRepository: EvidenceRepository,
     private val userPreferences: UserPreferences,
     private val visaRepository: VisaRepository,
     private val clock: Clock = Clock.System,
@@ -120,11 +125,19 @@ class OverviewViewModel(
         }
     }
 
-    private val gapWindowStart: kotlin.time.Instant
+    /**
+     * Broader of [GAPS_LOOKBACK_DAYS] and [RECENT_PING_WINDOW_DAYS] — both
+     * gap detection and weak-day scanning subscribe to the same upstream
+     * ping flow, so we open the window wide enough to cover the longest
+     * downstream consumer. Gap detection still applies its own narrower
+     * range filter inside the use case.
+     */
+    private val recentPingsWindowStart: kotlin.time.Instant
         get() {
             val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val days = maxOf(GAPS_LOOKBACK_DAYS, RECENT_PING_WINDOW_DAYS)
             return today
-                .minus(GAPS_LOOKBACK_DAYS, DateTimeUnit.DAY)
+                .minus(days, DateTimeUnit.DAY)
                 .atStartOfDayIn(TimeZone.currentSystemDefault())
         }
 
@@ -139,11 +152,12 @@ class OverviewViewModel(
 
     val state: StateFlow<OverviewUiState> = combine(
         stayRepository.observeAll(),
-        pingRepository.observeSince(gapWindowStart),
+        pingRepository.observeSince(recentPingsWindowStart),
         prefsFlow,
         visaRepository.observeAll(),
-    ) { all, recentPings, prefs, visas ->
-        buildUiState(all, recentPings, prefs, visas)
+        evidenceRepository.observeAll(),
+    ) { all, recentPings, prefs, visas, evidence ->
+        buildUiState(all, recentPings, prefs, visas, evidence)
     }.stateIn(
         scope = viewModelScope,
         // Home tab — keep the upstream alive across tab switches so newly-added
@@ -158,6 +172,7 @@ class OverviewViewModel(
         recentPings: List<LocationPing>,
         prefs: PrefsSnapshot,
         visas: List<Visa>,
+        evidence: List<Evidence>,
     ): OverviewUiState {
         val homeCountryCode = prefs.homeCountryCode
         val taxYearStartMonth = prefs.taxYearStartMonth
@@ -174,6 +189,16 @@ class OverviewViewModel(
             pings = recentPings,
             range = gapRangeStart..today,
             timeZone = timeZone,
+            now = nowInstant,
+        )
+        val weakWindowStart = today.minus(RECENT_PING_WINDOW_DAYS, DateTimeUnit.DAY)
+        val weakDays = findWeakDays(
+            stays = all,
+            pings = recentPings,
+            evidenceByStayId = evidence.groupBy { it.stayId },
+            windowStart = weakWindowStart,
+            windowEnd = today,
+            tz = timeZone,
             now = nowInstant,
         )
         val coveredDays = computeCoveredDays(all, timeZone, nowInstant)
@@ -266,6 +291,8 @@ class OverviewViewModel(
             pendingStay = pendingStay,
             backupStatus = backupStatusLabel(lastBackupAt, nowInstant),
             coveredDayMillisUtc = coveredDays,
+            weakDaysCount = weakDays.size,
+            weakDaysLookbackDays = RECENT_PING_WINDOW_DAYS,
             gaps = gaps
                 .sortedByDescending { it.endDate }
                 .take(GAPS_LIMIT)

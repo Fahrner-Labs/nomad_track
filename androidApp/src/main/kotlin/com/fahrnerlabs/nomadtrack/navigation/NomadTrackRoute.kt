@@ -44,4 +44,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object Map : NomadTrackRoute
+
+    @Serializable
+    data object WeakDays : NomadTrackRoute
 }

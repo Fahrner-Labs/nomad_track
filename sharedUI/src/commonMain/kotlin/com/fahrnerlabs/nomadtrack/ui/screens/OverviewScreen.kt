@@ -75,6 +75,7 @@ fun OverviewScreen(
     onCountryClick: (countryCode: String) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
     onBackupStatusClick: () -> Unit,
+    onWeakDaysClick: () -> Unit,
     onFillGap: (
         countryCode: String,
         entryAt: Instant,
@@ -165,6 +166,14 @@ fun OverviewScreen(
                     Spacer(Modifier.height(12.dp))
                     BackupStatusRow(status = status, onClick = onBackupStatusClick)
                 }
+                if (state.weakDaysCount > 0) {
+                    Spacer(Modifier.height(12.dp))
+                    WeakDaysRow(
+                        count = state.weakDaysCount,
+                        lookbackDays = state.weakDaysLookbackDays,
+                        onClick = onWeakDaysClick,
+                    )
+                }
                 if (state.gaps.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
                     Text(
@@ -230,6 +239,40 @@ fun OverviewScreen(
             currentOpenStayCountry = state.currentStay?.countryCode,
             excludeDayMillisUtc = state.coveredDayMillisUtc,
         )
+    }
+}
+
+@Composable
+private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text = "⚠️", style = MaterialTheme.typography.titleLarge)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "$count weak day${if (count == 1) "" else "s"} in the last $lookbackDays days",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Attach evidence to strengthen them",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
@@ -531,6 +574,7 @@ private fun OverviewScreenPreviewHelper() {
         onCountryClick = {},
         onAddVisaClick = {},
         onBackupStatusClick = {},
+        onWeakDaysClick = {},
         onFillGap = { _, _, _, _, _ -> },
     )
 }

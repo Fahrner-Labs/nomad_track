@@ -44,11 +44,13 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.WeakDaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
@@ -99,6 +101,7 @@ fun NomadTrackNavHost(
                         )
                     },
                     onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
+                    onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
                     onFillGap = { country, entry, exit, notes, onResult ->
                         viewModel.addManualStay(country, entry, exit, notes, onResult)
                     },
@@ -237,6 +240,16 @@ fun NomadTrackNavHost(
             MapScreen(
                 onBack = { navController.popBackStack() },
                 onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.WeakDays> {
+            val viewModel: WeakDaysViewModel = koinViewModel()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            WeakDaysScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
                 contentPadding = contentPadding,
             )
         }

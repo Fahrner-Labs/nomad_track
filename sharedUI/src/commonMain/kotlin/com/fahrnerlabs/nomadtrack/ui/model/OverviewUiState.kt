@@ -14,7 +14,13 @@ data class OverviewUiState(
     val gaps: List<GapUi> = emptyList(),
     val coveredDayMillisUtc: Set<Long> = emptySet(),
     val backupStatus: BackupStatusUi? = null,
-)
+    val weakDaysCount: Int = 0,
+    val weakDaysLookbackDays: Int = WEAK_DAYS_LOOKBACK_DAYS,
+) {
+    companion object {
+        const val WEAK_DAYS_LOOKBACK_DAYS = 90
+    }
+}
 
 @Immutable
 data class BackupStatusUi(
