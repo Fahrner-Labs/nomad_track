@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.File
+import kotlin.time.Clock
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
@@ -31,6 +33,8 @@ class BackupController(
     private val backupBuilder: BackupBuilder,
     private val backupRestorer: BackupRestorer,
     private val evidenceFileStore: EvidenceFileStore,
+    private val userPreferences: UserPreferences,
+    private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val json = Json { prettyPrint = true; encodeDefaults = true }
@@ -54,6 +58,7 @@ class BackupController(
                     }
                 }
             }
+            userPreferences.setLastBackupAt(clock.now())
             BackupSummary(
                 stays = manifest.stays.size,
                 evidence = manifest.evidence.size,

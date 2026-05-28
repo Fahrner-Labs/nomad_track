@@ -54,6 +54,7 @@ val appModule = module {
             backupBuilder = get(),
             backupRestorer = get(),
             evidenceFileStore = get(),
+            userPreferences = get(),
         )
     }
     factory { SettingsViewModel(get(), get(), get(), get(), get()) }

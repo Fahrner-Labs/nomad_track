@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.preferences
 
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Instant
 
 interface UserPreferences {
     val homeCountryCode: StateFlow<String?>
@@ -23,7 +24,15 @@ interface UserPreferences {
      */
     val useSimplifiedProjection: StateFlow<Boolean>
 
+    /**
+     * When the user last successfully exported a backup. Null = never. Used to
+     * surface a "back up your data" nudge on the Overview screen with intensity
+     * scaling by staleness.
+     */
+    val lastBackupAt: StateFlow<Instant?>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
+    fun setLastBackupAt(instant: Instant?)
 }

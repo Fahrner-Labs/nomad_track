@@ -13,7 +13,16 @@ data class OverviewUiState(
     val pendingStay: PendingStayUi? = null,
     val gaps: List<GapUi> = emptyList(),
     val coveredDayMillisUtc: Set<Long> = emptySet(),
+    val backupStatus: BackupStatusUi? = null,
 )
+
+@Immutable
+data class BackupStatusUi(
+    val label: String,
+    val severity: BackupSeverity,
+)
+
+enum class BackupSeverity { FRESH, AGING, STALE, NEVER }
 
 @Immutable
 data class GapUi(

@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
+import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
+import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
@@ -72,6 +74,7 @@ fun OverviewScreen(
     onStayClick: (Long) -> Unit,
     onCountryClick: (countryCode: String) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
+    onBackupStatusClick: () -> Unit,
     onFillGap: (
         countryCode: String,
         entryAt: Instant,
@@ -158,6 +161,10 @@ fun OverviewScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
+                state.backupStatus?.let { status ->
+                    Spacer(Modifier.height(12.dp))
+                    BackupStatusRow(status = status, onClick = onBackupStatusClick)
+                }
                 if (state.gaps.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
                     Text(
@@ -223,6 +230,56 @@ fun OverviewScreen(
             currentOpenStayCountry = state.currentStay?.countryCode,
             excludeDayMillisUtc = state.coveredDayMillisUtc,
         )
+    }
+}
+
+@Composable
+private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
+    val (container, contentColor, emoji) = when (status.severity) {
+        BackupSeverity.NEVER -> Triple(
+            MaterialTheme.colorScheme.errorContainer,
+            MaterialTheme.colorScheme.onErrorContainer,
+            "⚠️",
+        )
+        BackupSeverity.STALE -> Triple(
+            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+            MaterialTheme.colorScheme.onErrorContainer,
+            "⚠️",
+        )
+        BackupSeverity.AGING -> Triple(
+            MaterialTheme.colorScheme.tertiaryContainer,
+            MaterialTheme.colorScheme.onTertiaryContainer,
+            "📦",
+        )
+        BackupSeverity.FRESH -> Triple(
+            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            "📦",
+        )
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = container,
+            contentColor = contentColor,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = status.label,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
@@ -473,6 +530,7 @@ private fun OverviewScreenPreviewHelper() {
         onStayClick = {},
         onCountryClick = {},
         onAddVisaClick = {},
+        onBackupStatusClick = {},
         onFillGap = { _, _, _, _, _ -> },
     )
 }

@@ -5,6 +5,7 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.time.Instant
 
 class AndroidUserPreferences(context: Context) : UserPreferences {
 
@@ -24,6 +25,13 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val useSimplifiedProjection: StateFlow<Boolean> = _useSimplifiedProjection.asStateFlow()
 
+    private val _lastBackupAt = MutableStateFlow(
+        prefs.getLong(KEY_LAST_BACKUP_AT, 0L)
+            .takeIf { it > 0L }
+            ?.let(Instant::fromEpochMilliseconds),
+    )
+    override val lastBackupAt: StateFlow<Instant?> = _lastBackupAt.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -42,11 +50,20 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _useSimplifiedProjection.value = enabled
     }
 
+    override fun setLastBackupAt(instant: Instant?) {
+        val ms = instant?.toEpochMilliseconds() ?: 0L
+        prefs.edit().apply {
+            if (ms <= 0L) remove(KEY_LAST_BACKUP_AT) else putLong(KEY_LAST_BACKUP_AT, ms)
+        }.apply()
+        _lastBackupAt.value = instant
+    }
+
     private companion object {
         const val PREFS_NAME = "nomadtrack_user"
         const val KEY_HOME_COUNTRY = "home_country_code"
         const val KEY_TAX_YEAR_START_MONTH = "tax_year_start_month"
         const val KEY_SIMPLIFIED_PROJECTION = "use_simplified_projection"
+        const val KEY_LAST_BACKUP_AT = "last_backup_at_ms"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
     }

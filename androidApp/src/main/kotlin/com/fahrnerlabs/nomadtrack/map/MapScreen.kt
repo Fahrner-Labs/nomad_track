@@ -160,10 +160,17 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
                 borderColorArgb = borderColor,
             )
             view.getMapAsync { map ->
+                // Lock rotation + tilt — the map is a flat country choropleth, the
+                // user gains nothing from a rotated/tilted view and accidental
+                // two-finger gestures otherwise scramble the headings.
+                map.uiSettings.isRotateGesturesEnabled = false
+                map.uiSettings.isTiltGesturesEnabled = false
                 map.setStyle(Style.Builder().fromJson(styleJson)) {
                     map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
                         .target(LatLng(20.0, 0.0))
                         .zoom(0.5)
+                        .bearing(0.0)
+                        .tilt(0.0)
                         .build()
                 }
                 map.addOnMapClickListener { latLng ->

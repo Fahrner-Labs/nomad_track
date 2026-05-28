@@ -98,6 +98,7 @@ fun NomadTrackNavHost(
                             NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
                         )
                     },
+                    onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
                     onFillGap = { country, entry, exit, notes, onResult ->
                         viewModel.addManualStay(country, entry, exit, notes, onResult)
                     },

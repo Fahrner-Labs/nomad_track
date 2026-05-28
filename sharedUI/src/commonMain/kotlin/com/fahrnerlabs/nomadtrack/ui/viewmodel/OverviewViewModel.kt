@@ -132,7 +132,10 @@ class OverviewViewModel(
         userPreferences.homeCountryCode,
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
-    ) { home, month, simplified -> PrefsSnapshot(home, month, simplified) }
+        userPreferences.lastBackupAt,
+    ) { home, month, simplified, lastBackup ->
+        PrefsSnapshot(home, month, simplified, lastBackup)
+    }
 
     val state: StateFlow<OverviewUiState> = combine(
         stayRepository.observeAll(),
@@ -159,6 +162,7 @@ class OverviewViewModel(
         val homeCountryCode = prefs.homeCountryCode
         val taxYearStartMonth = prefs.taxYearStartMonth
         val simplifiedProjection = prefs.useSimplifiedProjection
+        val lastBackupAt = prefs.lastBackupAt
         val lastPing = recentPings.maxByOrNull { it.timestamp }
         val current = all.firstOrNull { it.exitAt == null }
         val nowInstant = clock.now()
@@ -260,6 +264,7 @@ class OverviewViewModel(
                 .map { toRecentUi(it, nowInstant) },
             visaPrompt = visaPrompt,
             pendingStay = pendingStay,
+            backupStatus = backupStatusLabel(lastBackupAt, nowInstant),
             coveredDayMillisUtc = coveredDays,
             gaps = gaps
                 .sortedByDescending { it.endDate }
@@ -311,6 +316,7 @@ class OverviewViewModel(
         val homeCountryCode: String?,
         val taxYearStartMonth: Int,
         val useSimplifiedProjection: Boolean,
+        val lastBackupAt: kotlin.time.Instant?,
     )
 
     private companion object {
@@ -345,6 +351,39 @@ internal fun formatProjectionLabel(
     ResidencyProjection.NeverThisYear -> "Won't reach $threshold d in $periodLabel"
     ResidencyProjection.AlreadyOver -> null
     ResidencyProjection.NoData -> null
+}
+
+/**
+ * Renders a backup-status row label keyed by staleness. Returns null when
+ * the user has never backed up — the caller may choose to show a stronger
+ * "Back up your data" prompt instead, or hide the row entirely.
+ */
+internal fun backupStatusLabel(
+    lastBackupAt: kotlin.time.Instant?,
+    now: kotlin.time.Instant,
+): com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi {
+    if (lastBackupAt == null) {
+        return com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi(
+            label = "Never backed up · tap to back up now",
+            severity = com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.NEVER,
+        )
+    }
+    val ageDays = ((now - lastBackupAt).inWholeDays).toInt().coerceAtLeast(0)
+    val severity = when {
+        ageDays >= 30 -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.STALE
+        ageDays >= 7 -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.AGING
+        else -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.FRESH
+    }
+    val whenLabel = when {
+        ageDays == 0 -> "today"
+        ageDays == 1 -> "yesterday"
+        ageDays < 30 -> "$ageDays days ago"
+        else -> "$ageDays days ago — back up soon"
+    }
+    return com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi(
+        label = "Last backup $whenLabel",
+        severity = severity,
+    )
 }
 
 internal fun computeCoveredDays(
