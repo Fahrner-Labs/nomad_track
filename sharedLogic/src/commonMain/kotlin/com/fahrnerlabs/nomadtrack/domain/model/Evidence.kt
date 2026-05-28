@@ -5,7 +5,11 @@ import kotlin.time.Instant
 
 data class Evidence(
     val id: Long,
-    val stayId: Long,
+    /** Soft-reference to a derived stay's id (= entry crossing id). Nullable
+     *  because the Plan 7 anchor is moving to (`countryCode`, `startDate`,
+     *  `endDate`) + `crossingId`; new evidence may be anchored that way
+     *  without setting `stayId` at all. */
+    val stayId: Long?,
     val type: EvidenceType,
     val filePath: String,
     val createdAt: Instant,

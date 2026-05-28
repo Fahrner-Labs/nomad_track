@@ -16,6 +16,19 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+/**
+ * Plan 7 commit 5: `country_stays` is no longer written to. All stay state
+ * lives in `border_crossings`, and reads compute derived stays from there.
+ * This class is now a compatibility adapter — every method translates the
+ * old "stay-centric" API into crossings operations. The `country_stays`
+ * table sticks around as a vestige to avoid breaking the evidence
+ * `stay_id` soft reference; the cleanup commit drops it.
+ *
+ * Notes / confidence on stays are now derived:
+ *   - notes: lives on the entry crossing's `notes` field
+ *   - confidence: derived from day-score averages (Plan 5)
+ *   - source: derived from the entry crossing's source enum
+ */
 class SqlDelightCountryStayRepository(
     private val database: NomadTrackDatabase,
     private val crossingsRepository: BorderCrossingRepository,
@@ -23,17 +36,8 @@ class SqlDelightCountryStayRepository(
     private val clock: Clock = Clock.System,
 ) : CountryStayRepository {
 
-    private val queries get() = database.countryStaysQueries
     private val crossingsQueries get() = database.borderCrossingsQueries
-
-    // Plan 7 commit 4: reads now derive stays from the crossings list rather
-    // than querying country_stays directly. The two tables have been kept
-    // in lock-step since commit 3 (for the common write paths) so existing
-    // callers see no behaviour change for inserts/updates/closes/deletes.
-    // Merge/split sync arrives in this same commit alongside the reads
-    // switch (see below). country_stays still gets written to — it's now a
-    // maintained mirror that exists only to keep the evidence stay_id FK
-    // valid until the cleanup commit drops it.
+    private val evidenceQueries get() = database.evidenceQueries
 
     override fun observeAll(): Flow<List<CountryStay>> =
         crossingsRepository.observeAll().map { crossings ->
@@ -63,19 +67,24 @@ class SqlDelightCountryStayRepository(
     }
 
     override suspend fun deleteAll() {
-        withContext(ioDispatcher) { queries.deleteAll() }
+        withContext(ioDispatcher) {
+            database.transactionWithResult {
+                crossingsQueries.deleteAll()
+                // Drop the legacy table's rows too — they're unused but would
+                // otherwise stick around forever and confuse anyone poking at
+                // the SQLite file with sqlite3.
+                database.countryStaysQueries.deleteAll()
+            }
+        }
     }
 
     override suspend fun deleteById(id: Long) {
         withContext(ioDispatcher) {
             database.transactionWithResult {
-                // Delete the stay's entry crossing alongside the stay row.
-                // Exit-only crossings created by closeStay aren't tracked back
-                // to the stay yet (no FK), so they may stay orphaned after a
-                // delete; the orphan-cleanup pass that follows the reads-switch
-                // in a later commit will reconcile.
+                // FK CASCADE on evidence.stay_id is gone in migration 9, so we
+                // explicitly drop the evidence rows whose soft-reference matches.
+                evidenceQueries.deleteByStay(id)
                 crossingsQueries.deleteById(id)
-                queries.deleteById(id)
             }
         }
     }
@@ -88,32 +97,15 @@ class SqlDelightCountryStayRepository(
         confidence: StayConfidence,
         source: StaySource,
     ): Long = withContext(ioDispatcher) {
+        @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence  // derived from day scores
+        @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat      // dropped with stays
+        @Suppress("UNUSED_PARAMETER") val unusedEntryLng = entryLng
         database.transactionWithResult {
-            // Plan 7 commit 2: every stay insertion also seeds an entry crossing.
-            // The crossing's id becomes the stay's id (stay.id == entry_crossing.id),
-            // matching the long-term derivation rule so deep links survive when
-            // commit 3 switches reads to crossings. from_country is inferred from
-            // whichever country the user was in just before this entry — the most
-            // recent prior crossing's to_country, or null if none.
-            val crossingId = seedEntryCrossing(
+            insertEntryCrossing(
                 countryCode = countryCode,
                 entryAt = entryAt,
                 source = source.toCrossingSource(),
             )
-            queries.insertStayWithId(
-                id = crossingId,
-                country_code = countryCode,
-                entry_timestamp = entryAt.toEpochMilliseconds(),
-                exit_timestamp = null,
-                entry_lat = entryLat,
-                entry_lng = entryLng,
-                exit_lat = null,
-                exit_lng = null,
-                confidence = confidence.dbValue,
-                notes = null,
-                source = source.dbValue,
-            )
-            crossingId
         }
     }
 
@@ -128,54 +120,211 @@ class SqlDelightCountryStayRepository(
         confidence: StayConfidence,
         source: StaySource,
     ): Long = withContext(ioDispatcher) {
+        @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence
+        @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat
+        @Suppress("UNUSED_PARAMETER") val unusedEntryLng = entryLng
+        @Suppress("UNUSED_PARAMETER") val unusedExitLat = exitLat
+        @Suppress("UNUSED_PARAMETER") val unusedExitLng = exitLng
         database.transactionWithResult {
-            val crossingId = seedEntryCrossing(
+            val entryId = insertEntryCrossing(
                 countryCode = countryCode,
                 entryAt = entryAt,
                 source = source.toCrossingSource(),
             )
-            queries.insertStayWithId(
-                id = crossingId,
-                country_code = countryCode,
-                entry_timestamp = entryAt.toEpochMilliseconds(),
-                exit_timestamp = exitAt.toEpochMilliseconds(),
-                entry_lat = entryLat,
-                entry_lng = entryLng,
-                exit_lat = exitLat,
-                exit_lng = exitLng,
-                confidence = confidence.dbValue,
+            // Closing a stay manually emits an exit-only crossing (to_country
+            // = null, "destination unknown"). The next entry crossing — if/when
+            // it arrives — supersedes this marker's role.
+            crossingsQueries.insertCrossing(
+                departure_at_utc_ms = exitAt.toEpochMilliseconds(),
+                arrival_at_utc_ms = exitAt.toEpochMilliseconds(),
+                from_country_code = countryCode,
+                to_country_code = null,
                 notes = null,
-                source = source.dbValue,
+                source = source.toCrossingSource().dbValue,
+                created_at = clock.now().toEpochMilliseconds(),
             )
-            crossingId
+            entryId
         }
     }
 
-    /**
-     * Inserts an entry crossing for a new stay and returns its id. The id is
-     * meant to be reused as the stay's primary key so the two tables stay in
-     * lock-step until commit 3 drops country_stays as a source of truth.
-     *
-     * from_country is looked up from the most recent prior crossing's
-     * to_country — that's the country the user is *leaving* to enter this
-     * new one. NULL when no prior crossing exists (the very first stay).
-     *
-     * In commit 2 the crossing is "entry-side only" — departure_at_utc_ms ==
-     * arrival_at_utc_ms == the stay's entry timestamp. Real long-haul flights
-     * with separate departure/arrival instants will get proper handling in
-     * a later commit when the manual-add and onboarding flows offer the user
-     * a two-date input.
-     */
-    private fun seedEntryCrossing(
+    override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
+        @Suppress("UNUSED_PARAMETER") val unusedLat = exitLat
+        @Suppress("UNUSED_PARAMETER") val unusedLng = exitLng
+        withContext(ioDispatcher) {
+            database.transaction {
+                val entry = crossingsQueries.selectById(id).executeAsOneOrNull()
+                    ?: return@transaction
+                val country = entry.to_country_code ?: return@transaction
+                val exitMs = exitAt.toEpochMilliseconds()
+                crossingsQueries.insertCrossing(
+                    departure_at_utc_ms = exitMs,
+                    arrival_at_utc_ms = exitMs,
+                    from_country_code = country,
+                    to_country_code = null,
+                    notes = null,
+                    source = CrossingSource.MANUAL.dbValue,
+                    created_at = clock.now().toEpochMilliseconds(),
+                )
+            }
+        }
+    }
+
+    override suspend fun updateConfidence(id: Long, confidence: StayConfidence) {
+        // No-op: derived stay confidence comes from day-score averages (Plan 5)
+        // and ignores any stored value. Kept on the interface for now so the
+        // call sites don't need to change in this commit; the interface will
+        // be trimmed in a follow-up.
+        @Suppress("UNUSED_PARAMETER") val unusedId = id
+        @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence
+    }
+
+    override suspend fun updateStay(
+        id: Long,
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        confidence: StayConfidence,
+        notes: String?,
+    ) {
+        @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence
+        withContext(ioDispatcher) {
+            database.transaction {
+                val entry = crossingsQueries.selectById(id).executeAsOneOrNull() ?: return@transaction
+                val entryMs = entryAt.toEpochMilliseconds()
+                val priorSource = CrossingSource.fromDbValue(entry.source)
+                val nextSource = promoteSourceForEdit(priorSource).toCrossingSourceFromStaySource()
+                crossingsQueries.updateCrossing(
+                    departureMs = entryMs,
+                    arrivalMs = entryMs,
+                    fromCountry = lookupFromCountry(entryMs, excludingId = id),
+                    toCountry = countryCode,
+                    notes = notes,
+                    source = nextSource.dbValue,
+                    id = id,
+                )
+                // If the user added/changed an exit date on this stay, we treat
+                // it as a fresh closeStay — drop existing exit-only markers that
+                // were tied to this stay's previous exit and emit a new one.
+                exitAt?.let { _ ->
+                    val newExitMs = exitAt.toEpochMilliseconds()
+                    // Find existing exit-only markers from this country between
+                    // entry and the next entry-crossing; remove them and emit
+                    // the new one. We don't know the "old exit" precisely, so
+                    // we just clear markers in the range entry..next-entry.
+                    val nextEntryMs = crossingsQueries.selectAll().executeAsList()
+                        .filter { it.id != id && it.to_country_code != null && it.departure_at_utc_ms > entryMs }
+                        .minByOrNull { it.departure_at_utc_ms }
+                        ?.departure_at_utc_ms ?: Long.MAX_VALUE
+                    crossingsQueries.selectAll().executeAsList()
+                        .filter { c ->
+                            c.id != id &&
+                                c.to_country_code == null &&
+                                c.from_country_code == countryCode &&
+                                c.departure_at_utc_ms in entryMs..nextEntryMs
+                        }
+                        .forEach { crossingsQueries.deleteById(it.id) }
+                    crossingsQueries.insertCrossing(
+                        departure_at_utc_ms = newExitMs,
+                        arrival_at_utc_ms = newExitMs,
+                        from_country_code = countryCode,
+                        to_country_code = null,
+                        notes = null,
+                        source = nextSource.dbValue,
+                        created_at = clock.now().toEpochMilliseconds(),
+                    )
+                }
+            }
+        }
+    }
+
+    override suspend fun splitStay(id: Long, atInstant: Instant): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            val original = crossingsQueries.selectById(id).executeAsOneOrNull()
+                ?: error("Entry crossing for stay $id not found")
+            val country = original.to_country_code
+                ?: error("Cannot split a stay whose entry crossing has no destination country")
+            val splitMs = atInstant.toEpochMilliseconds()
+            require(splitMs > original.arrival_at_utc_ms) {
+                "Split instant must be after the stay's entry"
+            }
+            val createdMs = clock.now().toEpochMilliseconds()
+            val priorSource = CrossingSource.fromDbValue(original.source)
+            val nextSource = promoteSourceForEdit(priorSource).toCrossingSourceFromStaySource()
+            // Exit-only marker closes the original stay at the split instant.
+            crossingsQueries.insertCrossing(
+                departure_at_utc_ms = splitMs,
+                arrival_at_utc_ms = splitMs,
+                from_country_code = country,
+                to_country_code = null,
+                notes = null,
+                source = nextSource.dbValue,
+                created_at = createdMs,
+            )
+            // New entry crossing opens the second half. Its id becomes the
+            // second-half stay's derived id.
+            crossingsQueries.insertCrossing(
+                departure_at_utc_ms = splitMs,
+                arrival_at_utc_ms = splitMs,
+                from_country_code = null,
+                to_country_code = country,
+                notes = null,
+                source = nextSource.dbValue,
+                created_at = createdMs,
+            )
+            crossingsQueries.lastInsertedId().executeAsOne()
+        }
+    }
+
+    override suspend fun mergeStays(firstId: Long, secondId: Long): Long = withContext(ioDispatcher) {
+        database.transactionWithResult {
+            val a = crossingsQueries.selectById(firstId).executeAsOneOrNull()
+                ?: error("Entry crossing for stay $firstId not found")
+            val b = crossingsQueries.selectById(secondId).executeAsOneOrNull()
+                ?: error("Entry crossing for stay $secondId not found")
+            val aCountry = a.to_country_code ?: error("Cannot merge: stay $firstId has no country")
+            val bCountry = b.to_country_code ?: error("Cannot merge: stay $secondId has no country")
+            require(aCountry == bCountry) { "Cannot merge stays from different countries" }
+
+            val (earlier, later) = if (a.departure_at_utc_ms <= b.departure_at_utc_ms) a to b else b to a
+            val mergedNotes = listOfNotNull(earlier.notes, later.notes)
+                .filter { it.isNotBlank() }
+                .joinToString("\n---\n")
+                .ifBlank { null }
+            val mergedSource = mergeCrossingSources(earlier.source, later.source)
+
+            crossingsQueries.updateCrossing(
+                departureMs = earlier.departure_at_utc_ms,
+                arrivalMs = earlier.arrival_at_utc_ms,
+                fromCountry = earlier.from_country_code,
+                toCountry = aCountry,
+                notes = mergedNotes,
+                source = mergedSource,
+                id = earlier.id,
+            )
+            evidenceQueries.reparentEvidence(toStayId = earlier.id, fromStayId = later.id)
+            // Wipe the later entry crossing and any exit-only markers that sat
+            // in the gap between them — they would otherwise read in derivation
+            // as a spurious mid-stay close.
+            crossingsQueries.selectAll().executeAsList()
+                .filter { c ->
+                    c.id != earlier.id &&
+                        (c.id == later.id ||
+                            (c.to_country_code == null &&
+                                c.departure_at_utc_ms in earlier.departure_at_utc_ms..later.departure_at_utc_ms))
+                }
+                .forEach { crossingsQueries.deleteById(it.id) }
+
+            earlier.id
+        }
+    }
+
+    private fun insertEntryCrossing(
         countryCode: String,
         entryAt: Instant,
         source: CrossingSource,
     ): Long {
         val entryMs = entryAt.toEpochMilliseconds()
-        val fromCountry = crossingsQueries.selectAll().executeAsList()
-            .filter { it.departure_at_utc_ms < entryMs }
-            .maxByOrNull { it.departure_at_utc_ms }
-            ?.to_country_code
+        val fromCountry = lookupFromCountry(entryMs, excludingId = -1L)
         crossingsQueries.insertCrossing(
             departure_at_utc_ms = entryMs,
             arrival_at_utc_ms = entryMs,
@@ -188,242 +337,32 @@ class SqlDelightCountryStayRepository(
         return crossingsQueries.lastInsertedId().executeAsOne()
     }
 
-    private fun StaySource.toCrossingSource(): CrossingSource = when (this) {
-        StaySource.AUTO -> CrossingSource.AUTO
-        StaySource.MANUAL -> CrossingSource.MANUAL
-        StaySource.EDITED -> CrossingSource.EDITED
-    }
-
-    override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
-        withContext(ioDispatcher) {
-            database.transactionWithResult {
-                // Plan 7 commit 3: record an exit-only marker crossing alongside the
-                // country_stays update so the derivation engine (commit 4+) reads
-                // the closed-stay correctly. to_country_code = NULL means "departed
-                // this country with destination unknown" — the next manual or
-                // auto-detected crossing will replace this marker's role.
-                val stay = queries.selectById(id).executeAsOneOrNull()
-                if (stay != null) {
-                    val exitMs = exitAt.toEpochMilliseconds()
-                    crossingsQueries.insertCrossing(
-                        departure_at_utc_ms = exitMs,
-                        arrival_at_utc_ms = exitMs,
-                        from_country_code = stay.country_code,
-                        to_country_code = null,
-                        notes = null,
-                        source = CrossingSource.MANUAL.dbValue,
-                        created_at = clock.now().toEpochMilliseconds(),
-                    )
-                }
-                queries.closeStay(
-                    exitEpochMs = exitAt.toEpochMilliseconds(),
-                    exitLat = exitLat,
-                    exitLng = exitLng,
-                    id = id,
-                )
-            }
-        }
-    }
-
-    override suspend fun updateConfidence(id: Long, confidence: StayConfidence) {
-        // Plan 7 commit 4: confidence is now derived per stay from the day-
-        // score average (see Plan 5). The country_stays.confidence column is
-        // still maintained for the evidence/backup paths that haven't yet
-        // moved off it, but derived-stay reads ignore it. Once those paths
-        // migrate (commit 5+), this method becomes a no-op and can be
-        // removed from the interface.
-        withContext(ioDispatcher) {
-            queries.updateConfidence(confidence = confidence.dbValue, id = id)
-        }
-    }
-
-    override suspend fun updateStay(
-        id: Long,
-        countryCode: String,
-        entryAt: Instant,
-        exitAt: Instant?,
-        confidence: StayConfidence,
-        notes: String?,
-    ) {
-        withContext(ioDispatcher) {
-            database.transactionWithResult {
-                val existing = queries.selectById(id).executeAsOneOrNull()
-                val nextSource = promoteSourceForEdit(existing?.source?.let(StaySource::fromDbValue))
-                queries.updateStay(
-                    countryCode = countryCode,
-                    entryEpochMs = entryAt.toEpochMilliseconds(),
-                    exitEpochMs = exitAt?.toEpochMilliseconds(),
-                    confidence = confidence.dbValue,
-                    notes = notes,
-                    source = nextSource.dbValue,
-                    id = id,
-                )
-                // Mirror the change onto the entry crossing (stay.id == entry
-                // crossing's id from commit 2). Only the entry-side fields are
-                // updated here; exit-side mirroring follows the closeStay path
-                // when the user gives the stay an exit_at via this update.
-                val entryMs = entryAt.toEpochMilliseconds()
-                crossingsQueries.updateCrossing(
-                    departureMs = entryMs,
-                    arrivalMs = entryMs,
-                    fromCountry = existing?.let { lookupFromCountry(it.entry_timestamp, id) },
-                    toCountry = countryCode,
-                    notes = notes,
-                    source = nextSource.toCrossingSource().dbValue,
-                    id = id,
-                )
-            }
-        }
-    }
-
-    /** Returns the to_country_code of the most recent crossing strictly before
-     *  [beforeMs], skipping the row whose id matches [excludingId] (the entry
-     *  crossing for the stay being edited — we don't want it to be its own
-     *  from_country source). NULL when no such prior crossing exists. */
     private fun lookupFromCountry(beforeMs: Long, excludingId: Long): String? =
         crossingsQueries.selectAll().executeAsList()
             .filter { it.id != excludingId && it.departure_at_utc_ms < beforeMs }
             .maxByOrNull { it.departure_at_utc_ms }
             ?.to_country_code
 
-    override suspend fun splitStay(id: Long, atInstant: Instant): Long = withContext(ioDispatcher) {
-        database.transactionWithResult {
-            val original = queries.selectById(id).executeAsOneOrNull()
-                ?: error("Stay $id not found")
-            val splitMs = atInstant.toEpochMilliseconds()
-            require(splitMs > original.entry_timestamp) {
-                "Split instant must be after the stay's entry"
-            }
-            original.exit_timestamp?.let { exitMs ->
-                require(splitMs < exitMs) { "Split instant must be before the stay's exit" }
-            }
-            val nextSource = promoteSourceForEdit(StaySource.fromDbValue(original.source))
-            queries.applySplitToOriginal(
-                exitEpochMs = splitMs,
-                source = nextSource.dbValue,
-                id = id,
-            )
+    private fun promoteSourceForEdit(current: CrossingSource): CrossingSource = when (current) {
+        CrossingSource.AUTO, CrossingSource.BASELINE -> CrossingSource.EDITED
+        CrossingSource.MANUAL -> CrossingSource.MANUAL
+        CrossingSource.EDITED -> CrossingSource.EDITED
+    }
 
-            // Plan 7 commit 4: emit two crossings at the split point so the
-            // derivation engine produces two stays. First an exit-only marker
-            // (from = country, to = null) closes the original stay at the
-            // split instant; then a new entry crossing (from = null, to =
-            // country) opens the second half. The new entry crossing's id is
-            // the new stay's id (the long-term derivation rule).
-            val createdMs = clock.now().toEpochMilliseconds()
-            crossingsQueries.insertCrossing(
-                departure_at_utc_ms = splitMs,
-                arrival_at_utc_ms = splitMs,
-                from_country_code = original.country_code,
-                to_country_code = null,
-                notes = null,
-                source = nextSource.toCrossingSource().dbValue,
-                created_at = createdMs,
-            )
-            crossingsQueries.insertCrossing(
-                departure_at_utc_ms = splitMs,
-                arrival_at_utc_ms = splitMs,
-                from_country_code = null,
-                to_country_code = original.country_code,
-                notes = null,
-                source = nextSource.toCrossingSource().dbValue,
-                created_at = createdMs,
-            )
-            val newCrossingId = crossingsQueries.lastInsertedId().executeAsOne()
-            queries.insertStayWithId(
-                id = newCrossingId,
-                country_code = original.country_code,
-                entry_timestamp = splitMs,
-                exit_timestamp = original.exit_timestamp,
-                entry_lat = null,
-                entry_lng = null,
-                exit_lat = original.exit_lat,
-                exit_lng = original.exit_lng,
-                confidence = original.confidence,
-                notes = null,
-                source = nextSource.dbValue,
-            )
-            newCrossingId
+    private fun mergeCrossingSources(aDb: String, bDb: String): String {
+        val a = CrossingSource.fromDbValue(aDb)
+        val b = CrossingSource.fromDbValue(bDb)
+        return when {
+            a == CrossingSource.MANUAL || b == CrossingSource.MANUAL -> CrossingSource.MANUAL.dbValue
+            else -> CrossingSource.EDITED.dbValue
         }
     }
 
-    override suspend fun mergeStays(firstId: Long, secondId: Long): Long = withContext(ioDispatcher) {
-        database.transactionWithResult {
-            val a = queries.selectById(firstId).executeAsOneOrNull()
-                ?: error("Stay $firstId not found")
-            val b = queries.selectById(secondId).executeAsOneOrNull()
-                ?: error("Stay $secondId not found")
-            require(a.country_code == b.country_code) {
-                "Cannot merge stays from different countries"
-            }
-            val (earlier, later) = if (a.entry_timestamp <= b.entry_timestamp) a to b else b to a
-
-            val mergedSource = when {
-                StaySource.fromDbValue(earlier.source) == StaySource.MANUAL ||
-                    StaySource.fromDbValue(later.source) == StaySource.MANUAL -> StaySource.MANUAL
-                else -> StaySource.EDITED
-            }
-            val mergedConfidence = maxConfidence(
-                StayConfidence.fromDbValue(earlier.confidence),
-                StayConfidence.fromDbValue(later.confidence),
-            )
-            val mergedNotes = listOfNotNull(earlier.notes, later.notes)
-                .filter { it.isNotBlank() }
-                .joinToString("\n---\n")
-                .ifBlank { null }
-
-            queries.updateStay(
-                countryCode = earlier.country_code,
-                entryEpochMs = earlier.entry_timestamp,
-                exitEpochMs = later.exit_timestamp,
-                confidence = mergedConfidence.dbValue,
-                notes = mergedNotes,
-                source = mergedSource.dbValue,
-                id = earlier.id,
-            )
-            database.evidenceQueries.reparentEvidence(
-                toStayId = earlier.id,
-                fromStayId = later.id,
-            )
-
-            // Plan 7 commit 4: delete the later stay's entry crossing AND any
-            // orphan exit-only crossings sitting between the two merged stays.
-            // The merged stay (= earlier) keeps its entry crossing intact;
-            // everything between earlier.exit_timestamp and later.entry_timestamp
-            // that was a marker for the now-erased boundary needs to go.
-            val gapStartMs = earlier.exit_timestamp ?: earlier.entry_timestamp
-            val gapEndMs = later.entry_timestamp
-            crossingsQueries.selectAll().executeAsList()
-                .filter { c ->
-                    c.id != earlier.id &&
-                        (c.id == later.id ||
-                            (c.to_country_code == null &&
-                                c.departure_at_utc_ms in gapStartMs..gapEndMs))
-                }
-                .forEach { crossingsQueries.deleteById(it.id) }
-
-            queries.deleteById(later.id)
-            earlier.id
-        }
+    private fun StaySource.toCrossingSource(): CrossingSource = when (this) {
+        StaySource.AUTO -> CrossingSource.AUTO
+        StaySource.MANUAL -> CrossingSource.MANUAL
+        StaySource.EDITED -> CrossingSource.EDITED
     }
 
-    private fun promoteSourceForEdit(current: StaySource?): StaySource = when (current) {
-        StaySource.AUTO -> StaySource.EDITED
-        StaySource.MANUAL -> StaySource.MANUAL
-        StaySource.EDITED -> StaySource.EDITED
-        null -> StaySource.EDITED
-    }
-
-    private fun maxConfidence(a: StayConfidence, b: StayConfidence): StayConfidence {
-        val rank: (StayConfidence) -> Int = {
-            when (it) {
-                StayConfidence.VERIFIED -> 4
-                StayConfidence.HIGH -> 3
-                StayConfidence.MEDIUM -> 2
-                StayConfidence.LOW -> 1
-            }
-        }
-        return if (rank(a) >= rank(b)) a else b
-    }
+    private fun CrossingSource.toCrossingSourceFromStaySource(): CrossingSource = this
 }
-

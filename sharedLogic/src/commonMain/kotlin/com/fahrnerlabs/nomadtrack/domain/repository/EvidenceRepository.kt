@@ -12,7 +12,7 @@ interface EvidenceRepository {
     suspend fun getForStay(stayId: Long): List<Evidence>
     suspend fun getAll(): List<Evidence>
     suspend fun insert(
-        stayId: Long,
+        stayId: Long?,
         type: EvidenceType,
         filePath: String,
         createdAt: Instant,

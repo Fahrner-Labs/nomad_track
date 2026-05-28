@@ -41,7 +41,10 @@ class WeakDaysViewModel(
         val weak = findWeakDays(
             stays = stays,
             pings = pings,
-            evidenceByStayId = evidence.groupBy { it.stayId },
+            // Plan 7 commit 5: stayId is nullable now; null-stay rows get
+            // their proper anchor (country + date) in commit 6.
+            evidenceByStayId = evidence.mapNotNull { e -> e.stayId?.let { it to e } }
+                .groupBy({ it.first }, { it.second }),
             windowStart = start,
             windowEnd = today,
             tz = tz,

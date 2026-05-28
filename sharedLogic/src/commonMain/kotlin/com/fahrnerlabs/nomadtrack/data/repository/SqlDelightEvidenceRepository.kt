@@ -41,7 +41,7 @@ class SqlDelightEvidenceRepository(
     }
 
     override suspend fun insert(
-        stayId: Long,
+        stayId: Long?,
         type: EvidenceType,
         filePath: String,
         createdAt: Instant,

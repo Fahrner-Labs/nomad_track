@@ -1,6 +1,6 @@
 CREATE TABLE evidence (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    stay_id INTEGER NOT NULL REFERENCES country_stays(id) ON DELETE CASCADE,
+    stay_id INTEGER,
     type TEXT NOT NULL,
     file_path TEXT NOT NULL,
     created_at INTEGER NOT NULL,

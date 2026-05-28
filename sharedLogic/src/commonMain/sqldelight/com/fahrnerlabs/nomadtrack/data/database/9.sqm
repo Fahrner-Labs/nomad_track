@@ -1,0 +1,45 @@
+-- Migrates DB from version 9 → version 10 (Plan 7 commit 5).
+--
+-- Relaxes evidence.stay_id from "NOT NULL REFERENCES country_stays(id)" to a
+-- nullable soft-reference column. The Plan 7 read path derives stays from
+-- border_crossings, so country_stays will be left empty after this commit
+-- (no more dual-writes from the repository). Without dropping the FK, every
+-- new evidence insert would fail because country_stays no longer gets rows.
+--
+-- SQLite has no ALTER TABLE DROP CONSTRAINT, so we recreate the table.
+-- Data is preserved via INSERT INTO new SELECT FROM old.
+
+CREATE TABLE evidence_new (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    stay_id INTEGER,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    latitude REAL,
+    longitude REAL,
+    geotag_country_code TEXT,
+    start_date_epoch_days INTEGER,
+    end_date_epoch_days INTEGER,
+    country_code TEXT,
+    crossing_id INTEGER REFERENCES border_crossings(id) ON DELETE CASCADE
+);
+
+INSERT INTO evidence_new (
+    id, stay_id, type, file_path, created_at,
+    latitude, longitude, geotag_country_code,
+    start_date_epoch_days, end_date_epoch_days,
+    country_code, crossing_id
+)
+SELECT
+    id, stay_id, type, file_path, created_at,
+    latitude, longitude, geotag_country_code,
+    start_date_epoch_days, end_date_epoch_days,
+    country_code, crossing_id
+FROM evidence;
+
+DROP TABLE evidence;
+ALTER TABLE evidence_new RENAME TO evidence;
+
+CREATE INDEX idx_evidence_stay ON evidence(stay_id);
+CREATE INDEX idx_evidence_country_date ON evidence(country_code, start_date_epoch_days);
+CREATE INDEX idx_evidence_crossing ON evidence(crossing_id);

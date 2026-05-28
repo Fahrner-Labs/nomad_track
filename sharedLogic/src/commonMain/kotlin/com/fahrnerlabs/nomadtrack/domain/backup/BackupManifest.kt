@@ -34,7 +34,7 @@ data class BackupStay(
 @Serializable
 data class BackupEvidence(
     val id: Long,
-    @SerialName("stay_id") val stayId: Long,
+    @SerialName("stay_id") val stayId: Long? = null,
     val type: String,
     @SerialName("file_path") val filePath: String,
     @SerialName("created_at") val createdAtEpochMs: Long,
