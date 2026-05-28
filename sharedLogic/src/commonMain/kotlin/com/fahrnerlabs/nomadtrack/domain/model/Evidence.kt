@@ -8,6 +8,12 @@ data class Evidence(
     val type: EvidenceType,
     val filePath: String,
     val createdAt: Instant,
+    /** EXIF latitude when [type] == [EvidenceType.PHOTO] and the photo carried geotag metadata. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** ISO 3166-1 alpha-2 country resolved from [latitude]/[longitude] via the offline geocoder
+     *  at insert time. Used by the day-confidence scorer to boost photos that match the stay. */
+    val geotagCountryCode: String? = null,
 )
 
 enum class EvidenceType {

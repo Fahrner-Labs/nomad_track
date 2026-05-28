@@ -1,0 +1,11 @@
+-- Migrates DB from version 5 → version 6.
+-- Adds geotag columns to evidence so the day-confidence scorer can boost
+-- PHOTOs whose EXIF location matches the stay's country. The Android side
+-- reads EXIF on insert and writes the resolved ISO country code here;
+-- entries created before this migration keep NULLs and score as
+-- "no geotag" until the user re-attaches the photo. See Phase 3b in
+-- docs/plans/05-day-confidence.md.
+
+ALTER TABLE evidence ADD COLUMN latitude REAL;
+ALTER TABLE evidence ADD COLUMN longitude REAL;
+ALTER TABLE evidence ADD COLUMN geotag_country_code TEXT;

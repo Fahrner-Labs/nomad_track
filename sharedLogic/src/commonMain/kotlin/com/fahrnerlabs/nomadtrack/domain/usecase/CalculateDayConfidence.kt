@@ -45,8 +45,15 @@ import kotlin.time.Instant
  * weight derived from its accuracy and whether it was emitted by a mock
  * location provider. A bucket's contribution to ping coverage is the max
  * weight of pings in it (so a single high-accuracy real ping outvotes any
- * number of dodgy ones in the same bucket). Photo geotag matching against
- * the stay country arrives in Phase 3b.
+ * number of dodgy ones in the same bucket).
+ *
+ * **Phase 3b — photo geotag matching**: PHOTO evidence carrying an EXIF
+ * location resolved to the stay's country contributes 0.60 (up from 0.40),
+ * while no-geotag photos and photos geotagged to a different country
+ * contribute 0.20. We deliberately don't *punish* a mismatched geotag
+ * harder than no geotag — the user is trusted (it may be a screenshot or
+ * a photo from before the trip), so a mismatch isn't a negative signal,
+ * just an absent positive one.
  *
  * @param stay the stay to evaluate; `countryCode`, `entryAt`, and `exitAt`
  *             define the date window and the country pings must match
@@ -72,7 +79,6 @@ fun calculateDayConfidence(
         .filter { it.countryCode == stay.countryCode }
         .groupBy { it.timestamp.toLocalDateTime(tz).date }
 
-    val evidenceTypes = evidence.map { it.type }
     val days = mutableListOf<DayConfidence>()
     var date = entryDate
     while (date <= effectiveExit) {
@@ -92,10 +98,11 @@ fun calculateDayConfidence(
             date == effectiveExit -> DayPosition.EXIT
             else -> DayPosition.INTERIOR
         }
-        val overlapping = evidenceTypes.filter { contributionFor(it, position) > 0.0 }
-        val docFactor = overlapping
-            .maxOfOrNull { contributionFor(it, position) }
-            ?: 0.0
+        val contributions = evidence.map { e ->
+            e.type to contributionFor(e, stay.countryCode, position)
+        }
+        val overlapping = contributions.filter { it.second > 0.0 }.map { it.first }
+        val docFactor = contributions.maxOfOrNull { it.second } ?: 0.0
 
         val hi = maxOf(pingFactor, docFactor)
         val lo = minOf(pingFactor, docFactor)
@@ -169,7 +176,11 @@ internal fun effectivePingWeight(p: LocationPing): Double {
 
 private enum class DayPosition { ENTRY, EXIT, INTERIOR, BOUNDARY_BOTH }
 
-private fun contributionFor(type: EvidenceType, position: DayPosition): Double = when (type) {
+private fun contributionFor(
+    evidence: Evidence,
+    stayCountryCode: String,
+    position: DayPosition,
+): Double = when (evidence.type) {
     // Stamps mark a border crossing — entry OR exit. We can't distinguish
     // which from the data we capture today, so they contribute fully at
     // both ends and weakly on interior days as general stay context.
@@ -194,11 +205,13 @@ private fun contributionFor(type: EvidenceType, position: DayPosition): Double =
         else -> 0.40
     }
 
-    // Weak signals — receipts and photos prove "you were somewhere in this
-    // country at some point", which is still useful but doesn't pin a day.
-    // Photo geotag matching arrives in Phase 3.
     EvidenceType.RECEIPT -> 0.40
-    EvidenceType.PHOTO -> 0.40
+
+    // Phase 3b: photos with EXIF geotags matching the stay's country get a
+    // meaningful boost. No-geotag and wrong-country geotag fall through to the
+    // weak 0.20 — see top-of-file rationale on why mismatches are not punished.
+    EvidenceType.PHOTO -> if (evidence.geotagCountryCode == stayCountryCode) 0.60 else 0.20
+
     EvidenceType.OTHER -> 0.30
 }
 

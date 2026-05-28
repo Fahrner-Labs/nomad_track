@@ -44,6 +44,9 @@ class SqlDelightEvidenceRepository(
         type: EvidenceType,
         filePath: String,
         createdAt: Instant,
+        latitude: Double?,
+        longitude: Double?,
+        geotagCountryCode: String?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertEvidence(
@@ -51,6 +54,9 @@ class SqlDelightEvidenceRepository(
                 type = type.dbValue,
                 file_path = filePath,
                 created_at = createdAt.toEpochMilliseconds(),
+                latitude = latitude,
+                longitude = longitude,
+                geotag_country_code = geotagCountryCode,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -77,4 +83,7 @@ private fun EvidenceRow.toDomain(): Evidence = Evidence(
     type = EvidenceType.fromDbValue(type),
     filePath = file_path,
     createdAt = Instant.fromEpochMilliseconds(created_at),
+    latitude = latitude,
+    longitude = longitude,
+    geotagCountryCode = geotag_country_code,
 )

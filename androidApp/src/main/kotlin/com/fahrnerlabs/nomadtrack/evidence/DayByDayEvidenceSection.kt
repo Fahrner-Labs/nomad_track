@@ -121,7 +121,7 @@ private fun HeatmapCell(day: DayConfidence, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = day.date.dayOfMonth.toString(),
+            text = day.date.day.toString(),
             style = MaterialTheme.typography.labelMedium,
             color = colors.onContainer,
             fontWeight = FontWeight.SemiBold,

@@ -39,6 +39,9 @@ class BackupBuilder(
                 type = it.type.dbValue,
                 filePath = it.filePath,
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+                latitude = it.latitude,
+                longitude = it.longitude,
+                geotagCountryCode = it.geotagCountryCode,
             )
         }
         val pings = pingRepository.getAll().map {

@@ -12,6 +12,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
+import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -21,6 +22,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateManualStayConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.scoreToBand
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
+import com.fahrnerlabs.nomadtrack.evidence.ExifReader
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,6 +45,8 @@ class StayDetailViewModel(
     private val visaRepository: VisaRepository,
     private val pingRepository: LocationPingRepository,
     private val evidenceFileStore: EvidenceFileStore,
+    private val exifReader: ExifReader,
+    private val reverseGeocoder: ReverseGeocoder,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -113,12 +117,20 @@ class StayDetailViewModel(
         viewModelScope.launch {
             _busy.value = true
             runCatching {
+                // Read EXIF *before* the copy so the original URI is still readable
+                // (the copy strips the source's content-resolver grant). Only photos
+                // carry useful geotags; skipping the read for other types keeps the
+                // common path fast.
+                val geotag = if (type == EvidenceType.PHOTO) resolveGeotag(uri) else null
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
                     stayId = stayId,
                     type = type,
                     filePath = relPath,
                     createdAt = clock.now(),
+                    latitude = geotag?.latitude,
+                    longitude = geotag?.longitude,
+                    geotagCountryCode = geotag?.countryCode,
                 )
                 refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)
@@ -126,6 +138,20 @@ class StayDetailViewModel(
             _busy.value = false
         }
     }
+
+    private suspend fun resolveGeotag(uri: Uri): EvidenceGeotag? {
+        val (lat, lng) = exifReader.readLatLng(uri) ?: return null
+        val country = runCatching {
+            reverseGeocoder.resolveCountryCode(lat, lng)
+        }.getOrNull()
+        return EvidenceGeotag(latitude = lat, longitude = lng, countryCode = country)
+    }
+
+    private data class EvidenceGeotag(
+        val latitude: Double,
+        val longitude: Double,
+        val countryCode: String?,
+    )
 
     fun removeEvidence(evidence: Evidence) {
         viewModelScope.launch {

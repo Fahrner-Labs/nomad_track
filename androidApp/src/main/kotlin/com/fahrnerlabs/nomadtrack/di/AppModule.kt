@@ -11,6 +11,7 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.evidence.ExifReader
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
@@ -42,6 +43,7 @@ val appModule = module {
     single { StayCsvExportController(get(), androidContext().contentResolver) }
     single { StayPdfExportController(get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
+    single { ExifReader(androidContext()) }
     single { NewCountryPromptCoordinator(androidContext(), get(), get()) }
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single { ScanForExpiryRemindersUseCase(get(), get()) }
@@ -63,7 +65,9 @@ val appModule = module {
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get()) }
     factory { MapViewModel(get(), get()) }
-    factory { (stayId: Long) -> StayDetailViewModel(stayId, get(), get(), get(), get(), get()) }
+    factory { (stayId: Long) ->
+        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get())
+    }
     factory { (visaId: Long?, initialCountryCode: String?) ->
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }

@@ -106,8 +106,9 @@ class CalculateDayConfidenceTest {
 
     @Test
     fun smoothingNotAppliedWhenNeighborsTooWeak() {
-        // 3-day stay with a photo (docFactor 0.40 every day → score 0.32 → LOW for all).
-        // Day 2 has raw < 0.50 but neighbors are LOW too → no boost.
+        // 3-day stay with a no-geotag photo (Phase 3b: docFactor 0.20 every day →
+        // score 0.16 → LOW for all). Day 2 has raw < 0.50 but neighbors are LOW
+        // too → no boost.
         val entry = at("2026-05-01", 0)
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("DE", entry, exit)
@@ -115,6 +116,43 @@ class CalculateDayConfidenceTest {
         val days = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit)
         assertEquals(3, days.size)
         assertEquals(StayConfidence.LOW, days[1].band, "weak neighbors don't trigger boost")
+    }
+
+    @Test
+    fun photoWithMatchingGeotagBoostsDay() {
+        // Single-day stay in DE with one photo whose EXIF resolved to DE →
+        // docFactor 0.60 → score 0.48 → MEDIUM (vs LOW for no-geotag).
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val evidence = listOf(evidence(EvidenceType.PHOTO, geotag = "DE"))
+        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        assertEquals(0.60, day.docFactor, "matching geotag lifts the photo's contribution")
+        assertEquals(StayConfidence.MEDIUM, day.band)
+    }
+
+    @Test
+    fun photoWithMismatchedGeotagStaysWeak() {
+        // Photo geotagged to FR while the stay is in DE — treated identically to
+        // a no-geotag photo (0.20). We don't punish mismatches; the user is trusted.
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val evidence = listOf(evidence(EvidenceType.PHOTO, geotag = "FR"))
+        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        assertEquals(0.20, day.docFactor)
+        assertEquals(StayConfidence.LOW, day.band)
+    }
+
+    @Test
+    fun photoWithNoGeotagStaysWeak() {
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val evidence = listOf(evidence(EvidenceType.PHOTO, geotag = null))
+        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        assertEquals(0.20, day.docFactor)
+        assertEquals(StayConfidence.LOW, day.band)
     }
 
     @Test
@@ -295,11 +333,12 @@ class CalculateDayConfidenceTest {
         isMock = isMock,
     )
 
-    private fun evidence(type: EvidenceType): Evidence = Evidence(
+    private fun evidence(type: EvidenceType, geotag: String? = null): Evidence = Evidence(
         id = 0,
         stayId = 1,
         type = type,
         filePath = "test/$type",
         createdAt = Instant.fromEpochMilliseconds(0L),
+        geotagCountryCode = geotag,
     )
 }

@@ -10,7 +10,15 @@ interface EvidenceRepository {
     fun observeAll(): Flow<List<Evidence>>
     suspend fun getForStay(stayId: Long): List<Evidence>
     suspend fun getAll(): List<Evidence>
-    suspend fun insert(stayId: Long, type: EvidenceType, filePath: String, createdAt: Instant): Long
+    suspend fun insert(
+        stayId: Long,
+        type: EvidenceType,
+        filePath: String,
+        createdAt: Instant,
+        latitude: Double? = null,
+        longitude: Double? = null,
+        geotagCountryCode: String? = null,
+    ): Long
     suspend fun deleteById(id: Long)
     suspend fun deleteAll()
     suspend fun reparent(fromStayId: Long, toStayId: Long)

@@ -38,6 +38,9 @@ data class BackupEvidence(
     val type: String,
     @SerialName("file_path") val filePath: String,
     @SerialName("created_at") val createdAtEpochMs: Long,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    @SerialName("geotag_country_code") val geotagCountryCode: String? = null,
 )
 
 @Serializable

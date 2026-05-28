@@ -36,6 +36,7 @@ playServicesLocation = "21.3.0"
 maplibre = "11.7.1"
 androidx-work = "2.10.0"
 androidx-documentfile = "1.1.0"
+androidx-exifinterface = "1.4.1"
 
 # Quality / test
 detekt = "1.23.7"
@@ -114,6 +115,7 @@ playServices-location = { module = "com.google.android.gms:play-services-locatio
 maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "androidx-documentfile" }
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidx-exifinterface" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

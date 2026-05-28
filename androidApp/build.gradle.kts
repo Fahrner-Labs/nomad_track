@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.kermit)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.documentfile)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.maplibre.android)
 
     implementation(libs.compose.uiToolingPreview)

@@ -61,6 +61,9 @@ class BackupRestorer(
                 type = EvidenceType.fromDbValue(backup.type),
                 filePath = newFilePath,
                 createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+                latitude = backup.latitude,
+                longitude = backup.longitude,
+                geotagCountryCode = backup.geotagCountryCode,
             )
             evidenceRestored++
         }
