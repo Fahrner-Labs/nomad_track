@@ -44,6 +44,16 @@ interface UserPreferences {
      */
     val autoBackupFolderUri: StateFlow<String?>
 
+    /**
+     * Whether the user has finished the first-launch onboarding flow
+     * (permissions + baseline crossing). Used by the app shell to redirect
+     * fresh installs straight to onboarding instead of dumping them on an
+     * empty Today screen. Persists across reinstalls only if the user keeps
+     * app data; otherwise resets to false (correct behaviour — they need
+     * the baseline crossing seeded again).
+     */
+    val onboardingCompleted: StateFlow<Boolean>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
@@ -51,4 +61,5 @@ interface UserPreferences {
     fun setAutoBackupEnabled(enabled: Boolean)
     fun setAutoBackupIntervalDays(days: Int)
     fun setAutoBackupFolderUri(uri: String?)
+    fun setOnboardingCompleted(value: Boolean)
 }

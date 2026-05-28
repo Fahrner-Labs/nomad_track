@@ -67,13 +67,14 @@ import kotlin.time.Clock
 fun NomadTrackNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
+    startDestination: NomadTrackRoute = NomadTrackRoute.Overview,
     modifier: Modifier = Modifier,
 ) {
     SharedTransitionLayout {
         val sharedScope = this
         NavHost(
             navController = navController,
-            startDestination = NomadTrackRoute.Overview,
+            startDestination = startDestination,
             modifier = modifier,
             enterTransition = { fadeIn(animationSpec = tween(220)) },
             exitTransition = { fadeOut(animationSpec = tween(180)) },
@@ -189,8 +190,20 @@ fun NomadTrackNavHost(
             SettingsRoute(navController = navController, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.PermissionOnboarding> {
+            val userPrefs = org.koin.compose.koinInject<
+                com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences,
+                >()
             PermissionOnboardingScreen(
-                onFinished = { navController.popBackStack() },
+                onFinished = {
+                    // Mark the user as past the gate. On future cold starts the
+                    // root composable will route them straight to Overview.
+                    userPrefs.setOnboardingCompleted(true)
+                    if (!navController.popBackStack()) {
+                        navController.navigate(NomadTrackRoute.Overview) {
+                            popUpTo(NomadTrackRoute.PermissionOnboarding) { inclusive = true }
+                        }
+                    }
+                },
                 contentPadding = contentPadding,
             )
         }

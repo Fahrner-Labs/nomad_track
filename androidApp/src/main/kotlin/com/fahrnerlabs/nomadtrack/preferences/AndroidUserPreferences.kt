@@ -48,6 +48,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val autoBackupFolderUri: StateFlow<String?> = _autoBackupFolderUri.asStateFlow()
 
+    private val _onboardingCompleted = MutableStateFlow(
+        prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false),
+    )
+    override val onboardingCompleted: StateFlow<Boolean> = _onboardingCompleted.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -92,6 +97,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _autoBackupFolderUri.value = uri?.takeUnless { it.isBlank() }
     }
 
+    override fun setOnboardingCompleted(value: Boolean) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, value).apply()
+        _onboardingCompleted.value = value
+    }
+
     private companion object {
         const val PREFS_NAME = "nomadtrack_user"
         const val KEY_HOME_COUNTRY = "home_country_code"
@@ -101,6 +111,7 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         const val KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled"
         const val KEY_AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"
         const val KEY_AUTO_BACKUP_FOLDER_URI = "auto_backup_folder_uri"
+        const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
         const val DEFAULT_AUTO_BACKUP_INTERVAL_DAYS = 7
