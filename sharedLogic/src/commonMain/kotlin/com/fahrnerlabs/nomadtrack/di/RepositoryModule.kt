@@ -16,8 +16,8 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<CountryStayRepository> { SqlDelightCountryStayRepository(get()) }
     single<BorderCrossingRepository> { SqlDelightBorderCrossingRepository(get()) }
+    single<CountryStayRepository> { SqlDelightCountryStayRepository(get(), get()) }
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
     single<VisaRepository> { SqlDelightVisaRepository(get()) }

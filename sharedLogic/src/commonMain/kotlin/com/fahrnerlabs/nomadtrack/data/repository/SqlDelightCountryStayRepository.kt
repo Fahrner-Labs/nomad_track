@@ -1,15 +1,13 @@
 package com.fahrnerlabs.nomadtrack.data.repository
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOneOrNull
-import com.fahrnerlabs.nomadtrack.data.database.Country_stays
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.deriveStays
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +18,7 @@ import kotlin.time.Instant
 
 class SqlDelightCountryStayRepository(
     private val database: NomadTrackDatabase,
+    private val crossingsRepository: BorderCrossingRepository,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: Clock = Clock.System,
 ) : CountryStayRepository {
@@ -27,28 +26,40 @@ class SqlDelightCountryStayRepository(
     private val queries get() = database.countryStaysQueries
     private val crossingsQueries get() = database.borderCrossingsQueries
 
+    // Plan 7 commit 4: reads now derive stays from the crossings list rather
+    // than querying country_stays directly. The two tables have been kept
+    // in lock-step since commit 3 (for the common write paths) so existing
+    // callers see no behaviour change for inserts/updates/closes/deletes.
+    // Merge/split sync arrives in this same commit alongside the reads
+    // switch (see below). country_stays still gets written to — it's now a
+    // maintained mirror that exists only to keep the evidence stay_id FK
+    // valid until the cleanup commit drops it.
+
     override fun observeAll(): Flow<List<CountryStay>> =
-        queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
-            rows.map(Country_stays::toDomain)
+        crossingsRepository.observeAll().map { crossings ->
+            deriveStays(crossings, clock.now()).sortedByDescending { it.entryAt }
         }
 
     override fun observeCurrent(): Flow<CountryStay?> =
-        queries.selectCurrent().asFlow().mapToOneOrNull(ioDispatcher).map { it?.toDomain() }
+        crossingsRepository.observeAll().map { crossings ->
+            deriveStays(crossings, clock.now()).firstOrNull { it.exitAt == null }
+        }
 
     override suspend fun getCurrent(): CountryStay? = withContext(ioDispatcher) {
-        queries.selectCurrent().executeAsOneOrNull()?.toDomain()
+        deriveStays(crossingsRepository.getAll(), clock.now()).firstOrNull { it.exitAt == null }
     }
 
     override suspend fun getById(id: Long): CountryStay? = withContext(ioDispatcher) {
-        queries.selectById(id).executeAsOneOrNull()?.toDomain()
+        deriveStays(crossingsRepository.getAll(), clock.now()).firstOrNull { it.id == id }
     }
 
     override suspend fun getAll(): List<CountryStay> = withContext(ioDispatcher) {
-        queries.selectAll().executeAsList().map(Country_stays::toDomain)
+        deriveStays(crossingsRepository.getAll(), clock.now())
+            .sortedByDescending { it.entryAt }
     }
 
     override suspend fun count(): Long = withContext(ioDispatcher) {
-        queries.countAll().executeAsOne()
+        deriveStays(crossingsRepository.getAll(), clock.now()).size.toLong()
     }
 
     override suspend fun deleteAll() {
@@ -215,6 +226,12 @@ class SqlDelightCountryStayRepository(
     }
 
     override suspend fun updateConfidence(id: Long, confidence: StayConfidence) {
+        // Plan 7 commit 4: confidence is now derived per stay from the day-
+        // score average (see Plan 5). The country_stays.confidence column is
+        // still maintained for the evidence/backup paths that haven't yet
+        // moved off it, but derived-stay reads ignore it. Once those paths
+        // migrate (commit 5+), this method becomes a no-op and can be
+        // removed from the interface.
         withContext(ioDispatcher) {
             queries.updateConfidence(confidence = confidence.dbValue, id = id)
         }
@@ -286,7 +303,35 @@ class SqlDelightCountryStayRepository(
                 source = nextSource.dbValue,
                 id = id,
             )
-            queries.insertStay(
+
+            // Plan 7 commit 4: emit two crossings at the split point so the
+            // derivation engine produces two stays. First an exit-only marker
+            // (from = country, to = null) closes the original stay at the
+            // split instant; then a new entry crossing (from = null, to =
+            // country) opens the second half. The new entry crossing's id is
+            // the new stay's id (the long-term derivation rule).
+            val createdMs = clock.now().toEpochMilliseconds()
+            crossingsQueries.insertCrossing(
+                departure_at_utc_ms = splitMs,
+                arrival_at_utc_ms = splitMs,
+                from_country_code = original.country_code,
+                to_country_code = null,
+                notes = null,
+                source = nextSource.toCrossingSource().dbValue,
+                created_at = createdMs,
+            )
+            crossingsQueries.insertCrossing(
+                departure_at_utc_ms = splitMs,
+                arrival_at_utc_ms = splitMs,
+                from_country_code = null,
+                to_country_code = original.country_code,
+                notes = null,
+                source = nextSource.toCrossingSource().dbValue,
+                created_at = createdMs,
+            )
+            val newCrossingId = crossingsQueries.lastInsertedId().executeAsOne()
+            queries.insertStayWithId(
+                id = newCrossingId,
                 country_code = original.country_code,
                 entry_timestamp = splitMs,
                 exit_timestamp = original.exit_timestamp,
@@ -298,7 +343,7 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = nextSource.dbValue,
             )
-            queries.lastInsertedId().executeAsOne()
+            newCrossingId
         }
     }
 
@@ -340,6 +385,23 @@ class SqlDelightCountryStayRepository(
                 toStayId = earlier.id,
                 fromStayId = later.id,
             )
+
+            // Plan 7 commit 4: delete the later stay's entry crossing AND any
+            // orphan exit-only crossings sitting between the two merged stays.
+            // The merged stay (= earlier) keeps its entry crossing intact;
+            // everything between earlier.exit_timestamp and later.entry_timestamp
+            // that was a marker for the now-erased boundary needs to go.
+            val gapStartMs = earlier.exit_timestamp ?: earlier.entry_timestamp
+            val gapEndMs = later.entry_timestamp
+            crossingsQueries.selectAll().executeAsList()
+                .filter { c ->
+                    c.id != earlier.id &&
+                        (c.id == later.id ||
+                            (c.to_country_code == null &&
+                                c.departure_at_utc_ms in gapStartMs..gapEndMs))
+                }
+                .forEach { crossingsQueries.deleteById(it.id) }
+
             queries.deleteById(later.id)
             earlier.id
         }
@@ -365,16 +427,3 @@ class SqlDelightCountryStayRepository(
     }
 }
 
-private fun Country_stays.toDomain(): CountryStay = CountryStay(
-    id = id,
-    countryCode = country_code,
-    entryAt = Instant.fromEpochMilliseconds(entry_timestamp),
-    exitAt = exit_timestamp?.let(Instant::fromEpochMilliseconds),
-    entryLat = entry_lat,
-    entryLng = entry_lng,
-    exitLat = exit_lat,
-    exitLng = exit_lng,
-    confidence = StayConfidence.fromDbValue(confidence),
-    notes = notes,
-    source = StaySource.fromDbValue(source),
-)
