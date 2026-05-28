@@ -50,6 +50,8 @@ class SqlDelightEvidenceRepository(
         geotagCountryCode: String?,
         startDate: LocalDate?,
         endDate: LocalDate?,
+        countryCode: String?,
+        crossingId: Long?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertEvidence(
@@ -62,6 +64,8 @@ class SqlDelightEvidenceRepository(
                 geotag_country_code = geotagCountryCode,
                 start_date_epoch_days = startDate?.toEpochDays(),
                 end_date_epoch_days = endDate?.toEpochDays(),
+                country_code = countryCode,
+                crossing_id = crossingId,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -93,4 +97,6 @@ private fun EvidenceRow.toDomain(): Evidence = Evidence(
     geotagCountryCode = geotag_country_code,
     startDate = start_date_epoch_days?.let(LocalDate::fromEpochDays),
     endDate = end_date_epoch_days?.let(LocalDate::fromEpochDays),
+    countryCode = country_code,
+    crossingId = crossing_id,
 )

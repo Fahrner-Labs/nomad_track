@@ -1,0 +1,56 @@
+CREATE TABLE border_crossings (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    departure_at_utc_ms INTEGER NOT NULL,
+    arrival_at_utc_ms INTEGER NOT NULL,
+    from_country_code TEXT,
+    to_country_code TEXT NOT NULL,
+    notes TEXT,
+    source TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_crossings_departure ON border_crossings(departure_at_utc_ms);
+CREATE INDEX idx_crossings_arrival ON border_crossings(arrival_at_utc_ms);
+
+insertCrossing:
+INSERT INTO border_crossings(departure_at_utc_ms, arrival_at_utc_ms, from_country_code, to_country_code, notes, source, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM border_crossings
+ORDER BY departure_at_utc_ms ASC, id ASC;
+
+selectById:
+SELECT *
+FROM border_crossings
+WHERE id = :id;
+
+selectInRange:
+SELECT *
+FROM border_crossings
+WHERE departure_at_utc_ms < :toMs AND arrival_at_utc_ms >= :fromMs
+ORDER BY departure_at_utc_ms ASC, id ASC;
+
+updateCrossing:
+UPDATE border_crossings
+SET departure_at_utc_ms = :departureMs,
+    arrival_at_utc_ms = :arrivalMs,
+    from_country_code = :fromCountry,
+    to_country_code = :toCountry,
+    notes = :notes,
+    source = :source
+WHERE id = :id;
+
+deleteById:
+DELETE FROM border_crossings
+WHERE id = :id;
+
+countAll:
+SELECT count(*) FROM border_crossings;
+
+deleteAll:
+DELETE FROM border_crossings;

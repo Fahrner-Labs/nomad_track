@@ -21,6 +21,8 @@ interface EvidenceRepository {
         geotagCountryCode: String? = null,
         startDate: LocalDate? = null,
         endDate: LocalDate? = null,
+        countryCode: String? = null,
+        crossingId: Long? = null,
     ): Long
     suspend fun deleteById(id: Long)
     suspend fun deleteAll()

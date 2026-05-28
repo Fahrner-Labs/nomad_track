@@ -1,0 +1,29 @@
+-- Migrates DB from version 7 → version 8 (Plan 7 — crossings foundation).
+--
+-- Adds the border_crossings table as the new source of truth for the user's
+-- border transitions, and adds country_code + crossing_id columns to evidence
+-- so that future commits can re-anchor evidence by (date, country) or by an
+-- owning crossing instead of by stay_id. This migration is purely additive:
+-- country_stays stays, evidence.stay_id stays, all existing reads keep
+-- working. Subsequent commits will switch callers over and the cleanup
+-- commit will drop the old surface.
+
+CREATE TABLE border_crossings (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    departure_at_utc_ms INTEGER NOT NULL,
+    arrival_at_utc_ms INTEGER NOT NULL,
+    from_country_code TEXT,
+    to_country_code TEXT NOT NULL,
+    notes TEXT,
+    source TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_crossings_departure ON border_crossings(departure_at_utc_ms);
+CREATE INDEX idx_crossings_arrival ON border_crossings(arrival_at_utc_ms);
+
+ALTER TABLE evidence ADD COLUMN country_code TEXT;
+ALTER TABLE evidence ADD COLUMN crossing_id INTEGER REFERENCES border_crossings(id) ON DELETE CASCADE;
+
+CREATE INDEX idx_evidence_country_date ON evidence(country_code, start_date_epoch_days);
+CREATE INDEX idx_evidence_crossing ON evidence(crossing_id);

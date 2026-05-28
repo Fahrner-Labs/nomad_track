@@ -1,10 +1,12 @@
 package com.fahrnerlabs.nomadtrack.di
 
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -15,6 +17,7 @@ import org.koin.dsl.module
 
 val repositoryModule = module {
     single<CountryStayRepository> { SqlDelightCountryStayRepository(get()) }
+    single<BorderCrossingRepository> { SqlDelightBorderCrossingRepository(get()) }
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
     single<VisaRepository> { SqlDelightVisaRepository(get()) }

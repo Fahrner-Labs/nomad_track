@@ -21,6 +21,16 @@ data class Evidence(
      *  both fields are set with start <= end. */
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
+    /** The country this evidence pertains to. Plan 7's new anchor: with [countryCode] +
+     *  [startDate]/[endDate] set, the scorer can attribute the evidence to any derived stay
+     *  whose date range and country overlap — independent of which stay row currently exists.
+     *  Today's evidence still uses [stayId] as the primary anchor; this field is populated
+     *  alongside as a forward-looking secondary anchor. */
+    val countryCode: String? = null,
+    /** Plan 7's other new anchor: for evidence that documents a [BorderCrossing] event
+     *  itself (a passport-stamp photo, a boarding-pass PDF), the [crossingId] points at the
+     *  owning crossing row. Mutually exclusive with the date+country anchor in practice. */
+    val crossingId: Long? = null,
 )
 
 /**

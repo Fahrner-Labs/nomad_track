@@ -1,0 +1,61 @@
+package com.fahrnerlabs.nomadtrack.domain.model
+
+import kotlin.time.Instant
+
+/**
+ * A single border-crossing event. Each crossing carries a `departureAt` and
+ * `arrivalAt` *instant* — both in UTC — so chronological ordering survives
+ * timezone weirdness (a SYD→SFO flight that crosses the date line eastbound
+ * can have `arrivalAt`'s local date *earlier* than `departureAt`'s local
+ * date in their respective countries, but the UTC instants stay ordered).
+ *
+ * `fromCountryCode` is NULL for the [CrossingSource.BASELINE] crossing the
+ * onboarding flow creates (no preceding country to declare). Every other
+ * crossing has both endpoints populated; the from-country is either set by
+ * the user or inferred from the most recent prior crossing's `toCountryCode`
+ * by the detector / manual-add flow.
+ *
+ * For same-day crossings (a road border, a short flight), `departureAt` and
+ * `arrivalAt` will typically be equal (or near-equal). For long-haul or
+ * date-line crossings they differ by hours or days. Days strictly between
+ * `departureAt` and `arrivalAt` (in the user's current device timezone) are
+ * *transit* days — they belong to neither the from- nor the to-country and
+ * don't count toward residency math.
+ */
+data class BorderCrossing(
+    val id: Long,
+    val departureAt: Instant,
+    val arrivalAt: Instant,
+    val fromCountryCode: String?,
+    val toCountryCode: String,
+    val notes: String?,
+    val source: CrossingSource,
+    val createdAt: Instant,
+)
+
+enum class CrossingSource {
+    /** Created by the stay/crossing detector from a country transition in the ping stream. */
+    AUTO,
+
+    /** Created directly by the user. */
+    MANUAL,
+
+    /** Started as AUTO or BASELINE but has since been edited by the user. */
+    EDITED,
+
+    /** The seed crossing created by onboarding when the user confirms which
+     *  country they're starting in. `fromCountryCode` is NULL for this. */
+    BASELINE;
+
+    val dbValue: String get() = name.lowercase()
+
+    companion object {
+        fun fromDbValue(value: String): CrossingSource = when (value.lowercase()) {
+            "auto" -> AUTO
+            "manual" -> MANUAL
+            "edited" -> EDITED
+            "baseline" -> BASELINE
+            else -> AUTO
+        }
+    }
+}
