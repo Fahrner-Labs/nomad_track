@@ -61,14 +61,14 @@ Add `is_mock INTEGER NOT NULL DEFAULT 0` to `location_pings` via `4.sqm`. Wire `
 
 ## UI surface area (phased)
 
-**Phase 1**
+**Phase 1** ✅ DONE
 - `StayDetailScreen` adds a "Day-by-day evidence" section: a small heatmap or list of day rows showing each day's band color. Tap a day → modal/dialog with the per-factor breakdown.
-- Per-stay chip on `StayRow` updates to use the new derived band.
+- StayDetail hero shows the derived (avg-of-days) band. Stay-list chips still use the legacy column value — chip migration deferred until the new scoring is validated on the phone.
 
-**Phase 2**
-- Apply neighbor smoothing.
-- `OverviewScreen` gets a "Weak days this period" chip (count of days with band == LOW).
-- Tap → list of weak days. Tap a day → opens its stay in StayDetail.
+**Phase 2** ✅ DONE
+- Neighbor smoothing inside `calculateDayConfidence`.
+- `OverviewScreen` gets a "N weak days in last 90 d" row (count of days with band == LOW).
+- Tap → dedicated WeakDays screen + route. Tap a day → opens its stay in StayDetail.
 
 **Phase 3**
 - Mock-location detection (now using the column populated since Phase 1) + photo EXIF geotag matching against the GeoJSON boundary.
