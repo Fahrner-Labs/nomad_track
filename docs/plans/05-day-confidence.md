@@ -70,9 +70,10 @@ Add `is_mock INTEGER NOT NULL DEFAULT 0` to `location_pings` via `4.sqm`. Wire `
 - `OverviewScreen` gets a "N weak days in last 90 d" row (count of days with band == LOW).
 - Tap → dedicated WeakDays screen + route. Tap a day → opens its stay in StayDetail.
 
-**Phase 3**
-- Mock-location detection (now using the column populated since Phase 1) + photo EXIF geotag matching against the GeoJSON boundary.
-- Update factor weights based on phone-testing feedback.
+**Phase 3** ✅ DONE (3a + 3b)
+- 3a: per-ping accuracy ladder + mock-location halving inside the scorer.
+- 3b: photo EXIF extraction + offline geocode at insert time, geotag_country_code on the evidence row, scorer boosts matching photos to 0.60.
+- Weight tuning based on phone-testing feedback is still pending and naturally lives outside the phase commits.
 
 **Phase 4** (optional)
 - Persisted `day_confidence` table.
