@@ -19,6 +19,10 @@ insertStay:
 INSERT INTO country_stays(country_code, entry_timestamp, exit_timestamp, entry_lat, entry_lng, exit_lat, exit_lng, confidence, notes, source)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
+insertStayWithId:
+INSERT INTO country_stays(id, country_code, entry_timestamp, exit_timestamp, entry_lat, entry_lng, exit_lat, exit_lng, confidence, notes, source)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
 lastInsertedId:
 SELECT last_insert_rowid();
 

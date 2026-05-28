@@ -6,6 +6,7 @@ import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.fahrnerlabs.nomadtrack.data.database.Country_stays
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -14,14 +15,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 class SqlDelightCountryStayRepository(
     private val database: NomadTrackDatabase,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: Clock = Clock.System,
 ) : CountryStayRepository {
 
     private val queries get() = database.countryStaysQueries
+    private val crossingsQueries get() = database.borderCrossingsQueries
 
     override fun observeAll(): Flow<List<CountryStay>> =
         queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
@@ -64,7 +68,19 @@ class SqlDelightCountryStayRepository(
         source: StaySource,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
-            queries.insertStay(
+            // Plan 7 commit 2: every stay insertion also seeds an entry crossing.
+            // The crossing's id becomes the stay's id (stay.id == entry_crossing.id),
+            // matching the long-term derivation rule so deep links survive when
+            // commit 3 switches reads to crossings. from_country is inferred from
+            // whichever country the user was in just before this entry — the most
+            // recent prior crossing's to_country, or null if none.
+            val crossingId = seedEntryCrossing(
+                countryCode = countryCode,
+                entryAt = entryAt,
+                source = source.toCrossingSource(),
+            )
+            queries.insertStayWithId(
+                id = crossingId,
                 country_code = countryCode,
                 entry_timestamp = entryAt.toEpochMilliseconds(),
                 exit_timestamp = null,
@@ -76,7 +92,7 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = source.dbValue,
             )
-            queries.lastInsertedId().executeAsOne()
+            crossingId
         }
     }
 
@@ -92,7 +108,13 @@ class SqlDelightCountryStayRepository(
         source: StaySource,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
-            queries.insertStay(
+            val crossingId = seedEntryCrossing(
+                countryCode = countryCode,
+                entryAt = entryAt,
+                source = source.toCrossingSource(),
+            )
+            queries.insertStayWithId(
+                id = crossingId,
                 country_code = countryCode,
                 entry_timestamp = entryAt.toEpochMilliseconds(),
                 exit_timestamp = exitAt.toEpochMilliseconds(),
@@ -104,8 +126,51 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = source.dbValue,
             )
-            queries.lastInsertedId().executeAsOne()
+            crossingId
         }
+    }
+
+    /**
+     * Inserts an entry crossing for a new stay and returns its id. The id is
+     * meant to be reused as the stay's primary key so the two tables stay in
+     * lock-step until commit 3 drops country_stays as a source of truth.
+     *
+     * from_country is looked up from the most recent prior crossing's
+     * to_country — that's the country the user is *leaving* to enter this
+     * new one. NULL when no prior crossing exists (the very first stay).
+     *
+     * In commit 2 the crossing is "entry-side only" — departure_at_utc_ms ==
+     * arrival_at_utc_ms == the stay's entry timestamp. Real long-haul flights
+     * with separate departure/arrival instants will get proper handling in
+     * a later commit when the manual-add and onboarding flows offer the user
+     * a two-date input.
+     */
+    private fun seedEntryCrossing(
+        countryCode: String,
+        entryAt: Instant,
+        source: CrossingSource,
+    ): Long {
+        val entryMs = entryAt.toEpochMilliseconds()
+        val fromCountry = crossingsQueries.selectAll().executeAsList()
+            .filter { it.departure_at_utc_ms < entryMs }
+            .maxByOrNull { it.departure_at_utc_ms }
+            ?.to_country_code
+        crossingsQueries.insertCrossing(
+            departure_at_utc_ms = entryMs,
+            arrival_at_utc_ms = entryMs,
+            from_country_code = fromCountry,
+            to_country_code = countryCode,
+            notes = null,
+            source = source.dbValue,
+            created_at = clock.now().toEpochMilliseconds(),
+        )
+        return crossingsQueries.lastInsertedId().executeAsOne()
+    }
+
+    private fun StaySource.toCrossingSource(): CrossingSource = when (this) {
+        StaySource.AUTO -> CrossingSource.AUTO
+        StaySource.MANUAL -> CrossingSource.MANUAL
+        StaySource.EDITED -> CrossingSource.EDITED
     }
 
     override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
