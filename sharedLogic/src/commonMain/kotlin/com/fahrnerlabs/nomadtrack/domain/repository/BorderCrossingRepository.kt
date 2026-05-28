@@ -13,7 +13,7 @@ interface BorderCrossingRepository {
         departureAt: Instant,
         arrivalAt: Instant,
         fromCountryCode: String?,
-        toCountryCode: String,
+        toCountryCode: String?,
         notes: String? = null,
         source: CrossingSource = CrossingSource.MANUAL,
         createdAt: Instant,
@@ -23,7 +23,7 @@ interface BorderCrossingRepository {
         departureAt: Instant,
         arrivalAt: Instant,
         fromCountryCode: String?,
-        toCountryCode: String,
+        toCountryCode: String?,
         notes: String?,
         source: CrossingSource,
     )

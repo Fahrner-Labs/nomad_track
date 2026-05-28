@@ -57,8 +57,10 @@ fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay
     val stays = mutableListOf<CountryStay>()
     for (i in sorted.indices) {
         val entryCrossing = sorted[i]
-        val nextCrossing = sorted.getOrNull(i + 1)
-        val countryCode = entryCrossing.toCountryCode
+        // Exit-only crossings (to_country == null) close the previous stay
+        // (via being someone else's next-crossing exitAt) but don't open one.
+        val countryCode = entryCrossing.toCountryCode ?: continue
+        val nextCrossing = sorted.drop(i + 1).firstOrNull()
         val entryAt = entryCrossing.arrivalAt
         val exitAt = nextCrossing?.departureAt
         stays += CountryStay(

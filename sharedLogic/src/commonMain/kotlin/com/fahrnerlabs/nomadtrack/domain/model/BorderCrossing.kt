@@ -27,7 +27,11 @@ data class BorderCrossing(
     val departureAt: Instant,
     val arrivalAt: Instant,
     val fromCountryCode: String?,
-    val toCountryCode: String,
+    /** ISO 3166-1 alpha-2 destination country, or NULL for "exit-only" marker
+     *  crossings recorded when the user closes a stay manually without yet
+     *  knowing where they're going next. The derivation engine treats these
+     *  as terminating the previous stay without opening a new one. */
+    val toCountryCode: String?,
     val notes: String?,
     val source: CrossingSource,
     val createdAt: Instant,

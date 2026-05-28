@@ -1,0 +1,30 @@
+-- Migrates DB from version 8 → version 9.
+--
+-- Drops the NOT NULL constraint on border_crossings.to_country_code so the
+-- manual close-stay flow can record an exit-only crossing: "I left country
+-- X on date Y, destination unknown". The derivation engine reads such
+-- crossings as "previous stay's exit at this crossing's departure_at, no
+-- new stay starts here" (a gap until the next crossing arrives).
+--
+-- SQLite can't ALTER COLUMN to relax NOT NULL — we recreate the table.
+-- No data is preserved across the recreate: this is acceptable per the
+-- Plan 7 "no legacy migration" policy; any rows the user created since
+-- commit 1 will be wiped along with the rest of the dev install.
+
+DROP INDEX IF EXISTS idx_crossings_departure;
+DROP INDEX IF EXISTS idx_crossings_arrival;
+DROP TABLE border_crossings;
+
+CREATE TABLE border_crossings (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    departure_at_utc_ms INTEGER NOT NULL,
+    arrival_at_utc_ms INTEGER NOT NULL,
+    from_country_code TEXT,
+    to_country_code TEXT,
+    notes TEXT,
+    source TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_crossings_departure ON border_crossings(departure_at_utc_ms);
+CREATE INDEX idx_crossings_arrival ON border_crossings(arrival_at_utc_ms);

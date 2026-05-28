@@ -38,7 +38,7 @@ class SqlDelightBorderCrossingRepository(
         departureAt: Instant,
         arrivalAt: Instant,
         fromCountryCode: String?,
-        toCountryCode: String,
+        toCountryCode: String?,
         notes: String?,
         source: CrossingSource,
         createdAt: Instant,
@@ -62,7 +62,7 @@ class SqlDelightBorderCrossingRepository(
         departureAt: Instant,
         arrivalAt: Instant,
         fromCountryCode: String?,
-        toCountryCode: String,
+        toCountryCode: String?,
         notes: String?,
         source: CrossingSource,
     ) {

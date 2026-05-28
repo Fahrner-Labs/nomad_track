@@ -3,7 +3,7 @@ CREATE TABLE border_crossings (
     departure_at_utc_ms INTEGER NOT NULL,
     arrival_at_utc_ms INTEGER NOT NULL,
     from_country_code TEXT,
-    to_country_code TEXT NOT NULL,
+    to_country_code TEXT,
     notes TEXT,
     source TEXT NOT NULL,
     created_at INTEGER NOT NULL

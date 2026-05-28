@@ -88,6 +88,37 @@ class DeriveStaysTest {
     }
 
     @Test
+    fun exitOnlyCrossingClosesPreviousStayWithoutStartingNew() {
+        // User onboarded in DE, then manually closed the DE stay on Apr 30 (no
+        // next country picked yet). The closeStay flow records an exit-only
+        // crossing with to_country=null.  Derivation should produce one DE
+        // stay closed at the exit crossing's departure, and NOT produce a
+        // second stay from the exit-only marker.
+        val baseline = crossing(
+            id = 1,
+            departureAt = at("2026-01-01", 12),
+            arrivalAt = at("2026-01-01", 12),
+            fromCountry = null,
+            toCountry = "DE",
+            source = CrossingSource.BASELINE,
+        )
+        val exitOnly = crossing(
+            id = 2,
+            departureAt = at("2026-04-30", 9),
+            arrivalAt = at("2026-04-30", 9),
+            fromCountry = "DE",
+            toCountry = null,
+            source = CrossingSource.MANUAL,
+        )
+        val stays = deriveStays(listOf(baseline, exitOnly), now)
+        assertEquals(1, stays.size, "exit-only crossing doesn't open a new stay")
+        val deStay = stays.single()
+        assertEquals("DE", deStay.countryCode)
+        assertEquals(at("2026-01-01", 12), deStay.entryAt)
+        assertEquals(at("2026-04-30", 9), deStay.exitAt, "DE stay closed at exit-only's departure")
+    }
+
+    @Test
     fun dateLineEastboundOrderingHoldsViaUtcInstants() {
         // SYD → SFO: depart Apr 14 04:00 SYD local (= Apr 13 18:00 UTC), arrive
         // Apr 13 10:00 SFO local (= Apr 13 17:00 UTC).  Wait — chronologically the
@@ -117,7 +148,7 @@ class DeriveStaysTest {
         departureAt: Instant,
         arrivalAt: Instant,
         fromCountry: String?,
-        toCountry: String,
+        toCountry: String?,
         source: CrossingSource = CrossingSource.AUTO,
     ): BorderCrossing = BorderCrossing(
         id = id,

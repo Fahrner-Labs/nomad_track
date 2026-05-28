@@ -56,7 +56,17 @@ class SqlDelightCountryStayRepository(
     }
 
     override suspend fun deleteById(id: Long) {
-        withContext(ioDispatcher) { queries.deleteById(id) }
+        withContext(ioDispatcher) {
+            database.transactionWithResult {
+                // Delete the stay's entry crossing alongside the stay row.
+                // Exit-only crossings created by closeStay aren't tracked back
+                // to the stay yet (no FK), so they may stay orphaned after a
+                // delete; the orphan-cleanup pass that follows the reads-switch
+                // in a later commit will reconcile.
+                crossingsQueries.deleteById(id)
+                queries.deleteById(id)
+            }
+        }
     }
 
     override suspend fun insertOpenStay(
@@ -175,12 +185,32 @@ class SqlDelightCountryStayRepository(
 
     override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
         withContext(ioDispatcher) {
-            queries.closeStay(
-                exitEpochMs = exitAt.toEpochMilliseconds(),
-                exitLat = exitLat,
-                exitLng = exitLng,
-                id = id,
-            )
+            database.transactionWithResult {
+                // Plan 7 commit 3: record an exit-only marker crossing alongside the
+                // country_stays update so the derivation engine (commit 4+) reads
+                // the closed-stay correctly. to_country_code = NULL means "departed
+                // this country with destination unknown" — the next manual or
+                // auto-detected crossing will replace this marker's role.
+                val stay = queries.selectById(id).executeAsOneOrNull()
+                if (stay != null) {
+                    val exitMs = exitAt.toEpochMilliseconds()
+                    crossingsQueries.insertCrossing(
+                        departure_at_utc_ms = exitMs,
+                        arrival_at_utc_ms = exitMs,
+                        from_country_code = stay.country_code,
+                        to_country_code = null,
+                        notes = null,
+                        source = CrossingSource.MANUAL.dbValue,
+                        created_at = clock.now().toEpochMilliseconds(),
+                    )
+                }
+                queries.closeStay(
+                    exitEpochMs = exitAt.toEpochMilliseconds(),
+                    exitLat = exitLat,
+                    exitLng = exitLng,
+                    id = id,
+                )
+            }
         }
     }
 
@@ -211,9 +241,33 @@ class SqlDelightCountryStayRepository(
                     source = nextSource.dbValue,
                     id = id,
                 )
+                // Mirror the change onto the entry crossing (stay.id == entry
+                // crossing's id from commit 2). Only the entry-side fields are
+                // updated here; exit-side mirroring follows the closeStay path
+                // when the user gives the stay an exit_at via this update.
+                val entryMs = entryAt.toEpochMilliseconds()
+                crossingsQueries.updateCrossing(
+                    departureMs = entryMs,
+                    arrivalMs = entryMs,
+                    fromCountry = existing?.let { lookupFromCountry(it.entry_timestamp, id) },
+                    toCountry = countryCode,
+                    notes = notes,
+                    source = nextSource.toCrossingSource().dbValue,
+                    id = id,
+                )
             }
         }
     }
+
+    /** Returns the to_country_code of the most recent crossing strictly before
+     *  [beforeMs], skipping the row whose id matches [excludingId] (the entry
+     *  crossing for the stay being edited — we don't want it to be its own
+     *  from_country source). NULL when no such prior crossing exists. */
+    private fun lookupFromCountry(beforeMs: Long, excludingId: Long): String? =
+        crossingsQueries.selectAll().executeAsList()
+            .filter { it.id != excludingId && it.departure_at_utc_ms < beforeMs }
+            .maxByOrNull { it.departure_at_utc_ms }
+            ?.to_country_code
 
     override suspend fun splitStay(id: Long, atInstant: Instant): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
