@@ -1,0 +1,18 @@
+-- Migrates DB from version 10 → version 11 (Plan 7 commit 6).
+--
+-- Backfills evidence.country_code from the matching entry crossing for rows
+-- that still only carry the legacy stay_id soft reference. The new query
+-- path (selectByCountryAndDateRange, used by StayDetail going forward)
+-- needs country_code to be populated to find pre-Plan-7 evidence.
+--
+-- start_date_epoch_days stays NULL for these rows; the date-overlap branch
+-- of selectByCountryAndDateRange already handles "no date set" by treating
+-- the evidence as relevant across the whole stay (the legacy uniform-per-
+-- stay behaviour). The user can edit the date on a per-row basis later if
+-- they want sharper attribution.
+
+UPDATE evidence
+SET country_code = (
+    SELECT to_country_code FROM border_crossings WHERE border_crossings.id = evidence.stay_id
+)
+WHERE country_code IS NULL AND stay_id IS NOT NULL;

@@ -154,8 +154,10 @@ class ShareReceiverViewModel(
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = true) else it }
             val result = runCatching {
                 val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
+                val stay = stayRepository.getById(stayId)
                 evidenceRepository.insert(
-                    stayId = stayId,
+                    // Plan 7 commit 6: anchor by (country, date) instead of stayId.
+                    stayId = null,
                     type = ready.selectedType,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -164,6 +166,7 @@ class ShareReceiverViewModel(
                     geotagCountryCode = ready.geotagCountryCode,
                     startDate = ready.selectedStartDate,
                     endDate = ready.selectedEndDate,
+                    countryCode = stay?.countryCode,
                 )
             }
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = false) else it }

@@ -26,7 +26,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = emptyList(),
             pings = emptyList(),
-            evidenceByStayId = emptyMap(),
+            evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -43,7 +43,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stay),
             pings = emptyList(),
-            evidenceByStayId = emptyMap(),
+            evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -65,7 +65,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stay),
             pings = emptyList(),
-            evidenceByStayId = emptyMap(),
+            evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -96,7 +96,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stay),
             pings = pings,
-            evidenceByStayId = mapOf(1L to listOf(evidence(stayId = 1, type = EvidenceType.BORDER_CROSSING))),
+            evidence = listOf(evidence(stayId = 1, type = EvidenceType.BORDER_CROSSING, country = "DE")),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -114,7 +114,7 @@ class FindWeakDaysTest {
         val result = findWeakDays(
             stays = listOf(stayOlder, stayNewer),
             pings = emptyList(),
-            evidenceByStayId = emptyMap(),
+            evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
             tz = tz,
@@ -156,11 +156,16 @@ class FindWeakDaysTest {
         isMock = false,
     )
 
-    private fun evidence(stayId: Long, type: EvidenceType): Evidence = Evidence(
+    private fun evidence(
+        stayId: Long,
+        type: EvidenceType,
+        country: String? = null,
+    ): Evidence = Evidence(
         id = 0,
         stayId = stayId,
         type = type,
         filePath = "test/$type",
         createdAt = Instant.fromEpochMilliseconds(0L),
+        countryCode = country,
     )
 }

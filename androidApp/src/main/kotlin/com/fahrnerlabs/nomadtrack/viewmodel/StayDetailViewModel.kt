@@ -67,7 +67,15 @@ class StayDetailViewModel(
                 flowOf<StayDetailState?>(null)
             } else {
                 combine(
-                    evidenceRepository.observeForStay(stayId),
+                    // Plan 7 commit 6: evidence is anchored by (country, date)
+                    // instead of stay_id. The query also returns null-dated
+                    // (legacy) evidence whose country_code matches — keeps
+                    // pre-Plan-7 attachments visible.
+                    evidenceRepository.observeForCountryWindow(
+                        country = stay.countryCode,
+                        fromAt = stay.entryAt,
+                        toAt = stay.exitAt ?: clock.now(),
+                    ),
                     visaRepository.observeAll(),
                     stayRepository.observeAll(),
                     pingRepository.observeSince(stay.entryAt),
@@ -132,9 +140,16 @@ class StayDetailViewModel(
                     runCatching { reverseGeocoder.resolveCountryCode(lat, lng) }.getOrNull()
                 }
                 val effectiveStart = startDate ?: exif?.captureDate
+                val stay = stayRepository.getById(stayId)
+                    ?: error("Stay $stayId disappeared mid-addEvidence")
                 val relPath = evidenceFileStore.copyFromUri(uri, EvidenceOwner.Stay(stayId))
                 evidenceRepository.insert(
-                    stayId = stayId,
+                    // Plan 7 commit 6: new evidence is anchored by (country,
+                    // date) — stayId stays NULL going forward. The owning
+                    // stay is derived at read time from the country + date
+                    // overlap, so re-deriving stays from edited crossings
+                    // won't strand evidence.
+                    stayId = null,
                     type = type,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -143,6 +158,7 @@ class StayDetailViewModel(
                     geotagCountryCode = geotagCountry,
                     startDate = effectiveStart,
                     endDate = endDate,
+                    countryCode = stay.countryCode,
                 )
                 refreshConfidence(stayId)
                 stayFlow.value = stayRepository.getById(stayId)

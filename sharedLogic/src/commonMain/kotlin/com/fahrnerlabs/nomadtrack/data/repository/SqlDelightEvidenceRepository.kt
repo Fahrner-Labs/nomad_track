@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.data.database.Evidence as EvidenceRow
 
@@ -26,6 +28,23 @@ class SqlDelightEvidenceRepository(
         queries.selectByStay(stayId).asFlow().mapToList(ioDispatcher).map { rows ->
             rows.map(EvidenceRow::toDomain)
         }
+
+    override fun observeForCountryWindow(
+        country: String,
+        fromAt: Instant,
+        toAt: Instant,
+    ): Flow<List<Evidence>> {
+        val tz = TimeZone.currentSystemDefault()
+        val fromDay = fromAt.toLocalDateTime(tz).date.toEpochDays().toLong()
+        val toDay = toAt.toLocalDateTime(tz).date.toEpochDays().toLong()
+        return queries.selectByCountryAndDateRange(
+            countryCode = country,
+            toEpochDays = toDay,
+            fromEpochDays = fromDay,
+        ).asFlow().mapToList(ioDispatcher).map { rows ->
+            rows.map(EvidenceRow::toDomain)
+        }
+    }
 
     override fun observeAll(): Flow<List<Evidence>> =
         queries.selectAll().asFlow().mapToList(ioDispatcher).map { rows ->
