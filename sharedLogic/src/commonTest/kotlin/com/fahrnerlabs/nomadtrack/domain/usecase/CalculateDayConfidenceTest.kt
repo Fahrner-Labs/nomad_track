@@ -118,6 +118,66 @@ class CalculateDayConfidenceTest {
     }
 
     @Test
+    fun mockPingsHalveBucketCoverage() {
+        // 4 buckets covered, every ping flagged as mock → bucket weight 0.5 each →
+        // pingFactor 0.5 → score 0.40 → MEDIUM (vs VERIFIED for the same coverage
+        // with real pings).
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val pings = listOf(
+            ping("DE", "2026-05-01", 2, isMock = true),
+            ping("DE", "2026-05-01", 8, isMock = true),
+            ping("DE", "2026-05-01", 14, isMock = true),
+            ping("DE", "2026-05-01", 20, isMock = true),
+        )
+        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        assertEquals(4, day.coverageBuckets, "buckets still cover the day for display")
+        assertEquals(0.5, day.pingFactor, "mock penalty halves the bucket weights")
+        assertEquals(StayConfidence.MEDIUM, day.band)
+    }
+
+    @Test
+    fun lowAccuracyPingsHalveTheirBucket() {
+        // 4 buckets with cell-tower-grade accuracy (2km) → bucket weight 0.5 each →
+        // pingFactor 0.5 → MEDIUM.
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val pings = listOf(
+            ping("DE", "2026-05-01", 2, accuracy = 2_000.0),
+            ping("DE", "2026-05-01", 8, accuracy = 2_000.0),
+            ping("DE", "2026-05-01", 14, accuracy = 2_000.0),
+            ping("DE", "2026-05-01", 20, accuracy = 2_000.0),
+        )
+        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        assertEquals(0.5, day.pingFactor)
+        assertEquals(StayConfidence.MEDIUM, day.band)
+    }
+
+    @Test
+    fun bestPingInBucketWinsRegardlessOfMockSibling() {
+        // A single high-accuracy real ping in each bucket alongside a mock ping
+        // → the real ping should win the bucket weight (1.0), not the mock (0.5).
+        val entry = at("2026-05-01", 0)
+        val exit = at("2026-05-01", 23, 59)
+        val stay = stay("DE", entry, exit)
+        val pings = listOf(
+            ping("DE", "2026-05-01", 1, isMock = true),
+            ping("DE", "2026-05-01", 2, accuracy = 15.0),
+            ping("DE", "2026-05-01", 7, isMock = true),
+            ping("DE", "2026-05-01", 8, accuracy = 15.0),
+            ping("DE", "2026-05-01", 13, isMock = true),
+            ping("DE", "2026-05-01", 14, accuracy = 15.0),
+            ping("DE", "2026-05-01", 19, isMock = true),
+            ping("DE", "2026-05-01", 20, accuracy = 15.0),
+        )
+        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        assertEquals(1.0, day.pingFactor, "the real ping wins each bucket; mock sibling ignored")
+        assertEquals(StayConfidence.VERIFIED, day.band)
+    }
+
+    @Test
     fun smoothingNeverPullsHighDaysDown() {
         // 5-day stay where day 3 has strong pings but days 2 + 4 are weak. Day 3 must
         // not be dragged down even though both immediate neighbors are weaker.
@@ -218,15 +278,21 @@ class CalculateDayConfidenceTest {
         source = StaySource.AUTO,
     )
 
-    private fun ping(country: String, date: String, hour: Int): LocationPing = LocationPing(
+    private fun ping(
+        country: String,
+        date: String,
+        hour: Int,
+        accuracy: Double = 15.0,
+        isMock: Boolean = false,
+    ): LocationPing = LocationPing(
         id = 0,
         timestamp = LocalDateTime(LocalDate.parse(date), LocalTime(hour, 0)).toInstant(tz),
         latitude = 0.0,
         longitude = 0.0,
-        accuracyMeters = 15.0,
+        accuracyMeters = accuracy,
         countryCode = country,
         source = PingSource.GPS,
-        isMock = false,
+        isMock = isMock,
     )
 
     private fun evidence(type: EvidenceType): Evidence = Evidence(

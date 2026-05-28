@@ -41,9 +41,12 @@ import kotlin.time.Instant
  * ends. Hotel bookings and photos contribute uniformly across the stay
  * because our model doesn't (yet) carry per-document date ranges.
  *
- * **Phase 3** will add a mock-location penalty (using the `is_mock` column
- * populated since Phase 1), a GPS-accuracy floor, and photo geotag matching
- * against the country polygon.
+ * **Phase 3a — source-quality weighting**: each ping carries an effective
+ * weight derived from its accuracy and whether it was emitted by a mock
+ * location provider. A bucket's contribution to ping coverage is the max
+ * weight of pings in it (so a single high-accuracy real ping outvotes any
+ * number of dodgy ones in the same bucket). Photo geotag matching against
+ * the stay country arrives in Phase 3b.
  *
  * @param stay the stay to evaluate; `countryCode`, `entryAt`, and `exitAt`
  *             define the date window and the country pings must match
@@ -74,11 +77,14 @@ fun calculateDayConfidence(
     var date = entryDate
     while (date <= effectiveExit) {
         val dayPings = pingsByDay[date].orEmpty()
-        val buckets = dayPings
-            .map { it.timestamp.toLocalDateTime(tz).hour / HOURS_PER_BUCKET }
-            .toSet()
-        val coverage = buckets.size.coerceAtMost(BUCKETS_PER_DAY)
-        val pingFactor = coverage.toDouble() / BUCKETS_PER_DAY
+        val pingsByBucket = dayPings.groupBy {
+            it.timestamp.toLocalDateTime(tz).hour / HOURS_PER_BUCKET
+        }
+        val coverage = pingsByBucket.size.coerceAtMost(BUCKETS_PER_DAY)
+        val weightedCoverage = pingsByBucket.values.sumOf { bucket ->
+            bucket.maxOf(::effectivePingWeight)
+        }
+        val pingFactor = (weightedCoverage / BUCKETS_PER_DAY).coerceIn(0.0, 1.0)
 
         val position = when {
             date == entryDate && date == effectiveExit -> DayPosition.BOUNDARY_BOTH
@@ -142,6 +148,25 @@ internal fun applyNeighborSmoothing(days: List<DayConfidence>): List<DayConfiden
 
 private val STRONG_BANDS = setOf(StayConfidence.HIGH, StayConfidence.VERIFIED)
 
+/**
+ * Per-ping weight in `[0, 1]` combining GPS accuracy and mock-provider penalty.
+ * The accuracy ladder is intentionally chunky — real-world GPS swings between
+ * ~5m (sky-view) and ~50m (urban) without ever hitting the >100m threshold,
+ * so the top tier covers the common case. Anything > 1km is plausibly cell-
+ * tower triangulation or worse, and we discount it visibly without throwing
+ * it away entirely. A mock-provider flag halves whatever weight remains.
+ */
+internal fun effectivePingWeight(p: LocationPing): Double {
+    val accuracy = when {
+        p.accuracyMeters == null -> NULL_ACCURACY_WEIGHT
+        p.accuracyMeters > LOW_ACCURACY_THRESHOLD_M -> LOW_ACCURACY_WEIGHT
+        p.accuracyMeters > MID_ACCURACY_THRESHOLD_M -> MID_ACCURACY_WEIGHT
+        else -> 1.0
+    }
+    val mock = if (p.isMock) MOCK_PENALTY else 1.0
+    return accuracy * mock
+}
+
 private enum class DayPosition { ENTRY, EXIT, INTERIOR, BOUNDARY_BOTH }
 
 private fun contributionFor(type: EvidenceType, position: DayPosition): Double = when (type) {
@@ -186,3 +211,9 @@ private const val HIGH_THRESHOLD = 0.60
 private const val MEDIUM_THRESHOLD = 0.40
 private const val NEIGHBOR_BOOST_THRESHOLD = 0.50
 private const val NEIGHBOR_WEIGHT = 0.70
+private const val MID_ACCURACY_THRESHOLD_M = 100.0
+private const val LOW_ACCURACY_THRESHOLD_M = 1000.0
+private const val MID_ACCURACY_WEIGHT = 0.85
+private const val LOW_ACCURACY_WEIGHT = 0.50
+private const val NULL_ACCURACY_WEIGHT = 0.75
+private const val MOCK_PENALTY = 0.50
