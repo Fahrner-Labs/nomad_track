@@ -7,7 +7,7 @@ Four batches, ordered by leverage. Implement one batch at a time. Each batch fil
 - [x] **Batch 1 — [Evidence quality](01-evidence-quality.md)** (items 1–4) — manual correction, gap warnings, confidence display, evidence chips. Item 4 was skipped as it was subsumed by item 3 once confidence became fully calculated from evidence.
 - [x] **Batch 2 — [Predictive math](02-predictive-math.md)** (items 5–7) — Schengen next entry, residency projection, tax-year config
 - [x] **Batch 3 — [Information architecture](03-information-architecture.md)** (items 8–10) — country detail, map view, tracking health
-- [ ] **Batch 4 — [Reliability & trust](04-reliability-trust.md)** (items 11–12) — backup status, auto-backup
+- [x] **Batch 4 — [Reliability & trust](04-reliability-trust.md)** (items 11–12) — backup status, auto-backup
 
 ## Working agreement
 

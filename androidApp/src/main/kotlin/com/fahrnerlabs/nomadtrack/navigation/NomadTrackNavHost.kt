@@ -276,6 +276,9 @@ private fun SettingsRoute(
     val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
     val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
     val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
+    val autoBackupEnabled by settingsVm.autoBackupEnabled.collectAsStateWithLifecycle()
+    val autoBackupIntervalDays by settingsVm.autoBackupIntervalDays.collectAsStateWithLifecycle()
+    val autoBackupFolderUri by settingsVm.autoBackupFolderUri.collectAsStateWithLifecycle()
     val permissions = rememberLocationPermissionsState()
 
     val csvLauncher = rememberLauncherForActivityResult(
@@ -294,6 +297,16 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(settingsVm::restoreFrom) }
 
+    val autoBackupFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            context.contentResolver.takePersistableUriPermission(uri, flags)
+            settingsVm.setAutoBackupFolderUri(uri.toString())
+        }
+    }
+
     var showRestoreConfirm by remember { mutableStateOf(false) }
 
     val exportUri = (exportStatus as? ExportStatus.Success)?.savedUri
@@ -306,6 +319,9 @@ private fun SettingsRoute(
         homeCountryCode = homeCountryCode,
         taxYearStartMonth = taxYearStartMonth,
         useSimplifiedProjection = useSimplifiedProjection,
+        autoBackupEnabled = autoBackupEnabled,
+        autoBackupIntervalDays = autoBackupIntervalDays,
+        autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
         exportInProgress = exportStatus is ExportStatus.InProgress,
         exportMessage = exportStatus.toMessage(),
         backupInProgress = backupStatus is BackupStatus.Exporting ||
@@ -322,6 +338,9 @@ private fun SettingsRoute(
         onHomeCountryChange = settingsVm::setHomeCountry,
         onTaxYearStartMonthChange = settingsVm::setTaxYearStartMonth,
         onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
+        onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
+        onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
+        onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
@@ -393,4 +412,16 @@ private fun openSavedFile(context: android.content.Context, uri: Uri) {
 private fun defaultFilename(extension: String, prefix: String = "nomadtrack-stays"): String {
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     return "$prefix-$today.$extension"
+}
+
+/**
+ * Renders a tree URI as a friendly relative path the user can recognize. SAF
+ * URIs look like `content://com.android.externalstorage.documents/tree/primary%3ADownload%2FBackups`
+ * — extract the last path segment after `tree/`, URL-decode it, and trim the
+ * "primary:" prefix that points at the device's internal storage.
+ */
+private fun folderLabelFromTreeUri(uri: String): String? {
+    val parsed = runCatching { Uri.parse(uri) }.getOrNull() ?: return null
+    val segment = parsed.lastPathSegment ?: return null
+    return segment.removePrefix("primary:").ifBlank { "internal storage root" }
 }

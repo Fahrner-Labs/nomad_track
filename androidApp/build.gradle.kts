@@ -35,6 +35,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.playServices)
     implementation(libs.kermit)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.documentfile)
     implementation(libs.maplibre.android)
 
     implementation(libs.compose.uiToolingPreview)

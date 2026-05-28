@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack
 import android.app.Application
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.di.androidPlatformModule
 import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
@@ -38,6 +39,9 @@ class NomadTrackApplication : Application() {
         LocationTrackingService.ensureNotificationChannel(this)
         VisaNotifications.ensureChannels(this)
         VisaExpiryScannerWorker.schedulePeriodic(this)
+        get<AutoBackupScheduler>().start(
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
+        )
         if (get<TrackingPreferences>().isEnabled.value) {
             val intent = Intent(this, LocationTrackingService::class.java).apply {
                 action = LocationTrackingService.ACTION_START

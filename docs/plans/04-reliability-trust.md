@@ -4,7 +4,7 @@
 
 ## Items
 
-### 11. Backup status on Overview
+### 11. Backup status on Overview ✅ DONE
 A subtle row reminding the user when they last backed up.
 
 - **Data**: extend `UserPreferences` with `lastBackupAt: Instant?`. `BackupController.exportTo(...)` writes this on success.
@@ -20,7 +20,7 @@ A subtle row reminding the user when they last backed up.
   - sharedUI: `OverviewUiState.kt` adds field, `OverviewScreen.kt` adds row, `OverviewViewModel.kt` wires it.
 - **Open Q**: thresholds — keep above defaults, or expose as a setting? Lean defaults; almost no user will care to tune.
 
-### 12. Periodic auto-backup
+### 12. Periodic auto-backup ✅ DONE
 A WorkManager job that writes a backup file to a user-chosen folder on a schedule.
 
 - **Tech**: `androidx.work.PeriodicWorkRequest` (WorkManager already in dependencies). User picks a folder via SAF (`ActivityResultContracts.OpenDocumentTree`) → persistable URI permission → worker writes there.

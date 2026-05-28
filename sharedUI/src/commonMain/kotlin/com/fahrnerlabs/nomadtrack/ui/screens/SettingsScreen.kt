@@ -46,6 +46,9 @@ fun SettingsScreen(
     homeCountryCode: String?,
     taxYearStartMonth: Int,
     useSimplifiedProjection: Boolean,
+    autoBackupEnabled: Boolean,
+    autoBackupIntervalDays: Int,
+    autoBackupFolderLabel: String?,
     exportInProgress: Boolean,
     exportMessage: String?,
     backupInProgress: Boolean,
@@ -56,6 +59,9 @@ fun SettingsScreen(
     onHomeCountryChange: (String?) -> Unit,
     onTaxYearStartMonthChange: (Int) -> Unit,
     onUseSimplifiedProjectionChange: (Boolean) -> Unit,
+    onAutoBackupEnabledChange: (Boolean) -> Unit,
+    onAutoBackupIntervalChange: (Int) -> Unit,
+    onAutoBackupFolderClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: () -> Unit,
@@ -69,6 +75,7 @@ fun SettingsScreen(
 ) {
     var showHomeCountryPicker by remember { mutableStateOf(false) }
     var showTaxYearStartPicker by remember { mutableStateOf(false) }
+    var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(exportMessage, onOpenExport) {
         val message = exportMessage ?: return@LaunchedEffect
@@ -169,6 +176,41 @@ fun SettingsScreen(
         )
         SectionSpacer()
 
+        SectionLabel("Auto-backup")
+        Spacer(Modifier.height(4.dp))
+        SettingsToggleRow(
+            emoji = "🔁",
+            title = "Auto-backup ZIP",
+            subtitle = if (autoBackupEnabled) {
+                if (autoBackupFolderLabel == null) {
+                    "Enabled — pick a folder below to start the schedule"
+                } else {
+                    "Every ${autoBackupIntervalLabel(autoBackupIntervalDays)} into $autoBackupFolderLabel"
+                }
+            } else {
+                "Off — backup runs only when you tap manually"
+            },
+            checked = autoBackupEnabled,
+            onCheckedChange = onAutoBackupEnabledChange,
+        )
+        if (autoBackupEnabled) {
+            SectionDivider()
+            SettingsActionRow(
+                emoji = "⏱️",
+                title = "Interval",
+                subtitle = autoBackupIntervalLabel(autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
+                onClick = { showAutoBackupIntervalPicker = true },
+            )
+            SectionDivider()
+            SettingsActionRow(
+                emoji = "📁",
+                title = "Backup folder",
+                subtitle = autoBackupFolderLabel ?: "Tap to pick a folder",
+                onClick = onAutoBackupFolderClick,
+            )
+        }
+        SectionSpacer()
+
         SectionLabel("Data")
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
@@ -243,6 +285,24 @@ fun SettingsScreen(
             onSelect = onTaxYearStartMonthChange,
         )
     }
+
+    if (showAutoBackupIntervalPicker) {
+        OptionsBottomSheet(
+            title = "Auto-backup interval",
+            options = listOf(1, 7, 30),
+            selected = autoBackupIntervalDays.coerceAtLeast(1),
+            labelOf = ::autoBackupIntervalLabel,
+            onDismiss = { showAutoBackupIntervalPicker = false },
+            onSelect = onAutoBackupIntervalChange,
+        )
+    }
+}
+
+private fun autoBackupIntervalLabel(days: Int): String = when (days) {
+    1 -> "daily"
+    7 -> "weekly"
+    30 -> "monthly"
+    else -> "every $days days"
 }
 
 private fun monthName(month: Int): String = when (month) {

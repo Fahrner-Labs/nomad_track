@@ -25,6 +25,9 @@ class SettingsViewModel(
     val homeCountryCode: StateFlow<String?> = userPreferences.homeCountryCode
     val taxYearStartMonth: StateFlow<Int> = userPreferences.taxYearStartMonth
     val useSimplifiedProjection: StateFlow<Boolean> = userPreferences.useSimplifiedProjection
+    val autoBackupEnabled: StateFlow<Boolean> = userPreferences.autoBackupEnabled
+    val autoBackupIntervalDays: StateFlow<Int> = userPreferences.autoBackupIntervalDays
+    val autoBackupFolderUri: StateFlow<String?> = userPreferences.autoBackupFolderUri
 
     private val _exportStatus = MutableStateFlow<ExportStatus>(ExportStatus.Idle)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
@@ -46,6 +49,18 @@ class SettingsViewModel(
 
     fun setUseSimplifiedProjection(enabled: Boolean) {
         userPreferences.setUseSimplifiedProjection(enabled)
+    }
+
+    fun setAutoBackupEnabled(enabled: Boolean) {
+        userPreferences.setAutoBackupEnabled(enabled)
+    }
+
+    fun setAutoBackupIntervalDays(days: Int) {
+        userPreferences.setAutoBackupIntervalDays(days)
+    }
+
+    fun setAutoBackupFolderUri(uri: String?) {
+        userPreferences.setAutoBackupFolderUri(uri)
     }
 
     fun exportToCsv(uri: Uri) = runExport(uri) { csvExportController.export(uri) }

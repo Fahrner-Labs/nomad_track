@@ -32,6 +32,22 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val lastBackupAt: StateFlow<Instant?> = _lastBackupAt.asStateFlow()
 
+    private val _autoBackupEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_AUTO_BACKUP_ENABLED, false),
+    )
+    override val autoBackupEnabled: StateFlow<Boolean> = _autoBackupEnabled.asStateFlow()
+
+    private val _autoBackupIntervalDays = MutableStateFlow(
+        prefs.getInt(KEY_AUTO_BACKUP_INTERVAL_DAYS, DEFAULT_AUTO_BACKUP_INTERVAL_DAYS)
+            .coerceIn(1, 90),
+    )
+    override val autoBackupIntervalDays: StateFlow<Int> = _autoBackupIntervalDays.asStateFlow()
+
+    private val _autoBackupFolderUri = MutableStateFlow(
+        prefs.getString(KEY_AUTO_BACKUP_FOLDER_URI, null),
+    )
+    override val autoBackupFolderUri: StateFlow<String?> = _autoBackupFolderUri.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -58,13 +74,35 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _lastBackupAt.value = instant
     }
 
+    override fun setAutoBackupEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_BACKUP_ENABLED, enabled).apply()
+        _autoBackupEnabled.value = enabled
+    }
+
+    override fun setAutoBackupIntervalDays(days: Int) {
+        val clamped = days.coerceIn(1, 90)
+        prefs.edit().putInt(KEY_AUTO_BACKUP_INTERVAL_DAYS, clamped).apply()
+        _autoBackupIntervalDays.value = clamped
+    }
+
+    override fun setAutoBackupFolderUri(uri: String?) {
+        prefs.edit().apply {
+            if (uri.isNullOrBlank()) remove(KEY_AUTO_BACKUP_FOLDER_URI) else putString(KEY_AUTO_BACKUP_FOLDER_URI, uri)
+        }.apply()
+        _autoBackupFolderUri.value = uri?.takeUnless { it.isBlank() }
+    }
+
     private companion object {
         const val PREFS_NAME = "nomadtrack_user"
         const val KEY_HOME_COUNTRY = "home_country_code"
         const val KEY_TAX_YEAR_START_MONTH = "tax_year_start_month"
         const val KEY_SIMPLIFIED_PROJECTION = "use_simplified_projection"
         const val KEY_LAST_BACKUP_AT = "last_backup_at_ms"
+        const val KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled"
+        const val KEY_AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"
+        const val KEY_AUTO_BACKUP_FOLDER_URI = "auto_backup_folder_uri"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
+        const val DEFAULT_AUTO_BACKUP_INTERVAL_DAYS = 7
     }
 }

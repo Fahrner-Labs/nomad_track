@@ -31,8 +31,24 @@ interface UserPreferences {
      */
     val lastBackupAt: StateFlow<Instant?>
 
+    /** Whether the periodic auto-backup worker is enabled. */
+    val autoBackupEnabled: StateFlow<Boolean>
+
+    /** Auto-backup interval in days. 1 = daily, 7 = weekly, 30 = monthly. */
+    val autoBackupIntervalDays: StateFlow<Int>
+
+    /**
+     * SAF document-tree URI the auto-backup worker writes into, or null when
+     * the user hasn't picked one yet. Persisted as a string because Uri is
+     * Android-specific.
+     */
+    val autoBackupFolderUri: StateFlow<String?>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
     fun setLastBackupAt(instant: Instant?)
+    fun setAutoBackupEnabled(enabled: Boolean)
+    fun setAutoBackupIntervalDays(days: Int)
+    fun setAutoBackupFolderUri(uri: String?)
 }

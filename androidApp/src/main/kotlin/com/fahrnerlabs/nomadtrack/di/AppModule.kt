@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.di
 
 import com.fahrnerlabs.nomadtrack.BuildConfig
+import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
@@ -57,6 +58,7 @@ val appModule = module {
             userPreferences = get(),
         )
     }
+    single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
     factory { SettingsViewModel(get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get()) }
