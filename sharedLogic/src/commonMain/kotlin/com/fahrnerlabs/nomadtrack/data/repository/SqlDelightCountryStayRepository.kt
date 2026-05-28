@@ -13,6 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -88,11 +91,13 @@ class SqlDelightCountryStayRepository(
         @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat      // dropped with stays
         @Suppress("UNUSED_PARAMETER") val unusedEntryLng = entryLng
         database.transactionWithResult {
-            insertEntryCrossing(
+            val id = insertEntryCrossing(
                 countryCode = countryCode,
                 entryAt = entryAt,
                 source = source.toCrossingSource(),
             )
+            reconcileAdjacentCrossings()
+            id
         }
     }
 
@@ -130,6 +135,7 @@ class SqlDelightCountryStayRepository(
                 source = source.toCrossingSource().dbValue,
                 created_at = clock.now().toEpochMilliseconds(),
             )
+            reconcileAdjacentCrossings()
             entryId
         }
     }
@@ -152,6 +158,7 @@ class SqlDelightCountryStayRepository(
                     source = CrossingSource.MANUAL.dbValue,
                     created_at = clock.now().toEpochMilliseconds(),
                 )
+                reconcileAdjacentCrossings()
             }
         }
     }
@@ -189,30 +196,27 @@ class SqlDelightCountryStayRepository(
                     source = nextSource.dbValue,
                     id = id,
                 )
-                // If the user added/changed an exit date on this stay, we treat
-                // it as a fresh closeStay — drop existing exit-only markers that
-                // were tied to this stay's previous exit and emit a new one.
+                // Drop existing exit-only markers that closed this stay — we
+                // either replace them (new exit date given) or remove them
+                // entirely (toggled back to "still here"). Without this,
+                // re-opening a previously-closed stay leaves an orphan marker
+                // that makes derivation still see it as closed.
+                val nextEntryMs = crossingsQueries.selectAll().executeAsList()
+                    .filter { it.id != id && it.to_country_code != null && it.departure_at_utc_ms > entryMs }
+                    .minByOrNull { it.departure_at_utc_ms }
+                    ?.departure_at_utc_ms ?: Long.MAX_VALUE
+                crossingsQueries.selectAll().executeAsList()
+                    .filter { c ->
+                        c.id != id &&
+                            c.to_country_code == null &&
+                            c.from_country_code == countryCode &&
+                            c.departure_at_utc_ms in entryMs..nextEntryMs
+                    }
+                    .forEach { crossingsQueries.deleteById(it.id) }
                 exitAt?.let { _ ->
-                    val newExitMs = exitAt.toEpochMilliseconds()
-                    // Find existing exit-only markers from this country between
-                    // entry and the next entry-crossing; remove them and emit
-                    // the new one. We don't know the "old exit" precisely, so
-                    // we just clear markers in the range entry..next-entry.
-                    val nextEntryMs = crossingsQueries.selectAll().executeAsList()
-                        .filter { it.id != id && it.to_country_code != null && it.departure_at_utc_ms > entryMs }
-                        .minByOrNull { it.departure_at_utc_ms }
-                        ?.departure_at_utc_ms ?: Long.MAX_VALUE
-                    crossingsQueries.selectAll().executeAsList()
-                        .filter { c ->
-                            c.id != id &&
-                                c.to_country_code == null &&
-                                c.from_country_code == countryCode &&
-                                c.departure_at_utc_ms in entryMs..nextEntryMs
-                        }
-                        .forEach { crossingsQueries.deleteById(it.id) }
                     crossingsQueries.insertCrossing(
-                        departure_at_utc_ms = newExitMs,
-                        arrival_at_utc_ms = newExitMs,
+                        departure_at_utc_ms = exitAt.toEpochMilliseconds(),
+                        arrival_at_utc_ms = exitAt.toEpochMilliseconds(),
                         from_country_code = countryCode,
                         to_country_code = null,
                         notes = null,
@@ -220,6 +224,7 @@ class SqlDelightCountryStayRepository(
                         created_at = clock.now().toEpochMilliseconds(),
                     )
                 }
+                reconcileAdjacentCrossings()
             }
         }
     }
@@ -325,6 +330,71 @@ class SqlDelightCountryStayRepository(
             created_at = clock.now().toEpochMilliseconds(),
         )
         return crossingsQueries.lastInsertedId().executeAsOne()
+    }
+
+    /**
+     * Collapses adjacent half-crossings — an exit-only marker (`to=null`)
+     * followed by an orphan entry (`from=null`) — that fall on the same UTC
+     * day or consecutive UTC days. These are the two sides of one logical
+     * border event recorded separately (e.g. inserting an older stay just
+     * before an existing one).
+     *
+     * Two outcomes:
+     *  - Same country (e.g. VN→VN): the user didn't really leave; delete
+     *    both halves so the prior entry crossing represents one continuous
+     *    stay.
+     *  - Different countries (e.g. DE→VN): combine into the entry crossing,
+     *    carrying the earlier departure time and the from-country onto it,
+     *    then drop the exit marker.
+     *
+     * Same-day same-country pairs are preserved — that pattern is what
+     * [splitStay] emits, and we don't want to silently undo explicit splits.
+     */
+    private fun reconcileAdjacentCrossings() {
+        var changed = true
+        while (changed) {
+            changed = false
+            val all = crossingsQueries.selectAll().executeAsList()
+                .sortedBy { it.departure_at_utc_ms }
+            for (i in 0 until all.size - 1) {
+                val c1 = all[i]
+                val c2 = all[i + 1]
+                if (c1.to_country_code != null) continue
+                if (c2.from_country_code != null) continue
+                if (c2.to_country_code == null) continue
+
+                val date1 = Instant.fromEpochMilliseconds(c1.departure_at_utc_ms)
+                    .toLocalDateTime(TimeZone.UTC).date
+                val date2 = Instant.fromEpochMilliseconds(c2.departure_at_utc_ms)
+                    .toLocalDateTime(TimeZone.UTC).date
+                val daysDiff = date1.daysUntil(date2)
+                if (daysDiff !in 0..1) continue
+
+                val fromCountry = c1.from_country_code
+                val toCountry = c2.to_country_code
+                val sameCountry = fromCountry == toCountry
+
+                if (sameCountry && daysDiff == 0) continue
+
+                if (sameCountry) {
+                    crossingsQueries.deleteById(c1.id)
+                    crossingsQueries.deleteById(c2.id)
+                } else {
+                    crossingsQueries.updateCrossing(
+                        departureMs = c1.departure_at_utc_ms,
+                        arrivalMs = c2.arrival_at_utc_ms,
+                        fromCountry = fromCountry,
+                        toCountry = toCountry,
+                        notes = c2.notes,
+                        source = mergeCrossingSources(c1.source, c2.source),
+                        id = c2.id,
+                    )
+                    crossingsQueries.deleteById(c1.id)
+                }
+                changed = true
+                break
+            }
+        }
     }
 
     private fun lookupFromCountry(beforeMs: Long, excludingId: Long): String? =
