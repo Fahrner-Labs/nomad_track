@@ -56,6 +56,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -270,7 +271,7 @@ private fun VisaBody(
 @Composable
 private fun HeaderCard(visa: Visa) {
     val now = Clock.System.now()
-    val daysRemaining = (visa.validUntil - now).inWholeDays.toInt()
+    val daysRemaining = visa.daysRemaining(now)
     val isExpired = daysRemaining < 0
     val isUrgent = !isExpired && daysRemaining <= URGENT_DAYS
 

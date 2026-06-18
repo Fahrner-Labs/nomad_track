@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -14,8 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlin.time.Clock
-
-private const val MS_PER_DAY = 86_400_000L
 
 class VisasViewModel(
     visaRepository: VisaRepository,
@@ -33,9 +32,7 @@ class VisasViewModel(
         )
 
     private fun toUi(visa: Visa): VisaUi {
-        val nowMs = clock.now().toEpochMilliseconds()
-        val validUntilMs = visa.validUntil.toEpochMilliseconds()
-        val daysRemaining = ((validUntilMs - nowMs) / MS_PER_DAY).toInt()
+        val daysRemaining = visa.daysRemaining(clock.now())
         return VisaUi(
             id = visa.id,
             countryCode = visa.countryCode,
@@ -43,9 +40,9 @@ class VisasViewModel(
             typeLabel = visa.type.displayLabel(),
             isSchengenScope = visa.scope == VisaScope.SCHENGEN,
             validFromEpochMs = visa.validFrom.toEpochMilliseconds(),
-            validUntilEpochMs = validUntilMs,
+            validUntilEpochMs = visa.validUntil.toEpochMilliseconds(),
             daysRemaining = daysRemaining.coerceAtLeast(0),
-            isExpired = nowMs > validUntilMs,
+            isExpired = daysRemaining < 0,
             multiEntry = visa.multiEntry,
             maxStayDays = visa.maxStayDays,
         )

@@ -2,13 +2,13 @@ package com.fahrnerlabs.nomadtrack.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 
 /**
  * App-global counts surfaced as nav-bar badges. Currently just visas expiring within
@@ -22,8 +22,7 @@ class BottomNavBadgesViewModel(
     val visasExpiringSoon: StateFlow<Int> = visaRepository.observeAll()
         .map { visas ->
             val now = clock.now()
-            val cutoff = now + URGENT_THRESHOLD
-            visas.count { visa -> visa.validUntil in now..cutoff }
+            visas.count { visa -> visa.daysRemaining(now) in 0..URGENT_THRESHOLD_DAYS }
         }
         .stateIn(
             scope = viewModelScope,
@@ -33,6 +32,6 @@ class BottomNavBadgesViewModel(
 
     private companion object {
         const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
-        val URGENT_THRESHOLD = 30.days
+        const val URGENT_THRESHOLD_DAYS = 30
     }
 }

@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -56,6 +57,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now1),
+            timeZone = TimeZone.UTC,
         )()
         // Time passes — now 6 days remain (inside 7-day bucket).
         val now2 = now1 + 19.days
@@ -63,6 +65,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now2),
+            timeZone = TimeZone.UTC,
         )()
         assertEquals(1, reminders.size)
         assertEquals(6, reminders[0].daysUntilExpiry)
@@ -126,8 +129,36 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now),
+            timeZone = TimeZone.UTC,
         )
         return scan to store
+    }
+
+    /**
+     * Regression: validUntil is stored as midnight-UTC (date picker convention). On a
+     * mid-day "now", the old `(validUntil - now).inWholeDays` truncated to a 24h-block
+     * count and reported one day too few — firing the 1-day notification two days early.
+     */
+    @Test
+    fun midDayNowDoesNotUnderCountCalendarDaysRemaining() = runTest {
+        // now: 2026-06-18 14:00 UTC. validUntil: 2026-06-20 00:00 UTC (= the calendar
+        // date "2026-06-20"). Calendar diff is 2 days; the legacy duration math gave 1.
+        val now = Instant.parse("2026-06-18T14:00:00Z")
+        val validUntil = Instant.parse("2026-06-20T00:00:00Z")
+        val visas = listOf(
+            visa(id = 1, validUntilDaysFromNow = 0, now = now).copy(validUntil = validUntil),
+        )
+        val store = InMemoryReminderStore()
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(visas),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = TimeZone.UTC,
+        )()
+        assertEquals(1, reminders.size)
+        assertEquals(2, reminders[0].daysUntilExpiry)
+        // 2 days left → 7-day bucket fires (not the 1-day bucket).
+        assertEquals(7, store.lastFiredBucket(1))
     }
 
     private fun visa(id: Long, validUntilDaysFromNow: Int, now: Instant): Visa = Visa(

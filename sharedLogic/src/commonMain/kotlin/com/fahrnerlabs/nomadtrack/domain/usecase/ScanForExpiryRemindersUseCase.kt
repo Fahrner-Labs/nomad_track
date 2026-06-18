@@ -1,8 +1,9 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 
 /**
  * Pure scanner that decides which visa expiry notifications should fire now.
@@ -20,13 +21,14 @@ class ScanForExpiryRemindersUseCase(
     private val visaRepository: VisaRepository,
     private val store: VisaReminderStore,
     private val clock: Clock = Clock.System,
+    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) {
     suspend operator fun invoke(): List<ExpiryReminder> {
         val now = clock.now()
         val reminders = mutableListOf<ExpiryReminder>()
         for (visa in visaRepository.getAll()) {
-            if (visa.validUntil < now - GRACE_PERIOD) continue
-            val daysLeft = (visa.validUntil - now).inWholeDays.toInt()
+            val daysLeft = visa.daysRemaining(now, timeZone)
+            if (daysLeft < -GRACE_PERIOD_DAYS) continue
             val bucket = BUCKETS.firstOrNull { daysLeft <= it } ?: continue
             val lastFired = store.lastFiredBucket(visa.id)
             if (lastFired != null && lastFired <= bucket) continue
@@ -42,7 +44,7 @@ class ScanForExpiryRemindersUseCase(
 
     companion object {
         val BUCKETS = listOf(0, 1, 7, 30)
-        private val GRACE_PERIOD = 1.days
+        private const val GRACE_PERIOD_DAYS = 1
     }
 }
 
