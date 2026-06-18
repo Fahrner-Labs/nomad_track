@@ -78,6 +78,8 @@ class SettingsViewModel(
                         pings = summary.pings,
                         visas = summary.visas,
                         visaEvidence = summary.visaEvidence,
+                        personalDocuments = summary.personalDocuments,
+                        personalDocumentEvidence = summary.personalDocumentEvidence,
                         savedUri = uri,
                     )
                 },
@@ -99,6 +101,8 @@ class SettingsViewModel(
                         pings = result.pingsRestored,
                         visas = result.visasRestored,
                         visaEvidence = result.visaEvidenceRestored,
+                        personalDocuments = result.personalDocumentsRestored,
+                        personalDocumentEvidence = result.personalDocumentEvidenceRestored,
                     )
                 },
                 onFailure = { error ->
@@ -140,6 +144,8 @@ sealed interface BackupStatus {
         val pings: Int,
         val visas: Int,
         val visaEvidence: Int,
+        val personalDocuments: Int,
+        val personalDocumentEvidence: Int,
         val savedUri: Uri,
     ) : BackupStatus
     data class ImportSuccess(
@@ -148,6 +154,8 @@ sealed interface BackupStatus {
         val pings: Int,
         val visas: Int,
         val visaEvidence: Int,
+        val personalDocuments: Int,
+        val personalDocumentEvidence: Int,
     ) : BackupStatus
     data class Failed(val message: String) : BackupStatus
 }
