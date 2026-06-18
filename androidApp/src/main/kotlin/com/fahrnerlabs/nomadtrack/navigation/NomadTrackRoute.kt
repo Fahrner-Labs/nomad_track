@@ -50,4 +50,13 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object ShareReceiver : NomadTrackRoute
+
+    @Serializable
+    data object Profile : NomadTrackRoute
+
+    @Serializable
+    data class PersonalDocumentDetail(val documentId: Long) : NomadTrackRoute
+
+    @Serializable
+    data class PersonalDocumentEditor(val documentId: Long? = null) : NomadTrackRoute
 }

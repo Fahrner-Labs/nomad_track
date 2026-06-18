@@ -30,6 +30,8 @@ import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -76,6 +78,10 @@ val appModule = module {
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }
     factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
+    factory { (documentId: Long?) -> PersonalDocumentEditorViewModel(documentId, get()) }
+    factory { (documentId: Long) ->
+        PersonalDocumentDetailViewModel(documentId, get(), get(), get())
+    }
     factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get(), get()) }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
 }

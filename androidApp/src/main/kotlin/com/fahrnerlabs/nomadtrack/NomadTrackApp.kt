@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -49,6 +50,7 @@ private val bottomTabs = listOf(
     BottomTab("Today", Icons.Filled.Home, NomadTrackRoute.Overview, NomadTrackRoute.Overview::class),
     BottomTab("Stays", Icons.AutoMirrored.Filled.List, NomadTrackRoute.Stays, NomadTrackRoute.Stays::class),
     BottomTab("Visas", Icons.Filled.CardMembership, NomadTrackRoute.Visas, NomadTrackRoute.Visas::class),
+    BottomTab("Profile", Icons.Filled.Person, NomadTrackRoute.Profile, NomadTrackRoute.Profile::class),
     BottomTab("Settings", Icons.Filled.Settings, NomadTrackRoute.Settings, NomadTrackRoute.Settings::class),
 )
 

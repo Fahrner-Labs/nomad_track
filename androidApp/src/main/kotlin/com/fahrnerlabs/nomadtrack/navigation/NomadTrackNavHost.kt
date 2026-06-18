@@ -35,12 +35,15 @@ import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
 import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
+import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentDetailScreen
+import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentEditorScreen
 import com.fahrnerlabs.nomadtrack.share.ShareReceiverScreen
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
 import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
@@ -48,6 +51,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.WeakDaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.ProfileViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
@@ -181,6 +185,40 @@ fun NomadTrackNavHost(
             VisaEditorScreen(
                 visaId = route.visaId,
                 initialCountryCode = route.initialCountryCode,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.Profile> {
+            val profileVm: ProfileViewModel = koinViewModel()
+            val state by profileVm.state.collectAsStateWithLifecycle()
+            ProfileScreen(
+                state = state,
+                onDocumentClick = { id ->
+                    navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
+                },
+                onAddDocumentClick = {
+                    navController.navigate(NomadTrackRoute.PersonalDocumentEditor())
+                },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.PersonalDocumentDetail> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.PersonalDocumentDetail>()
+            PersonalDocumentDetailScreen(
+                documentId = route.documentId,
+                onBack = { navController.popBackStack() },
+                onEdit = { id ->
+                    navController.navigate(NomadTrackRoute.PersonalDocumentEditor(id))
+                },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.PersonalDocumentEditor> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.PersonalDocumentEditor>()
+            PersonalDocumentEditorScreen(
+                documentId = route.documentId,
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
                 contentPadding = contentPadding,

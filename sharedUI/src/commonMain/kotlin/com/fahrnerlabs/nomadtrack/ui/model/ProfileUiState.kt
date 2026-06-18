@@ -1,0 +1,22 @@
+package com.fahrnerlabs.nomadtrack.ui.model
+
+import androidx.compose.runtime.Immutable
+
+@Immutable
+data class ProfileUiState(
+    val documents: List<PersonalDocumentUi>,
+)
+
+@Immutable
+data class PersonalDocumentUi(
+    val id: Long,
+    val typeLabel: String,
+    val countryCode: String,
+    val countryName: String,
+    val documentNumber: String?,
+    val fullName: String?,
+    val validUntilEpochMs: Long?,
+    /** null when the document has no expiry on file. */
+    val daysRemaining: Int?,
+    val isExpired: Boolean,
+)

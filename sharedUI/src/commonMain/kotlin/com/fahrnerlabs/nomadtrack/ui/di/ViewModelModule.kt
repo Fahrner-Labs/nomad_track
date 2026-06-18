@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.ui.di
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.ProfileViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
@@ -14,6 +15,7 @@ val viewModelModule = module {
     factory { StaysViewModel(get()) }
     factory { StatsViewModel(get(), get()) }
     factory { VisasViewModel(get()) }
+    factory { ProfileViewModel(get()) }
     factory { BottomNavBadgesViewModel(get()) }
     factory { (countryCode: String) -> CountryDetailViewModel(countryCode, get(), get(), get(), get()) }
     factory { WeakDaysViewModel(get(), get(), get()) }
