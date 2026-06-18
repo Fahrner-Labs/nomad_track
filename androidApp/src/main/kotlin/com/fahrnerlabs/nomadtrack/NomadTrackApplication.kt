@@ -9,6 +9,8 @@ import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
 import com.fahrnerlabs.nomadtrack.di.geocoderModule
 import com.fahrnerlabs.nomadtrack.di.repositoryModule
+import com.fahrnerlabs.nomadtrack.notifications.DocumentExpiryScannerWorker
+import com.fahrnerlabs.nomadtrack.notifications.DocumentNotifications
 import com.fahrnerlabs.nomadtrack.notifications.VisaExpiryScannerWorker
 import com.fahrnerlabs.nomadtrack.notifications.VisaNotifications
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
@@ -38,7 +40,9 @@ class NomadTrackApplication : Application() {
         }
         LocationTrackingService.ensureNotificationChannel(this)
         VisaNotifications.ensureChannels(this)
+        DocumentNotifications.ensureChannels(this)
         VisaExpiryScannerWorker.schedulePeriodic(this)
+        DocumentExpiryScannerWorker.schedulePeriodic(this)
         get<AutoBackupScheduler>().start(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
         )

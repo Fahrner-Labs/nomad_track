@@ -16,9 +16,13 @@ import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
+import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
+import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsDocumentReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsVisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
@@ -54,6 +58,9 @@ val appModule = module {
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single { ScanForExpiryRemindersUseCase(get(), get()) }
     single { VisaReminderTriggers(androidContext(), get()) }
+    single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
+    single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
+    single { DocumentReminderTriggers(androidContext(), get()) }
     single { BackupBuilder(get(), get(), get(), get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get(), get(), get()) }
     single {
@@ -78,9 +85,11 @@ val appModule = module {
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())
     }
     factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
-    factory { (documentId: Long?) -> PersonalDocumentEditorViewModel(documentId, get()) }
+    factory { (documentId: Long?) ->
+        PersonalDocumentEditorViewModel(documentId, get(), get())
+    }
     factory { (documentId: Long) ->
-        PersonalDocumentDetailViewModel(documentId, get(), get(), get())
+        PersonalDocumentDetailViewModel(documentId, get(), get(), get(), get())
     }
     factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get(), get()) }
     factory { OnboardingViewModel(androidContext(), get(), get()) }

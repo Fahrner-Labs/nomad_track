@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ import kotlin.time.Instant
 class PersonalDocumentEditorViewModel(
     private val documentId: Long?,
     private val repository: PersonalDocumentRepository,
+    private val reminderTriggers: DocumentReminderTriggers,
 ) : ViewModel() {
 
     private val log = Logger.withTag(TAG)
@@ -82,7 +84,10 @@ class PersonalDocumentEditorViewModel(
                     documentId
                 }
             }.fold(
-                onSuccess = { _result.value = SaveResult.Saved },
+                onSuccess = { savedId ->
+                    reminderTriggers.onDocumentSaved(savedId)
+                    _result.value = SaveResult.Saved
+                },
                 onFailure = { error ->
                     log.e(error) { "Save personal document failed" }
                     _result.value = SaveResult.InvalidInput(error.message ?: "Save failed")

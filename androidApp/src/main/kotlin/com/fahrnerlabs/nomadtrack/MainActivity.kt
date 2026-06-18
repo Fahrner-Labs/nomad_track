@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.share.IncomingShare
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
@@ -18,6 +19,7 @@ import org.koin.android.ext.android.inject
 class MainActivity : ComponentActivity() {
 
     private val reminderTriggers: VisaReminderTriggers by inject()
+    private val documentReminderTriggers: DocumentReminderTriggers by inject()
     private val shareIntake: ShareIntakeHolder by inject()
 
     private val _deeplinkIntents = MutableSharedFlow<Intent>(replay = 1, extraBufferCapacity = 4)
@@ -43,6 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         reminderTriggers.onForeground()
+        documentReminderTriggers.onForeground()
     }
 
     /**

@@ -204,7 +204,13 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.PersonalDocumentDetail> { backStackEntry ->
+        composable<NomadTrackRoute.PersonalDocumentDetail>(
+            deepLinks = listOf(
+                navDeepLink<NomadTrackRoute.PersonalDocumentDetail>(
+                    basePath = "nomadtrack://personal-document-detail",
+                ),
+            ),
+        ) { backStackEntry ->
             val route = backStackEntry.toRoute<NomadTrackRoute.PersonalDocumentDetail>()
             PersonalDocumentDetailScreen(
                 documentId = route.documentId,

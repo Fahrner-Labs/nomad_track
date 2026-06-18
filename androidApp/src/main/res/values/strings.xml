@@ -9,6 +9,8 @@
     <string name="visa_new_country_channel_description">Fires once when you enter a country without a visa on file.</string>
     <string name="visa_expiry_channel_name">Visa expiry reminders</string>
     <string name="visa_expiry_channel_description">Reminders 30, 7, and 1 days before a visa expires.</string>
+    <string name="document_expiry_channel_name">Document expiry reminders</string>
+    <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
 
     <string name="share_receiver_label">Attach to stay</string>
 </resources>

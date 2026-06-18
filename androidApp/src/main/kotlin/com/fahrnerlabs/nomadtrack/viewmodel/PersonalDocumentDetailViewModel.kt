@@ -11,6 +11,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepo
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
+import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +26,7 @@ class PersonalDocumentDetailViewModel(
     private val repository: PersonalDocumentRepository,
     private val evidenceRepository: PersonalDocumentEvidenceRepository,
     private val evidenceFileStore: EvidenceFileStore,
+    private val reminderTriggers: DocumentReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -61,6 +63,7 @@ class PersonalDocumentDetailViewModel(
     fun delete() {
         viewModelScope.launch {
             repository.deleteById(documentId)
+            reminderTriggers.onDocumentDeleted(documentId)
             _deleted.value = true
         }
     }
