@@ -91,6 +91,10 @@ val appModule = module {
     factory { (documentId: Long) ->
         PersonalDocumentDetailViewModel(documentId, get(), get(), get(), get())
     }
-    factory { ShareReceiverViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    factory {
+        ShareReceiverViewModel(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(),
+        )
+    }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
 }

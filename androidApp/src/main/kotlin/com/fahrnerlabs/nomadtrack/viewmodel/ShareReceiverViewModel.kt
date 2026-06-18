@@ -8,10 +8,13 @@ import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.IncomingShareItem
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.suggestStaysForShare
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
@@ -28,11 +31,14 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 
+@Suppress("LongParameterList")
 class ShareReceiverViewModel(
     private val shareIntake: ShareIntakeHolder,
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
     private val crossingsRepository: BorderCrossingRepository,
+    private val personalDocumentRepository: PersonalDocumentRepository,
+    private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
@@ -99,6 +105,16 @@ class ShareReceiverViewModel(
         val pickedStayId = suggestions.firstOrNull()?.stayId
         val defaultType = defaultEvidenceTypeFor(incoming.mimeType)
 
+        val personalDocuments = personalDocumentRepository.getAll().map { doc ->
+            PersonalDocumentShareUi(
+                documentId = doc.id,
+                typeLabel = doc.type.toShortLabel(),
+                countryCode = doc.countryCode,
+                countryName = CountryCatalog.nameFor(doc.countryCode),
+                documentNumber = doc.documentNumber,
+            )
+        }
+
         return ShareReceiverState.Ready(
             uri = incoming.uri,
             mimeType = incoming.mimeType,
@@ -127,8 +143,43 @@ class ShareReceiverViewModel(
             selectedStayId = pickedStayId,
             selectedType = defaultType,
             selectedAnchor = ShareAnchor.Stay,
+            personalDocuments = personalDocuments,
+            selectedDocumentId = personalDocuments.firstOrNull()?.documentId,
+            selectedDocumentEvidenceType = defaultDocumentEvidenceTypeFor(incoming.mimeType),
+            target = ShareTarget.Stay,
             busy = false,
         )
+    }
+
+    private fun com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.toShortLabel(): String =
+        when (this) {
+            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.PASSPORT -> "Passport"
+            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.ID_CARD -> "ID card"
+            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.DRIVERS_LICENSE -> "Driver's licence"
+            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.RESIDENCE_PERMIT -> "Residence permit"
+            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.OTHER -> "Document"
+        }
+
+    fun selectTarget(target: ShareTarget) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) current.copy(target = target) else current
+        }
+    }
+
+    fun selectDocument(documentId: Long) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) current.copy(selectedDocumentId = documentId) else current
+        }
+    }
+
+    fun selectDocumentEvidenceType(type: PersonalDocumentEvidenceType) {
+        _state.update { current ->
+            if (current is ShareReceiverState.Ready) {
+                current.copy(selectedDocumentEvidenceType = type)
+            } else {
+                current
+            }
+        }
     }
 
     fun selectAnchor(anchor: ShareAnchor) {
@@ -165,68 +216,96 @@ class ShareReceiverViewModel(
         }
     }
 
-    fun attach(onResult: (Result<Long>) -> Unit) {
+    fun attach(onResult: (Result<ShareAttachmentResult>) -> Unit) {
         val ready = _state.value as? ShareReceiverState.Ready ?: return
-        val stayId = ready.selectedStayId ?: return
-        val pickedSuggestion = ready.suggestions.firstOrNull { it.stayId == stayId }
         viewModelScope.launch {
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = true) else it }
             val result = runCatching {
-                val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
-                when (ready.selectedAnchor) {
-                    ShareAnchor.Stay -> {
-                        // (country, date) anchor — the existing path.
-                        val stay = stayRepository.getById(stayId)
-                        evidenceRepository.insert(
-                            type = ready.selectedType,
-                            filePath = relPath,
-                            createdAt = clock.now(),
-                            latitude = ready.geotagLatitude,
-                            longitude = ready.geotagLongitude,
-                            geotagCountryCode = ready.geotagCountryCode,
-                            startDate = ready.selectedStartDate,
-                            endDate = ready.selectedEndDate,
-                            countryCode = stay?.countryCode,
-                        )
-                    }
-                    ShareAnchor.EntryCrossing -> {
-                        // The derived stay's id IS the entry crossing's id —
-                        // attach directly to it.
-                        evidenceRepository.insert(
-                            type = ready.selectedType,
-                            filePath = relPath,
-                            createdAt = clock.now(),
-                            latitude = ready.geotagLatitude,
-                            longitude = ready.geotagLongitude,
-                            geotagCountryCode = ready.geotagCountryCode,
-                            crossingId = stayId,
-                        )
-                    }
-                    ShareAnchor.ExitCrossing -> {
-                        val exitId = pickedSuggestion?.exitCrossingId
-                            ?: error("Selected stay has no exit crossing")
-                        evidenceRepository.insert(
-                            type = ready.selectedType,
-                            filePath = relPath,
-                            createdAt = clock.now(),
-                            latitude = ready.geotagLatitude,
-                            longitude = ready.geotagLongitude,
-                            geotagCountryCode = ready.geotagCountryCode,
-                            crossingId = exitId,
-                        )
-                    }
+                when (ready.target) {
+                    ShareTarget.Stay -> attachToStay(ready)
+                    ShareTarget.PersonalDocument -> attachToPersonalDocument(ready)
                 }
             }
             _state.update { if (it is ShareReceiverState.Ready) it.copy(busy = false) else it }
-            result.onFailure { error -> log.e(error) { "attach failed for stay $stayId" } }
+            result.onFailure { error -> log.e(error) { "attach failed: ${error.message}" } }
             onResult(result)
         }
+    }
+
+    private suspend fun attachToStay(ready: ShareReceiverState.Ready): ShareAttachmentResult.Stay {
+        val stayId = ready.selectedStayId ?: error("No stay selected")
+        val pickedSuggestion = ready.suggestions.firstOrNull { it.stayId == stayId }
+        val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
+        when (ready.selectedAnchor) {
+            ShareAnchor.Stay -> {
+                val stay = stayRepository.getById(stayId)
+                evidenceRepository.insert(
+                    type = ready.selectedType,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                    latitude = ready.geotagLatitude,
+                    longitude = ready.geotagLongitude,
+                    geotagCountryCode = ready.geotagCountryCode,
+                    startDate = ready.selectedStartDate,
+                    endDate = ready.selectedEndDate,
+                    countryCode = stay?.countryCode,
+                )
+            }
+            ShareAnchor.EntryCrossing -> {
+                evidenceRepository.insert(
+                    type = ready.selectedType,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                    latitude = ready.geotagLatitude,
+                    longitude = ready.geotagLongitude,
+                    geotagCountryCode = ready.geotagCountryCode,
+                    crossingId = stayId,
+                )
+            }
+            ShareAnchor.ExitCrossing -> {
+                val exitId = pickedSuggestion?.exitCrossingId
+                    ?: error("Selected stay has no exit crossing")
+                evidenceRepository.insert(
+                    type = ready.selectedType,
+                    filePath = relPath,
+                    createdAt = clock.now(),
+                    latitude = ready.geotagLatitude,
+                    longitude = ready.geotagLongitude,
+                    geotagCountryCode = ready.geotagCountryCode,
+                    crossingId = exitId,
+                )
+            }
+        }
+        return ShareAttachmentResult.Stay(stayId)
+    }
+
+    private suspend fun attachToPersonalDocument(
+        ready: ShareReceiverState.Ready,
+    ): ShareAttachmentResult.PersonalDocument {
+        val documentId = ready.selectedDocumentId ?: error("No document selected")
+        val relPath = evidenceFileStore.copyFromUri(
+            ready.uri,
+            EvidenceOwner.PersonalDocument(documentId),
+        )
+        personalDocumentEvidenceRepository.insert(
+            documentId = documentId,
+            type = ready.selectedDocumentEvidenceType,
+            filePath = relPath,
+            createdAt = clock.now(),
+        )
+        return ShareAttachmentResult.PersonalDocument(documentId)
     }
 
     private fun defaultEvidenceTypeFor(mimeType: String): EvidenceType = when {
         mimeType.startsWith("image/") -> EvidenceType.VISUAL
         mimeType == "application/pdf" -> EvidenceType.OTHER
         else -> EvidenceType.OTHER
+    }
+
+    private fun defaultDocumentEvidenceTypeFor(mimeType: String): PersonalDocumentEvidenceType = when {
+        mimeType == "application/pdf" -> PersonalDocumentEvidenceType.E_DOCUMENT
+        mimeType.startsWith("image/") -> PersonalDocumentEvidenceType.PHOTO_PAGE
+        else -> PersonalDocumentEvidenceType.OTHER
     }
 
     private companion object {
@@ -251,8 +330,22 @@ sealed interface ShareReceiverState {
         val selectedStayId: Long?,
         val selectedType: EvidenceType,
         val selectedAnchor: ShareAnchor,
+        val personalDocuments: List<PersonalDocumentShareUi>,
+        val selectedDocumentId: Long?,
+        val selectedDocumentEvidenceType: PersonalDocumentEvidenceType,
+        val target: ShareTarget,
         val busy: Boolean,
-    ) : ShareReceiverState
+    ) : ShareReceiverState {
+        /**
+         * Confirm button is enabled when the selected target has something to attach to:
+         * a stay for the Stay target, or a personal document for the Document target.
+         */
+        val canConfirm: Boolean
+            get() = when (target) {
+                ShareTarget.Stay -> selectedStayId != null
+                ShareTarget.PersonalDocument -> selectedDocumentId != null
+            }
+    }
 }
 
 /**
@@ -282,3 +375,23 @@ data class ShareSuggestionUi(
     val exitEpochMs: Long?,
     val exitCrossingId: Long? = null,
 )
+
+/** Whether the shared file is being attached to a stay/crossing or to a personal document. */
+enum class ShareTarget {
+    Stay,
+    PersonalDocument,
+}
+
+data class PersonalDocumentShareUi(
+    val documentId: Long,
+    val typeLabel: String,
+    val countryCode: String,
+    val countryName: String,
+    val documentNumber: String?,
+)
+
+/** Where the share-receiver routed the file. The caller uses this to navigate to detail. */
+sealed interface ShareAttachmentResult {
+    data class Stay(val stayId: Long) : ShareAttachmentResult
+    data class PersonalDocument(val documentId: Long) : ShareAttachmentResult
+}

@@ -324,8 +324,13 @@ fun NomadTrackNavHost(
                         }
                     }
                 },
-                onAttached = { stayId ->
+                onAttachedToStay = { stayId ->
                     navController.navigate(NomadTrackRoute.StayDetail(stayId)) {
+                        popUpTo(NomadTrackRoute.Overview)
+                    }
+                },
+                onAttachedToDocument = { documentId ->
+                    navController.navigate(NomadTrackRoute.PersonalDocumentDetail(documentId)) {
                         popUpTo(NomadTrackRoute.Overview)
                     }
                 },

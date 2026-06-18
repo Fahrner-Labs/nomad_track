@@ -53,23 +53,28 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
 import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
+import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentShareUi
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareAnchor
+import com.fahrnerlabs.nomadtrack.viewmodel.ShareAttachmentResult
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverState
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareSuggestionUi
+import com.fahrnerlabs.nomadtrack.viewmodel.ShareTarget
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareReceiverScreen(
     onClose: () -> Unit,
-    onAttached: (stayId: Long) -> Unit,
+    onAttachedToStay: (stayId: Long) -> Unit,
+    onAttachedToDocument: (documentId: Long) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -81,7 +86,7 @@ fun ShareReceiverScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Attach to a stay") },
+                title = { Text("Attach shared file") },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.Filled.Close, contentDescription = "Cancel")
@@ -105,14 +110,23 @@ fun ShareReceiverScreen(
             is ShareReceiverState.Ready -> ReadyContent(
                 modifier = Modifier.fillMaxSize().padding(inner),
                 state = current,
+                onPickTarget = viewModel::selectTarget,
                 onPickStay = viewModel::selectStay,
                 onPickType = viewModel::selectType,
                 onPickAnchor = viewModel::selectAnchor,
                 onPickStartDate = viewModel::selectStartDate,
                 onPickDateRange = viewModel::selectDateRange,
+                onPickDocument = viewModel::selectDocument,
+                onPickDocumentEvidenceType = viewModel::selectDocumentEvidenceType,
                 onConfirm = {
                     viewModel.attach { result ->
-                        result.onSuccess { onAttached(current.selectedStayId ?: return@onSuccess) }
+                        result.onSuccess { attached ->
+                            when (attached) {
+                                is ShareAttachmentResult.Stay -> onAttachedToStay(attached.stayId)
+                                is ShareAttachmentResult.PersonalDocument ->
+                                    onAttachedToDocument(attached.documentId)
+                            }
+                        }
                     }
                 },
                 onCancel = onClose,
@@ -165,14 +179,18 @@ private fun FailureState(modifier: Modifier, message: String, onClose: () -> Uni
 }
 
 @Composable
+@Suppress("LongParameterList", "LongMethod")
 private fun ReadyContent(
     modifier: Modifier,
     state: ShareReceiverState.Ready,
+    onPickTarget: (ShareTarget) -> Unit,
     onPickStay: (Long) -> Unit,
     onPickType: (EvidenceType) -> Unit,
     onPickAnchor: (ShareAnchor) -> Unit,
     onPickStartDate: (LocalDate?) -> Unit,
     onPickDateRange: (LocalDate?, LocalDate?) -> Unit,
+    onPickDocument: (Long) -> Unit,
+    onPickDocumentEvidenceType: (PersonalDocumentEvidenceType) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -185,31 +203,54 @@ private fun ReadyContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             PreviewCard(state = state)
-            EvidenceTypeRow(selected = state.selectedType, onSelect = onPickType)
-            AnchorRow(
-                selected = state.selectedAnchor,
-                hasExit = hasExitCrossing,
-                onSelect = onPickAnchor,
-            )
-            if (state.selectedAnchor == ShareAnchor.Stay) {
-                EvidenceDateRow(
-                    type = state.selectedType,
-                    start = state.selectedStartDate,
-                    end = state.selectedEndDate,
-                    onSelectStart = onPickStartDate,
-                    onSelectRange = onPickDateRange,
-                )
-            }
+            TargetRow(selected = state.target, onSelect = onPickTarget)
 
-            if (state.suggestions.isNotEmpty()) {
-                SectionLabel("Attach to")
-                state.suggestions.forEachIndexed { index, suggestion ->
-                    SuggestionRow(
-                        suggestion = suggestion,
-                        selected = suggestion.stayId == state.selectedStayId,
-                        isTop = index == 0,
-                        onClick = { onPickStay(suggestion.stayId) },
+            when (state.target) {
+                ShareTarget.Stay -> {
+                    EvidenceTypeRow(selected = state.selectedType, onSelect = onPickType)
+                    AnchorRow(
+                        selected = state.selectedAnchor,
+                        hasExit = hasExitCrossing,
+                        onSelect = onPickAnchor,
                     )
+                    if (state.selectedAnchor == ShareAnchor.Stay) {
+                        EvidenceDateRow(
+                            type = state.selectedType,
+                            start = state.selectedStartDate,
+                            end = state.selectedEndDate,
+                            onSelectStart = onPickStartDate,
+                            onSelectRange = onPickDateRange,
+                        )
+                    }
+                    if (state.suggestions.isNotEmpty()) {
+                        SectionLabel("Attach to")
+                        state.suggestions.forEachIndexed { index, suggestion ->
+                            SuggestionRow(
+                                suggestion = suggestion,
+                                selected = suggestion.stayId == state.selectedStayId,
+                                isTop = index == 0,
+                                onClick = { onPickStay(suggestion.stayId) },
+                            )
+                        }
+                    }
+                }
+                ShareTarget.PersonalDocument -> {
+                    DocumentEvidenceTypeRow(
+                        selected = state.selectedDocumentEvidenceType,
+                        onSelect = onPickDocumentEvidenceType,
+                    )
+                    if (state.personalDocuments.isEmpty()) {
+                        NoDocumentsState()
+                    } else {
+                        SectionLabel("Attach to")
+                        state.personalDocuments.forEach { doc ->
+                            DocumentRow(
+                                doc = doc,
+                                selected = doc.documentId == state.selectedDocumentId,
+                                onClick = { onPickDocument(doc.documentId) },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -219,13 +260,142 @@ private fun ReadyContent(
             ) {
                 OutlinedButton(onClick = onCancel, enabled = !state.busy) { Text("Cancel") }
                 Button(
-                    enabled = !state.busy && state.selectedStayId != null,
+                    enabled = !state.busy && state.canConfirm,
                     onClick = onConfirm,
                 ) {
                     Text(if (state.busy) "Attaching…" else "Attach")
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TargetRow(
+    selected: ShareTarget,
+    onSelect: (ShareTarget) -> Unit,
+) {
+    SectionLabel("Attach to")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            ShareTarget.Stay to "A stay",
+            ShareTarget.PersonalDocument to "A personal document",
+        ).forEach { (target, label) ->
+            AssistChip(
+                onClick = { onSelect(target) },
+                label = { Text(label) },
+                colors = if (target == selected) {
+                    AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                } else {
+                    AssistChipDefaults.assistChipColors()
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DocumentEvidenceTypeRow(
+    selected: PersonalDocumentEvidenceType,
+    onSelect: (PersonalDocumentEvidenceType) -> Unit,
+) {
+    SectionLabel("Kind of scan")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        PersonalDocumentEvidenceType.entries.chunked(3).forEach { rowChoices ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                rowChoices.forEach { type ->
+                    AssistChip(
+                        onClick = { onSelect(type) },
+                        label = { Text(type.displayLabel()) },
+                        colors = if (type == selected) {
+                            AssistChipDefaults.assistChipColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                labelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        } else {
+                            AssistChipDefaults.assistChipColors()
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DocumentRow(
+    doc: PersonalDocumentShareUi,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val container = if (selected) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    }
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(container)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = countryCodeToFlag(doc.countryCode),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "${doc.typeLabel} · ${doc.countryName}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = contentColor,
+            )
+            doc.documentNumber?.let { number ->
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = number,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = contentColor.copy(alpha = 0.75f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoDocumentsState() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = "No documents yet",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = "Add a passport or ID under the Profile tab first, then share again to attach this file.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
