@@ -4,12 +4,16 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingReposi
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
@@ -22,5 +26,7 @@ val repositoryModule = module {
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
     single<VisaRepository> { SqlDelightVisaRepository(get()) }
     single<VisaEvidenceRepository> { SqlDelightVisaEvidenceRepository(get()) }
+    single<PersonalDocumentRepository> { SqlDelightPersonalDocumentRepository(get()) }
+    single<PersonalDocumentEvidenceRepository> { SqlDelightPersonalDocumentEvidenceRepository(get()) }
     single { ProcessNewPingsUseCase(get(), get()) }
 }

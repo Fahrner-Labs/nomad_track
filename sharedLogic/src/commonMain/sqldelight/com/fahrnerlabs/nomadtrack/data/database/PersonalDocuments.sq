@@ -1,0 +1,60 @@
+CREATE TABLE personal_documents (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    country_code TEXT NOT NULL,
+    document_number TEXT,
+    full_name TEXT,
+    nationality TEXT,
+    issued_at INTEGER,
+    valid_until INTEGER,
+    notes TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_personal_documents_valid_until ON personal_documents(valid_until);
+CREATE INDEX idx_personal_documents_type ON personal_documents(type);
+
+insertDocument:
+INSERT INTO personal_documents(type, country_code, document_number, full_name, nationality, issued_at, valid_until, notes, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM personal_documents
+ORDER BY valid_until IS NULL, valid_until ASC, id ASC;
+
+selectById:
+SELECT *
+FROM personal_documents
+WHERE id = :id;
+
+selectByType:
+SELECT *
+FROM personal_documents
+WHERE type = :type
+ORDER BY valid_until IS NULL, valid_until ASC, id ASC;
+
+updateDocument:
+UPDATE personal_documents
+SET type = ?,
+    country_code = ?,
+    document_number = ?,
+    full_name = ?,
+    nationality = ?,
+    issued_at = ?,
+    valid_until = ?,
+    notes = ?
+WHERE id = :id;
+
+deleteById:
+DELETE FROM personal_documents
+WHERE id = :id;
+
+deleteAll:
+DELETE FROM personal_documents;
+
+countAll:
+SELECT count(*) FROM personal_documents;

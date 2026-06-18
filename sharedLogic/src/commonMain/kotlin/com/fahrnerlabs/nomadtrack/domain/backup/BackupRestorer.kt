@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
@@ -10,6 +12,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlinx.datetime.LocalDate
@@ -32,15 +36,24 @@ class BackupRestorer(
     private val pingRepository: LocationPingRepository,
     private val visaRepository: VisaRepository,
     private val visaEvidenceRepository: VisaEvidenceRepository,
+    private val personalDocumentRepository: PersonalDocumentRepository,
+    private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
 ) {
+    @Suppress("LongParameterList")
     suspend fun restore(
         manifest: BackupManifest,
         stayEvidenceFileResolver: suspend (newStayId: Long, backupEvidence: BackupEvidence) -> String?,
         visaEvidenceFileResolver: suspend (newVisaId: Long, backupEvidence: BackupVisaEvidence) -> String?,
+        personalDocumentEvidenceFileResolver: suspend (
+            newDocumentId: Long,
+            backupEvidence: BackupPersonalDocumentEvidence,
+        ) -> String?,
     ): RestoreResult {
         require(manifest.formatVersion in 1..BACKUP_FORMAT_VERSION) {
             "Unsupported backup format ${manifest.formatVersion}"
         }
+        personalDocumentEvidenceRepository.deleteAll()
+        personalDocumentRepository.deleteAll()
         visaEvidenceRepository.deleteAll()
         visaRepository.deleteAll()
         evidenceRepository.deleteAll()
@@ -112,12 +125,33 @@ class BackupRestorer(
             visaEvidenceRestored++
         }
 
+        val documentIdMap = HashMap<Long, Long>(manifest.personalDocuments.size)
+        for (backup in manifest.personalDocuments) {
+            val newId = insertPersonalDocument(backup)
+            documentIdMap[backup.id] = newId
+        }
+
+        var personalDocumentEvidenceRestored = 0
+        for (backup in manifest.personalDocumentEvidence) {
+            val newDocumentId = documentIdMap[backup.documentId] ?: continue
+            val newFilePath = personalDocumentEvidenceFileResolver(newDocumentId, backup) ?: continue
+            personalDocumentEvidenceRepository.insert(
+                documentId = newDocumentId,
+                type = PersonalDocumentEvidenceType.fromDbValue(backup.type),
+                filePath = newFilePath,
+                createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+            )
+            personalDocumentEvidenceRestored++
+        }
+
         return RestoreResult(
             staysRestored = stayIdMap.size,
             evidenceRestored = evidenceRestored,
             pingsRestored = manifest.pings.size,
             visasRestored = visaIdMap.size,
             visaEvidenceRestored = visaEvidenceRestored,
+            personalDocumentsRestored = documentIdMap.size,
+            personalDocumentEvidenceRestored = personalDocumentEvidenceRestored,
         )
     }
 
@@ -161,6 +195,18 @@ class BackupRestorer(
         multiEntry = backup.multiEntry,
         notes = backup.notes,
     )
+
+    private suspend fun insertPersonalDocument(backup: BackupPersonalDocument): Long =
+        personalDocumentRepository.insert(
+            type = PersonalDocumentType.fromDbValue(backup.type),
+            countryCode = backup.countryCode,
+            documentNumber = backup.documentNumber,
+            fullName = backup.fullName,
+            nationality = backup.nationality,
+            issuedAt = backup.issuedAtEpochMs?.let(Instant::fromEpochMilliseconds),
+            validUntil = backup.validUntilEpochMs?.let(Instant::fromEpochMilliseconds),
+            notes = backup.notes,
+        )
 }
 
 data class RestoreResult(
@@ -169,4 +215,6 @@ data class RestoreResult(
     val pingsRestored: Int,
     val visasRestored: Int = 0,
     val visaEvidenceRestored: Int = 0,
+    val personalDocumentsRestored: Int = 0,
+    val personalDocumentEvidenceRestored: Int = 0,
 )

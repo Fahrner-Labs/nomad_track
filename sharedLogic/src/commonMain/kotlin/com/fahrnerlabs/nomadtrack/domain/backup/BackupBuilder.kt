@@ -3,6 +3,8 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlin.time.Clock
@@ -14,6 +16,8 @@ class BackupBuilder(
     private val pingRepository: LocationPingRepository,
     private val visaRepository: VisaRepository,
     private val visaEvidenceRepository: VisaEvidenceRepository,
+    private val personalDocumentRepository: PersonalDocumentRepository,
+    private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun build(now: Instant = clock.now()): BackupManifest {
@@ -84,6 +88,29 @@ class BackupBuilder(
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
             )
         }
+        val personalDocuments = personalDocumentRepository.getAll().map {
+            BackupPersonalDocument(
+                id = it.id,
+                type = it.type.dbValue,
+                countryCode = it.countryCode,
+                documentNumber = it.documentNumber,
+                fullName = it.fullName,
+                nationality = it.nationality,
+                issuedAtEpochMs = it.issuedAt?.toEpochMilliseconds(),
+                validUntilEpochMs = it.validUntil?.toEpochMilliseconds(),
+                notes = it.notes,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
+        val personalDocumentEvidence = personalDocumentEvidenceRepository.getAll().map {
+            BackupPersonalDocumentEvidence(
+                id = it.id,
+                documentId = it.documentId,
+                type = it.type.dbValue,
+                filePath = it.filePath,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
         return BackupManifest(
             exportedAtEpochMs = now.toEpochMilliseconds(),
             stays = stays,
@@ -91,6 +118,8 @@ class BackupBuilder(
             pings = pings,
             visas = visas,
             visaEvidence = visaEvidence,
+            personalDocuments = personalDocuments,
+            personalDocumentEvidence = personalDocumentEvidence,
         )
     }
 }

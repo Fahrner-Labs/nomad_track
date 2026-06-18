@@ -1,0 +1,38 @@
+CREATE TABLE personal_document_evidence (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    document_id INTEGER NOT NULL REFERENCES personal_documents(id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_personal_document_evidence_doc ON personal_document_evidence(document_id);
+
+insertEvidence:
+INSERT INTO personal_document_evidence(document_id, type, file_path, created_at)
+VALUES (?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM personal_document_evidence
+ORDER BY id;
+
+selectByDocument:
+SELECT *
+FROM personal_document_evidence
+WHERE document_id = :documentId
+ORDER BY created_at DESC;
+
+deleteById:
+DELETE FROM personal_document_evidence
+WHERE id = :id;
+
+deleteByDocument:
+DELETE FROM personal_document_evidence
+WHERE document_id = :documentId;
+
+deleteAll:
+DELETE FROM personal_document_evidence;

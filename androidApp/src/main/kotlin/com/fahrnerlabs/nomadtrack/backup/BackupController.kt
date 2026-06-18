@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupPersonalDocumentEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
@@ -25,6 +26,7 @@ import java.util.zip.ZipOutputStream
 private const val MANIFEST_NAME = "manifest.json"
 private const val EVIDENCE_PREFIX = "evidence/"
 private const val VISA_EVIDENCE_PREFIX = "visa_evidence/"
+private const val PERSONAL_DOCUMENT_EVIDENCE_PREFIX = "personal_document_evidence/"
 private const val BUFFER_SIZE = 8 * 1024
 
 class BackupController(
@@ -56,6 +58,9 @@ class BackupController(
                     for (visaEvidence in manifest.visaEvidence) {
                         addFileEntry(zip, visaEvidence.filePath)
                     }
+                    for (documentEvidence in manifest.personalDocumentEvidence) {
+                        addFileEntry(zip, documentEvidence.filePath)
+                    }
                 }
             }
             userPreferences.setLastBackupAt(clock.now())
@@ -65,6 +70,8 @@ class BackupController(
                 pings = manifest.pings.size,
                 visas = manifest.visas.size,
                 visaEvidence = manifest.visaEvidence.size,
+                personalDocuments = manifest.personalDocuments.size,
+                personalDocumentEvidence = manifest.personalDocumentEvidence.size,
             )
         }
     }
@@ -87,6 +94,9 @@ class BackupController(
                         },
                         visaEvidenceFileResolver = { newVisaId, backupEvidence ->
                             extractVisaEvidence(zipFile, backupEvidence, newVisaId)
+                        },
+                        personalDocumentEvidenceFileResolver = { newDocumentId, backupEvidence ->
+                            extractPersonalDocumentEvidence(zipFile, backupEvidence, newDocumentId)
                         },
                     )
                 }
@@ -136,6 +146,16 @@ class BackupController(
         newRelPath = "${VISA_EVIDENCE_PREFIX}$newVisaId/${backupEvidence.filePath.substringAfterLast('/')}",
     )
 
+    private fun extractPersonalDocumentEvidence(
+        zipFile: ZipFile,
+        backupEvidence: BackupPersonalDocumentEvidence,
+        newDocumentId: Long,
+    ): String? = extractFileEntry(
+        zipFile = zipFile,
+        backupFilePath = backupEvidence.filePath,
+        newRelPath = "${PERSONAL_DOCUMENT_EVIDENCE_PREFIX}$newDocumentId/${backupEvidence.filePath.substringAfterLast('/')}",
+    )
+
     private fun extractFileEntry(
         zipFile: ZipFile,
         backupFilePath: String,
@@ -165,4 +185,6 @@ data class BackupSummary(
     val pings: Int,
     val visas: Int,
     val visaEvidence: Int,
+    val personalDocuments: Int = 0,
+    val personalDocumentEvidence: Int = 0,
 )

@@ -1,0 +1,30 @@
+-- Migrates DB from version 12 → version 13.
+-- Adds personal_documents (passport, ID card, etc.) and their evidence attachments,
+-- analogous to visas + visa_evidence. valid_until is nullable for documents without
+-- a fixed expiry (e.g. some permanent residence permits).
+
+CREATE TABLE personal_documents (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    type TEXT NOT NULL,
+    country_code TEXT NOT NULL,
+    document_number TEXT,
+    full_name TEXT,
+    nationality TEXT,
+    issued_at INTEGER,
+    valid_until INTEGER,
+    notes TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_personal_documents_valid_until ON personal_documents(valid_until);
+CREATE INDEX idx_personal_documents_type ON personal_documents(type);
+
+CREATE TABLE personal_document_evidence (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    document_id INTEGER NOT NULL REFERENCES personal_documents(id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    file_path TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_personal_document_evidence_doc ON personal_document_evidence(document_id);

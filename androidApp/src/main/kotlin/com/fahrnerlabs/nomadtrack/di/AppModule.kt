@@ -52,8 +52,8 @@ val appModule = module {
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single { ScanForExpiryRemindersUseCase(get(), get()) }
     single { VisaReminderTriggers(androidContext(), get()) }
-    single { BackupBuilder(get(), get(), get(), get(), get()) }
-    single { BackupRestorer(get(), get(), get(), get(), get()) }
+    single { BackupBuilder(get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get()) }
     single {
         BackupController(
             context = androidContext(),
