@@ -62,7 +62,9 @@ object DocumentNotifications {
         }
         val pendingIntent = deeplinkPendingIntent(
             context = context,
-            uri = "${VisaNotifications.DEEPLINK_SCHEME}://personal-document-detail?documentId=$documentId"
+            // Path form, not query — see VisaNotifications: required route args live
+            // in the path segment of typed deep links.
+            uri = "${VisaNotifications.DEEPLINK_SCHEME}://personal-document-detail/$documentId"
                 .toUri(),
             requestCode = ("doc-exp-$documentId-$daysUntilExpiry").hashCode(),
         )

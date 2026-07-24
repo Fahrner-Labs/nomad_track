@@ -62,6 +62,8 @@ class VisaDetailViewModel(
 
     fun delete() {
         viewModelScope.launch {
+            // Files first: rows cascade with the parent via FK, files never do.
+            evidenceFileStore.deleteAllFor(EvidenceOwner.Visa(visaId))
             visaRepository.deleteById(visaId)
             reminderTriggers.onVisaDeleted(visaId)
             _deleted.value = true

@@ -62,6 +62,9 @@ class PersonalDocumentDetailViewModel(
 
     fun delete() {
         viewModelScope.launch {
+            // Files first: rows cascade with the parent via FK, files never do.
+            // The delete dialog promises "document and any attached evidence".
+            evidenceFileStore.deleteAllFor(EvidenceOwner.PersonalDocument(documentId))
             repository.deleteById(documentId)
             reminderTriggers.onDocumentDeleted(documentId)
             _deleted.value = true

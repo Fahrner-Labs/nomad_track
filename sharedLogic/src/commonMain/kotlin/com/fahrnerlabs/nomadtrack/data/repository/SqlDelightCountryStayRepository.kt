@@ -38,6 +38,32 @@ class SqlDelightCountryStayRepository(
 ) : CountryStayRepository {
 
     private val crossingsQueries get() = database.borderCrossingsQueries
+    private val evidenceQueries get() = database.evidenceQueries
+
+    /**
+     * Re-points crossing-attached evidence at [newCrossingId] before its old
+     * crossing row is deleted. With foreign keys enforced, deleting a crossing
+     * cascade-deletes any evidence still anchored to it — user-attached proof
+     * must never die as a side effect of a stay edit.
+     */
+    private fun reanchorEvidence(oldCrossingId: Long, newCrossingId: Long) {
+        evidenceQueries.reanchorCrossing(newCrossingId = newCrossingId, oldCrossingId = oldCrossingId)
+    }
+
+    /**
+     * Releases crossing-attached evidence to (country, date) anchoring when its
+     * crossing is deleted with no meaningful survivor. The evidence stays visible
+     * through the stay's day-anchored evidence list.
+     */
+    private fun releaseEvidenceToCountry(oldCrossingId: Long, countryCode: String?) {
+        evidenceQueries.releaseCrossingToCountry(countryCode = countryCode, oldCrossingId = oldCrossingId)
+    }
+
+    private fun mergeNotes(a: String?, b: String?): String? =
+        listOfNotNull(a, b)
+            .filter { it.isNotBlank() }
+            .joinToString("\n---\n")
+            .ifBlank { null }
 
     override fun observeAll(): Flow<List<CountryStay>> =
         crossingsRepository.observeAll().map { crossings ->
@@ -210,15 +236,17 @@ class SqlDelightCountryStayRepository(
                     .filter { it.id != id && it.to_country_code != null && it.departure_at_utc_ms > entryMs }
                     .minByOrNull { it.departure_at_utc_ms }
                     ?.departure_at_utc_ms ?: Long.MAX_VALUE
-                crossingsQueries.selectAll().executeAsList()
+                val staleMarkers = crossingsQueries.selectAll().executeAsList()
                     .filter { c ->
                         c.id != id &&
                             c.to_country_code == null &&
                             c.from_country_code == countryCode &&
                             c.departure_at_utc_ms in entryMs..nextEntryMs
                     }
-                    .forEach { crossingsQueries.deleteById(it.id) }
-                exitAt?.let { _ ->
+                // Evidence attached to the old exit marker(s) must survive: when the
+                // exit merely moves, re-anchor it onto the replacement marker; when
+                // the stay is re-opened, release it to (country, date) anchoring.
+                if (exitAt != null) {
                     crossingsQueries.insertCrossing(
                         departure_at_utc_ms = exitAt.toEpochMilliseconds(),
                         arrival_at_utc_ms = exitAt.toEpochMilliseconds(),
@@ -228,7 +256,12 @@ class SqlDelightCountryStayRepository(
                         source = nextSource.dbValue,
                         created_at = clock.now().toEpochMilliseconds(),
                     )
+                    val newMarkerId = crossingsQueries.lastInsertedId().executeAsOne()
+                    staleMarkers.forEach { reanchorEvidence(oldCrossingId = it.id, newCrossingId = newMarkerId) }
+                } else {
+                    staleMarkers.forEach { releaseEvidenceToCountry(it.id, countryCode) }
                 }
+                staleMarkers.forEach { crossingsQueries.deleteById(it.id) }
                 reconcileAdjacentCrossings()
             }
         }
@@ -307,10 +340,7 @@ class SqlDelightCountryStayRepository(
             require(!hasIntermediateEntry) {
                 "Cannot merge stays with another stay between them"
             }
-            val mergedNotes = listOfNotNull(earlier.notes, later.notes)
-                .filter { it.isNotBlank() }
-                .joinToString("\n---\n")
-                .ifBlank { null }
+            val mergedNotes = mergeNotes(earlier.notes, later.notes)
             val mergedSource = mergeCrossingSources(earlier.source, later.source)
 
             crossingsQueries.updateCrossing(
@@ -328,7 +358,10 @@ class SqlDelightCountryStayRepository(
             // surviving stay automatically.
             // Wipe the later entry crossing and any exit-only markers that sat
             // in the gap between them — they would otherwise read in derivation
-            // as a spurious mid-stay close.
+            // as a spurious mid-stay close. Crossing-attached evidence must not
+            // die with them: the absorbed entry's evidence moves to the surviving
+            // entry crossing; mid-gap markers' evidence is released to
+            // (country, date) anchoring inside the merged stay.
             crossingsQueries.selectAll().executeAsList()
                 .filter { c ->
                     c.id != earlier.id &&
@@ -336,7 +369,14 @@ class SqlDelightCountryStayRepository(
                             (c.to_country_code == null &&
                                 c.departure_at_utc_ms in earlier.departure_at_utc_ms..later.departure_at_utc_ms))
                 }
-                .forEach { crossingsQueries.deleteById(it.id) }
+                .forEach { doomed ->
+                    if (doomed.id == later.id) {
+                        reanchorEvidence(oldCrossingId = doomed.id, newCrossingId = earlier.id)
+                    } else {
+                        releaseEvidenceToCountry(doomed.id, aCountry)
+                    }
+                    crossingsQueries.deleteById(doomed.id)
+                }
 
             earlier.id
         }
@@ -406,15 +446,23 @@ class SqlDelightCountryStayRepository(
                 if (sameCountry && daysDiff == 0) continue
 
                 if (sameCountry) {
+                    // The rejoined stay has no crossing at this point anymore, so
+                    // evidence attached to either half is released to (country, date)
+                    // anchoring — it pertains to days inside the continuous stay.
+                    releaseEvidenceToCountry(c1.id, toCountry)
+                    releaseEvidenceToCountry(c2.id, toCountry)
                     crossingsQueries.deleteById(c1.id)
                     crossingsQueries.deleteById(c2.id)
                 } else {
+                    // c2 IS the same physical crossing, coalesced — carry c1's
+                    // evidence and notes onto it before c1 is deleted.
+                    reanchorEvidence(oldCrossingId = c1.id, newCrossingId = c2.id)
                     crossingsQueries.updateCrossing(
                         departureMs = c1.departure_at_utc_ms,
                         arrivalMs = c2.arrival_at_utc_ms,
                         fromCountry = fromCountry,
                         toCountry = toCountry,
-                        notes = c2.notes,
+                        notes = mergeNotes(c1.notes, c2.notes),
                         source = mergeCrossingSources(c1.source, c2.source),
                         id = c2.id,
                     )

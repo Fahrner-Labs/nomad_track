@@ -36,6 +36,17 @@ class EvidenceFileStore(
         }
     }
 
+    /**
+     * Removes every stored file for [owner]. Call when the owning record is
+     * deleted: DB rows cascade via foreign keys, but files do not — without this,
+     * sensitive scans (passport photo pages etc.) linger on disk invisibly.
+     */
+    suspend fun deleteAllFor(owner: EvidenceOwner) {
+        withContext(ioDispatcher) {
+            File(context.filesDir, owner.subdirectory).deleteRecursively()
+        }
+    }
+
     fun fileFor(relativePath: String): File = File(context.filesDir, relativePath)
 
     private fun inferExtension(uri: Uri): String? {

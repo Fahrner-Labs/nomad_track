@@ -46,6 +46,23 @@ FROM evidence
 WHERE country_code = :countryCode AND crossing_id IS NULL
 ORDER BY created_at DESC;
 
+-- Re-points crossing-attached evidence at a surviving crossing before the old
+-- crossing row is deleted. With foreign keys enforced, deleting a crossing
+-- would otherwise cascade-delete the evidence rows still anchored to it.
+reanchorCrossing:
+UPDATE evidence
+SET crossing_id = :newCrossingId
+WHERE crossing_id = :oldCrossingId;
+
+-- Releases crossing-attached evidence to (country, date) anchoring when its
+-- crossing is deleted with no meaningful survivor (e.g. a spurious exit/re-entry
+-- pair rejoined into one continuous stay). COALESCE keeps an existing country.
+releaseCrossingToCountry:
+UPDATE evidence
+SET crossing_id = NULL,
+    country_code = COALESCE(country_code, :countryCode)
+WHERE crossing_id = :oldCrossingId;
+
 deleteById:
 DELETE FROM evidence
 WHERE id = :id;

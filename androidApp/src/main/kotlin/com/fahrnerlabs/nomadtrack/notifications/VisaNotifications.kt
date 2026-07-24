@@ -84,7 +84,10 @@ object VisaNotifications {
         }
         val pendingIntent = deeplinkPendingIntent(
             context = context,
-            uri = "$DEEPLINK_SCHEME://visa-detail?visaId=$visaId".toUri(),
+            // Path form, not query: VisaDetail.visaId has no default, so the typed
+            // deep link's pattern is "visa-detail/{visaId}" — a ?visaId= query URI
+            // never matches and the tap lands on the Overview tab.
+            uri = "$DEEPLINK_SCHEME://visa-detail/$visaId".toUri(),
             requestCode = ("exp-$visaId-$daysUntilExpiry").hashCode(),
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_EXPIRY)

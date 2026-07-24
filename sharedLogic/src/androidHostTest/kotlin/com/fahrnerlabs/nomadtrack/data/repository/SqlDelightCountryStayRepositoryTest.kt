@@ -33,6 +33,10 @@ class SqlDelightCountryStayRepositoryTest {
     @Before
     fun setup() {
         driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        // Match production (both driver factories enable FK enforcement): without
+        // this, ON DELETE CASCADE never fires and the evidence-preservation tests
+        // below would pass even if re-anchoring were removed.
+        driver.execute(null, "PRAGMA foreign_keys=ON", 0)
         NomadTrackDatabase.Schema.create(driver)
         db = NomadTrackDatabase(driver)
         repo = SqlDelightCountryStayRepository(
@@ -177,7 +181,93 @@ class SqlDelightCountryStayRepositoryTest {
         assertEquals(secondHalfId, stays[1].id)
     }
 
+    // ---- evidence preservation across crossing rewrites (audit H2) ----
+    // FK enforcement is ON in these tests: any crossing delete without prior
+    // re-anchoring/releasing cascade-deletes the attached evidence row.
+
+    @Test
+    fun `reconcile cross-country collapse re-anchors the exit marker's evidence`() = runBlocking {
+        // Stage the half-crossing pair reconcile targets: an exit marker (to=null)
+        // directly followed by an ORPHAN entry (from=null) on the same UTC day.
+        insertCrossing(dep = day(1), to = "DE")
+        val marker = insertCrossing(dep = day(10), from = "DE", to = null)
+        val frEntry = insertCrossing(dep = day(10), from = null, to = "FR")
+        val evidenceId = insertEvidence(crossingId = marker)
+
+        // Any repository mutation runs the reconcile pass; use an unrelated insert.
+        repo.insertOpenStay(
+            countryCode = "GB",
+            entryAt = Instant.fromEpochMilliseconds(day(300)),
+            entryLat = null,
+            entryLng = null,
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+        )
+
+        val crossings = db.borderCrossingsQueries.selectAll().executeAsList()
+        assertEquals(null, crossings.find { it.id == marker }, "exit marker absorbed by the collapse")
+        val evidence = db.evidenceQueries.selectAll().executeAsList().single { it.id == evidenceId }
+        assertEquals(frEntry, evidence.crossing_id, "evidence must move to the surviving crossing")
+    }
+
+    @Test
+    fun `reconcile same-country rejoin releases evidence to country anchoring`() = runBlocking {
+        insertCrossing(dep = day(1), to = "DE")
+        val marker = insertCrossing(dep = day(10), from = "DE", to = null)
+        val evidenceId = insertEvidence(crossingId = marker)
+
+        // Next-day same-country re-entry: reconcile deletes both halves (rejoin).
+        repo.insertOpenStay(
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(11)),
+            entryLat = null,
+            entryLng = null,
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+        )
+
+        val evidence = db.evidenceQueries.selectAll().executeAsList().single { it.id == evidenceId }
+        assertEquals(null, evidence.crossing_id, "crossing anchor is gone")
+        assertEquals("DE", evidence.country_code, "released evidence keeps the stay's country")
+    }
+
+    @Test
+    fun `updateStay moving the exit re-anchors marker evidence onto the new marker`() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        val oldMarker = insertCrossing(dep = day(10), from = "DE", to = null)
+        val evidenceId = insertEvidence(crossingId = oldMarker)
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val newMarker = db.borderCrossingsQueries.selectAll().executeAsList()
+            .single { it.to_country_code == null }
+        assertEquals(day(15), newMarker.departure_at_utc_ms)
+        val evidence = db.evidenceQueries.selectAll().executeAsList().single { it.id == evidenceId }
+        assertEquals(newMarker.id, evidence.crossing_id, "evidence must follow the moved exit")
+    }
+
     // ---- helpers ----
+
+    private fun insertEvidence(crossingId: Long): Long {
+        db.evidenceQueries.insertEvidence(
+            type = "photo",
+            file_path = "evidence/test.jpg",
+            created_at = 0L,
+            latitude = null,
+            longitude = null,
+            geotag_country_code = null,
+            start_date_epoch_days = null,
+            end_date_epoch_days = null,
+            country_code = null,
+            crossing_id = crossingId,
+        )
+        return db.evidenceQueries.lastInsertedId().executeAsOne()
+    }
 
     private fun insertCrossing(
         dep: Long,
