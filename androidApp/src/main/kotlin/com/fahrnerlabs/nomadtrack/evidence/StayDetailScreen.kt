@@ -49,6 +49,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.StayForm
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.exclusiveBoundsSelectable
@@ -702,7 +703,6 @@ private fun MergeCandidateRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StayEditCard(
     stay: CountryStay,
@@ -715,125 +715,23 @@ private fun StayEditCard(
         notes: String?,
     ) -> Unit,
 ) {
-    val tz = TimeZone.currentSystemDefault()
-    var country by remember(stay.id) { mutableStateOf(stay.countryCode) }
-    var entryAt by remember(stay.id) { mutableStateOf(stay.entryAt) }
-    var exitAt by remember(stay.id) { mutableStateOf(stay.exitAt) }
-    var stillHere by remember(stay.id) { mutableStateOf(stay.exitAt == null) }
-    var notes by remember(stay.id) { mutableStateOf(stay.notes.orEmpty()) }
-    var errorText by remember { mutableStateOf<String?>(null) }
-    var showCountryPicker by remember { mutableStateOf(false) }
-    var showEntryPicker by remember { mutableStateOf(false) }
-    var showExitPicker by remember { mutableStateOf(false) }
-
-    LaunchedEffect(stillHere) {
-        if (stillHere) exitAt = null
-    }
-
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
-        Column(
+        StayForm(
+            busy = busy,
+            onCancel = onCancel,
+            onSubmit = onSave,
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            EditFieldRow(
-                label = "Country",
-                value = "${countryCodeToFlag(country)}  ${CountryCatalog.nameFor(country)}",
-                onClick = { showCountryPicker = true },
-            )
-            EditFieldRow(
-                label = "Entry",
-                value = entryAt.toLocalDateTime(tz).date.toString(),
-                onClick = { showEntryPicker = true },
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = "Still here", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        text = "No exit date — stay is open",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-                Switch(checked = stillHere, onCheckedChange = { stillHere = it })
-            }
-            if (!stillHere) {
-                EditFieldRow(
-                    label = "Exit",
-                    value = exitAt?.toLocalDateTime(tz)?.date?.toString() ?: "Pick a date",
-                    onClick = { showExitPicker = true },
-                )
-            }
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text("Notes") },
-                placeholder = { Text("Optional context — purpose of trip, accommodation, etc.") },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 2,
-            )
-            errorText?.let { text ->
-                Text(
-                    text = text,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                OutlinedButton(onClick = onCancel, enabled = !busy) { Text("Cancel") }
-                Button(
-                    enabled = !busy,
-                    onClick = {
-                        val effectiveExit = if (stillHere) null else exitAt
-                        if (effectiveExit != null && effectiveExit < entryAt) {
-                            errorText = "Exit must be on or after entry"
-                            return@Button
-                        }
-                        errorText = null
-                        onSave(
-                            country,
-                            entryAt,
-                            effectiveExit,
-                            notes.trim().ifBlank { null },
-                        )
-                    },
-                ) { Text(if (busy) "Saving…" else "Save") }
-            }
-        }
-    }
-
-    if (showCountryPicker) {
-        CountrySearchSheet(
-            currentSelection = country,
-            title = "Country",
-            onDismiss = { showCountryPicker = false },
-            onSelect = { picked -> picked?.let { country = it } },
-        )
-    }
-    if (showEntryPicker) {
-        AppDateInstantPickerDialog(
-            initial = entryAt,
-            tz = tz,
-            onDismiss = { showEntryPicker = false },
-            onPicked = { entryAt = it; showEntryPicker = false },
-        )
-    }
-    if (showExitPicker) {
-        AppDateInstantPickerDialog(
-            initial = exitAt ?: entryAt,
-            tz = tz,
-            onDismiss = { showExitPicker = false },
-            onPicked = { exitAt = it; showExitPicker = false },
+            stateKey = stay.id,
+            initialCountryCode = stay.countryCode,
+            initialEntryAt = stay.entryAt,
+            initialExitAt = stay.exitAt,
+            initialStillHere = stay.exitAt == null,
+            initialNotes = stay.notes,
         )
     }
 }
@@ -848,19 +746,5 @@ private fun StayEditCard(
 private sealed interface AttachTarget {
     data object Stay : AttachTarget
     data class Crossing(val crossingId: Long) : AttachTarget
-}
-
-@Composable
-private fun EditFieldRow(label: String, value: String, onClick: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 4.dp),
-    ) {
-        Text(text = label, style = MaterialTheme.typography.labelMedium)
-        Spacer(Modifier.height(2.dp))
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
-    }
 }
 

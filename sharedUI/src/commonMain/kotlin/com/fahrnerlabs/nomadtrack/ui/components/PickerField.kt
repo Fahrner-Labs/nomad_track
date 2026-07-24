@@ -35,6 +35,7 @@ fun PickerField(
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
     trailingText: String? = null,
+    enabled: Boolean = true,
 ) {
     Column(modifier = modifier) {
         Text(
@@ -50,7 +51,7 @@ fun PickerField(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .clickable(onClick = onClick),
+                .let { if (enabled) it.clickable(onClick = onClick) else it },
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
