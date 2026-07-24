@@ -74,7 +74,4 @@ class WeakDaysViewModel(
         return today.minus(LOOKBACK_DAYS, DateTimeUnit.DAY).atStartOfDayIn(tz)
     }
 
-    private companion object {
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
-    }
 }

@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
@@ -378,7 +379,6 @@ class StayDetailViewModel(
 
     private companion object {
         const val TAG = "StayDetailVM"
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
     }
 }
 

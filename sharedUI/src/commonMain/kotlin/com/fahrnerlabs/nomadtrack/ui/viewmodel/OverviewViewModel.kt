@@ -11,6 +11,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
+import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
@@ -37,6 +38,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
+import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,7 +58,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 private const val RECENT_STAYS_LIMIT = 5
 private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
@@ -192,7 +193,7 @@ class OverviewViewModel(
             ?.toEpochMilliseconds()
         val currentCode = current?.countryCode
         val visaPrompt = if (currentCode != null && currentCode != homeCountryCode &&
-            visas.none { it.matchesActiveFor(currentCode, nowInstant) }
+            visas.none { it.isActiveFor(currentCode, nowInstant) }
         ) {
             VisaPromptUi(
                 countryCode = currentCode,
@@ -249,7 +250,7 @@ class OverviewViewModel(
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }
                 .take(RECENT_STAYS_LIMIT)
-                .map { toRecentUi(it, nowInstant) },
+                .map { it.toRecentStayUi(nowInstant) },
             visaPrompt = visaPrompt,
             pendingStay = pendingStay,
             backupStatus = backupStatusLabel(lastBackupAt, nowInstant),
@@ -269,8 +270,6 @@ class OverviewViewModel(
         )
     }
 
-    private fun Visa.matchesActiveFor(countryCode: String, now: kotlin.time.Instant): Boolean =
-        covers(countryCode) && validFrom <= now && validUntil >= now
 
     private fun CountryStay.toCurrentUi(now: kotlin.time.Instant, lastPing: LocationPing?): CurrentStayUi {
         return CurrentStayUi(
@@ -280,18 +279,6 @@ class OverviewViewModel(
             sinceEpochMs = entryAt.toEpochMilliseconds(),
             daysInCountry = inclusiveStayDays(this, now),
             lastPingEpochMs = lastPing?.timestamp?.toEpochMilliseconds(),
-        )
-    }
-
-    private fun toRecentUi(stay: CountryStay, now: kotlin.time.Instant): RecentStayUi {
-        return RecentStayUi(
-            id = stay.id,
-            countryCode = stay.countryCode,
-            countryName = CountryCatalog.nameFor(stay.countryCode),
-            entryEpochMs = stay.entryAt.toEpochMilliseconds(),
-            exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
-            durationDays = inclusiveStayDays(stay, now),
-            confidence = stay.confidence,
         )
     }
 

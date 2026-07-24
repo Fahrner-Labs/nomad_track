@@ -16,3 +16,7 @@ fun Visa.covers(targetCountryCode: String): Boolean = when (scope) {
     VisaScope.SINGLE -> countryCode == targetCountryCode
     VisaScope.SCHENGEN -> targetCountryCode in SCHENGEN_COUNTRIES
 }
+
+/** Active = covers [countryCode] AND the validity window contains [now]. */
+fun Visa.isActiveFor(countryCode: String, now: kotlin.time.Instant): Boolean =
+    covers(countryCode) && validFrom <= now && validUntil >= now

@@ -31,7 +31,6 @@ class BottomNavBadgesViewModel(
         )
 
     private companion object {
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
         const val URGENT_THRESHOLD_DAYS = 30
     }
 }

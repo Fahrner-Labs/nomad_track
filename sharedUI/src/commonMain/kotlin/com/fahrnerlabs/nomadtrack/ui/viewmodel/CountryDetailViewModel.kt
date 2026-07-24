@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.covers
+import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
@@ -20,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
+import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -115,7 +117,7 @@ class CountryDetailViewModel(
                 ?.toEpochMilliseconds()
         } else null
 
-        val (active, past) = countryVisas.partition { it.matchesActiveFor(countryCode, now) }
+        val (active, past) = countryVisas.partition { it.isActiveFor(countryCode, now) }
         val activeUi = active.firstOrNull()?.toUi(now, tz, isActive = true)
         val pastUi = (past + active.drop(1)).map { it.toUi(now, tz, isActive = false) }
 
@@ -139,13 +141,11 @@ class CountryDetailViewModel(
             schengenNextFullAllowanceEpochMs = schengenNextFullAllowanceEpochMs,
             activeVisa = activeUi,
             pastVisas = pastUi,
-            stays = countryStays.map { it.toRecentUi(now, tz) },
+            stays = countryStays.map { it.toRecentStayUi(now) },
             evidenceCount = evidenceCount,
         )
     }
 
-    private fun Visa.matchesActiveFor(targetCountryCode: String, now: Instant): Boolean =
-        covers(targetCountryCode) && validFrom <= now && validUntil >= now
 
     private fun Visa.toUi(now: Instant, tz: TimeZone, isActive: Boolean): CountryVisaSummaryUi {
         val today = now.toLocalDateTime(tz).date
@@ -161,17 +161,4 @@ class CountryDetailViewModel(
         )
     }
 
-    private fun CountryStay.toRecentUi(now: Instant, tz: TimeZone): RecentStayUi = RecentStayUi(
-        id = id,
-        countryCode = countryCode,
-        countryName = CountryCatalog.nameFor(countryCode),
-        entryEpochMs = entryAt.toEpochMilliseconds(),
-        exitEpochMs = exitAt?.toEpochMilliseconds(),
-        durationDays = inclusiveStayDays(this, now),
-        confidence = confidence,
-    )
-
-    private companion object {
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
-    }
 }

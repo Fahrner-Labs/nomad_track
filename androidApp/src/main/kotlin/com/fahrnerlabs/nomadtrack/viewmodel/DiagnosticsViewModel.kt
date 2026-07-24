@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,6 +22,5 @@ class DiagnosticsViewModel(
 
     private companion object {
         const val RECENT_LIMIT = 50L
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
     }
 }

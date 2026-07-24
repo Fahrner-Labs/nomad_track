@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.datetime.TimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,7 +35,8 @@ class StaysViewModel(
     val state: StateFlow<StaysUiState> = stayRepository.observeAll()
         .map { stays ->
             StaysUiState(
-                stays = stays.sortedByDescending { it.entryAt }.map(::toUi),
+                stays = stays.sortedByDescending { it.entryAt }
+                    .map { it.toRecentStayUi(clock.now()) },
                 coveredDayMillisUtc = computeCoveredDays(
                     stays = stays,
                     timeZone = TimeZone.currentSystemDefault(),
@@ -63,19 +65,4 @@ class StaysViewModel(
         }
     }
 
-    private fun toUi(stay: CountryStay): RecentStayUi {
-        return RecentStayUi(
-            id = stay.id,
-            countryCode = stay.countryCode,
-            countryName = CountryCatalog.nameFor(stay.countryCode),
-            entryEpochMs = stay.entryAt.toEpochMilliseconds(),
-            exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
-            durationDays = inclusiveStayDays(stay, clock.now()),
-            confidence = stay.confidence,
-        )
-    }
-
-    private companion object {
-        const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
-    }
 }
