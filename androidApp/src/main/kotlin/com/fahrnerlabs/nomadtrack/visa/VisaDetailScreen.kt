@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
@@ -241,7 +242,7 @@ private fun VisaBody(
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             InlineEmptyState(
-                emoji = "📸",
+                icon = Icons.Outlined.PhotoLibrary,
                 text = "No evidence yet. Attach a photo of the visa page or a PDF (e-visa, permit).",
             )
         } else {

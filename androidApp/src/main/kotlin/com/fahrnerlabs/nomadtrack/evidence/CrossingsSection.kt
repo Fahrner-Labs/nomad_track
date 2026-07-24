@@ -28,6 +28,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -198,8 +202,8 @@ private fun CrossingRow(
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AttachChip(text = "📷 Photo", onClick = onPickPhoto)
-                AttachChip(text = "📄 Document", onClick = onPickDoc)
+                AttachChip(text = "Photo", icon = Icons.Outlined.PhotoCamera, onClick = onPickPhoto)
+                AttachChip(text = "Document", icon = Icons.Outlined.Description, onClick = onPickDoc)
             }
             if (evidence.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
@@ -219,20 +223,18 @@ private fun CrossingRow(
 }
 
 @Composable
-private fun AttachChip(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-    }
+private fun AttachChip(text: String, icon: ImageVector, onClick: () -> Unit) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(text) },
+        leadingIcon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize),
+            )
+        },
+    )
 }
 
 @Composable
@@ -248,7 +250,12 @@ private fun CrossingEvidenceRow(
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "📎", style = MaterialTheme.typography.bodyMedium)
+        Icon(
+            imageVector = Icons.Outlined.AttachFile,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+        )
         Spacer(Modifier.width(8.dp))
         Text(
             text = evidence.type.displayLabel(),

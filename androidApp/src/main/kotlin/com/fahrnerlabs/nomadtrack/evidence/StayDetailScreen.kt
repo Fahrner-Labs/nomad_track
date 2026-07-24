@@ -48,6 +48,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
@@ -566,7 +567,7 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
 @Composable
 private fun EvidenceEmptyState() {
     InlineEmptyState(
-        emoji = "📸",
+        icon = Icons.Outlined.PhotoLibrary,
         text = "No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.",
     )
 }

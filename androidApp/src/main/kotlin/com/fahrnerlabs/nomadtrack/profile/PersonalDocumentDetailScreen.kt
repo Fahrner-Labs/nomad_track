@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Description
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
@@ -248,7 +249,7 @@ private fun DocumentBody(
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             InlineEmptyState(
-                emoji = "📄",
+                icon = Icons.Outlined.Description,
                 text = "No scans yet. Add a photo of the photo page or a PDF (e-passport, permit).",
             )
         } else {

@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
@@ -83,7 +85,7 @@ fun CountryDetailScreen(
                 item {
                     Spacer(Modifier.height(8.dp))
                     InfoCard(
-                        emoji = "📅",
+                        leadIcon = Icons.Outlined.EventNote,
                         title = "183-day rule · ${state.periodLabel}",
                         body = "${state.daysThisPeriod} days · ${state.projectionLabel}",
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -100,7 +102,7 @@ fun CountryDetailScreen(
                         }
                     }
                     InfoCard(
-                        emoji = "🇪🇺",
+                        leadText = "🇪🇺", // EU flag — flags are data, not decoration
                         title = "Schengen area",
                         body = schengenBody,
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -220,7 +222,13 @@ private fun CountryHero(state: CountryDetailUiState) {
 }
 
 @Composable
-private fun InfoCard(emoji: String, title: String, body: String, modifier: Modifier = Modifier) {
+private fun InfoCard(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier,
+    leadIcon: ImageVector? = null,
+    leadText: String? = null,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -232,7 +240,16 @@ private fun InfoCard(emoji: String, title: String, body: String, modifier: Modif
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
+            if (leadIcon != null) {
+                Icon(
+                    imageVector = leadIcon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                Text(text = leadText.orEmpty(), style = MaterialTheme.typography.titleLarge)
+            }
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

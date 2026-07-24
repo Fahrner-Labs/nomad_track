@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Badge
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
@@ -88,7 +90,7 @@ fun VisasScreen(
                 SkeletonList(contentPadding = innerPadding)
             } else {
                 EmptyState(
-                    emoji = "🛂",
+                    icon = Icons.Outlined.Badge,
                     title = "No visas yet",
                     caption = "Log a visa you've been issued or applied for. We'll warn you when one's about to expire.",
                     contentPadding = innerPadding,

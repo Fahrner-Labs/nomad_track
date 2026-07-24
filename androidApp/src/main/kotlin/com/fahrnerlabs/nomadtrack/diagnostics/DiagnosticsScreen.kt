@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Radar
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -86,7 +87,7 @@ fun DiagnosticsScreen(
 @Composable
 private fun EmptyState() {
     InlineEmptyState(
-        emoji = "📡",
+        icon = Icons.Outlined.Radar,
         text = "No pings yet. Enable tracking from Settings.",
     )
 }

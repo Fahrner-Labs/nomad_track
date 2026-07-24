@@ -33,6 +33,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Radar
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Icon
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import androidx.compose.runtime.getValue
@@ -275,7 +281,7 @@ private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
         else -> "${visa.countryName} visa expires in ${visa.daysRemaining} days"
     }
     StatusBanner(
-        lead = "🛂",
+        lead = Icons.Outlined.Badge,
         title = headline,
         subtitle = if (visa.moreCount > 0) {
             "${visa.moreCount} more expiring soon — check your options"
@@ -290,7 +296,7 @@ private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
 @Composable
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
     StatusBanner(
-        lead = "⚠️",
+        lead = Icons.Outlined.WarningAmber,
         title = "$count weak day${if (count == 1) "" else "s"} in the last $lookbackDays days",
         subtitle = "Attach evidence to strengthen them",
         severity = BannerSeverity.WARNING,
@@ -308,7 +314,7 @@ private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
         BackupSeverity.FRESH -> BannerSeverity.INFO
     }
     StatusBanner(
-        lead = if (severity == BannerSeverity.INFO) "📦" else "⚠️",
+        lead = if (severity == BannerSeverity.INFO) Icons.Outlined.Archive else Icons.Outlined.WarningAmber,
         title = status.label,
         severity = severity,
         onClick = onClick,
@@ -357,7 +363,14 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String
         HeroCard(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            leading = { Text(text = "📡", style = MaterialTheme.typography.headlineLarge) },
+            leading = {
+                Icon(
+                    imageVector = Icons.Outlined.Radar,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(32.dp),
+                )
+            },
             center = {
                 Text(
                     text = "Waiting for first fix",
@@ -396,7 +409,7 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String
             currentStay.lastPingEpochMs?.let { ping ->
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "📍 last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
+                    text = "last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }

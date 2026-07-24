@@ -13,6 +13,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -28,7 +31,7 @@ enum class BannerSeverity { INFO, WARNING, CRITICAL }
 
 @Composable
 fun StatusBanner(
-    lead: String,
+    lead: ImageVector,
     title: String,
     severity: BannerSeverity,
     modifier: Modifier = Modifier,
@@ -57,7 +60,7 @@ fun StatusBanner(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = lead, style = MaterialTheme.typography.titleLarge)
+            Icon(imageVector = lead, contentDescription = null, modifier = Modifier.size(24.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,

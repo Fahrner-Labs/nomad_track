@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.Icons
@@ -88,7 +89,7 @@ fun StaysScreen(
                 SkeletonList(contentPadding = innerPadding)
             } else {
                 EmptyState(
-                    emoji = "🗺️",
+                    icon = Icons.Outlined.Map,
                     title = "No stays yet",
                     caption = "Enable tracking from Settings and your country stays will appear here.",
                     contentPadding = innerPadding,

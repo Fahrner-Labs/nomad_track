@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
@@ -110,13 +111,6 @@ private fun WeakDayListRow(entry: WeakDayUi, onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(12.dp)
-                .clip(RoundedCornerShape(percent = 50))
-                .background(MaterialTheme.colorScheme.errorContainer),
-        )
-        Spacer(Modifier.size(14.dp))
         Text(
             text = countryCodeToFlag(entry.countryCode),
             style = MaterialTheme.typography.titleLarge,
@@ -158,7 +152,12 @@ private fun EmptyWeakDays(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(text = "✓", style = MaterialTheme.typography.displayMedium)
+                Icon(
+                    imageVector = Icons.Outlined.TaskAlt,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(48.dp),
+                )
                 Text(
                     text = "No weak days",
                     style = MaterialTheme.typography.titleMedium,

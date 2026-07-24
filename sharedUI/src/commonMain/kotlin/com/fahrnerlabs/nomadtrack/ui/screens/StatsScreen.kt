@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.Icons
@@ -212,7 +213,7 @@ private fun CountryStatRow(country: CountryStatUi) {
 @Composable
 private fun EmptyCountries() {
     InlineEmptyState(
-        emoji = "📊",
+        icon = Icons.Outlined.Insights,
         text = "No stays in this calendar year yet.",
     )
 }

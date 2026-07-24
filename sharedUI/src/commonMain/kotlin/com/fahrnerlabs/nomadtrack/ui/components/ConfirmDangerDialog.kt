@@ -6,6 +6,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Icon
 
 /**
  * The destructive-action confirmation dialog (review §4.16) — warning icon,
@@ -23,7 +26,13 @@ fun ConfirmDangerDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Text(text = "⚠️", style = MaterialTheme.typography.headlineSmall) },
+        icon = {
+            Icon(
+                imageVector = Icons.Outlined.WarningAmber,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+            )
+        },
         title = { Text(title) },
         text = { Text(body) },
         confirmButton = {
