@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -123,7 +124,7 @@ private fun WeakDayListRow(entry: WeakDayUi, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = subtitleFor(entry),
+                text = weakDaySubtitle(entry.coverageBuckets, entry.docsCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -134,21 +135,6 @@ private fun WeakDayListRow(entry: WeakDayUi, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-private fun subtitleFor(entry: WeakDayUi): String {
-    val parts = mutableListOf<String>()
-    parts += if (entry.coverageBuckets == 0) {
-        "no pings"
-    } else {
-        "${entry.coverageBuckets}/4 buckets"
-    }
-    parts += if (entry.docsCount == 0) {
-        "no docs"
-    } else {
-        "${entry.docsCount} doc${if (entry.docsCount == 1) "" else "s"}"
-    }
-    return parts.joinToString(" · ")
 }
 
 @Composable

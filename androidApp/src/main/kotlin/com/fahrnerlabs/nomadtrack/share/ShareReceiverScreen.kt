@@ -41,6 +41,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.LabelChip
+import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
 import androidx.compose.runtime.getValue
@@ -651,24 +653,11 @@ private fun ConfidenceBadge(confidence: SuggestionConfidence) {
             MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    Text(
+    LabelChip(
         text = label,
-        style = MaterialTheme.typography.labelSmall,
-        color = content,
-        modifier = Modifier
-            .clip(RoundedCornerShape(percent = 50))
-            .background(container)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-    )
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.SemiBold,
+        container = container,
+        content = content,
+        shape = RoundedCornerShape(percent = 50),
     )
 }
 

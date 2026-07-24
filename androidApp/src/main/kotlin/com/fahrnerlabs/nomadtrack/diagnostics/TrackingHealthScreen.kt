@@ -26,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
 import androidx.compose.runtime.getValue
@@ -224,16 +225,6 @@ private data class StatusFacet(
     val emoji: String,
     val headline: String,
 )
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp),
-    )
-}
 
 @Composable
 private fun HealthRow(

@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,11 +81,7 @@ fun VisasScreen(
             )
         },
     ) { innerPadding ->
-        var skeletonGracePeriod by remember { mutableStateOf(true) }
-        LaunchedEffect(Unit) {
-            delay(SKELETON_GRACE_MS)
-            skeletonGracePeriod = false
-        }
+        val skeletonGracePeriod = !rememberSkeletonGraceExpired()
         if (state.visas.isEmpty()) {
             if (skeletonGracePeriod) {
                 SkeletonList(contentPadding = innerPadding)
@@ -210,4 +207,3 @@ private fun DaysRemainingPill(visa: VisaUi) {
 }
 
 private const val URGENT_THRESHOLD = 14
-private const val SKELETON_GRACE_MS = 180L

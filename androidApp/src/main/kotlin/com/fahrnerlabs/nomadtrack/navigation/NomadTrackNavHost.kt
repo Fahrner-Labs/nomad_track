@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -450,32 +451,16 @@ private fun SettingsRoute(
     )
 
     if (showRestoreConfirm) {
-        AlertDialog(
-            onDismissRequest = { showRestoreConfirm = false },
-            icon = {
-                Text(text = "⚠️", style = MaterialTheme.typography.headlineSmall)
+        ConfirmDangerDialog(
+            title = "Restore from backup?",
+            body = "This will permanently replace all stays, evidence, and pings on this " +
+                "device with the contents of the backup. Continue?",
+            confirmLabel = "Pick backup file",
+            onConfirm = {
+                showRestoreConfirm = false
+                restoreLauncher.launch(arrayOf("application/zip"))
             },
-            title = { Text("Restore from backup?") },
-            text = {
-                Text(
-                    "This will permanently replace all stays, evidence, and pings on this " +
-                        "device with the contents of the backup. Continue?",
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showRestoreConfirm = false
-                        restoreLauncher.launch(arrayOf("application/zip"))
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) { Text("Pick backup file") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRestoreConfirm = false }) { Text("Cancel") }
-            },
+            onDismiss = { showRestoreConfirm = false },
         )
     }
 }

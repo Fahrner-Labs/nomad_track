@@ -48,9 +48,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.StayForm
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.exclusiveBoundsSelectable
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
@@ -418,31 +420,21 @@ fun StayDetailScreen(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            title = { Text("Delete this stay?") },
-            text = {
-                Text(
-                    "The stay and any attached evidence (photos, documents) " +
-                        "will be permanently removed. This cannot be undone.",
-                )
+        ConfirmDangerDialog(
+            title = "Delete this stay?",
+            body = "The stay and any attached evidence (photos, documents) " +
+                "will be permanently removed. This cannot be undone.",
+            confirmLabel = "Delete",
+            confirmEnabled = !busy,
+            onConfirm = {
+                viewModel.deleteStay { result ->
+                    if (result.isSuccess) {
+                        showDeleteConfirm = false
+                        onBack()
+                    }
+                }
             },
-            confirmButton = {
-                TextButton(
-                    enabled = !busy,
-                    onClick = {
-                        viewModel.deleteStay { result ->
-                            if (result.isSuccess) {
-                                showDeleteConfirm = false
-                                onBack()
-                            }
-                        }
-                    },
-                ) { Text("Delete") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
-            },
+            onDismiss = { showDeleteConfirm = false },
         )
     }
 }
@@ -494,7 +486,7 @@ private fun StayHeader(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(6.dp))
-                BandChip(band = derivedConfidence)
+                ConfidenceChip(band = derivedConfidence)
             }
             Spacer(Modifier.size(12.dp))
             Column(horizontalAlignment = Alignment.End) {

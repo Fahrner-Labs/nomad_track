@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -160,26 +161,16 @@ fun PersonalDocumentDetailScreen(
     }
 
     if (showDeleteConfirm) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false },
-            icon = { Text(text = "⚠️", style = MaterialTheme.typography.headlineSmall) },
-            title = { Text("Delete document?") },
-            text = { Text("This document and any attached evidence will be removed. Continue?") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        showDeleteConfirm = false
-                        viewModel.delete()
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) { Text("Delete") }
+        ConfirmDangerDialog(
+            title = "Delete document?",
+            body = "This document and any attached evidence will be removed. Continue?",
+            confirmLabel = "Delete",
+            onConfirm = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                showDeleteConfirm = false
+                viewModel.delete()
             },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
-            },
+            onDismiss = { showDeleteConfirm = false },
         )
     }
 

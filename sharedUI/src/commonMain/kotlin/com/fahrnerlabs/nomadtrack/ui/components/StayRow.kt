@@ -79,37 +79,3 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun ConfidenceChip(confidence: StayConfidence) {
-    val (label, bg, fg) = when (confidence) {
-        StayConfidence.VERIFIED -> Triple(
-            "Verified",
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-        StayConfidence.HIGH -> Triple(
-            "High",
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        StayConfidence.MEDIUM -> Triple(
-            "Med",
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        StayConfidence.LOW -> Triple(
-            "Low",
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-        )
-    }
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelSmall,
-        color = fg,
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(bg)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
-}

@@ -23,6 +23,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
+import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
+import com.fahrnerlabs.nomadtrack.ui.components.bandColors
+import com.fahrnerlabs.nomadtrack.ui.components.bandLabel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,7 +114,7 @@ private fun HeatmapStrip(days: List<DayConfidence>, onDayClick: (DayConfidence) 
 
 @Composable
 private fun HeatmapCell(day: DayConfidence, onClick: () -> Unit) {
-    val colors = bandColors(day.band)
+    val colors = day.band.bandColors()
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
@@ -136,7 +140,7 @@ private fun HeatmapCell(day: DayConfidence, onClick: () -> Unit) {
 
 @Composable
 private fun WeakDayRow(day: DayConfidence, onClick: () -> Unit) {
-    val colors = bandColors(day.band)
+    val colors = day.band.bandColors()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -160,12 +164,12 @@ private fun WeakDayRow(day: DayConfidence, onClick: () -> Unit) {
                 fontWeight = FontWeight.Medium,
             )
             Text(
-                text = subtitleFor(day),
+                text = weakDaySubtitle(day.coverageBuckets, day.evidenceTypes.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        BandChip(band = day.band)
+        ConfidenceChip(band = day.band)
     }
 }
 
@@ -180,7 +184,7 @@ private fun DayBreakdownDialog(day: DayConfidence, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    BandChip(band = day.band)
+                    ConfidenceChip(band = day.band)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "Score ${"%.2f".format(day.score)}",
@@ -248,60 +252,3 @@ private fun FactorRow(label: String, factor: Double, detail: String) {
     }
 }
 
-@Composable
-fun BandChip(band: StayConfidence) {
-    val colors = bandColors(band)
-    Text(
-        text = bandLabel(band),
-        style = MaterialTheme.typography.labelSmall,
-        color = colors.onContainer,
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(colors.container)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    )
-}
-
-fun bandLabel(band: StayConfidence): String = when (band) {
-    StayConfidence.VERIFIED -> "Verified"
-    StayConfidence.HIGH -> "Strong"
-    StayConfidence.MEDIUM -> "Moderate"
-    StayConfidence.LOW -> "Weak"
-}
-
-private data class BandColors(val container: Color, val onContainer: Color)
-
-@Composable
-private fun bandColors(band: StayConfidence): BandColors = when (band) {
-    StayConfidence.VERIFIED -> BandColors(
-        container = MaterialTheme.colorScheme.tertiaryContainer,
-        onContainer = MaterialTheme.colorScheme.onTertiaryContainer,
-    )
-    StayConfidence.HIGH -> BandColors(
-        container = MaterialTheme.colorScheme.primaryContainer,
-        onContainer = MaterialTheme.colorScheme.onPrimaryContainer,
-    )
-    StayConfidence.MEDIUM -> BandColors(
-        container = MaterialTheme.colorScheme.surfaceVariant,
-        onContainer = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    StayConfidence.LOW -> BandColors(
-        container = MaterialTheme.colorScheme.errorContainer,
-        onContainer = MaterialTheme.colorScheme.onErrorContainer,
-    )
-}
-
-private fun subtitleFor(day: DayConfidence): String {
-    val parts = mutableListOf<String>()
-    parts += if (day.coverageBuckets == 0) {
-        "no pings"
-    } else {
-        "${day.coverageBuckets}/4 buckets"
-    }
-    if (day.evidenceTypes.isEmpty()) {
-        parts += "no docs"
-    } else {
-        parts += "${day.evidenceTypes.size} doc${if (day.evidenceTypes.size == 1) "" else "s"}"
-    }
-    return parts.joinToString(" · ")
-}

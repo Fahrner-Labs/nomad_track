@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,8 +33,6 @@ import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.coroutines.delay
 import kotlin.time.Instant
-
-private const val SKELETON_GRACE_MS = 180L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,11 +79,7 @@ fun StaysScreen(
             }
         },
     ) { innerPadding ->
-        var skeletonGracePeriod by remember { mutableStateOf(true) }
-        LaunchedEffect(Unit) {
-            delay(SKELETON_GRACE_MS)
-            skeletonGracePeriod = false
-        }
+        val skeletonGracePeriod = !rememberSkeletonGraceExpired()
         if (state.stays.isEmpty()) {
             if (skeletonGracePeriod) {
                 SkeletonList(contentPadding = innerPadding)
