@@ -338,7 +338,7 @@ private fun DocumentRow(
     val container = if (selected) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        MaterialTheme.colorScheme.surfaceContainerLow
     }
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onPrimaryContainer
@@ -373,7 +373,7 @@ private fun DocumentRow(
                 Text(
                     text = number,
                     style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -386,7 +386,7 @@ private fun NoDocumentsState() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -512,7 +512,7 @@ private fun EvidenceDateRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable { showPicker = true }
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -584,8 +584,8 @@ private fun SuggestionRow(
 ) {
     val container = when {
         selected -> MaterialTheme.colorScheme.primaryContainer
-        isTop -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        isTop -> MaterialTheme.colorScheme.tertiaryContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
     val contentColor = when {
         selected -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -622,13 +622,13 @@ private fun SuggestionRow(
             Text(
                 text = stayRangeLabel(suggestion),
                 style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = suggestion.reason,
                 style = MaterialTheme.typography.bodySmall,
-                color = contentColor.copy(alpha = 0.75f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

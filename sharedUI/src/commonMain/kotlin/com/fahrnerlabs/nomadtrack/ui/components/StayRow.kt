@@ -24,21 +24,15 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 /**
  * One stay rendered as a row — flag, name + date range, duration on the right.
- * LOW-confidence rows get a subtle tonal background so the user's eye can find
- * the weak entries on a long list. The confidence chip on the right names the
- * level explicitly.
+ * The confidence chip carries the weak-entry signal on its own (design brief
+ * §4): the old LOW-confidence row wash tinted whole screens red and made the
+ * lists read like incident reports.
  */
 @Composable
 fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
-    val rowBg = if (stay.confidence == StayConfidence.LOW) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f)
-    } else {
-        Color.Transparent
-    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(rowBg)
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -71,7 +65,7 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
                 text = "${stay.durationDays}d",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.size(2.dp))
             ConfidenceChip(stay.confidence)

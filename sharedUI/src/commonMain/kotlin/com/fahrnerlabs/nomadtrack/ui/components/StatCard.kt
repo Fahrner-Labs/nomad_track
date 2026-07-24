@@ -37,7 +37,17 @@ fun StatCard(
             MaterialTheme.colorScheme.onErrorContainer
         ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
             MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.surfaceContainerLow to MaterialTheme.colorScheme.onSurface
+    }
+    val secondaryText = if (ratio >= STAT_CARD_WARNING) {
+        onContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val indicatorColor = when {
+        ratio >= STAT_CARD_CRITICAL -> MaterialTheme.colorScheme.error
+        ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.primary
     }
     val cardColors = CardDefaults.cardColors(
         containerColor = container,
@@ -48,7 +58,7 @@ fun StatCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = onContainer.copy(alpha = 0.75f),
+                color = secondaryText,
             )
             Spacer(Modifier.height(8.dp))
             Text(
@@ -59,13 +69,15 @@ fun StatCard(
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = { ratio },
+                color = indicatorColor,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = caption,
                 style = MaterialTheme.typography.labelMedium,
-                color = onContainer.copy(alpha = 0.75f),
+                color = secondaryText,
             )
         }
     }

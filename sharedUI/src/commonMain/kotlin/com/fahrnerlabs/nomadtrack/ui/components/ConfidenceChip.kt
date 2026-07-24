@@ -32,23 +32,28 @@ fun ConfidenceChip(band: StayConfidence, modifier: Modifier = Modifier) {
 /** Container/on-container pair for a confidence band; also feeds the day heatmap. */
 data class BandColors(val container: Color, val onContainer: Color)
 
+// Semantic contract (design brief §1): VERIFIED = teal "healthy" channel,
+// HIGH = indigo identity, MEDIUM = neutral surface, LOW = amber warning.
+// LOW is a nudge to attach evidence, not an emergency — red is reserved for
+// critical/destructive and no longer appears in confidence bands or the
+// day heatmap (which reads its cells from this same mapping).
 @Composable
 fun StayConfidence.bandColors(): BandColors = when (this) {
     StayConfidence.VERIFIED -> BandColors(
-        container = MaterialTheme.colorScheme.tertiaryContainer,
-        onContainer = MaterialTheme.colorScheme.onTertiaryContainer,
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        onContainer = MaterialTheme.colorScheme.onSecondaryContainer,
     )
     StayConfidence.HIGH -> BandColors(
         container = MaterialTheme.colorScheme.primaryContainer,
         onContainer = MaterialTheme.colorScheme.onPrimaryContainer,
     )
     StayConfidence.MEDIUM -> BandColors(
-        container = MaterialTheme.colorScheme.surfaceVariant,
+        container = MaterialTheme.colorScheme.surfaceContainerHigh,
         onContainer = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     StayConfidence.LOW -> BandColors(
-        container = MaterialTheme.colorScheme.errorContainer,
-        onContainer = MaterialTheme.colorScheme.onErrorContainer,
+        container = MaterialTheme.colorScheme.tertiaryContainer,
+        onContainer = MaterialTheme.colorScheme.onTertiaryContainer,
     )
 }
 
@@ -66,7 +71,7 @@ fun LabelChip(
     container: Color,
     content: Color,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(6.dp),
+    shape: Shape = RoundedCornerShape(8.dp),
 ) {
     Text(
         text = text,
@@ -75,6 +80,6 @@ fun LabelChip(
         modifier = modifier
             .clip(shape)
             .background(container)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }

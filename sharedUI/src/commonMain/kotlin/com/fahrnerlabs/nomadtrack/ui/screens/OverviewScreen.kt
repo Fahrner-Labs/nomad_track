@@ -47,7 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
+import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
+import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
@@ -267,127 +269,50 @@ fun OverviewScreen(
  */
 @Composable
 private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = "🛂", style = MaterialTheme.typography.titleLarge)
-            Column(modifier = Modifier.weight(1f)) {
-                val headline = when (visa.daysRemaining) {
-                    0 -> "${visa.countryName} visa expires today"
-                    1 -> "${visa.countryName} visa expires tomorrow"
-                    else -> "${visa.countryName} visa expires in ${visa.daysRemaining} days"
-                }
-                Text(
-                    text = headline,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = if (visa.moreCount > 0) {
-                        "${visa.moreCount} more expiring soon — check your options"
-                    } else {
-                        "Check your extension or exit options"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Chevron()
-        }
+    val headline = when (visa.daysRemaining) {
+        0 -> "${visa.countryName} visa expires today"
+        1 -> "${visa.countryName} visa expires tomorrow"
+        else -> "${visa.countryName} visa expires in ${visa.daysRemaining} days"
     }
+    StatusBanner(
+        lead = "🛂",
+        title = headline,
+        subtitle = if (visa.moreCount > 0) {
+            "${visa.moreCount} more expiring soon — check your options"
+        } else {
+            "Check your extension or exit options"
+        },
+        severity = BannerSeverity.WARNING,
+        onClick = onClick,
+    )
 }
 
 @Composable
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = "⚠️", style = MaterialTheme.typography.titleLarge)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "$count weak day${if (count == 1) "" else "s"} in the last $lookbackDays days",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "Attach evidence to strengthen them",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-    }
+    StatusBanner(
+        lead = "⚠️",
+        title = "$count weak day${if (count == 1) "" else "s"} in the last $lookbackDays days",
+        subtitle = "Attach evidence to strengthen them",
+        severity = BannerSeverity.WARNING,
+        onClick = onClick,
+    )
 }
 
 @Composable
 private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
-    val (container, contentColor, emoji) = when (status.severity) {
-        BackupSeverity.NEVER -> Triple(
-            MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-            "⚠️",
-        )
-        BackupSeverity.STALE -> Triple(
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-            MaterialTheme.colorScheme.onErrorContainer,
-            "⚠️",
-        )
-        BackupSeverity.AGING -> Triple(
-            MaterialTheme.colorScheme.tertiaryContainer,
-            MaterialTheme.colorScheme.onTertiaryContainer,
-            "📦",
-        )
-        BackupSeverity.FRESH -> Triple(
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            "📦",
-        )
+    // Only "never backed up" is critical (design brief §4) — a stale backup is
+    // a reminder, not an emergency.
+    val severity = when (status.severity) {
+        BackupSeverity.NEVER -> BannerSeverity.CRITICAL
+        BackupSeverity.STALE, BackupSeverity.AGING -> BannerSeverity.WARNING
+        BackupSeverity.FRESH -> BannerSeverity.INFO
     }
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = container,
-            contentColor = contentColor,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = status.label,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-    }
+    StatusBanner(
+        lead = if (severity == BannerSeverity.INFO) "📦" else "⚠️",
+        title = status.label,
+        severity = severity,
+        onClick = onClick,
+    )
 }
 
 @Composable
