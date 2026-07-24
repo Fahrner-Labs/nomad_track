@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -18,6 +19,7 @@ class BackupBuilder(
     private val visaEvidenceRepository: VisaEvidenceRepository,
     private val personalDocumentRepository: PersonalDocumentRepository,
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
+    private val crossingsRepository: BorderCrossingRepository,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun build(now: Instant = clock.now()): BackupManifest {
@@ -111,6 +113,21 @@ class BackupBuilder(
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
             )
         }
+        // v4: crossings are the source of truth stays derive from — they carry
+        // the transit spans, notes, and the anchors for crossing evidence. The
+        // stays section above remains for readability; restore ignores it on v4+.
+        val crossings = crossingsRepository.getAll().map {
+            BackupCrossing(
+                id = it.id,
+                departureAtEpochMs = it.departureAt.toEpochMilliseconds(),
+                arrivalAtEpochMs = it.arrivalAt.toEpochMilliseconds(),
+                fromCountryCode = it.fromCountryCode,
+                toCountryCode = it.toCountryCode,
+                notes = it.notes,
+                source = it.source.dbValue,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
         return BackupManifest(
             exportedAtEpochMs = now.toEpochMilliseconds(),
             stays = stays,
@@ -120,6 +137,7 @@ class BackupBuilder(
             visaEvidence = visaEvidence,
             personalDocuments = personalDocuments,
             personalDocumentEvidence = personalDocumentEvidence,
+            crossings = crossings,
         )
     }
 }

@@ -3,7 +3,12 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-const val BACKUP_FORMAT_VERSION = 3
+// v4: border_crossings — the source-of-truth table stays derive from — are now
+// serialized and restored directly; the stays section is still written for
+// readability but ignored on restore of v4+ manifests. Crossing-attached
+// evidence keeps its anchor through an id remap. Also fixes stay notes, which
+// live on entry crossings and were silently dropped by the rebuild path.
+const val BACKUP_FORMAT_VERSION = 4
 
 @Serializable
 data class BackupManifest(
@@ -18,6 +23,20 @@ data class BackupManifest(
     val personalDocuments: List<BackupPersonalDocument> = emptyList(),
     @SerialName("personal_document_evidence")
     val personalDocumentEvidence: List<BackupPersonalDocumentEvidence> = emptyList(),
+    @SerialName("border_crossings")
+    val crossings: List<BackupCrossing> = emptyList(),
+)
+
+@Serializable
+data class BackupCrossing(
+    val id: Long,
+    @SerialName("departure_at") val departureAtEpochMs: Long,
+    @SerialName("arrival_at") val arrivalAtEpochMs: Long,
+    @SerialName("from_country_code") val fromCountryCode: String?,
+    @SerialName("to_country_code") val toCountryCode: String?,
+    val notes: String?,
+    val source: String,
+    @SerialName("created_at") val createdAtEpochMs: Long,
 )
 
 @Serializable

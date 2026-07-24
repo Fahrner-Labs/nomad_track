@@ -22,6 +22,7 @@ interface CountryStayRepository {
         entryLng: Double?,
         confidence: StayConfidence,
         source: StaySource = StaySource.AUTO,
+        notes: String? = null,
     ): Long
     suspend fun insertClosedStay(
         countryCode: String,
@@ -33,6 +34,7 @@ interface CountryStayRepository {
         exitLng: Double?,
         confidence: StayConfidence,
         source: StaySource = StaySource.AUTO,
+        notes: String? = null,
     ): Long
     suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?)
 

@@ -1,0 +1,260 @@
+package com.fahrnerlabs.nomadtrack.domain.backup
+
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
+import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PingSource
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/**
+ * First backup coverage in the codebase (audit gap): full BackupBuilder →
+ * BackupRestorer round-trips against REAL SQLDelight repositories on two
+ * in-memory databases with FK enforcement on — source DB → manifest →
+ * restore into a fresh DB → compare.
+ *
+ * Guards, in particular:
+ *  - v4: border_crossings round-trip verbatim (transit spans, notes,
+ *    provenance) and crossing-attached evidence keeps its anchor (§1.7)
+ *  - v4: stay notes survive because they ride on entry crossings (§1.6)
+ *  - M1 regression: visa/document created_at survives the round-trip
+ *  - M5 regression: pre-v3 manifests don't wipe documents/visas
+ */
+class BackupRoundTripTest {
+
+    private val fixedClock = object : Clock {
+        override fun now(): Instant = Instant.fromEpochMilliseconds(day(400))
+    }
+
+    private class Db {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also {
+            it.execute(null, "PRAGMA foreign_keys=ON", 0)
+            NomadTrackDatabase.Schema.create(it)
+        }
+        val database = NomadTrackDatabase(driver)
+    }
+
+    private fun repos(db: Db, clock: Clock): Repos {
+        val crossings = SqlDelightBorderCrossingRepository(db.database, Dispatchers.Unconfined)
+        return Repos(
+            crossings = crossings,
+            stays = SqlDelightCountryStayRepository(db.database, crossings, Dispatchers.Unconfined, clock),
+            evidence = SqlDelightEvidenceRepository(db.database, Dispatchers.Unconfined),
+            pings = SqlDelightLocationPingRepository(db.database, Dispatchers.Unconfined),
+            visas = SqlDelightVisaRepository(db.database, Dispatchers.Unconfined, clock),
+            visaEvidence = SqlDelightVisaEvidenceRepository(db.database, Dispatchers.Unconfined),
+            documents = SqlDelightPersonalDocumentRepository(db.database, Dispatchers.Unconfined, clock),
+            documentEvidence = SqlDelightPersonalDocumentEvidenceRepository(db.database, Dispatchers.Unconfined),
+        )
+    }
+
+    private data class Repos(
+        val crossings: SqlDelightBorderCrossingRepository,
+        val stays: SqlDelightCountryStayRepository,
+        val evidence: SqlDelightEvidenceRepository,
+        val pings: SqlDelightLocationPingRepository,
+        val visas: SqlDelightVisaRepository,
+        val visaEvidence: SqlDelightVisaEvidenceRepository,
+        val documents: SqlDelightPersonalDocumentRepository,
+        val documentEvidence: SqlDelightPersonalDocumentEvidenceRepository,
+    )
+
+    private fun builder(r: Repos) = BackupBuilder(
+        stayRepository = r.stays,
+        evidenceRepository = r.evidence,
+        pingRepository = r.pings,
+        visaRepository = r.visas,
+        visaEvidenceRepository = r.visaEvidence,
+        personalDocumentRepository = r.documents,
+        personalDocumentEvidenceRepository = r.documentEvidence,
+        crossingsRepository = r.crossings,
+        clock = fixedClock,
+    )
+
+    private fun restorer(r: Repos) = BackupRestorer(
+        stayRepository = r.stays,
+        evidenceRepository = r.evidence,
+        pingRepository = r.pings,
+        visaRepository = r.visas,
+        visaEvidenceRepository = r.visaEvidence,
+        personalDocumentRepository = r.documents,
+        personalDocumentEvidenceRepository = r.documentEvidence,
+        crossingsRepository = r.crossings,
+    )
+
+    private val openDbs = mutableListOf<Db>()
+    private fun newDb(): Db = Db().also(openDbs::add)
+
+    @After
+    fun teardown() {
+        openDbs.forEach { it.driver.close() }
+    }
+
+    @Test
+    fun `v4 round-trip preserves crossings, transit spans, notes, and evidence anchors`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        // DE stay (with notes) then DE->TH with a 2-day transit span.
+        source.crossings.insert(
+            departureAt = Instant.fromEpochMilliseconds(day(1)),
+            arrivalAt = Instant.fromEpochMilliseconds(day(1)),
+            fromCountryCode = null,
+            toCountryCode = "DE",
+            notes = "landlord contact: +49...",
+            source = CrossingSource.BASELINE,
+            createdAt = Instant.fromEpochMilliseconds(day(1)),
+        )
+        val thEntry = source.crossings.insert(
+            departureAt = Instant.fromEpochMilliseconds(day(10)),
+            arrivalAt = Instant.fromEpochMilliseconds(day(12)),
+            fromCountryCode = "DE",
+            toCountryCode = "TH",
+            notes = null,
+            source = CrossingSource.MANUAL,
+            createdAt = Instant.fromEpochMilliseconds(day(12)),
+        )
+        source.evidence.insert(
+            type = EvidenceType.DAILY_ACTIVITY,
+            filePath = "evidence/boarding-pass.jpg",
+            createdAt = Instant.fromEpochMilliseconds(day(12)),
+            crossingId = thEntry,
+        )
+        source.pings.insert(
+            timestamp = Instant.fromEpochMilliseconds(day(2)),
+            latitude = 52.5,
+            longitude = 13.4,
+            accuracyMeters = 15.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+
+        val manifest = builder(source).build()
+        assertEquals(BACKUP_FORMAT_VERSION, manifest.formatVersion)
+        assertEquals(2, manifest.crossings.size)
+
+        val target = repos(newDb(), fixedClock)
+        val result = restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, backup -> backup.filePath },
+            visaEvidenceFileResolver = { _, backup -> backup.filePath },
+            personalDocumentEvidenceFileResolver = { _, backup -> backup.filePath },
+        )
+
+        assertEquals(2, result.crossingsRestored)
+        assertEquals(2, result.staysRestored, "stays derive from the restored crossings")
+
+        val restoredCrossings = target.crossings.getAll().sortedBy { it.departureAt }
+        val restoredTh = restoredCrossings.last()
+        assertEquals(day(10), restoredTh.departureAt.toEpochMilliseconds(), "transit departure survives")
+        assertEquals(day(12), restoredTh.arrivalAt.toEpochMilliseconds(), "transit arrival survives")
+        assertEquals(CrossingSource.MANUAL, restoredTh.source, "provenance survives")
+
+        val stays = target.stays.getAll().sortedBy { it.entryAt }
+        assertEquals("landlord contact: +49...", stays.first().notes, "stay notes survive (§1.6)")
+
+        val evidence = target.evidence.getAll().single()
+        assertEquals(restoredTh.id, evidence.crossingId, "crossing evidence keeps its anchor (§1.7)")
+
+        assertEquals(1, target.pings.count().toInt())
+    }
+
+    @Test
+    fun `v4 round-trip preserves visa and document created_at`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        val originalCreatedAt = Instant.fromEpochMilliseconds(day(5))
+        source.visas.insert(
+            countryCode = "TH",
+            type = VisaType.TOURIST,
+            scope = VisaScope.SINGLE,
+            documentNumber = "TH-123",
+            issuedAt = null,
+            validFrom = Instant.fromEpochMilliseconds(day(10)),
+            validUntil = Instant.fromEpochMilliseconds(day(70)),
+            maxStayDays = 60,
+            multiEntry = false,
+            notes = null,
+            createdAt = originalCreatedAt,
+        )
+        source.documents.insert(
+            type = PersonalDocumentType.PASSPORT,
+            countryCode = "DE",
+            documentNumber = "C01X...",
+            fullName = null,
+            nationality = "DE",
+            issuedAt = null,
+            validUntil = Instant.fromEpochMilliseconds(day(3000)),
+            notes = null,
+            createdAt = originalCreatedAt,
+        )
+
+        val target = repos(newDb(), fixedClock)
+        restorer(target).restore(
+            manifest = builder(source).build(),
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+
+        assertEquals(originalCreatedAt, target.visas.getAll().single().createdAt, "M1: visa provenance")
+        assertEquals(originalCreatedAt, target.documents.getAll().single().createdAt, "M1: document provenance")
+    }
+
+    @Test
+    fun `pre-v3 manifest does not wipe documents or their evidence`() = runBlocking {
+        val target = repos(newDb(), fixedClock)
+        val docId = target.documents.insert(
+            type = PersonalDocumentType.PASSPORT,
+            countryCode = "DE",
+            documentNumber = null,
+            fullName = null,
+            nationality = null,
+            issuedAt = null,
+            validUntil = null,
+            notes = null,
+            createdAt = null,
+        )
+
+        // Minimal v2 manifest: knows stays/evidence/pings/visas, not documents.
+        val v2Manifest = BackupManifest(
+            formatVersion = 2,
+            exportedAtEpochMs = day(100),
+            stays = emptyList(),
+            evidence = emptyList(),
+            pings = emptyList(),
+        )
+        restorer(target).restore(
+            manifest = v2Manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+
+        assertNotNull(
+            target.documents.getAll().firstOrNull { it.id == docId },
+            "M5: a backup that predates documents must not delete them",
+        )
+        Unit
+    }
+
+    private companion object {
+        const val DAY_MS = 86_400_000L
+        fun day(n: Int): Long = n * DAY_MS
+    }
+}

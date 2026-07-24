@@ -112,6 +112,7 @@ class SqlDelightCountryStayRepository(
         entryLng: Double?,
         confidence: StayConfidence,
         source: StaySource,
+        notes: String?,
     ): Long = withContext(ioDispatcher) {
         @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence  // derived from day scores
         @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat      // dropped with stays
@@ -121,6 +122,7 @@ class SqlDelightCountryStayRepository(
                 countryCode = countryCode,
                 entryAt = entryAt,
                 source = source.toCrossingSource(),
+                notes = notes,
             )
             reconcileAdjacentCrossings()
             id
@@ -137,6 +139,7 @@ class SqlDelightCountryStayRepository(
         exitLng: Double?,
         confidence: StayConfidence,
         source: StaySource,
+        notes: String?,
     ): Long = withContext(ioDispatcher) {
         @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence
         @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat
@@ -147,6 +150,7 @@ class SqlDelightCountryStayRepository(
             val entryId = insertEntryCrossing(
                 countryCode = countryCode,
                 entryAt = entryAt,
+                notes = notes,
                 source = source.toCrossingSource(),
             )
             // Closing a stay manually emits an exit-only crossing (to_country
@@ -386,6 +390,7 @@ class SqlDelightCountryStayRepository(
         countryCode: String,
         entryAt: Instant,
         source: CrossingSource,
+        notes: String? = null,
     ): Long {
         val entryMs = entryAt.toEpochMilliseconds()
         val fromCountry = lookupFromCountry(entryMs, excludingId = -1L)
@@ -394,7 +399,7 @@ class SqlDelightCountryStayRepository(
             arrival_at_utc_ms = entryMs,
             from_country_code = fromCountry,
             to_country_code = countryCode,
-            notes = null,
+            notes = notes,
             source = source.dbValue,
             created_at = clock.now().toEpochMilliseconds(),
         )

@@ -111,7 +111,7 @@ For candidate entry day E the 90/180 window is `[E−179, E]` with E counting; t
 **Fix:** `daysInBackwardWindow(at, SCHENGEN_WINDOW_DAYS - 1)` for the earliest-reentry loop;
 update the test.
 
-### 1.6 MEDIUM — `BackupRestorer` silently drops stay notes
+### 1.6 MEDIUM — `BackupRestorer` silently drops stay notes — RESOLVED (2026-07-24, backup v4)
 `domain/backup/BackupRestorer.kt:124-150`
 
 `BackupStay.notes` is serialized by `BackupBuilder` but never restored — the insert APIs
@@ -120,7 +120,7 @@ update the test.
 **Fix:** add `notes` to `insertOpenStay`/`insertClosedStay` (maps directly onto the entry
 crossing's `notes` column) and pass it through.
 
-### 1.7 MEDIUM — backup omits `border_crossings`; crossing-attached evidence orphaned on restore
+### 1.7 MEDIUM — backup omits `border_crossings`; crossing-attached evidence orphaned on restore — RESOLVED (2026-07-24, backup v4: crossings serialized + restored verbatim, evidence anchors remapped, covered by BackupRoundTripTest)
 `BackupBuilder.kt` (no crossings section), `BackupRestorer.kt:63-80`
 
 The source-of-truth table isn't backed up; only derived stays are. Evidence anchored solely by

@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
+import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
@@ -9,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -38,6 +40,7 @@ class BackupRestorer(
     private val visaEvidenceRepository: VisaEvidenceRepository,
     private val personalDocumentRepository: PersonalDocumentRepository,
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
+    private val crossingsRepository: BorderCrossingRepository,
 ) {
     @Suppress("LongParameterList")
     suspend fun restore(
@@ -67,12 +70,32 @@ class BackupRestorer(
         }
         evidenceRepository.deleteAll()
         stayRepository.deleteAll()
+        crossingsRepository.deleteAll()
         pingRepository.deleteAll()
 
+        // v4+: crossings are the source of truth — restore them verbatim (transit
+        // spans, notes, provenance) and let stays derive; the stays section is
+        // ignored. Older formats rebuild synthetic crossings from the stays list.
+        val crossingIdMap = HashMap<Long, Long>(manifest.crossings.size)
         val stayIdMap = HashMap<Long, Long>(manifest.stays.size)
-        for (backup in manifest.stays) {
-            val newId = insertStay(backup)
-            stayIdMap[backup.id] = newId
+        if (manifest.formatVersion >= FORMAT_WITH_CROSSINGS) {
+            for (backup in manifest.crossings) {
+                val newId = crossingsRepository.insert(
+                    departureAt = Instant.fromEpochMilliseconds(backup.departureAtEpochMs),
+                    arrivalAt = Instant.fromEpochMilliseconds(backup.arrivalAtEpochMs),
+                    fromCountryCode = backup.fromCountryCode,
+                    toCountryCode = backup.toCountryCode,
+                    notes = backup.notes,
+                    source = CrossingSource.fromDbValue(backup.source),
+                    createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+                )
+                crossingIdMap[backup.id] = newId
+            }
+        } else {
+            for (backup in manifest.stays) {
+                val newId = insertStay(backup)
+                stayIdMap[backup.id] = newId
+            }
         }
 
         var evidenceRestored = 0
@@ -98,7 +121,9 @@ class BackupRestorer(
                 startDate = backup.startDateEpochDays?.let(LocalDate::fromEpochDays),
                 endDate = backup.endDateEpochDays?.let(LocalDate::fromEpochDays),
                 countryCode = resolvedCountry,
-                crossingId = null,
+                // v4+: crossing-attached evidence keeps its anchor through the id
+                // remap; pre-v4 backups had no crossings section, so null.
+                crossingId = backup.crossingId?.let { crossingIdMap[it] },
             )
             evidenceRestored++
         }
@@ -153,14 +178,20 @@ class BackupRestorer(
             personalDocumentEvidenceRestored++
         }
 
+        val staysRestored = if (manifest.formatVersion >= FORMAT_WITH_CROSSINGS) {
+            stayRepository.count().toInt() // derived from the restored crossings
+        } else {
+            stayIdMap.size
+        }
         return RestoreResult(
-            staysRestored = stayIdMap.size,
+            staysRestored = staysRestored,
             evidenceRestored = evidenceRestored,
             pingsRestored = manifest.pings.size,
             visasRestored = visaIdMap.size,
             visaEvidenceRestored = visaEvidenceRestored,
             personalDocumentsRestored = documentIdMap.size,
             personalDocumentEvidenceRestored = personalDocumentEvidenceRestored,
+            crossingsRestored = crossingIdMap.size,
         )
     }
 
@@ -176,6 +207,7 @@ class BackupRestorer(
                 entryLng = backup.entryLng,
                 confidence = confidence,
                 source = source,
+                notes = backup.notes,
             )
         } else {
             stayRepository.insertClosedStay(
@@ -188,6 +220,7 @@ class BackupRestorer(
                 exitLng = backup.exitLng,
                 confidence = confidence,
                 source = source,
+                notes = backup.notes,
             )
         }
     }
@@ -225,6 +258,9 @@ class BackupRestorer(
 
         /** Backup format version that introduced the personal-document sections. */
         const val FORMAT_WITH_PERSONAL_DOCUMENTS = 3
+
+        /** Backup format version that serializes border_crossings directly. */
+        const val FORMAT_WITH_CROSSINGS = 4
     }
 }
 
@@ -236,4 +272,5 @@ data class RestoreResult(
     val visaEvidenceRestored: Int = 0,
     val personalDocumentsRestored: Int = 0,
     val personalDocumentEvidenceRestored: Int = 0,
+    val crossingsRestored: Int = 0,
 )
