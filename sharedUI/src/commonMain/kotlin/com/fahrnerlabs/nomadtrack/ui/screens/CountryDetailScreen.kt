@@ -25,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
@@ -61,9 +64,9 @@ fun CountryDetailScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onBack) {
-                        Text(
-                            text = "‹",
-                            style = MaterialTheme.typography.headlineMedium,
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
                         )
                     }
                 },

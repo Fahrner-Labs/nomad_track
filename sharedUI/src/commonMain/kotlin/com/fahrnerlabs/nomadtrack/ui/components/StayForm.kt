@@ -58,6 +58,10 @@ fun StayForm(
     initialNotes: String? = null,
     currentOpenStayCountry: String? = null,
     excludeDayMillisUtc: Set<Long> = emptySet(),
+    // Failure from the actual save (repository/use case), owned by the caller.
+    // Shown in the same slot as local validation errors — a failed submit must
+    // never leave the form open with no explanation (review §6.1.2).
+    submitError: String? = null,
 ) {
     val tz = TimeZone.currentSystemDefault()
     val todayAtNoon = remember {
@@ -144,7 +148,7 @@ fun StayForm(
             modifier = Modifier.fillMaxWidth(),
             minLines = 2,
         )
-        errorText?.let { text ->
+        (errorText ?: submitError)?.let { text ->
             Text(
                 text = text,
                 color = MaterialTheme.colorScheme.error,

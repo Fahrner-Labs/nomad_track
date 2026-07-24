@@ -110,6 +110,9 @@ fun NomadTrackNavHost(
                     },
                     onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
                     onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
+                    onVisaExpiryClick = { visaId ->
+                        navController.navigate(NomadTrackRoute.VisaDetail(visaId))
+                    },
                     onFillGap = { country, entry, exit, notes, onResult ->
                         viewModel.addManualStay(country, entry, exit, notes, onResult)
                     },

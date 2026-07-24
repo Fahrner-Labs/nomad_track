@@ -34,6 +34,7 @@ fun AddStaySheet(
     initialExitAt: Instant? = null,
     currentOpenStayCountry: String? = null,
     excludeDayMillisUtc: Set<Long> = emptySet(),
+    submitError: String? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -61,6 +62,7 @@ fun AddStaySheet(
                 initialExitAt = initialExitAt,
                 currentOpenStayCountry = currentOpenStayCountry,
                 excludeDayMillisUtc = excludeDayMillisUtc,
+                submitError = submitError,
             )
             Spacer(Modifier.height(8.dp))
         }

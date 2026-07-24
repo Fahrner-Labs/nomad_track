@@ -46,12 +46,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
+import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
@@ -77,6 +79,7 @@ fun OverviewScreen(
     onAddVisaClick: (countryCode: String) -> Unit,
     onBackupStatusClick: () -> Unit,
     onWeakDaysClick: () -> Unit,
+    onVisaExpiryClick: (visaId: Long) -> Unit,
     onFillGap: (
         countryCode: String,
         entryAt: Instant,
@@ -167,6 +170,13 @@ fun OverviewScreen(
                     Spacer(Modifier.height(12.dp))
                     BackupStatusRow(status = status, onClick = onBackupStatusClick)
                 }
+                state.expiringVisa?.let { visa ->
+                    Spacer(Modifier.height(12.dp))
+                    ExpiringVisaRow(
+                        visa = visa,
+                        onClick = { onVisaExpiryClick(visa.visaId) },
+                    )
+                }
                 if (state.weakDaysCount > 0) {
                     Spacer(Modifier.height(12.dp))
                     WeakDaysRow(
@@ -221,6 +231,7 @@ fun OverviewScreen(
     }
 
     fillPrefill?.let { gap ->
+        var fillError by remember(gap) { mutableStateOf<String?>(null) }
         AddStaySheet(
             busy = busy,
             onDismiss = { fillPrefill = null },
@@ -230,16 +241,68 @@ fun OverviewScreen(
                 if (exit == null) {
                     fillPrefill = null
                 } else {
+                    fillError = null
                     onFillGap(country, entry, exit, notes) { result ->
-                        if (result.isSuccess) fillPrefill = null
+                        if (result.isSuccess) {
+                            fillPrefill = null
+                        } else {
+                            fillError = result.exceptionOrNull()?.message ?: "Couldn't save the stay."
+                        }
                     }
                 }
             },
+            submitError = fillError,
             initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
             initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
             currentOpenStayCountry = state.currentStay?.countryCode,
             excludeDayMillisUtc = state.coveredDayMillisUtc,
         )
+    }
+}
+
+/**
+ * Above-the-fold visa-expiry warning (review §6.3.1): expiry previously only
+ * surfaced as a Visas-tab badge and a one-shot notification — easy to miss on
+ * the screen the user actually opens. Tap goes straight to the visa.
+ */
+@Composable
+private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text = "🛂", style = MaterialTheme.typography.titleLarge)
+            Column(modifier = Modifier.weight(1f)) {
+                val headline = when (visa.daysRemaining) {
+                    0 -> "${visa.countryName} visa expires today"
+                    1 -> "${visa.countryName} visa expires tomorrow"
+                    else -> "${visa.countryName} visa expires in ${visa.daysRemaining} days"
+                }
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = if (visa.moreCount > 0) {
+                        "${visa.moreCount} more expiring soon — check your options"
+                    } else {
+                        "Check your extension or exit options"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Chevron()
+        }
     }
 }
 
@@ -544,6 +607,7 @@ private fun OverviewScreenPreviewHelper() {
         onAddVisaClick = {},
         onBackupStatusClick = {},
         onWeakDaysClick = {},
+        onVisaExpiryClick = {},
         onFillGap = { _, _, _, _, _ -> },
     )
 }

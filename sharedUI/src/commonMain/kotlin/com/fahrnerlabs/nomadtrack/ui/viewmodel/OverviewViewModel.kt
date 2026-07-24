@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
@@ -40,6 +41,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
+import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +61,9 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
+
+// Matches BottomNavBadgesViewModel's badge threshold.
+private const val VISA_EXPIRY_WARNING_DAYS = 30
 private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
@@ -252,6 +257,20 @@ class OverviewViewModel(
                 .take(RECENT_STAYS_LIMIT)
                 .map { it.toRecentStayUi(nowInstant) },
             visaPrompt = visaPrompt,
+            expiringVisa = run {
+                val expiring = visas
+                    .map { it to it.daysRemaining(nowInstant) }
+                    .filter { (_, days) -> days in 0..VISA_EXPIRY_WARNING_DAYS }
+                    .sortedBy { (_, days) -> days }
+                expiring.firstOrNull()?.let { (visa, days) ->
+                    ExpiringVisaUi(
+                        visaId = visa.id,
+                        countryName = CountryCatalog.nameFor(visa.countryCode),
+                        daysRemaining = days,
+                        moreCount = expiring.size - 1,
+                    )
+                }
+            },
             pendingStay = pendingStay,
             backupStatus = backupStatusLabel(lastBackupAt, nowInstant),
             coveredDayMillisUtc = coveredDays,

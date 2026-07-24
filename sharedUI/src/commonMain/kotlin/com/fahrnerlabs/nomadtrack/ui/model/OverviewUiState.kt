@@ -17,11 +17,25 @@ data class OverviewUiState(
     val backupStatus: BackupStatusUi? = null,
     val weakDaysCount: Int = 0,
     val weakDaysLookbackDays: Int = WEAK_DAYS_LOOKBACK_DAYS,
+    val expiringVisa: ExpiringVisaUi? = null,
 ) {
     companion object {
         const val WEAK_DAYS_LOOKBACK_DAYS = 90
     }
 }
+
+/**
+ * The most urgent visa expiring within the warning window (review §6.3.1 —
+ * expiry previously surfaced only as a tab badge and a notification).
+ * [moreCount] = additional visas also inside the window.
+ */
+@Immutable
+data class ExpiringVisaUi(
+    val visaId: Long,
+    val countryName: String,
+    val daysRemaining: Int,
+    val moreCount: Int,
+)
 
 @Immutable
 data class BackupStatusUi(

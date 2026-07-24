@@ -17,6 +17,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +78,7 @@ fun StaysScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddSheet = true }) {
-                Text(text = "+", style = MaterialTheme.typography.headlineMedium)
+                Icon(imageVector = Icons.Filled.Add, contentDescription = "Add stay")
             }
         },
     ) { innerPadding ->
@@ -111,16 +114,23 @@ fun StaysScreen(
 
     if (showAddSheet) {
         val currentOpenCountry = state.stays.firstOrNull { it.exitEpochMs == null }?.countryCode
+        var addError by remember { mutableStateOf<String?>(null) }
         AddStaySheet(
             busy = busy,
             onDismiss = { showAddSheet = false },
             onSubmit = { country, entry, exit, notes ->
+                addError = null
                 onAddStay(country, entry, exit, notes) { result ->
-                    if (result.isSuccess) showAddSheet = false
+                    if (result.isSuccess) {
+                        showAddSheet = false
+                    } else {
+                        addError = result.exceptionOrNull()?.message ?: "Couldn't save the stay."
+                    }
                 }
             },
             currentOpenStayCountry = currentOpenCountry,
             excludeDayMillisUtc = state.coveredDayMillisUtc,
+            submitError = addError,
         )
     }
 }

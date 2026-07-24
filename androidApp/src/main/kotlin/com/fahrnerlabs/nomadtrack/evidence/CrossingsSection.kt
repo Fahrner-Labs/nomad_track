@@ -28,6 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Close
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -179,15 +184,18 @@ private fun CrossingRow(
             }
             val dateLabel =
                 crossing.dateLabel(TimeZone.currentSystemDefault(), transitSuffix = true)
-            Text(
-                text = dateLabel,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .clickable(onClick = onEditDates)
-                    .padding(vertical = 2.dp),
+            // AssistChip, not bare clickable text (review §6.4): 2 dp padding made
+            // the edit affordance a sub-target, and nothing signalled tappability.
+            AssistChip(
+                onClick = onEditDates,
+                label = { Text(dateLabel) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = null,
+                        modifier = Modifier.size(AssistChipDefaults.IconSize),
+                    )
+                },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AttachChip(text = "📷 Photo", onClick = onPickPhoto)
@@ -247,8 +255,24 @@ private fun CrossingEvidenceRow(
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
-            Text(text = "×", style = MaterialTheme.typography.titleMedium)
+        // Full-size target + real icon (review §6.4: was an unlabeled "×" in a
+        // 28 dp button), and deletion confirms first (§6.1.1).
+        var confirmDelete by remember { mutableStateOf(false) }
+        IconButton(onClick = { confirmDelete = true }) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = "Remove evidence",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (confirmDelete) {
+            ConfirmDangerDialog(
+                title = "Delete evidence?",
+                body = "The attached file is removed permanently. This can't be undone.",
+                confirmLabel = "Delete",
+                onConfirm = { confirmDelete = false; onRemove() },
+                onDismiss = { confirmDelete = false },
+            )
         }
     }
 }

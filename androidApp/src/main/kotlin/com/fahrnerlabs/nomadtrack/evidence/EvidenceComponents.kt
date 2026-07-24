@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDateTime
 import com.fahrnerlabs.nomadtrack.util.openWithViewer
 import androidx.compose.runtime.LaunchedEffect
@@ -76,11 +77,23 @@ fun EvidenceRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = onDelete) {
+        // Deletion confirms first (review §6.1.1): evidence is the app's core
+        // value and used to be the only data deletable with a single mis-tap.
+        var confirmDelete by remember { mutableStateOf(false) }
+        IconButton(onClick = { confirmDelete = true }) {
             Icon(
                 imageVector = Icons.Filled.Delete,
                 contentDescription = "Delete evidence",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (confirmDelete) {
+            ConfirmDangerDialog(
+                title = "Delete evidence?",
+                body = "The attached file is removed permanently. This can't be undone.",
+                confirmLabel = "Delete",
+                onConfirm = { confirmDelete = false; onDelete() },
+                onDismiss = { confirmDelete = false },
             )
         }
     }

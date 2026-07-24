@@ -123,6 +123,7 @@ fun StayDetailScreen(
     var pendingDateForAttach by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
     var pendingCrossingAttach by remember { mutableStateOf<Triple<Long, Uri, EvidenceType>?>(null) }
     var isEditing by remember { mutableStateOf(false) }
+    var editError by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showSplitPicker by remember { mutableStateOf(false) }
 
@@ -192,15 +193,24 @@ fun StayDetailScreen(
                     StayEditCard(
                         stay = current.stay,
                         busy = busy,
-                        onCancel = { isEditing = false },
+                        onCancel = { isEditing = false; editError = null },
                         onSave = { country, entry, exit, notes ->
+                            editError = null
                             viewModel.saveEdit(
                                 countryCode = country,
                                 entryAt = entry,
                                 exitAt = exit,
                                 notes = notes,
-                            ) { result -> if (result.isSuccess) isEditing = false }
+                            ) { result ->
+                                if (result.isSuccess) {
+                                    isEditing = false
+                                } else {
+                                    editError = result.exceptionOrNull()?.message
+                                        ?: "Couldn't save the changes."
+                                }
+                            }
                         },
+                        submitError = editError,
                     )
                 }
             } else {
@@ -676,6 +686,7 @@ private fun StayEditCard(
         exitAt: Instant?,
         notes: String?,
     ) -> Unit,
+    submitError: String? = null,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -694,6 +705,7 @@ private fun StayEditCard(
             initialExitAt = stay.exitAt,
             initialStillHere = stay.exitAt == null,
             initialNotes = stay.notes,
+            submitError = submitError,
         )
     }
 }
