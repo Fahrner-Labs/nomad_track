@@ -944,7 +944,7 @@ no flight/timezone-jump detection, no multi-jurisdiction counting conventions (a
 "any presence = a day" in `TimeZone.currentSystemDefault()`), no per-day ledger export, no
 evidence photos in the PDF, no what-if simulation beyond Schengen re-entry dates.
 
-1. **Tamper-evident integrity — hash-chained records + verifiable exports (S/M).** SHA-256
+1. **SHIPPED 2026-07-25 (plan 8, commits a614c6f/7b66a74/2c7d557 — chain covers canonical pings per UTC day; crossings/evidence deliberately unchained as user-editable interpretation).** **Tamper-evident integrity — hash-chained records + verifiable exports (S/M).** SHA-256
    chain over immutable events (pings, crossings, evidence at ingest); chain head in every
    backup manifest and on the PDF footer; "Verify" action in Diagnostics. Converts "my app says
    so" into "provably not edited after the fact." Supabase sync later gives free external
