@@ -59,7 +59,6 @@ import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
-import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
 import kotlin.time.Clock
 

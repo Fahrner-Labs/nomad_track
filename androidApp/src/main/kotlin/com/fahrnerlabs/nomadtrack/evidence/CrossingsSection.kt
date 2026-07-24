@@ -257,11 +257,6 @@ private fun CrossingEvidenceRow(
     }
 }
 
-/** Used by StayDetailScreen to open evidence files (PDF / image) via the
- *  existing platform intent. Routed through this file so the call site
- *  stays simple. */
-fun openEvidenceFile(context: android.content.Context, file: java.io.File) = openEvidence(context, file)
-
 /**
  * Two-date editor for a [BorderCrossing]. The user picks the day they left
  * the previous country (departure) and the day they arrived in the new

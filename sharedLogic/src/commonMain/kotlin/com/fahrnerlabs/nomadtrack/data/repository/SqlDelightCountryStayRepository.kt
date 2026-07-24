@@ -198,15 +198,6 @@ class SqlDelightCountryStayRepository(
         }
     }
 
-    override suspend fun updateConfidence(id: Long, confidence: StayConfidence) {
-        // No-op: derived stay confidence comes from day-score averages (Plan 5)
-        // and ignores any stored value. Kept on the interface for now so the
-        // call sites don't need to change in this commit; the interface will
-        // be trimmed in a follow-up.
-        @Suppress("UNUSED_PARAMETER") val unusedId = id
-        @Suppress("UNUSED_PARAMETER") val unusedConfidence = confidence
-    }
-
     override suspend fun updateStay(
         id: Long,
         countryCode: String,

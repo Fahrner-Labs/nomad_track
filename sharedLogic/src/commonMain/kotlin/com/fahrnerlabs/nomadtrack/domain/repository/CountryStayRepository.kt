@@ -38,8 +38,6 @@ interface CountryStayRepository {
     ): Long
     suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?)
 
-    suspend fun updateConfidence(id: Long, confidence: StayConfidence)
-
     /**
      * Replace the editable fields of a stay. If the row was [StaySource.AUTO] it is
      * promoted to [StaySource.EDITED] so the detector knows to leave it alone going
