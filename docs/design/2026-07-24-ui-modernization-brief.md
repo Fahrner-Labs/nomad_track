@@ -1,5 +1,12 @@
 # NomadTracker — Visual Modernization Brief
 
+> **STATUS (2026-07-24): fully implemented.** All 8 batches shipped and
+> device-verified — commits caf2e8d, b578f25, 753aea1 (palette/sweep/type),
+> 7df4cf0, bc3503b (emoji sweeps; flags-only remain), 4f9e3f9 (splash),
+> 1805eef (frosted nav via Haze 1.6.2; top bars documented as skipped —
+> Scaffold lays content below them, nothing to blur), ec2f3f5 (themed map
+> ramp, Settings LargeTopAppBar, 32dp flag slots).
+
 *Produced 2026-07-24 by a UI-design review pass (screenshots of the live app + theme/component source + audit §6.5/§6.6). Owner's brief: the app "feels patchwork and childish, especially with all those colorful emojis all over the place" — target a clean, modern look, possibly with frost/glass effects.*
 
 The core diagnosis from the screenshots: **the app has no neutral state.** Dark red `errorContainer` washes cover entire lists (every LOW-confidence stay), warnings are red, chips are red, the Schengen card is mauve-pink (the undefined-`tertiaryContainer` fallback), and the hero/stat blocks are saturated indigo slabs. Emoji (📦🏠📅⚠️) supply the only iconography. Nothing is quiet, so nothing is emphasized. The fix is less about adding style and more about **removing color until only meaning remains** — exactly the "serious travel-document" register the export PDF already aspires to.
