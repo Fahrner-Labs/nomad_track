@@ -41,6 +41,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -533,91 +535,25 @@ private fun EvidenceDateRow(
     }
     if (showPicker) {
         if (isRange) {
-            DateRangePickerDialog(
+            AppDateRangePickerDialog(
                 initialStart = start,
                 initialEnd = end,
                 onDismiss = { showPicker = false },
-                onConfirm = { newStart, newEnd ->
+                onPicked = { newStart, newEnd ->
                     onSelectRange(newStart, newEnd)
                     showPicker = false
                 },
             )
         } else {
-            SingleDatePickerDialog(
-                initial = start,
+            AppDatePickerDialog(
+                initialDate = start,
                 onDismiss = { showPicker = false },
-                onConfirm = { picked ->
+                onPicked = { picked ->
                     onSelectStart(picked)
                     showPicker = false
                 },
             )
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SingleDatePickerDialog(
-    initial: LocalDate?,
-    onDismiss: () -> Unit,
-    onConfirm: (LocalDate) -> Unit,
-) {
-    val initialMs = (initial ?: LocalDate.fromEpochDays(EPOCH_TODAY_GUESS))
-        .toEpochDays() * MS_PER_DAY
-    val state = rememberDatePickerState(initialSelectedDateMillis = initialMs)
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { utcMs ->
-                    onConfirm(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
-                } ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    ) {
-        DatePicker(state = state)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateRangePickerDialog(
-    initialStart: LocalDate?,
-    initialEnd: LocalDate?,
-    onDismiss: () -> Unit,
-    onConfirm: (LocalDate, LocalDate) -> Unit,
-) {
-    val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initialStart?.let { it.toEpochDays() * MS_PER_DAY },
-        initialSelectedEndDateMillis = initialEnd?.let { it.toEpochDays() * MS_PER_DAY },
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
-                onClick = {
-                    val s = state.selectedStartDateMillis
-                    val e = state.selectedEndDateMillis
-                    if (s != null && e != null) {
-                        onConfirm(
-                            LocalDate.fromEpochDays((s / MS_PER_DAY).toInt()),
-                            LocalDate.fromEpochDays((e / MS_PER_DAY).toInt()),
-                        )
-                    } else {
-                        onDismiss()
-                    }
-                },
-            ) { Text("OK") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    ) {
-        DateRangePicker(state = state)
     }
 }
 
@@ -748,9 +684,3 @@ private fun labelForMime(mime: String): String = when {
     else -> mime
 }
 
-private const val MS_PER_DAY = 86_400_000L
-// 2026-01-01 expressed as epoch days — only used as a harmless seed for the
-// initial picker position when the user hasn't set a date yet and there's no
-// EXIF date either; the picker immediately renders today's date because the
-// Material 3 picker snaps to today on first composition regardless.
-private const val EPOCH_TODAY_GUESS = 20454

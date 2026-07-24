@@ -32,6 +32,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
+import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -298,10 +301,11 @@ private fun EditorForm(
             DateField.VALID_UNTIL -> validUntil
             DateField.ISSUED_AT -> issuedAt
         }
-        DocumentDatePickerDialog(
-            initialMillis = current,
+        AppDatePickerDialog(
+            initialDate = current?.let(::pickerMillisToLocalDate),
             onDismiss = { dateField = null },
-            onPicked = { picked ->
+            onPicked = { pickedDate ->
+                val picked = pickedDate.toPickerUtcMillis()
                 when (field) {
                     DateField.VALID_UNTIL -> validUntil = picked
                     DateField.ISSUED_AT -> issuedAt = picked
@@ -309,29 +313,6 @@ private fun EditorForm(
                 dateField = null
             },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DocumentDatePickerDialog(
-    initialMillis: Long?,
-    onDismiss: () -> Unit,
-    onPicked: (Long) -> Unit,
-) {
-    val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                pickerState.selectedDateMillis?.let(onPicked) ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    ) {
-        DatePicker(state = pickerState)
     }
 }
 

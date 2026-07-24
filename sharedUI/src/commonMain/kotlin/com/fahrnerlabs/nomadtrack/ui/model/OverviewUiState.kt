@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack.ui.model
 
 import androidx.compose.runtime.Immutable
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
 
 @Immutable
 data class OverviewUiState(
@@ -109,7 +110,6 @@ data class RecentStayUi(
 )
 
 object OverviewSampleData {
-    private const val MS_PER_DAY = 86_400_000L
     private val now = 1_716_700_000_000L
 
     val state = OverviewUiState(

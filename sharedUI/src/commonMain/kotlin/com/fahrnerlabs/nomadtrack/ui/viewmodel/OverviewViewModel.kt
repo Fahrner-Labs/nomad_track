@@ -36,6 +36,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
+import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -353,7 +354,6 @@ class OverviewViewModel(
     }
 }
 
-private const val MS_PER_DAY = 86_400_000L
 
 /**
  * Set of UTC day-start millis (Material 3 DatePicker's coordinate system) for
@@ -427,7 +427,7 @@ internal fun computeCoveredDays(
         val exit = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
         var day = entry
         while (day <= exit) {
-            days += day.toEpochDays().toLong() * MS_PER_DAY
+            days += day.toPickerUtcMillis()
             day = day.plus(1, DateTimeUnit.DAY)
         }
     }

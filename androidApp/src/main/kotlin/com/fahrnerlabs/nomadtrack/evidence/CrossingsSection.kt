@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -331,8 +332,8 @@ private fun EditCrossingDatesDialog(
     )
 
     if (showDeparturePicker) {
-        SingleDatePicker(
-            initial = depDate,
+        AppDatePickerDialog(
+            initialDate = depDate,
             onDismiss = { showDeparturePicker = false },
             onPicked = { picked ->
                 depDate = picked
@@ -341,8 +342,8 @@ private fun EditCrossingDatesDialog(
         )
     }
     if (showArrivalPicker) {
-        SingleDatePicker(
-            initial = arrDate,
+        AppDatePickerDialog(
+            initialDate = arrDate,
             onDismiss = { showArrivalPicker = false },
             onPicked = { picked ->
                 arrDate = picked
@@ -383,30 +384,3 @@ private fun DateFieldRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SingleDatePicker(
-    initial: LocalDate,
-    onDismiss: () -> Unit,
-    onPicked: (LocalDate) -> Unit,
-) {
-    val msPerDay = 86_400_000L
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initial.toEpochDays() * msPerDay,
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { utcMs ->
-                    onPicked(LocalDate.fromEpochDays((utcMs / msPerDay).toInt()))
-                } ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-        },
-    ) {
-        DatePicker(state = state)
-    }
-}

@@ -48,6 +48,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.exclusiveBoundsSelectable
+import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -355,7 +360,11 @@ fun StayDetailScreen(
             Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         }
         if (type.isDateRangeType()) {
-            EvidenceDateRangePickerDialog(
+            AppDateRangePickerDialog(
+                initialStart = null,
+                initialEnd = null,
+                title = "When does this evidence cover?",
+                confirmLabel = "Set range",
                 onDismiss = { pendingDateForAttach = null },
                 onSkip = {
                     viewModel.addEvidence(uri, type, startDate = null, endDate = null)
@@ -367,8 +376,10 @@ fun StayDetailScreen(
                 },
             )
         } else {
-            EvidenceDatePickerDialog(
+            AppDatePickerDialog(
                 initialDate = today,
+                title = "When is this evidence from?",
+                confirmLabel = "Set date",
                 onDismiss = { pendingDateForAttach = null },
                 onSkip = {
                     viewModel.addEvidence(uri, type, startDate = null, endDate = null)
@@ -387,19 +398,18 @@ fun StayDetailScreen(
         if (currentState != null) {
             val tz = TimeZone.currentSystemDefault()
             val stay = currentState.stay
-            val entryDayMs = stay.entryAt.toLocalDateTime(tz).date.toEpochDays() * MS_PER_DAY
+            val entryDayMs = stay.entryAt.toLocalDateTime(tz).date.toPickerUtcMillis()
             val effectiveExit = stay.exitAt ?: Clock.System.now()
-            val exitDayMs = effectiveExit.toLocalDateTime(tz).date.toEpochDays() * MS_PER_DAY
+            val exitDayMs = effectiveExit.toLocalDateTime(tz).date.toPickerUtcMillis()
             val midpointMs = (entryDayMs + exitDayMs) / 2
-            DateOnlyPickerDialog(
+            AppDateInstantPickerDialog(
                 initial = Instant.fromEpochMilliseconds(midpointMs),
                 tz = tz,
                 onDismiss = { showSplitPicker = false },
                 onPicked = { picked ->
                     viewModel.splitStay(picked) { showSplitPicker = false }
                 },
-                minExclusiveUtcMs = entryDayMs,
-                maxExclusiveUtcMs = exitDayMs,
+                selectableDates = exclusiveBoundsSelectable(entryDayMs, exitDayMs),
             )
         } else {
             showSplitPicker = false
@@ -811,7 +821,7 @@ private fun StayEditCard(
         )
     }
     if (showEntryPicker) {
-        DateOnlyPickerDialog(
+        AppDateInstantPickerDialog(
             initial = entryAt,
             tz = tz,
             onDismiss = { showEntryPicker = false },
@@ -819,7 +829,7 @@ private fun StayEditCard(
         )
     }
     if (showExitPicker) {
-        DateOnlyPickerDialog(
+        AppDateInstantPickerDialog(
             initial = exitAt ?: entryAt,
             tz = tz,
             onDismiss = { showExitPicker = false },
@@ -854,132 +864,3 @@ private fun EditFieldRow(label: String, value: String, onClick: () -> Unit) {
     }
 }
 
-/**
- * Date picker for attaching evidence — the "when is this from" step that runs
- * after the type picker. Includes a Skip button so the user can attach without
- * a date (which falls back to "uniform across the stay" in the scorer).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun EvidenceDatePickerDialog(
-    initialDate: LocalDate,
-    onDismiss: () -> Unit,
-    onSkip: () -> Unit,
-    onPicked: (LocalDate) -> Unit,
-) {
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initialDate.toEpochDays() * MS_PER_DAY,
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { utcMs ->
-                    onPicked(LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt()))
-                } ?: onSkip()
-            }) { Text("Set date") }
-        },
-        dismissButton = {
-            TextButton(onClick = onSkip) { Text("Skip") }
-        },
-    ) {
-        Column {
-            Text(
-                text = "When is this evidence from?",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-            )
-            DatePicker(state = state)
-        }
-    }
-}
-
-/**
- * Date-range variant of [EvidenceDatePickerDialog] for LODGING /
- * COMMUNICATION / IDENTITY evidence — the categories that span multiple
- * days. Skip still attaches with both dates null (uniform-across-stay).
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun EvidenceDateRangePickerDialog(
-    onDismiss: () -> Unit,
-    onSkip: () -> Unit,
-    onPicked: (LocalDate, LocalDate) -> Unit,
-) {
-    val state = rememberDateRangePickerState()
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(
-                enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
-                onClick = {
-                    val s = state.selectedStartDateMillis
-                    val e = state.selectedEndDateMillis
-                    if (s != null && e != null) {
-                        onPicked(
-                            LocalDate.fromEpochDays((s / MS_PER_DAY).toInt()),
-                            LocalDate.fromEpochDays((e / MS_PER_DAY).toInt()),
-                        )
-                    } else {
-                        onSkip()
-                    }
-                },
-            ) { Text("Set range") }
-        },
-        dismissButton = {
-            TextButton(onClick = onSkip) { Text("Skip") }
-        },
-    ) {
-        Column {
-            Text(
-                text = "When does this evidence cover?",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-            )
-            DateRangePicker(state = state)
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateOnlyPickerDialog(
-    initial: Instant,
-    tz: TimeZone,
-    onDismiss: () -> Unit,
-    onPicked: (Instant) -> Unit,
-    minExclusiveUtcMs: Long? = null,
-    maxExclusiveUtcMs: Long? = null,
-) {
-    val initialLocal = initial.toLocalDateTime(tz)
-    val selectableDates = remember(minExclusiveUtcMs, maxExclusiveUtcMs) {
-        object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                val afterMin = minExclusiveUtcMs?.let { utcTimeMillis > it } ?: true
-                val beforeMax = maxExclusiveUtcMs?.let { utcTimeMillis < it } ?: true
-                return afterMin && beforeMax
-            }
-        }
-    }
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initialLocal.date.toEpochDays() * MS_PER_DAY,
-        selectableDates = selectableDates,
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { utcMs ->
-                    val pickedDate = LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt())
-                    val combined = LocalDateTime(pickedDate, initialLocal.time)
-                    onPicked(combined.toInstant(tz))
-                } ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    ) {
-        DatePicker(state = state)
-    }
-}
-
-private const val MS_PER_DAY = 86_400_000L

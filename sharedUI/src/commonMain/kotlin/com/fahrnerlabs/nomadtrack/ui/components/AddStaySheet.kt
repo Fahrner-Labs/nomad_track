@@ -45,7 +45,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-private const val MS_PER_DAY = 86_400_000L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -202,21 +201,21 @@ fun AddStaySheet(
         )
     }
     if (showEntryPicker) {
-        DateOnlyPickerDialog(
+        AppDateInstantPickerDialog(
             initial = entryAt,
             tz = tz,
             onDismiss = { showEntryPicker = false },
             onPicked = { entryAt = it; showEntryPicker = false },
-            excludeUtcMillis = excludeDayMillisUtc,
+            selectableDates = excludedDaysSelectable(excludeDayMillisUtc),
         )
     }
     if (showExitPicker) {
-        DateOnlyPickerDialog(
+        AppDateInstantPickerDialog(
             initial = exitAt ?: entryAt,
             tz = tz,
             onDismiss = { showExitPicker = false },
             onPicked = { exitAt = it; showExitPicker = false },
-            excludeUtcMillis = excludeDayMillisUtc,
+            selectableDates = excludedDaysSelectable(excludeDayMillisUtc),
         )
     }
 }
@@ -244,39 +243,3 @@ private fun FieldRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateOnlyPickerDialog(
-    initial: Instant,
-    tz: TimeZone,
-    onDismiss: () -> Unit,
-    onPicked: (Instant) -> Unit,
-    excludeUtcMillis: Set<Long> = emptySet(),
-) {
-    val initialLocal = initial.toLocalDateTime(tz)
-    val selectable = remember(excludeUtcMillis) {
-        object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                utcTimeMillis !in excludeUtcMillis
-        }
-    }
-    val state = rememberDatePickerState(
-        initialSelectedDateMillis = initialLocal.date.toEpochDays() * MS_PER_DAY,
-        selectableDates = selectable,
-    )
-    DatePickerDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { utcMs ->
-                    val pickedDate = LocalDate.fromEpochDays((utcMs / MS_PER_DAY).toInt())
-                    val combined = LocalDateTime(pickedDate, initialLocal.time)
-                    onPicked(combined.toInstant(tz))
-                } ?: onDismiss()
-            }) { Text("OK") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    ) {
-        DatePicker(state = state)
-    }
-}
