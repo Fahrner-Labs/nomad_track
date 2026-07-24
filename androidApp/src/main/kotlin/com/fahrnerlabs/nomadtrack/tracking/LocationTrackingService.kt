@@ -95,6 +95,9 @@ class LocationTrackingService : Service() {
             // disable the pref so process restarts stop retrying into a crash loop.
             log.w { "location permission missing — disabling tracking" }
             preferences.setEnabled(false)
+            // Android drops OS geofences on permission revoke; clear the persisted
+            // centre too, or re-enabling tracking nearby would skip re-registration.
+            preferences.clearFenceCenter()
             stopSelf()
             return
         }
@@ -235,6 +238,9 @@ class LocationTrackingService : Service() {
             if (!context.hasForegroundLocationPermission()) {
                 log.w { "$cause: tracking enabled but location permission missing — disabling tracking" }
                 preferences.setEnabled(false)
+                // See startTracking(): the OS fence died with the permission; a stale
+                // persisted centre would suppress re-registration after re-enable.
+                preferences.clearFenceCenter()
                 return
             }
             val intent = Intent(context, LocationTrackingService::class.java).apply {

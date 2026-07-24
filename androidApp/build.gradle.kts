@@ -62,13 +62,28 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    signingConfigs {
+        // Project-pinned debug keystore (committed — carries no secrets; the debug
+        // password/alias are the universal AOSP defaults). Pinning keeps every
+        // machine's builds signature-compatible with the installed app, so in-place
+        // updates never hit INSTALL_FAILED_UPDATE_INCOMPATIBLE after a machine
+        // switch. Replace with a real release key + Play App Signing before any
+        // store upload.
+        create("pinnedDebug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     buildTypes {
         getByName("debug") {
+            signingConfig = signingConfigs.getByName("pinnedDebug")
             buildConfigField("boolean", "SEED_SAMPLE_DATA", "true")
         }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("pinnedDebug")
             buildConfigField("boolean", "SEED_SAMPLE_DATA", "false")
         }
     }
