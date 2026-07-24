@@ -110,6 +110,11 @@ class SqlDelightLocationPingRepository(
         queries.countAll().executeAsOne()
     }
 
+    override suspend fun earliestPingAt(): Instant? = withContext(ioDispatcher) {
+        queries.selectOldestTimestamp().executeAsOneOrNull()?.MIN
+            ?.let(Instant::fromEpochMilliseconds)
+    }
+
     override suspend fun getBefore(cutoff: Instant): List<LocationPing> = withContext(ioDispatcher) {
         queries.selectBefore(cutoffEpochMs = cutoff.toEpochMilliseconds())
             .executeAsList()

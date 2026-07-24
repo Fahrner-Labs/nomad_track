@@ -1,0 +1,32 @@
+-- Ping integrity chain (plan 8): one row per sealed UTC day. Rows are
+-- append-only in normal operation; the whole table is wiped and rebuilt only
+-- by backup restore.
+CREATE TABLE ping_chain (
+    day_epoch INTEGER NOT NULL PRIMARY KEY,
+    digest TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    chain_hash TEXT NOT NULL,
+    ping_count INTEGER NOT NULL,
+    sealed_at INTEGER NOT NULL
+);
+
+insertDay:
+INSERT INTO ping_chain(day_epoch, digest, prev_hash, chain_hash, ping_count, sealed_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectAll:
+SELECT *
+FROM ping_chain
+ORDER BY day_epoch ASC;
+
+selectLast:
+SELECT *
+FROM ping_chain
+ORDER BY day_epoch DESC
+LIMIT 1;
+
+countAll:
+SELECT count(*) FROM ping_chain;
+
+deleteAll:
+DELETE FROM ping_chain;

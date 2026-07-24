@@ -1,0 +1,13 @@
+-- Migrates DB from version 14 → version 15 (plan 8).
+--
+-- Adds the ping integrity chain: one row per sealed UTC day, digesting the
+-- day's canonical ping subset and linking to the previous day's chain hash.
+
+CREATE TABLE ping_chain (
+    day_epoch INTEGER NOT NULL PRIMARY KEY,
+    digest TEXT NOT NULL,
+    prev_hash TEXT NOT NULL,
+    chain_hash TEXT NOT NULL,
+    ping_count INTEGER NOT NULL,
+    sealed_at INTEGER NOT NULL
+);

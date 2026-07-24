@@ -45,6 +45,9 @@ interface LocationPingRepository {
 
     suspend fun count(): Long
 
+    /** Timestamp of the oldest ping, or null when the table is empty. */
+    suspend fun earliestPingAt(): Instant?
+
     /** All pings strictly before [cutoff], oldest first (thinning input). */
     suspend fun getBefore(cutoff: Instant): List<LocationPing>
 

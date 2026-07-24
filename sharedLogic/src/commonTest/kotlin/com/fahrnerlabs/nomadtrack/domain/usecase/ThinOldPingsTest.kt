@@ -141,6 +141,8 @@ class ThinOldPingsTest {
             deleted += ids
         }
 
+        override suspend fun earliestPingAt(): Instant? = pings.minOfOrNull { it.timestamp }
+
         override fun observeRecent(limit: Long): Flow<List<LocationPing>> = error("unused")
         override fun observeSince(from: Instant): Flow<List<LocationPing>> = error("unused")
         override fun observeInRange(from: Instant, to: Instant): Flow<List<LocationPing>> = error("unused")

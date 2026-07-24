@@ -55,6 +55,10 @@ UPDATE location_pings
 SET country_code = :countryCode
 WHERE id = :id;
 
+selectOldestTimestamp:
+SELECT MIN(timestamp)
+FROM location_pings;
+
 selectBefore:
 SELECT *
 FROM location_pings
