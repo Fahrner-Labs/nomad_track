@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.ui.Alignment
@@ -47,7 +49,11 @@ fun ProfileScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Frost underlap (brief batch 7): pad only the top; the list draws
+    // beneath the translucent nav bar and pads its own bottom instead.
+        modifier = modifier
+            .padding(top = contentPadding.calculateTopPadding())
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
@@ -68,11 +74,13 @@ fun ProfileScreen(
             )
         },
         floatingActionButton = {
+            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = onAddDocumentClick,
                 text = { Text("Add document") },
                 icon = { Text("＋") },
             )
+            }
         },
     ) { innerPadding ->
         if (state.documents.isEmpty()) {
@@ -81,7 +89,7 @@ fun ProfileScreen(
                 title = "No documents yet",
                 caption = "Store your passport, ID, or driver's licence — number, expiry, and a scan, " +
                     "so it's always one tap away.",
-                contentPadding = innerPadding,
+                contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                 actionLabel = "Add document",
                 onAction = onAddDocumentClick,
             )
@@ -91,7 +99,7 @@ fun ProfileScreen(
         val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding,
+            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
         ) {
             if (active.isNotEmpty()) {
                 if (hasBothSections) {

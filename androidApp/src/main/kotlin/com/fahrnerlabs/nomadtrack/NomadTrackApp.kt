@@ -20,8 +20,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.materials.HazeMaterials
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,9 +86,18 @@ fun NomadTrackApp() {
         val badgesVm: BottomNavBadgesViewModel = koinViewModel()
         val expiringSoon by badgesVm.visasExpiringSoon.collectAsStateWithLifecycle()
 
+        // Frosted chrome (design brief batch 7): the nav bar is transparent
+        // and blurs whatever the tab screens scroll beneath it. Top bars are
+        // deliberately NOT frosted — Scaffold lays screen content out below
+        // them, so there is nothing behind a top bar to blur; restructuring
+        // every screen for a top-bar underlap wasn't worth it.
+        val hazeState = remember { HazeState() }
         Scaffold(
             bottomBar = {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
+                ) {
                     bottomTabs.forEach { tab ->
                         val selected = currentDestination.matches(tab.routeClass)
                         val badgeCount = if (tab.route is NomadTrackRoute.Visas) expiringSoon else 0
@@ -118,11 +133,13 @@ fun NomadTrackApp() {
                 }
             },
         ) { innerPadding ->
-            NomadTrackNavHost(
-                navController = navController,
-                contentPadding = innerPadding,
-                startDestination = startDestination,
-            )
+            Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
+                NomadTrackNavHost(
+                    navController = navController,
+                    contentPadding = innerPadding,
+                    startDestination = startDestination,
+                )
+            }
         }
     }
 }

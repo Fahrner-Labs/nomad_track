@@ -33,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Badge
@@ -101,7 +102,11 @@ fun OverviewScreen(
     var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Frost underlap (brief batch 7): pad only the top; the list draws
+    // beneath the translucent nav bar and pads its own bottom instead.
+        modifier = modifier
+            .padding(top = contentPadding.calculateTopPadding())
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
@@ -126,7 +131,7 @@ fun OverviewScreen(
     ) { innerPadding ->
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = innerPadding,
+        contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 16.dp),
     ) {
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

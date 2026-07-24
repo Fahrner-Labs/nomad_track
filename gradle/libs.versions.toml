@@ -116,6 +116,8 @@ supabase-storage = { module = "io.github.jan-tennert.supabase:storage-kt", versi
 # Android-only platform libs
 playServices-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
+haze = { module = "dev.chrisbanes.haze:haze", version = "1.6.2" }
+haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version = "1.6.2" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version.ref = "androidx-documentfile" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidx-exifinterface" }

@@ -17,6 +17,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Add
@@ -57,7 +59,11 @@ fun StaysScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showAddSheet by remember { mutableStateOf(false) }
     Scaffold(
-        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Frost underlap (brief batch 7): pad only the top; the list draws
+    // beneath the translucent nav bar and pads its own bottom instead.
+        modifier = modifier
+            .padding(top = contentPadding.calculateTopPadding())
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
@@ -78,8 +84,10 @@ fun StaysScreen(
             )
         },
         floatingActionButton = {
+            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             FloatingActionButton(onClick = { showAddSheet = true }) {
                 Icon(imageVector = Icons.Filled.Add, contentDescription = "Add stay")
+            }
             }
         },
     ) { innerPadding ->
@@ -92,14 +100,14 @@ fun StaysScreen(
                     icon = Icons.Outlined.Map,
                     title = "No stays yet",
                     caption = "Enable tracking from Settings and your country stays will appear here.",
-                    contentPadding = innerPadding,
+                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                 )
             }
             return@Scaffold
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding,
+            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
         ) {
             items(state.stays, key = { it.id }) { stay ->
                 StayRow(

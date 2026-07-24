@@ -119,7 +119,11 @@ fun SettingsScreen(
         }
     }
     Scaffold(
-        modifier = modifier.fillMaxSize().padding(contentPadding),
+        // Frost underlap (brief batch 7): pad only the top; the list draws
+    // beneath the translucent nav bar and pads its own bottom instead.
+        modifier = modifier
+            .fillMaxSize()
+            .padding(top = contentPadding.calculateTopPadding()),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -278,6 +282,8 @@ fun SettingsScreen(
         SectionLabel("About")
         Spacer(Modifier.height(4.dp))
         AboutRow(version = appVersion)
+        // Clears the translucent nav bar the screen now draws beneath.
+        Spacer(Modifier.height(contentPadding.calculateBottomPadding() + 16.dp))
         Spacer(Modifier.height(24.dp))
     }
     }

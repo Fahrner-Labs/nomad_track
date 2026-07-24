@@ -22,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
@@ -56,7 +58,11 @@ fun VisasScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
+        // Frost underlap (brief batch 7): pad only the top; the list draws
+    // beneath the translucent nav bar and pads its own bottom instead.
+        modifier = modifier
+            .padding(top = contentPadding.calculateTopPadding())
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
@@ -77,11 +83,13 @@ fun VisasScreen(
             )
         },
         floatingActionButton = {
+            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = onAddVisaClick,
                 text = { Text("Add visa") },
                 icon = { Text("＋") },
             )
+            }
         },
     ) { innerPadding ->
         val skeletonGracePeriod = !rememberSkeletonGraceExpired()
@@ -93,7 +101,7 @@ fun VisasScreen(
                     icon = Icons.Outlined.Badge,
                     title = "No visas yet",
                     caption = "Log a visa you've been issued or applied for. We'll warn you when one's about to expire.",
-                    contentPadding = innerPadding,
+                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                     actionLabel = "Add visa",
                     onAction = onAddVisaClick,
                 )
@@ -104,7 +112,7 @@ fun VisasScreen(
         val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding,
+            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
         ) {
             if (active.isNotEmpty()) {
                 if (hasBothSections) {
