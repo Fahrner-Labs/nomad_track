@@ -52,10 +52,19 @@ class BackupRestorer(
         require(manifest.formatVersion in 1..BACKUP_FORMAT_VERSION) {
             "Unsupported backup format ${manifest.formatVersion}"
         }
-        personalDocumentEvidenceRepository.deleteAll()
-        personalDocumentRepository.deleteAll()
-        visaEvidenceRepository.deleteAll()
-        visaRepository.deleteAll()
+        // Only wipe sections the backup format actually carries: a v1 backup knows
+        // nothing about visas (v2+) or personal documents (v3+); wiping those would
+        // silently destroy data the restore cannot put back.
+        val hasVisaSections = manifest.formatVersion >= FORMAT_WITH_VISAS
+        val hasDocumentSections = manifest.formatVersion >= FORMAT_WITH_PERSONAL_DOCUMENTS
+        if (hasDocumentSections) {
+            personalDocumentEvidenceRepository.deleteAll()
+            personalDocumentRepository.deleteAll()
+        }
+        if (hasVisaSections) {
+            visaEvidenceRepository.deleteAll()
+            visaRepository.deleteAll()
+        }
         evidenceRepository.deleteAll()
         stayRepository.deleteAll()
         pingRepository.deleteAll()
@@ -194,6 +203,7 @@ class BackupRestorer(
         maxStayDays = backup.maxStayDays,
         multiEntry = backup.multiEntry,
         notes = backup.notes,
+        createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
     )
 
     private suspend fun insertPersonalDocument(backup: BackupPersonalDocument): Long =
@@ -206,7 +216,16 @@ class BackupRestorer(
             issuedAt = backup.issuedAtEpochMs?.let(Instant::fromEpochMilliseconds),
             validUntil = backup.validUntilEpochMs?.let(Instant::fromEpochMilliseconds),
             notes = backup.notes,
+            createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
         )
+
+    private companion object {
+        /** Backup format version that introduced the visa sections. */
+        const val FORMAT_WITH_VISAS = 2
+
+        /** Backup format version that introduced the personal-document sections. */
+        const val FORMAT_WITH_PERSONAL_DOCUMENTS = 3
+    }
 }
 
 data class RestoreResult(

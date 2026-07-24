@@ -57,7 +57,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now1),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )()
         // Time passes — now 6 days remain (inside 7-day bucket).
         val now2 = now1 + 19.days
@@ -65,7 +65,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now2),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )()
         assertEquals(1, reminders.size)
         assertEquals(6, reminders[0].daysUntilExpiry)
@@ -129,7 +129,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )
         return scan to store
     }
@@ -153,7 +153,7 @@ class ScanForExpiryRemindersUseCaseTest {
             visaRepository = StubVisaRepository(visas),
             store = store,
             clock = fixedClock(now),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )()
         assertEquals(1, reminders.size)
         assertEquals(2, reminders[0].daysUntilExpiry)
@@ -201,6 +201,7 @@ class ScanForExpiryRemindersUseCaseTest {
             maxStayDays: Int?,
             multiEntry: Boolean,
             notes: String?,
+            createdAt: Instant?,
         ): Long = error("not used in this test")
 
         @Suppress("LongParameterList")

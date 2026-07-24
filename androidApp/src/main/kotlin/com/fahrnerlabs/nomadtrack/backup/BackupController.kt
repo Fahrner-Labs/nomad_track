@@ -36,6 +36,8 @@ class BackupController(
     private val backupRestorer: BackupRestorer,
     private val evidenceFileStore: EvidenceFileStore,
     private val userPreferences: UserPreferences,
+    private val visaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore,
+    private val documentReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -87,7 +89,7 @@ class BackupController(
                         it.readBytes().toString(Charsets.UTF_8)
                     }
                     val manifest: BackupManifest = json.decodeFromString(manifestText)
-                    backupRestorer.restore(
+                    val result = backupRestorer.restore(
                         manifest = manifest,
                         stayEvidenceFileResolver = { newStayId, backupEvidence ->
                             extractStayEvidence(zipFile, backupEvidence, newStayId)
@@ -99,6 +101,13 @@ class BackupController(
                             extractPersonalDocumentEvidence(zipFile, backupEvidence, newDocumentId)
                         },
                     )
+                    // Restore assigns fresh AUTOINCREMENT ids, so the reminder stores'
+                    // per-id "last fired bucket" entries are stale: old keys leak
+                    // forever and restored records would re-notify buckets the user
+                    // already acknowledged. Start clean.
+                    visaReminderStore.clearAll()
+                    documentReminderStore.clearAll()
+                    result
                 }
             } finally {
                 cacheFile.delete()

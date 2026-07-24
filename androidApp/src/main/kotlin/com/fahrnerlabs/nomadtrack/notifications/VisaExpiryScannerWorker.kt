@@ -23,6 +23,12 @@ class VisaExpiryScannerWorker(
     private val log = Logger.withTag("VisaExpiryWorker")
 
     override suspend fun doWork(): Result {
+        // See DocumentExpiryScannerWorker: the scan consumes reminder buckets, so
+        // never run it while notifications can't actually be posted.
+        if (!androidx.core.app.NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
+            log.w { "notifications disabled — skipping scan so reminder buckets aren't consumed" }
+            return Result.success()
+        }
         return runCatching {
             val reminders = scan()
             log.d { "scan produced ${reminders.size} reminder(s)" }

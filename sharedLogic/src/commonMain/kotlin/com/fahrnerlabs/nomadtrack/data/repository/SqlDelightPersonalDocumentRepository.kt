@@ -50,6 +50,7 @@ class SqlDelightPersonalDocumentRepository(
         issuedAt: Instant?,
         validUntil: Instant?,
         notes: String?,
+        createdAt: Instant?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertDocument(
@@ -61,7 +62,9 @@ class SqlDelightPersonalDocumentRepository(
                 issued_at = issuedAt?.toEpochMilliseconds(),
                 valid_until = validUntil?.toEpochMilliseconds(),
                 notes = notes,
-                created_at = clock.now().toEpochMilliseconds(),
+                // createdAt is provenance: restore passes the original creation time
+                // so a backup round-trip doesn't re-stamp records as new.
+                created_at = (createdAt ?: clock.now()).toEpochMilliseconds(),
             )
             queries.lastInsertedId().executeAsOne()
         }

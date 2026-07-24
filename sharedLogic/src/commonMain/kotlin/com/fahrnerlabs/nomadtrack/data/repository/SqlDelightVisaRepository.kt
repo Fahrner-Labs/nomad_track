@@ -58,6 +58,7 @@ class SqlDelightVisaRepository(
         maxStayDays: Int?,
         multiEntry: Boolean,
         notes: String?,
+        createdAt: Instant?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertVisa(
@@ -71,7 +72,9 @@ class SqlDelightVisaRepository(
                 max_stay_days = maxStayDays?.toLong(),
                 multi_entry = if (multiEntry) 1L else 0L,
                 notes = notes,
-                created_at = clock.now().toEpochMilliseconds(),
+                // createdAt is provenance: restore passes the original creation time
+                // so a backup round-trip doesn't re-stamp records as new.
+                created_at = (createdAt ?: clock.now()).toEpochMilliseconds(),
             )
             queries.lastInsertedId().executeAsOne()
         }

@@ -21,13 +21,17 @@ class ScanForExpiryRemindersUseCase(
     private val visaRepository: VisaRepository,
     private val store: VisaReminderStore,
     private val clock: Clock = Clock.System,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    // Provider, not value: this class is a Koin singleton, and a captured zone
+    // would freeze day-boundary math in whatever timezone the process started
+    // in — wrong for an app whose user changes zones routinely.
+    private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
     suspend operator fun invoke(): List<ExpiryReminder> {
         val now = clock.now()
+        val zone = timeZone()
         val reminders = mutableListOf<ExpiryReminder>()
         for (visa in visaRepository.getAll()) {
-            val daysLeft = visa.daysRemaining(now, timeZone)
+            val daysLeft = visa.daysRemaining(now, zone)
             if (daysLeft < -GRACE_PERIOD_DAYS) continue
             val bucket = BUCKETS.firstOrNull { daysLeft <= it } ?: continue
             val lastFired = store.lastFiredBucket(visa.id)

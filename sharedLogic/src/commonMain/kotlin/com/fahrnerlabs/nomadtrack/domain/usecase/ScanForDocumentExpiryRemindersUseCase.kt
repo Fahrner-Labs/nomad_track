@@ -18,13 +18,16 @@ class ScanForDocumentExpiryRemindersUseCase(
     private val documentRepository: PersonalDocumentRepository,
     private val store: DocumentReminderStore,
     private val clock: Clock = Clock.System,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    // Provider, not value — see ScanForExpiryRemindersUseCase: singletons must not
+    // freeze the timezone at first-injection time.
+    private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
     suspend operator fun invoke(): List<DocumentExpiryReminder> {
         val now = clock.now()
+        val zone = timeZone()
         val reminders = mutableListOf<DocumentExpiryReminder>()
         for (doc in documentRepository.getAll()) {
-            val daysLeft = doc.daysRemaining(now, timeZone) ?: continue
+            val daysLeft = doc.daysRemaining(now, zone) ?: continue
             if (daysLeft < -GRACE_PERIOD_DAYS) continue
             val bucket = BUCKETS.firstOrNull { daysLeft <= it } ?: continue
             val lastFired = store.lastFiredBucket(doc.id)

@@ -23,6 +23,13 @@ class DocumentExpiryScannerWorker(
     private val log = Logger.withTag("DocExpiryWorker")
 
     override suspend fun doWork(): Result {
+        // The scan CONSUMES reminder buckets (setLastFiredBucket) — running it while
+        // notifications can't be posted would permanently swallow the 180/90/30-day
+        // warnings. Skip and let the next periodic run retry.
+        if (!androidx.core.app.NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
+            log.w { "notifications disabled — skipping scan so reminder buckets aren't consumed" }
+            return Result.success()
+        }
         return runCatching {
             val reminders = scan()
             log.d { "scan produced ${reminders.size} document reminder(s)" }

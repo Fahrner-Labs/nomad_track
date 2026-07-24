@@ -71,6 +71,8 @@ val appModule = module {
             backupRestorer = get(),
             evidenceFileStore = get(),
             userPreferences = get(),
+            visaReminderStore = get(),
+            documentReminderStore = get(),
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }

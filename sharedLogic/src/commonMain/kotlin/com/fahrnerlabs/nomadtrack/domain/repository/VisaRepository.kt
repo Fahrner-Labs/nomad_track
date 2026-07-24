@@ -25,6 +25,7 @@ interface VisaRepository {
         maxStayDays: Int?,
         multiEntry: Boolean,
         notes: String?,
+        createdAt: Instant? = null,
     ): Long
 
     @Suppress("LongParameterList")

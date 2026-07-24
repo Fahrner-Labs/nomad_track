@@ -66,7 +66,7 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
             documentRepository = StubRepo(docs),
             store = store,
             clock = fixedClock(start),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )()
         // 90 days later — we're inside the 60-day-remaining → 90-bucket window.
         val later = start + 90.days
@@ -74,7 +74,7 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
             documentRepository = StubRepo(docs),
             store = store,
             clock = fixedClock(later),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )()
         assertEquals(1, reminders.size)
         assertEquals(60, reminders[0].daysUntilExpiry)
@@ -90,7 +90,7 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
             documentRepository = StubRepo(docs),
             store = store,
             clock = fixedClock(now),
-            timeZone = TimeZone.UTC,
+            timeZone = { TimeZone.UTC },
         )
         return scan to store
     }
@@ -131,6 +131,7 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
             issuedAt: Instant?,
             validUntil: Instant?,
             notes: String?,
+            createdAt: Instant?,
         ): Long = error("not used")
 
         @Suppress("LongParameterList")

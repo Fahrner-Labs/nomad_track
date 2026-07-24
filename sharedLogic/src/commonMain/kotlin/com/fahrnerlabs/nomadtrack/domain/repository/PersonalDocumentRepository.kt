@@ -21,6 +21,7 @@ interface PersonalDocumentRepository {
         issuedAt: Instant?,
         validUntil: Instant?,
         notes: String?,
+        createdAt: Instant? = null,
     ): Long
 
     @Suppress("LongParameterList")
