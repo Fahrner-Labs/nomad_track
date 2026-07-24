@@ -1,0 +1,10 @@
+-- Migrates DB from version 13 → version 14 (review §1.10 — timezone of record).
+--
+-- Adds a nullable IANA zone id to the two capture tables so day attribution
+-- can bucket calendar days in the zone the user was actually in, instead of
+-- whatever zone the device happens to be in when a report is generated.
+-- NULL on all pre-existing rows: reads fall back to the country's
+-- representative zone (CountryTimeZones), which is deterministic.
+
+ALTER TABLE location_pings ADD COLUMN tz TEXT;
+ALTER TABLE border_crossings ADD COLUMN tz TEXT;

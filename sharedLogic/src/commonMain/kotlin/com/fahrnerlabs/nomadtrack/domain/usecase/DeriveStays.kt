@@ -77,6 +77,7 @@ fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay
             confidence = StayConfidence.LOW,  // derived from day scores by Plan-5 callers; LOW is the safe placeholder
             notes = entryCrossing.notes,
             source = entryCrossing.source.toStaySource(),
+            tz = entryCrossing.tz,
         )
     }
     return stays

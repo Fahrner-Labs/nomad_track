@@ -57,11 +57,10 @@ class StatsViewModel(
         val daysByCountry = calculateDaysInCountries(
             stays = stays,
             window = window,
-            timeZone = tz,
             now = now,
         )
-        val schengenDays = calculateSchengenDays(stays, today, tz, now)
-        val schengenReentry = nextSafeSchengenEntry(stays, today, tz, now)
+        val schengenDays = calculateSchengenDays(stays, today, now)
+        val schengenReentry = nextSafeSchengenEntry(stays, today, now)
         val schengenNextFullEpochMs = schengenReentry.fullAllowance
             .takeIf { it > today }
             ?.atStartOfDayIn(tz)
@@ -74,7 +73,6 @@ class StatsViewModel(
                     countryCode = code,
                     today = today,
                     taxYearWindow = window,
-                    timeZone = tz,
                     now = now,
                     simplified = simplified,
                 )

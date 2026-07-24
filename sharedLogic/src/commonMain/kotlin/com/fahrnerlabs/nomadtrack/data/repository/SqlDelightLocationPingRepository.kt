@@ -67,6 +67,7 @@ class SqlDelightLocationPingRepository(
         countryCode: String?,
         source: PingSource,
         isMock: Boolean,
+        tz: String?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertPing(
@@ -77,6 +78,7 @@ class SqlDelightLocationPingRepository(
                 country_code = countryCode,
                 source = source.dbValue,
                 is_mock = if (isMock) 1L else 0L,
+                tz = tz,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -106,4 +108,5 @@ private fun Location_pings.toDomain(): LocationPing = LocationPing(
     countryCode = country_code,
     source = PingSource.fromDbValue(source),
     isMock = is_mock != 0L,
+    tz = tz,
 )

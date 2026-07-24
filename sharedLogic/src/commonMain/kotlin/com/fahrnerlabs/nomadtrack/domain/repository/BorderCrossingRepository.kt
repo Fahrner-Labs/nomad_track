@@ -17,6 +17,7 @@ interface BorderCrossingRepository {
         notes: String? = null,
         source: CrossingSource = CrossingSource.MANUAL,
         createdAt: Instant,
+        tz: String? = null,
     ): Long
     suspend fun update(
         id: Long,

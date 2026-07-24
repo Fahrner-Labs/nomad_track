@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 // readability but ignored on restore of v4+ manifests. Crossing-attached
 // evidence keeps its anchor through an id remap. Also fixes stay notes, which
 // live on entry crossings and were silently dropped by the rebuild path.
-const val BACKUP_FORMAT_VERSION = 4
+// v5: pings and crossings carry the capture-time IANA zone id (review §1.10).
+const val BACKUP_FORMAT_VERSION = 5
 
 @Serializable
 data class BackupManifest(
@@ -37,6 +38,7 @@ data class BackupCrossing(
     val notes: String?,
     val source: String,
     @SerialName("created_at") val createdAtEpochMs: Long,
+    val tz: String? = null,
 )
 
 @Serializable
@@ -80,6 +82,7 @@ data class BackupPing(
     @SerialName("country_code") val countryCode: String?,
     val source: String,
     @SerialName("is_mock") val isMock: Boolean = false,
+    val tz: String? = null,
 )
 
 @Serializable

@@ -85,9 +85,9 @@ class CountryDetailViewModel(
         val taxWindow = taxYearWindow(today, taxYearStartMonth)
         val periodLabel = taxYearLabel(taxWindow, taxYearStartMonth)
         val daysThisPeriod =
-            calculateDaysInCountries(allStays, taxWindow, tz, now)[countryCode] ?: 0
+            calculateDaysInCountries(allStays, taxWindow, now)[countryCode] ?: 0
         val daysLifetime = countryStays.sumOf {
-            inclusiveStayDays(it.entryAt, it.exitAt, now, tz)
+            inclusiveStayDays(it, now)
         }
 
         val projection = projectResidencyThreshold(
@@ -95,16 +95,15 @@ class CountryDetailViewModel(
             countryCode = countryCode,
             today = today,
             taxYearWindow = taxWindow,
-            timeZone = tz,
             now = now,
             simplified = simplified,
         )
         val projectionLabel = formatProjectionLabel(projection, periodLabel, tz)
 
         val isSchengen = countryCode in SCHENGEN_COUNTRIES
-        val schengenDays = if (isSchengen) calculateSchengenDays(allStays, today, tz, now) else null
+        val schengenDays = if (isSchengen) calculateSchengenDays(allStays, today, now) else null
         val schengenNextFullAllowanceEpochMs = if (isSchengen) {
-            nextSafeSchengenEntry(allStays, today, tz, now)
+            nextSafeSchengenEntry(allStays, today, now)
                 .fullAllowance
                 .takeIf { it > today }
                 ?.atStartOfDayIn(tz)
@@ -163,7 +162,7 @@ class CountryDetailViewModel(
         countryName = CountryCatalog.nameFor(countryCode),
         entryEpochMs = entryAt.toEpochMilliseconds(),
         exitEpochMs = exitAt?.toEpochMilliseconds(),
-        durationDays = inclusiveStayDays(entryAt, exitAt, now, tz),
+        durationDays = inclusiveStayDays(this, now),
         confidence = confidence,
     )
 

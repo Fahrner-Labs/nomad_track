@@ -171,6 +171,9 @@ class LocationTrackingService : Service() {
                     countryCode = countryCode,
                     source = PingSource.GPS,
                     isMock = location.isFromMockProvider,
+                    // Capture-time zone (§1.10): lets day attribution bucket this
+                    // ping in the zone the user was actually in.
+                    tz = java.util.TimeZone.getDefault().id,
                 )
                 runCatching { processNewPings() }
                     .onSuccess { mutations -> newCountryPromptCoordinator.handle(mutations) }

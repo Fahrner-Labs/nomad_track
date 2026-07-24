@@ -21,7 +21,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = emptyList(),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertTrue(result.isEmpty())
@@ -33,7 +32,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertEquals(15, result["DE"])
@@ -45,7 +43,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertEquals(15, result["DE"])
@@ -57,7 +54,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertEquals(10, result["DE"])
@@ -69,7 +65,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2027-02-01"),
         )
         assertEquals(12, result["DE"])
@@ -81,7 +76,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertTrue(result.isEmpty())
@@ -93,7 +87,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(stay),
             window = year2026,
-            timeZone = tz,
             now = instant("2027-05-01"),
         )
         assertNull(result["DE"])
@@ -106,7 +99,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(de, fr),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertEquals(6, result["DE"])
@@ -123,7 +115,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(firstHalf, secondHalf),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         assertEquals(20, result["DE"])
@@ -136,7 +127,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(a, b),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-06-15"),
         )
         // Union 2026-04-01..2026-04-15 = 15 days
@@ -150,7 +140,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(first, second),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-12-01"),
         )
         assertEquals(25, result["DE"])
@@ -164,7 +153,6 @@ class Calculate183DaysTest {
         val result = calculateDaysInCountries(
             stays = listOf(de, fr, it),
             window = year2026,
-            timeZone = tz,
             now = instant("2026-04-15"),
         )
         assertEquals(32, result["DE"])
@@ -230,7 +218,6 @@ class Calculate183DaysTest {
             countryCode = "DE",
             today = LocalDate(2026, 6, 1),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 6, 1).atStartOfDayIn(tz),
         )
         assertEquals(ResidencyProjection.NoData, result)
@@ -245,7 +232,6 @@ class Calculate183DaysTest {
             countryCode = "DE",
             today = LocalDate(2026, 7, 19),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 7, 19).atStartOfDayIn(tz),
         )
         assertEquals(ResidencyProjection.AlreadyOver, result)
@@ -263,7 +249,6 @@ class Calculate183DaysTest {
             countryCode = "DE",
             today = LocalDate(2026, 6, 1),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 6, 1).atStartOfDayIn(tz),
         )
         assertEquals(
@@ -283,7 +268,6 @@ class Calculate183DaysTest {
             countryCode = "VN",
             today = LocalDate(2026, 5, 29),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 5, 29).atStartOfDayIn(tz),
         )
         assertEquals(
@@ -304,7 +288,6 @@ class Calculate183DaysTest {
             countryCode = "DE",
             today = LocalDate(2026, 5, 1),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 5, 1).atStartOfDayIn(tz),
         )
         assertEquals(ResidencyProjection.NeverThisYear, result)
@@ -321,7 +304,6 @@ class Calculate183DaysTest {
             countryCode = "DE",
             today = LocalDate(2026, 5, 1),
             taxYearWindow = window,
-            timeZone = tz,
             now = LocalDate(2026, 5, 1).atStartOfDayIn(tz),
             simplified = true,
         )
@@ -342,7 +324,6 @@ class Calculate183DaysTest {
             today = LocalDate(2026, 1, 15),
             taxYearWindow = window,
             threshold = 60,
-            timeZone = tz,
             now = LocalDate(2026, 1, 15).atStartOfDayIn(tz),
         )
         assertEquals(

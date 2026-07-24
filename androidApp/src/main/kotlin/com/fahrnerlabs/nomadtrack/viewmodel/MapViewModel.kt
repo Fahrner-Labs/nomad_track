@@ -57,7 +57,7 @@ class MapViewModel(
                 LocalDate.fromEpochDays(0)..LocalDate(today.year + 1, 12, 31)
             }
         }
-        val daysByCountry = calculateDaysInCountries(stays, range, tz, now)
+        val daysByCountry = calculateDaysInCountries(stays, range, now)
         MapState(
             daysByCountry = daysByCountry,
             window = window,

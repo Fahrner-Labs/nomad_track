@@ -35,6 +35,7 @@ class SchemaSmokeTest {
             country_code = "DE",
             source = "gps",
             is_mock = 0L,
+            tz = null,
         )
 
         val count = db.locationPingsQueries.countAll().executeAsOne()
@@ -51,6 +52,7 @@ class SchemaSmokeTest {
             country_code = null,
             source = "gps",
             is_mock = 0L,
+            tz = null,
         )
         db.locationPingsQueries.insertPing(
             timestamp = BERLIN_TIMESTAMP_MS + ONE_HOUR_MS,
@@ -60,6 +62,7 @@ class SchemaSmokeTest {
             country_code = "DE",
             source = "gps",
             is_mock = 0L,
+            tz = null,
         )
 
         val ungeocoded = db.locationPingsQueries
@@ -84,6 +87,7 @@ class SchemaSmokeTest {
             notes = null,
             source = "baseline",
             created_at = BERLIN_TIMESTAMP_MS,
+            tz = null,
         )
         val entryId = db.borderCrossingsQueries.lastInsertedId().executeAsOne()
 
@@ -95,6 +99,7 @@ class SchemaSmokeTest {
             notes = null,
             source = "manual",
             created_at = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
+            tz = null,
         )
 
         val all = db.borderCrossingsQueries.selectAll().executeAsList()

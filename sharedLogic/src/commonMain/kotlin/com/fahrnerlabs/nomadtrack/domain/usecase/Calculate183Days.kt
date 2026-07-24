@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -17,23 +18,25 @@ const val RESIDENCY_THRESHOLD_DAYS = 183
  * Day-presence counter for tax-residency rules.
  *
  * For each stay, clips the [entry, exit] interval to [window] (using `now` as the effective
- * exit for open stays), then counts unique inclusive local calendar days in [timeZone] per
- * country code. Both endpoints count — a same-day cross-border move adds one day to *each*
- * country, matching how every "183-day" rule we care about scores physical-presence days.
- * Within one country, however, each calendar day counts at most once: adjacent stays that
- * share a boundary day (e.g. produced by splitStay) and overlapping stays must not inflate
- * the count.
+ * exit for open stays), then counts unique inclusive local calendar days per country code.
+ * Days are bucketed in each stay's ATTRIBUTION zone (capture zone for auto-detected stays,
+ * the country's representative zone otherwise — see CountryTimeZones), so the same history
+ * yields the same counts no matter where the report is generated (§1.10). Both endpoints
+ * count — a same-day cross-border move adds one day to *each* country, matching how every
+ * "183-day" rule we care about scores physical-presence days. Within one country, however,
+ * each calendar day counts at most once: adjacent stays that share a boundary day (e.g.
+ * produced by splitStay) and overlapping stays must not inflate the count.
  */
 fun calculateDaysInCountries(
     stays: List<CountryStay>,
     window: ClosedRange<LocalDate>,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
 ): Map<String, Int> {
     val daysByCountry = mutableMapOf<String, MutableSet<LocalDate>>()
     for (stay in stays) {
-        val entryDate = stay.entryAt.toLocalDateTime(timeZone).date
-        val exitDate = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
+        val zone = stay.attributionZone()
+        val entryDate = stay.entryAt.toLocalDateTime(zone).date
+        val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
         val start = maxOf(entryDate, window.start)
         val end = minOf(exitDate, window.endInclusive)
         if (start > end) continue
@@ -119,13 +122,12 @@ fun projectResidencyThreshold(
     taxYearWindow: ClosedRange<LocalDate>,
     threshold: Int = RESIDENCY_THRESHOLD_DAYS,
     cadenceWindowDays: Int = 90,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
     simplified: Boolean = false,
 ): ResidencyProjection {
     require(cadenceWindowDays > 0) { "cadenceWindowDays must be > 0" }
 
-    val daysInYear = calculateDaysInCountries(stays, taxYearWindow, timeZone, now)[countryCode] ?: 0
+    val daysInYear = calculateDaysInCountries(stays, taxYearWindow, now)[countryCode] ?: 0
     if (daysInYear >= threshold) return ResidencyProjection.AlreadyOver
 
     val hasOpenStayHere = stays.any { it.exitAt == null && it.countryCode == countryCode }
@@ -137,7 +139,6 @@ fun projectResidencyThreshold(
             val recentDays = calculateDaysInCountries(
                 stays = stays,
                 window = cadenceStart..today,
-                timeZone = timeZone,
                 now = now,
             )[countryCode] ?: 0
             if (recentDays == 0) return ResidencyProjection.NoData

@@ -139,7 +139,7 @@ class StaysViewModel(
             countryName = CountryCatalog.nameFor(stay.countryCode),
             entryEpochMs = stay.entryAt.toEpochMilliseconds(),
             exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
-            durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, clock.now()),
+            durationDays = inclusiveStayDays(stay, clock.now()),
             confidence = stay.confidence,
         )
     }

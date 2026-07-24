@@ -46,7 +46,6 @@ class WeakDaysViewModel(
             evidence = evidence,
             windowStart = start,
             windowEnd = today,
-            tz = tz,
             now = now,
         )
         WeakDaysUiState(

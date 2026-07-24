@@ -153,7 +153,18 @@ do routinely).
 (`AndroidSqliteDriver.Callback.onOpen → setForeignKeyConstraintsEnabled(true)`;
 `foreign_keys=1` on native), or delete children explicitly.
 
-### 1.10 MEDIUM — day attribution uses the *current* device timezone
+### 1.10 MEDIUM — day attribution uses the *current* device timezone — RESOLVED (2026-07-24)
+
+**Resolution**: two-part fix. (a) Attribution core: every evidence-math path (183-day,
+Schengen, stay duration, day confidence, weak days, CSV export) buckets days in the stay's
+attribution zone — the capture zone for auto-detected stays, else the country's
+representative zone (`CountryTimeZones`, capital-city convention, UTC fallback) — making all
+counts reproducible regardless of where the report is generated. The CSV gained a
+self-describing `attribution_tz` column. (b) Capture: schema v14 stores the device's IANA
+zone on every new ping and crossing; backup format v5 round-trips it. Display-only surfaces
+(gap prompts, share suggestions, expiry countdowns) deliberately keep the device zone.
+Covered by `CountryTimeZonesTest` incl. a negative-offset bucketing proof. Original finding
+follows.
 `Calculate183Days.kt:29`, `CalculateSchengen.kt:39`, `StayDuration.kt:22`,
 `StayCsvExporter.kt:29` (`TimeZone.currentSystemDefault()` defaults)
 

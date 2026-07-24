@@ -5,9 +5,12 @@ import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.WeakDayEntry
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -34,7 +37,6 @@ import kotlin.time.Instant
  * @param evidence all evidence rows (filtered per stay by country + date)
  * @param windowStart first day inclusive that should appear in results
  * @param windowEnd last day inclusive that should appear in results
- * @param tz time zone for day-bucket computation
  * @param now used as the effective exit for open stays
  */
 fun findWeakDays(
@@ -43,17 +45,19 @@ fun findWeakDays(
     evidence: List<Evidence>,
     windowStart: LocalDate,
     windowEnd: LocalDate,
-    tz: TimeZone,
     now: Instant,
 ): List<WeakDayEntry> {
     if (windowEnd < windowStart) return emptyList()
     val results = mutableListOf<WeakDayEntry>()
     for (stay in stays) {
-        val entryDate = stay.entryAt.toLocalDateTime(tz).date
-        val exitDate = (stay.exitAt ?: now).toLocalDateTime(tz).date
+        // §1.10: day buckets live in the stay's attribution zone, not the
+        // device's current zone — weak-day output must be reproducible.
+        val zone = stay.attributionZone()
+        val entryDate = stay.entryAt.toLocalDateTime(zone).date
+        val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
         if (exitDate < windowStart || entryDate > windowEnd) continue
-        val stayEvidence = evidence.filter { it.appliesToStay(stay, now) }
-        val days = calculateDayConfidence(stay, pings, stayEvidence, tz, now)
+        val stayEvidence = evidence.filter { it.appliesToStay(stay, now, zone) }
+        val days = calculateDayConfidence(stay, pings, stayEvidence, now)
         for (day in days) {
             if (day.band != StayConfidence.LOW) continue
             if (day.date < windowStart || day.date > windowEnd) continue
@@ -82,20 +86,16 @@ fun findWeakDays(
  * is excluded — the migration backfilled country_code from the legacy
  * stay_id link, so this should be empty in practice.
  */
-private fun Evidence.appliesToStay(stay: CountryStay, now: Instant): Boolean {
+private fun Evidence.appliesToStay(stay: CountryStay, now: Instant, zone: TimeZone): Boolean {
     if (crossingId != null) return false
     val country = countryCode ?: return false
     if (country != stay.countryCode) return false
     val stayEnd = stay.exitAt ?: now
     if (startDate == null) return true
-    val startInstant = startDate.atStartOfDay(stayEnd)
-    val endInstant = (endDate ?: startDate).atStartOfDay(stayEnd)
-    return startInstant <= stayEnd && endInstant >= stay.entryAt
-}
-
-private fun LocalDate.atStartOfDay(reference: Instant): Instant {
-    // Treat the date as a calendar day in the device's current timezone for
-    // overlap purposes. Same convention the inserter used when storing.
-    @Suppress("UNUSED_PARAMETER") val unusedReference = reference
-    return atStartOfDayIn(TimeZone.currentSystemDefault())
+    // §1.8 + §1.10: dated evidence covers its WHOLE calendar day in the stay's
+    // attribution zone. Comparing the day's START against an intra-day entry
+    // instant used to drop receipts dated on the entry day.
+    val startInstant = startDate.atStartOfDayIn(zone)
+    val endInstant = (endDate ?: startDate).plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+    return startInstant <= stayEnd && endInstant > stay.entryAt
 }

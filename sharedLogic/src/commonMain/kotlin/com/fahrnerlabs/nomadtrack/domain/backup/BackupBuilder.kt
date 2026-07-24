@@ -63,6 +63,7 @@ class BackupBuilder(
                 countryCode = it.countryCode,
                 source = it.source.dbValue,
                 isMock = it.isMock,
+                tz = it.tz,
             )
         }
         val visas = visaRepository.getAll().map {
@@ -126,6 +127,7 @@ class BackupBuilder(
                 notes = it.notes,
                 source = it.source.dbValue,
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+                tz = it.tz,
             )
         }
         return BackupManifest(

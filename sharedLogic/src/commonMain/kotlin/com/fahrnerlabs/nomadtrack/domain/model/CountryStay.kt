@@ -14,6 +14,10 @@ data class CountryStay(
     val confidence: StayConfidence,
     val notes: String?,
     val source: StaySource = StaySource.AUTO,
+    /** IANA zone id captured when the entry crossing was recorded, or null for
+     *  legacy rows. Day attribution goes through [attributionZone], which only
+     *  trusts this for AUTO stays (manual entries may be typed from anywhere). */
+    val tz: String? = null,
 )
 
 enum class StayConfidence {

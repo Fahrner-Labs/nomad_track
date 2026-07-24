@@ -6,15 +6,16 @@ CREATE TABLE border_crossings (
     to_country_code TEXT,
     notes TEXT,
     source TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    tz TEXT
 );
 
 CREATE INDEX idx_crossings_departure ON border_crossings(departure_at_utc_ms);
 CREATE INDEX idx_crossings_arrival ON border_crossings(arrival_at_utc_ms);
 
 insertCrossing:
-INSERT INTO border_crossings(departure_at_utc_ms, arrival_at_utc_ms, from_country_code, to_country_code, notes, source, created_at)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO border_crossings(departure_at_utc_ms, arrival_at_utc_ms, from_country_code, to_country_code, notes, source, created_at, tz)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();

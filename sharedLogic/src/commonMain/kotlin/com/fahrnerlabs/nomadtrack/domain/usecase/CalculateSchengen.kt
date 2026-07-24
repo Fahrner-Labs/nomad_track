@@ -1,9 +1,9 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
@@ -36,7 +36,6 @@ val SCHENGEN_COUNTRIES: Set<String> = setOf(
 fun calculateSchengenDays(
     stays: List<CountryStay>,
     referenceDate: LocalDate,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
     schengenCountries: Set<String> = SCHENGEN_COUNTRIES,
 ): Int {
@@ -44,8 +43,10 @@ fun calculateSchengenDays(
     val daysInWindow = mutableSetOf<LocalDate>()
     for (stay in stays) {
         if (stay.countryCode !in schengenCountries) continue
-        val entryDate = stay.entryAt.toLocalDateTime(timeZone).date
-        val exitDate = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
+        // §1.10: bucket in the stay's attribution zone for reproducible counts.
+        val zone = stay.attributionZone()
+        val entryDate = stay.entryAt.toLocalDateTime(zone).date
+        val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
         val start = maxOf(entryDate, windowStart)
         val end = minOf(exitDate, referenceDate)
         if (start > end) continue
@@ -81,7 +82,6 @@ data class SchengenReentry(
 fun nextSafeSchengenEntry(
     stays: List<CountryStay>,
     referenceDate: LocalDate,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
     now: Instant = Clock.System.now(),
     schengenCountries: Set<String> = SCHENGEN_COUNTRIES,
 ): SchengenReentry {
@@ -95,8 +95,9 @@ fun nextSafeSchengenEntry(
     val schengenDays: Set<LocalDate> = buildSet {
         for (stay in stays) {
             if (stay.countryCode !in schengenCountries) continue
-            val entryDate = stay.entryAt.toLocalDateTime(timeZone).date
-            val exitDate = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
+            val zone = stay.attributionZone()
+            val entryDate = stay.entryAt.toLocalDateTime(zone).date
+            val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
             var d = maxOf(entryDate, horizonStart)
             val end = minOf(exitDate, capDate)
             while (d <= end) {

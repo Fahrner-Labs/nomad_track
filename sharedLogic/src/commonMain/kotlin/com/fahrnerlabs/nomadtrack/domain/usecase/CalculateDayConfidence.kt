@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import com.fahrnerlabs.nomadtrack.domain.model.DayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
@@ -66,16 +67,17 @@ import kotlin.time.Instant
  * @param pings any pings — only those whose `countryCode` matches and whose
  *             local date falls inside the window contribute
  * @param evidence evidence rows attached to this stay
- * @param tz time zone for day-bucket computation
  * @param now used as the effective exit for open stays
  */
 fun calculateDayConfidence(
     stay: CountryStay,
     pings: List<LocationPing>,
     evidence: List<Evidence>,
-    tz: TimeZone,
     now: Instant,
 ): List<DayConfidence> {
+    // §1.10: buckets live in the stay's attribution zone so scores and the
+    // weak-day list are reproducible wherever the report is generated.
+    val tz = stay.attributionZone()
     val entryDate = stay.entryAt.toLocalDateTime(tz).date
     val exitDate = (stay.exitAt ?: now).toLocalDateTime(tz).date
     val effectiveExit = maxOf(entryDate, exitDate)

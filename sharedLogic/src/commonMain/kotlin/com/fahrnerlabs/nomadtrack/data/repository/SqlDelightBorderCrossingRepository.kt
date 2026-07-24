@@ -42,6 +42,7 @@ class SqlDelightBorderCrossingRepository(
         notes: String?,
         source: CrossingSource,
         createdAt: Instant,
+        tz: String?,
     ): Long = withContext(ioDispatcher) {
         database.transactionWithResult {
             queries.insertCrossing(
@@ -52,6 +53,7 @@ class SqlDelightBorderCrossingRepository(
                 notes = notes,
                 source = source.dbValue,
                 created_at = createdAt.toEpochMilliseconds(),
+                tz = tz,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -101,4 +103,5 @@ private fun Border_crossings.toDomain(): BorderCrossing = BorderCrossing(
     notes = notes,
     source = CrossingSource.fromDbValue(source),
     createdAt = Instant.fromEpochMilliseconds(created_at),
+    tz = tz,
 )

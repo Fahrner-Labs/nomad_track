@@ -37,8 +37,8 @@ class StayPdfExportController(
             val data = PdfExportData(
                 stays = stays,
                 crossings = crossings,
-                schengenDays = calculateSchengenDays(stays, today, tz, now),
-                daysByCountry = calculateDaysInCountries(stays, window, tz, now),
+                schengenDays = calculateSchengenDays(stays, today, now),
+                daysByCountry = calculateDaysInCountries(stays, window, now),
                 periodLabel = taxYearLabel(window, startMonth),
                 generatedAt = now,
                 timeZone = tz,

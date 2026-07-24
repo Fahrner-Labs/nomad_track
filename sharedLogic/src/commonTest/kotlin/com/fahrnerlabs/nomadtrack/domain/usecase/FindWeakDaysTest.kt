@@ -29,7 +29,6 @@ class FindWeakDaysTest {
             evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
-            tz = tz,
             now = now,
         )
         assertTrue(result.isEmpty())
@@ -46,7 +45,6 @@ class FindWeakDaysTest {
             evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
-            tz = tz,
             now = now,
         )
         assertTrue(result.isEmpty(), "stay entirely before window must not contribute")
@@ -68,7 +66,6 @@ class FindWeakDaysTest {
             evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
-            tz = tz,
             now = now,
         )
         assertEquals(6, result.size)
@@ -99,7 +96,6 @@ class FindWeakDaysTest {
             evidence = listOf(evidence(stayId = 1, type = EvidenceType.IDENTITY, country = "DE")),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
-            tz = tz,
             now = now,
         )
         assertTrue(result.isEmpty(), "well-evidenced stay must not surface any weak days")
@@ -117,7 +113,6 @@ class FindWeakDaysTest {
             evidence = emptyList(),
             windowStart = LocalDate.parse("2026-02-27"),
             windowEnd = LocalDate.parse("2026-05-28"),
-            tz = tz,
             now = now,
         )
         assertEquals(4, result.size)
@@ -143,6 +138,9 @@ class FindWeakDaysTest {
         confidence = StayConfidence.LOW,
         notes = null,
         source = StaySource.AUTO,
+        // AUTO stays bucket in their capture zone (§1.10); pin UTC so the
+        // test's UTC-built instants keep their literal dates and hours.
+        tz = "UTC",
     )
 
     private fun ping(country: String, date: String, hour: Int): LocationPing = LocationPing(

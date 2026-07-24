@@ -26,7 +26,7 @@ class CalculateDayConfidenceTest {
         val entry = at("2026-05-01", 8)
         val exit = at("2026-05-01", 20)
         val stay = stay("DE", entry, exit)
-        val result = calculateDayConfidence(stay, emptyList(), emptyList(), tz, now = entry)
+        val result = calculateDayConfidence(stay, emptyList(), emptyList(), now = entry)
         assertEquals(1, result.size, "single-day stay yields one day score")
         assertEquals(StayConfidence.LOW, result.single().band)
         assertEquals(0.0, result.single().score, "no evidence at all → score 0")
@@ -44,7 +44,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 14),
             ping("DE", "2026-05-01", 20),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(4, day.coverageBuckets)
         assertEquals(1.0, day.pingFactor)
         // 0.80 lands on the VERIFIED edge — band threshold is inclusive on the low side.
@@ -63,7 +63,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 10),
             ping("DE", "2026-05-01", 11),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(1, day.coverageBuckets, "all 4 pings landed in the 06-12 bucket")
         assertEquals(StayConfidence.LOW, day.band)
     }
@@ -79,7 +79,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("DE", entry, exit)
         val evidence = listOf(evidence(EvidenceType.IDENTITY))
-        val days = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), evidence, now = exit)
         assertEquals(3, days.size)
         for (day in days) {
             assertEquals(StayConfidence.MEDIUM, day.band, "identity uniformly lifts day ${day.date} to MEDIUM")
@@ -99,7 +99,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-01", 23, 59)
         val stay = stay("DE", entry, exit)
         // No evidence, no pings → score 0.0 → LOW. Smoothing requires >= 3 days; 1 day skips.
-        val days = calculateDayConfidence(stay, emptyList(), emptyList(), tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), emptyList(), now = exit)
         assertEquals(1, days.size)
         assertEquals(StayConfidence.LOW, days.single().band)
     }
@@ -113,7 +113,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("DE", entry, exit)
         val evidence = listOf(evidence(EvidenceType.VISUAL))
-        val days = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), evidence, now = exit)
         assertEquals(3, days.size)
         assertEquals(StayConfidence.LOW, days[1].band, "weak neighbors don't trigger boost")
     }
@@ -126,7 +126,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-01", 23, 59)
         val stay = stay("DE", entry, exit)
         val evidence = listOf(evidence(EvidenceType.VISUAL, geotag = "DE"))
-        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        val day = calculateDayConfidence(stay, emptyList(), evidence, now = exit).single()
         assertEquals(0.60, day.docFactor, "matching geotag lifts the photo's contribution")
         assertEquals(StayConfidence.MEDIUM, day.band)
     }
@@ -139,7 +139,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-01", 23, 59)
         val stay = stay("DE", entry, exit)
         val evidence = listOf(evidence(EvidenceType.VISUAL, geotag = "FR"))
-        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        val day = calculateDayConfidence(stay, emptyList(), evidence, now = exit).single()
         assertEquals(0.20, day.docFactor)
         assertEquals(StayConfidence.LOW, day.band)
     }
@@ -153,7 +153,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-05", 23, 59)
         val stay = stay("DE", entry, exit)
         val receipt = evidence(EvidenceType.DAILY_ACTIVITY).copy(startDate = LocalDate.parse("2026-05-03"))
-        val days = calculateDayConfidence(stay, emptyList(), listOf(receipt), tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), listOf(receipt), now = exit)
         assertEquals(5, days.size)
         assertEquals(0.0, days[0].docFactor)
         assertEquals(0.0, days[1].docFactor)
@@ -173,7 +173,7 @@ class CalculateDayConfidenceTest {
             startDate = LocalDate.parse("2026-05-03"),
             endDate = LocalDate.parse("2026-05-05"),
         )
-        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), now = exit)
         assertEquals(7, days.size)
         assertEquals(0.0, days[0].docFactor)
         assertEquals(0.0, days[1].docFactor)
@@ -193,7 +193,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("VN", entry, exit)
         val hotel = evidence(EvidenceType.LODGING)  // null dates
-        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), listOf(hotel), now = exit)
         assertEquals(3, days.size)
         for (d in days) {
             assertEquals(0.80, d.docFactor, "legacy null-dated hotel covers ${d.date}")
@@ -206,7 +206,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-01", 23, 59)
         val stay = stay("DE", entry, exit)
         val evidence = listOf(evidence(EvidenceType.VISUAL, geotag = null))
-        val day = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit).single()
+        val day = calculateDayConfidence(stay, emptyList(), evidence, now = exit).single()
         assertEquals(0.20, day.docFactor)
         assertEquals(StayConfidence.LOW, day.band)
     }
@@ -225,7 +225,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 14, isMock = true),
             ping("DE", "2026-05-01", 20, isMock = true),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(4, day.coverageBuckets, "buckets still cover the day for display")
         assertEquals(0.5, day.pingFactor, "mock penalty halves the bucket weights")
         assertEquals(StayConfidence.MEDIUM, day.band)
@@ -244,7 +244,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 14, accuracy = 2_000.0),
             ping("DE", "2026-05-01", 20, accuracy = 2_000.0),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(0.5, day.pingFactor)
         assertEquals(StayConfidence.MEDIUM, day.band)
     }
@@ -266,7 +266,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 19, isMock = true),
             ping("DE", "2026-05-01", 20, accuracy = 15.0),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(1.0, day.pingFactor, "the real ping wins each bucket; mock sibling ignored")
         assertEquals(StayConfidence.VERIFIED, day.band)
     }
@@ -285,7 +285,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-03", 14),
             ping("DE", "2026-05-03", 20),
         )
-        val days = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit)
+        val days = calculateDayConfidence(stay, pings, emptyList(), now = exit)
         assertEquals(5, days.size)
         assertEquals(StayConfidence.VERIFIED, days[2].band, "strong day not pulled down by weak neighbors")
     }
@@ -304,7 +304,7 @@ class CalculateDayConfidenceTest {
             ping("DE", "2026-05-01", 20),
         )
         val evidence = listOf(evidence(EvidenceType.IDENTITY))
-        val day = calculateDayConfidence(stay, pings, evidence, tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, evidence, now = exit).single()
         assertEquals(0.9, day.score, absoluteTolerance = 1e-9)
         assertEquals(StayConfidence.VERIFIED, day.band)
     }
@@ -323,7 +323,7 @@ class CalculateDayConfidenceTest {
             ping("AT", "2026-05-01", 14),
             ping("AT", "2026-05-01", 20),
         )
-        val day = calculateDayConfidence(stay, pings, emptyList(), tz, now = exit).single()
+        val day = calculateDayConfidence(stay, pings, emptyList(), now = exit).single()
         assertEquals(0, day.coverageBuckets)
         assertEquals(StayConfidence.LOW, day.band)
     }
@@ -334,7 +334,7 @@ class CalculateDayConfidenceTest {
         val entry = at("2026-05-01", 0)
         val now = at("2026-05-03", 23)
         val stay = stay("DE", entry, exitAt = null)
-        val days = calculateDayConfidence(stay, emptyList(), emptyList(), tz, now = now)
+        val days = calculateDayConfidence(stay, emptyList(), emptyList(), now = now)
         assertEquals(3, days.size)
         assertEquals(LocalDate.parse("2026-05-01"), days.first().date)
         assertEquals(LocalDate.parse("2026-05-03"), days.last().date)
@@ -348,7 +348,7 @@ class CalculateDayConfidenceTest {
         val exit = at("2026-05-03", 23, 59)
         val stay = stay("VN", entry, exit)
         val evidence = listOf(evidence(EvidenceType.LODGING))
-        val days = calculateDayConfidence(stay, emptyList(), evidence, tz, now = exit)
+        val days = calculateDayConfidence(stay, emptyList(), evidence, now = exit)
         assertEquals(3, days.size)
         for (d in days) {
             assertEquals(StayConfidence.HIGH, d.band, "day ${d.date} should be HIGH from hotel booking")
@@ -370,6 +370,9 @@ class CalculateDayConfidenceTest {
         confidence = StayConfidence.LOW,
         notes = null,
         source = StaySource.AUTO,
+        // AUTO stays bucket in their capture zone (§1.10); pin UTC so the
+        // test's UTC-built instants keep their literal dates and hours.
+        tz = "UTC",
     )
 
     private fun ping(

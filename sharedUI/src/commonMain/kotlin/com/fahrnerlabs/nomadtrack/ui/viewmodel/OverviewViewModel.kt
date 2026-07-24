@@ -193,6 +193,8 @@ class OverviewViewModel(
             stays = all,
             pings = recentPings,
             range = gapRangeStart..today,
+            // Gap prompts are a "fill this in now" UI, not evidence math — the
+            // device's current zone is deliberately the right calendar here.
             timeZone = timeZone,
             now = nowInstant,
         )
@@ -203,7 +205,6 @@ class OverviewViewModel(
             evidence = evidence,
             windowStart = weakWindowStart,
             windowEnd = today,
-            tz = timeZone,
             now = nowInstant,
         )
         val coveredDays = computeCoveredDays(all, timeZone, nowInstant)
@@ -212,19 +213,16 @@ class OverviewViewModel(
         val daysByCountry = calculateDaysInCountries(
             stays = all,
             window = taxWindow,
-            timeZone = timeZone,
             now = nowInstant,
         )
         val schengenDays = calculateSchengenDays(
             stays = all,
             referenceDate = today,
-            timeZone = timeZone,
             now = nowInstant,
         )
         val schengenReentry = nextSafeSchengenEntry(
             stays = all,
             referenceDate = today,
-            timeZone = timeZone,
             now = nowInstant,
         )
         val schengenNextFullEpochMs = schengenReentry.fullAllowance
@@ -269,7 +267,6 @@ class OverviewViewModel(
                 countryCode = code,
                 today = today,
                 taxYearWindow = taxWindow,
-                timeZone = timeZone,
                 now = nowInstant,
                 simplified = simplifiedProjection,
             )
@@ -320,7 +317,7 @@ class OverviewViewModel(
             countryName = CountryCatalog.nameFor(countryCode),
             cityLabel = null,
             sinceEpochMs = entryAt.toEpochMilliseconds(),
-            daysInCountry = inclusiveStayDays(entryAt, exitAt = null, now = now),
+            daysInCountry = inclusiveStayDays(this, now),
             lastPingEpochMs = lastPing?.timestamp?.toEpochMilliseconds(),
         )
     }
@@ -332,7 +329,7 @@ class OverviewViewModel(
             countryName = CountryCatalog.nameFor(stay.countryCode),
             entryEpochMs = stay.entryAt.toEpochMilliseconds(),
             exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
-            durationDays = inclusiveStayDays(stay.entryAt, stay.exitAt, now),
+            durationDays = inclusiveStayDays(stay, now),
             confidence = stay.confidence,
         )
     }

@@ -283,6 +283,7 @@ class SqlDelightCountryStayRepositoryTest {
             notes = null,
             source = "manual",
             created_at = dep,
+            tz = null,
         )
         return db.borderCrossingsQueries.lastInsertedId().executeAsOne()
     }

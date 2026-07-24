@@ -35,6 +35,10 @@ data class BorderCrossing(
     val notes: String?,
     val source: CrossingSource,
     val createdAt: Instant,
+    /** IANA zone id of the device when this crossing was recorded (null for
+     *  rows that predate capture-time zones). Feeds day attribution for
+     *  auto-detected stays — see CountryTimeZones. */
+    val tz: String? = null,
 )
 
 enum class CrossingSource {

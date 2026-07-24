@@ -20,6 +20,7 @@ interface LocationPingRepository {
         countryCode: String?,
         source: PingSource,
         isMock: Boolean = false,
+        tz: String? = null,
     ): Long
     suspend fun count(): Long
     suspend fun deleteOlderThan(cutoff: Instant)

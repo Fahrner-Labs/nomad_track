@@ -90,7 +90,6 @@ class CalculateSchengenTest {
         val result = nextSafeSchengenEntry(
             stays = emptyList(),
             referenceDate = refDate,
-            timeZone = tz,
             now = refNow,
         )
         assertEquals(refDate, result.earliestReentry)
@@ -106,7 +105,6 @@ class CalculateSchengenTest {
         val result = nextSafeSchengenEntry(
             stays = listOf(maxed),
             referenceDate = refDate,
-            timeZone = tz,
             now = refNow,
         )
         // Earliest 1-day re-entry day E: the 180-day window ending on E is
@@ -129,7 +127,6 @@ class CalculateSchengenTest {
         val result = nextSafeSchengenEntry(
             stays = listOf(maxed),
             referenceDate = refDate,
-            timeZone = tz,
             now = refNow,
         )
         assertTrue(
@@ -146,7 +143,6 @@ class CalculateSchengenTest {
         val result = nextSafeSchengenEntry(
             stays = listOf(old),
             referenceDate = refDate,
-            timeZone = tz,
             now = refNow,
         )
         assertEquals(refDate, result.earliestReentry)
@@ -163,7 +159,6 @@ class CalculateSchengenTest {
         val result = nextSafeSchengenEntry(
             stays = listOf(recent),
             referenceDate = refDate,
-            timeZone = tz,
             now = refNow,
         )
         assertEquals(refDate, result.earliestReentry)
@@ -174,7 +169,6 @@ class CalculateSchengenTest {
     private fun run(stays: List<CountryStay>): Int = calculateSchengenDays(
         stays = stays,
         referenceDate = refDate,
-        timeZone = tz,
         now = refNow,
     )
 

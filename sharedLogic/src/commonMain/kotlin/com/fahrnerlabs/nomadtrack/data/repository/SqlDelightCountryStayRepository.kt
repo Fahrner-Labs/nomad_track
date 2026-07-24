@@ -35,6 +35,9 @@ class SqlDelightCountryStayRepository(
     private val crossingsRepository: BorderCrossingRepository,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: Clock = Clock.System,
+    // Capture-time zone stamp for crossings this repository creates (§1.10).
+    // Provider, not value: singletons must not freeze the zone (see scanners).
+    private val timeZone: () -> kotlinx.datetime.TimeZone = kotlinx.datetime.TimeZone.Companion::currentSystemDefault,
 ) : CountryStayRepository {
 
     private val crossingsQueries get() = database.borderCrossingsQueries
@@ -164,6 +167,7 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = source.toCrossingSource().dbValue,
                 created_at = clock.now().toEpochMilliseconds(),
+                tz = timeZone().id,
             )
             reconcileAdjacentCrossings()
             entryId
@@ -187,6 +191,7 @@ class SqlDelightCountryStayRepository(
                     notes = null,
                     source = CrossingSource.MANUAL.dbValue,
                     created_at = clock.now().toEpochMilliseconds(),
+                    tz = timeZone().id,
                 )
                 reconcileAdjacentCrossings()
             }
@@ -259,6 +264,7 @@ class SqlDelightCountryStayRepository(
                         notes = null,
                         source = nextSource.dbValue,
                         created_at = clock.now().toEpochMilliseconds(),
+                        tz = timeZone().id,
                     )
                     val newMarkerId = crossingsQueries.lastInsertedId().executeAsOne()
                     staleMarkers.forEach { reanchorEvidence(oldCrossingId = it.id, newCrossingId = newMarkerId) }
@@ -304,6 +310,7 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = nextSource.dbValue,
                 created_at = createdMs,
+                tz = timeZone().id,
             )
             // New entry crossing opens the second half. Its id becomes the
             // second-half stay's derived id.
@@ -315,6 +322,7 @@ class SqlDelightCountryStayRepository(
                 notes = null,
                 source = nextSource.dbValue,
                 created_at = createdMs,
+                tz = timeZone().id,
             )
             crossingsQueries.lastInsertedId().executeAsOne()
         }
@@ -402,6 +410,7 @@ class SqlDelightCountryStayRepository(
             notes = notes,
             source = source.dbValue,
             created_at = clock.now().toEpochMilliseconds(),
+            tz = timeZone().id,
         )
         return crossingsQueries.lastInsertedId().executeAsOne()
     }

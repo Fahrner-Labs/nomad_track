@@ -106,7 +106,7 @@ class StayDetailViewModel(
                     val exitCrossingEvidence = exitCrossing?.let { exit ->
                         allEvidence.filter { it.crossingId == exit.id }
                     } ?: emptyList()
-                    val days = calculateDayConfidence(stay, pings, stayEvidence, tz, now)
+                    val days = calculateDayConfidence(stay, pings, stayEvidence, now)
                     val derived = derivedBandFor(days)
                     val sameCountry = allStays.filter {
                         it.countryCode == stay.countryCode && it.id != stay.id

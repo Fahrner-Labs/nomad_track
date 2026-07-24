@@ -11,6 +11,8 @@ data class LocationPing(
     val countryCode: String?,
     val source: PingSource,
     val isMock: Boolean = false,
+    /** IANA zone id of the device at capture time (null for legacy rows). */
+    val tz: String? = null,
 )
 
 enum class PingSource {

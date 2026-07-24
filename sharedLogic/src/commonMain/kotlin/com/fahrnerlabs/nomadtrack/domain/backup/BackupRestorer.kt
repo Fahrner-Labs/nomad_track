@@ -88,6 +88,7 @@ class BackupRestorer(
                     notes = backup.notes,
                     source = CrossingSource.fromDbValue(backup.source),
                     createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+                    tz = backup.tz,
                 )
                 crossingIdMap[backup.id] = newId
             }
@@ -137,6 +138,7 @@ class BackupRestorer(
                 countryCode = backup.countryCode,
                 source = PingSource.fromDbValue(backup.source),
                 isMock = backup.isMock,
+                tz = backup.tz,
             )
         }
 
