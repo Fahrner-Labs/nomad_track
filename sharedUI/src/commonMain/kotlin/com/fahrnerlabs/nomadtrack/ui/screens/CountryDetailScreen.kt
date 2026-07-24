@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
+import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import androidx.compose.ui.Alignment
@@ -73,7 +75,7 @@ fun CountryDetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding,
         ) {
-            item { HeroCard(state) }
+            item { CountryHero(state) }
             if (state.projectionLabel != null) {
                 item {
                     Spacer(Modifier.height(8.dp))
@@ -176,57 +178,42 @@ fun CountryDetailScreen(
 }
 
 @Composable
-private fun HeroCard(state: CountryDetailUiState) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+private fun CountryHero(state: CountryDetailUiState) {
+    HeroCard(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        leading = {
             SharedCountryFlag(
                 countryCode = state.countryCode,
                 transitionKey = "country-flag-${state.countryCode}",
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.size(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = state.countryName,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
+        },
+        center = {
+            Text(
+                text = state.countryName,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "${state.countryCode} · ${state.periodLabel}",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        },
+        trailing = {
+            HeroStat(
+                value = state.daysThisPeriod.toString(),
+                label = "days this ${if (state.periodLabel.startsWith("tax")) "tax year" else "year"}",
+            )
+            if (state.daysLifetime != state.daysThisPeriod) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${state.countryCode} · ${state.periodLabel}",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "${state.daysLifetime} d lifetime",
+                    style = MaterialTheme.typography.labelSmall,
                 )
             }
-            Spacer(Modifier.size(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = state.daysThisPeriod.toString(),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "days this ${if (state.periodLabel.startsWith("tax")) "tax year" else "year"}",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                if (state.daysLifetime != state.daysThisPeriod) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "${state.daysLifetime} d lifetime",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 @Composable

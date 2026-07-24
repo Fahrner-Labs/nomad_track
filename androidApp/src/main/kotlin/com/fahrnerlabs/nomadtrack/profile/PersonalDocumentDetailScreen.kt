@@ -43,6 +43,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
+import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -283,67 +285,51 @@ private fun HeaderCard(doc: PersonalDocument) {
         else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = container,
-            contentColor = onContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    HeroCard(
+        containerColor = container,
+        contentColor = onContainer,
+        leading = {
             SharedCountryFlag(
                 countryCode = doc.countryCode,
                 transitionKey = "personal-doc-flag-${doc.id}",
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
+        },
+        center = {
+            Text(
+                text = doc.type.displayLabel(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = CountryCatalog.nameFor(doc.countryCode),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            doc.validUntil?.let { expiry ->
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    text = doc.type.displayLabel(),
-                    style = MaterialTheme.typography.headlineSmall,
+                    text = "Expires ${formatFullDate(expiry.toEpochMilliseconds())}",
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+        },
+        trailing = {
+            when {
+                daysRemaining == null -> Text(
+                    text = "No expiry",
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = CountryCatalog.nameFor(doc.countryCode),
-                    style = MaterialTheme.typography.bodyMedium,
+                isExpired -> Text(
+                    text = "Expired",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
-                doc.validUntil?.let { expiry ->
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Expires ${formatFullDate(expiry.toEpochMilliseconds())}",
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+                else -> HeroStat(value = daysRemaining.toString(), label = "days left")
             }
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                when {
-                    daysRemaining == null -> Text(
-                        text = "No expiry",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    isExpired -> Text(
-                        text = "Expired",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    else -> {
-                        Text(
-                            text = daysRemaining.toString(),
-                            style = MaterialTheme.typography.displaySmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(text = "days left", style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 private const val URGENT_DAYS = 180

@@ -38,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
+import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.runtime.LaunchedEffect
@@ -276,64 +278,47 @@ private fun HeaderCard(visa: Visa) {
         else -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = container,
-            contentColor = onContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    HeroCard(
+        containerColor = container,
+        contentColor = onContainer,
+        leading = {
             SharedCountryFlag(
                 countryCode = visa.countryCode,
                 transitionKey = "visa-flag-${visa.id}",
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
+        },
+        center = {
+            Text(
+                text = CountryCatalog.nameFor(visa.countryCode),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            val subtitle =
+                visaTitleLabel(visa.type.displayLabel(), visa.scope == VisaScope.SCHENGEN)
+            Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = formatDateRange(
+                    startEpochMs = visa.validFrom.toEpochMilliseconds(),
+                    endEpochMs = visa.validUntil.toEpochMilliseconds(),
+                ),
+                style = MaterialTheme.typography.labelMedium,
+            )
+        },
+        trailing = {
+            if (isExpired) {
                 Text(
-                    text = CountryCatalog.nameFor(visa.countryCode),
-                    style = MaterialTheme.typography.headlineSmall,
+                    text = "Expired",
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                Spacer(Modifier.height(2.dp))
-                val subtitle =
-                    visaTitleLabel(visa.type.displayLabel(), visa.scope == VisaScope.SCHENGEN)
-                Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = formatDateRange(
-                        startEpochMs = visa.validFrom.toEpochMilliseconds(),
-                        endEpochMs = visa.validUntil.toEpochMilliseconds(),
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                )
+            } else {
+                HeroStat(value = daysRemaining.toString(), label = "days left")
             }
-            Spacer(Modifier.width(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                if (isExpired) {
-                    Text(
-                        text = "Expired",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                } else {
-                    Text(
-                        text = daysRemaining.toString(),
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = "days left",
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
-        }
-    }
+        },
+    )
 }
 
 private const val URGENT_DAYS = 30

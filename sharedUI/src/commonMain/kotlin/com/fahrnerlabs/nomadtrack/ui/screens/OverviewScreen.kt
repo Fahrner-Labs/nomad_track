@@ -33,6 +33,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
+import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -363,88 +365,56 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
 
 @Composable
 private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String) -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().let {
-            if (currentStay != null) it.clickable { onCountryClick(currentStay.countryCode) } else it
-        },
-        colors = CardDefaults.cardColors(
-            containerColor = if (currentStay != null) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
+    if (currentStay == null) {
+        HeroCard(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            leading = { Text(text = "📡", style = MaterialTheme.typography.headlineLarge) },
+            center = {
+                Text(
+                    text = "Waiting for first fix",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Enable tracking from Settings if this stays empty.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
             },
-            contentColor = if (currentStay != null) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        ),
-    ) {
-        if (currentStay == null) {
-            Row(
-                modifier = Modifier.padding(20.dp).fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(text = "📡", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.size(16.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Waiting for first fix",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = "Enable tracking from Settings if this stays empty.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            return@Card
-        }
-        Row(
-            modifier = Modifier.padding(20.dp).fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        )
+        return
+    }
+    HeroCard(
+        onClick = { onCountryClick(currentStay.countryCode) },
+        leading = {
             Text(
                 text = countryCodeToFlag(currentStay.countryCode),
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.size(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = currentStay.countryName,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                val sinceLabel = buildString {
-                    currentStay.cityLabel?.let { append(it).append(" · ") }
-                    append("since ").append(formatDayMonth(currentStay.sinceEpochMs))
-                }
-                Text(text = sinceLabel, style = MaterialTheme.typography.bodyMedium)
-                currentStay.lastPingEpochMs?.let { ping ->
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "📍 last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+        },
+        center = {
+            Text(
+                text = currentStay.countryName,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            val sinceLabel = buildString {
+                currentStay.cityLabel?.let { append(it).append(" · ") }
+                append("since ").append(formatDayMonth(currentStay.sinceEpochMs))
             }
-            Spacer(Modifier.size(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
+            Text(text = sinceLabel, style = MaterialTheme.typography.bodyMedium)
+            currentStay.lastPingEpochMs?.let { ping ->
+                Spacer(Modifier.height(6.dp))
                 Text(
-                    text = currentStay.daysInCountry.toString(),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = "days",
+                    text = "📍 last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
-        }
-    }
+        },
+        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = "days") },
+    )
 }
 
 @Composable

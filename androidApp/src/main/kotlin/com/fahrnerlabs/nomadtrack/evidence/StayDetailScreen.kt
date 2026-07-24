@@ -48,6 +48,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
+import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
@@ -455,55 +457,37 @@ private fun StayHeader(
     val days = entryDate.toEpochDays().let { e -> effectiveExit.toEpochDays() - e + 1 }
     val isOpen = stay.exitAt == null
 
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { onCountryClick(stay.countryCode) },
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    HeroCard(
+        onClick = { onCountryClick(stay.countryCode) },
+        leading = {
             SharedCountryFlag(
                 countryCode = stay.countryCode,
                 transitionKey = "stay-flag-${stay.id}",
                 style = MaterialTheme.typography.headlineLarge,
             )
-            Spacer(Modifier.size(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = CountryCatalog.nameFor(stay.countryCode),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = formatDateRange(
-                        startEpochMs = stay.entryAt.toEpochMilliseconds(),
-                        endEpochMs = stay.exitAt?.toEpochMilliseconds(),
-                        nowLabel = "now",
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(6.dp))
-                ConfidenceChip(band = derivedConfidence)
-            }
-            Spacer(Modifier.size(12.dp))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = days.toString(),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = if (isOpen) "days here" else "days",
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-        }
-    }
+        },
+        center = {
+            Text(
+                text = CountryCatalog.nameFor(stay.countryCode),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = formatDateRange(
+                    startEpochMs = stay.entryAt.toEpochMilliseconds(),
+                    endEpochMs = stay.exitAt?.toEpochMilliseconds(),
+                    nowLabel = "now",
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.height(6.dp))
+            ConfidenceChip(band = derivedConfidence)
+        },
+        trailing = {
+            HeroStat(value = days.toString(), label = if (isOpen) "days here" else "days")
+        },
+    )
 }
 
 @Composable
