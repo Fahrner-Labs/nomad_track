@@ -72,11 +72,13 @@ sqldelight {
         create("NomadTrackDatabase") {
             packageName.set("com.fahrnerlabs.nomadtrack.data.database")
             generateAsync.set(false)
-            // SQLDelight 2.x's verifyMigrations parses each .sqm against the cumulative
-            // state of prior migrations only, not the .sq files. ALTER TABLE on tables
-            // declared in .sq (country_stays, location_pings, evidence) therefore fails
-            // verification. Re-enable once we set up per-version .db schema snapshots
-            // under src/commonMain/sqldelight/databases.
+            // Intentionally off: the verify task runs sqlite-jdbc in a process-isolated
+            // Gradle worker whose scrubbed environment resolves java.io.tmpdir to the
+            // unwritable C:\WINDOWS, so it can never load its native DLL on Windows
+            // (sqldelight/sqldelight#5312 — no fork options are exposed to fix it).
+            // Migration correctness is covered instead by MigrationEquivalenceTest
+            // (androidHostTest), which replays 1.sqm..N over the shipped v1 schema and
+            // structurally diffs the result against a fresh Schema.create() database.
             verifyMigrations.set(false)
         }
     }

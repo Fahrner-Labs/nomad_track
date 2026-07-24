@@ -56,9 +56,14 @@ class GeofenceManager(
     }
 
     suspend fun unregister() {
+        // Clear the persisted centre first: if the process dies before removeGeofences
+        // completes, a cleared pref self-heals (next enable re-registers over the same
+        // FENCE_ID), whereas a stale pref would suppress re-registration and leave the
+        // app blind to border crossings. OS removal is best-effort — orphaned fences
+        // fire into GeofenceReceiver, which drops them while tracking is disabled.
+        preferences.clearFenceCenter()
         runCatching { client.removeGeofences(listOf(FENCE_ID)).await() }
             .onFailure { log.w(it) { "removeGeofences failed" } }
-        preferences.clearFenceCenter()
     }
 
     @SuppressLint("MissingPermission")

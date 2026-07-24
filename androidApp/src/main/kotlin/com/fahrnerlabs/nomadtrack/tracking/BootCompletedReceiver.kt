@@ -3,7 +3,6 @@ package com.fahrnerlabs.nomadtrack.tracking
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import co.touchlab.kermit.Logger
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -13,7 +12,7 @@ import org.koin.core.component.inject
  * tracking enabled before the reboot. Without this, the foreground service stays dead
  * until the next time the user opens the app — a non-trivial gap in tax-day coverage.
  *
- * Application.onCreate also re-arms the service on launch; this receiver covers the
+ * MainActivity also re-arms the service on app launch; this receiver covers the
  * "phone reboots without the user opening the app" case.
  */
 class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
@@ -27,11 +26,12 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
             log.i { "BOOT_COMPLETED received but tracking is disabled" }
             return
         }
+        // Android drops all registered geofences on reboot, but the persisted centre
+        // would survive and make ensureFenceFor() skip re-registration (drift < 50 km).
+        // Clearing it forces the next location fix to re-arm the fence.
+        preferences.clearFenceCenter()
         log.i { "BOOT_COMPLETED — restarting tracking service" }
-        val serviceIntent = Intent(context, LocationTrackingService::class.java).apply {
-            action = LocationTrackingService.ACTION_START
-        }
-        ContextCompat.startForegroundService(context, serviceIntent)
+        LocationTrackingService.startIfEligible(context, preferences, cause = "BOOT_COMPLETED")
     }
 
     private companion object {

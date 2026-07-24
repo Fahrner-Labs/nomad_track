@@ -11,6 +11,8 @@ import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.share.IncomingShare
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
+import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
+import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -21,6 +23,7 @@ class MainActivity : ComponentActivity() {
     private val reminderTriggers: VisaReminderTriggers by inject()
     private val documentReminderTriggers: DocumentReminderTriggers by inject()
     private val shareIntake: ShareIntakeHolder by inject()
+    private val trackingPreferences: TrackingPreferences by inject()
 
     private val _deeplinkIntents = MutableSharedFlow<Intent>(replay = 1, extraBufferCapacity = 4)
     val deeplinkIntents: SharedFlow<Intent> = _deeplinkIntents.asSharedFlow()
@@ -29,7 +32,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        intent?.let(::routeIncomingIntent)
+        // Re-arm tracking on app launch (an activity start may legally start an FGS;
+        // Application.onCreate may not — it also runs for background process starts).
+        LocationTrackingService.startIfEligible(this, trackingPreferences, cause = "app launch")
+
+        // Only on a fresh launch: after a configuration change getIntent() still returns
+        // the original share/deeplink intent, and re-routing it would re-stage the share
+        // and yank the user back into the attach flow on every rotation.
+        if (savedInstanceState == null) {
+            intent?.let(::routeIncomingIntent)
+        }
 
         setContent {
             NomadTrackApp()

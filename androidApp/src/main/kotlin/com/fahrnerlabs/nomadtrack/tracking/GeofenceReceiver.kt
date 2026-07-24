@@ -3,7 +3,6 @@ package com.fahrnerlabs.nomadtrack.tracking
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.ContextCompat
 import co.touchlab.kermit.Logger
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingEvent
@@ -31,10 +30,12 @@ class GeofenceReceiver : BroadcastReceiver(), KoinComponent {
             return
         }
         log.i { "Geofence EXIT — refreshing tracking" }
-        val serviceIntent = Intent(context, LocationTrackingService::class.java).apply {
-            action = LocationTrackingService.ACTION_REFRESH
-        }
-        ContextCompat.startForegroundService(context, serviceIntent)
+        LocationTrackingService.startIfEligible(
+            context,
+            preferences,
+            cause = "geofence EXIT",
+            action = LocationTrackingService.ACTION_REFRESH,
+        )
     }
 
     private companion object {

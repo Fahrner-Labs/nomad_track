@@ -14,7 +14,12 @@ class AndroidTrackingController(
     override val isTracking: StateFlow<Boolean> = preferences.isEnabled
 
     override fun start() {
-        if (preferences.isEnabled.value) return
+        // No permission → don't enable: isTracking stays false so a Settings toggle
+        // snaps back instead of showing "on" with nothing running.
+        if (!context.hasForegroundLocationPermission()) return
+        // No early return on isEnabled: re-starting a running FGS with the same action
+        // is harmless, and this is the only way to revive a service that died while
+        // the pref stayed true (e.g. after a crash).
         preferences.setEnabled(true)
         val intent = Intent(context, LocationTrackingService::class.java).apply {
             action = LocationTrackingService.ACTION_START

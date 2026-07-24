@@ -28,8 +28,10 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -47,6 +49,7 @@ class LocationTrackingService : Service() {
     private val processNewPings: ProcessNewPingsUseCase by inject()
     private val newCountryPromptCoordinator: NewCountryPromptCoordinator by inject()
     private val geofenceManager: GeofenceManager by inject()
+    private val preferences: TrackingPreferences by inject()
 
     private val pingMutex = Mutex()
 
@@ -85,11 +88,27 @@ class LocationTrackingService : Service() {
 
     @SuppressLint("MissingPermission")
     private fun startTracking() {
-        startForeground(
-            NOTIFICATION_ID,
-            buildNotification(),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
-        )
+        if (!hasForegroundLocationPermission()) {
+            // Android 14+ throws SecurityException from startForeground with the
+            // location type when no location permission is held. Reaching this state
+            // means the user revoked the permission while tracking was enabled —
+            // disable the pref so process restarts stop retrying into a crash loop.
+            log.w { "location permission missing — disabling tracking" }
+            preferences.setEnabled(false)
+            stopSelf()
+            return
+        }
+        runCatching {
+            startForeground(
+                NOTIFICATION_ID,
+                buildNotification(),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+            )
+        }.onFailure { error ->
+            log.e(error) { "startForeground failed — stopping" }
+            stopSelf()
+            return
+        }
         val request = LocationRequest.Builder(
             Priority.PRIORITY_BALANCED_POWER_ACCURACY,
             POLL_INTERVAL.inWholeMilliseconds,
@@ -123,7 +142,10 @@ class LocationTrackingService : Service() {
 
     private fun stopTracking() {
         fusedClient.removeLocationUpdates(locationCallback)
-        scope.launch { geofenceManager.unregister() }
+        // NonCancellable detaches the unregister from [scope], which onDestroy cancels
+        // as soon as stopSelf() below tears the service down — a plain launch would be
+        // cancelled before (or midway through) removing the OS fence.
+        scope.launch(NonCancellable) { geofenceManager.unregister() }
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -193,6 +215,34 @@ class LocationTrackingService : Service() {
         private val POLL_INTERVAL = 6.hours
         private val MIN_POLL_INTERVAL = 30.minutes
         private const val MIN_DISPLACEMENT_METERS = 50f
+
+        /**
+         * Starts the tracking service only when the user has tracking enabled AND
+         * foreground location is still granted. If the permission was revoked while
+         * tracking was enabled, the pref is reset so later process starts stop
+         * retrying into a crash loop. Never throws — FGS start restrictions are
+         * logged, not fatal. Safe from any context that is allowed to start an FGS
+         * (activity launch, BOOT_COMPLETED, geofencing event).
+         */
+        fun startIfEligible(
+            context: Context,
+            preferences: TrackingPreferences,
+            cause: String,
+            action: String = ACTION_START,
+        ) {
+            val log = Logger.withTag(TAG)
+            if (!preferences.isEnabled.value) return
+            if (!context.hasForegroundLocationPermission()) {
+                log.w { "$cause: tracking enabled but location permission missing — disabling tracking" }
+                preferences.setEnabled(false)
+                return
+            }
+            val intent = Intent(context, LocationTrackingService::class.java).apply {
+                this.action = action
+            }
+            runCatching { ContextCompat.startForegroundService(context, intent) }
+                .onFailure { error -> log.e(error) { "$cause: could not start tracking service" } }
+        }
 
         fun ensureNotificationChannel(context: Context) {
             val manager = context.getSystemService<NotificationManager>() ?: return
