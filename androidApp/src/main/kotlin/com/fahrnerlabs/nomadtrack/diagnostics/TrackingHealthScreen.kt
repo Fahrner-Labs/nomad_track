@@ -24,8 +24,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.EmojiLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
@@ -235,37 +237,18 @@ private fun HealthRow(
     mono: Boolean = false,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = if (mono) FontFamily.Monospace else null,
-                )
-            }
-            if (action != null) {
-                Text(
-                    text = action.first,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clickable(onClick = action.second)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                )
-            }
-        }
+        EmojiLeadRow(
+            emoji = emoji,
+            title = title,
+            subtitle = detail,
+            subtitleFontFamily = if (mono) FontFamily.Monospace else null,
+            trailing = action?.let { (label, onClick) ->
+                {
+                    // TextButton, not clickable Text: 48 dp touch target (review 6.4.3).
+                    TextButton(onClick = onClick) { Text(label) }
+                }
+            },
+        )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

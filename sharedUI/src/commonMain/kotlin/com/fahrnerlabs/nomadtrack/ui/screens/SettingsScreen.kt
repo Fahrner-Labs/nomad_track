@@ -21,6 +21,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.Chevron
+import com.fahrnerlabs.nomadtrack.ui.components.EmojiLeadRow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -328,42 +330,27 @@ private fun TrackingToggleRow(
     onToggle: (Boolean) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(text = "📍", style = MaterialTheme.typography.titleLarge)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "Location tracking",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = if (enabled) {
-                    "On — polled every 6h plus border-crossing wake-ups"
-                } else if (!hasAllPermissions) {
-                    "Off — permissions needed first"
-                } else {
-                    "Off"
+    EmojiLeadRow(
+        emoji = "📍",
+        title = "Location tracking",
+        subtitle = if (enabled) {
+            "On — polled every 6h plus border-crossing wake-ups"
+        } else if (!hasAllPermissions) {
+            "Off — permissions needed first"
+        } else {
+            "Off"
+        },
+        trailing = {
+            Switch(
+                checked = enabled,
+                onCheckedChange = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggle(it)
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                enabled = hasAllPermissions,
             )
-        }
-        Switch(
-            checked = enabled,
-            onCheckedChange = {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                onToggle(it)
-            },
-            enabled = hasAllPermissions,
-        )
-    }
+        },
+    )
 }
 
 @Composable
@@ -374,41 +361,14 @@ private fun SettingsActionRow(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = if (enabled) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-            subtitle?.let {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Text(
-            text = "›",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    EmojiLeadRow(
+        emoji = emoji,
+        title = title,
+        subtitle = subtitle,
+        onClick = onClick,
+        enabled = enabled,
+        trailing = { Chevron() },
+    )
 }
 
 @Composable
@@ -419,56 +379,21 @@ private fun SettingsToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(text = emoji, style = MaterialTheme.typography.titleLarge)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-            )
-            subtitle?.let {
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
+    EmojiLeadRow(
+        emoji = emoji,
+        title = title,
+        subtitle = subtitle,
+        trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
+    )
 }
 
 @Composable
 private fun AboutRow(version: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(text = "🧭", style = MaterialTheme.typography.titleLarge)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = "NomadTrack",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-            )
-            Text(
-                text = "Version $version",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    EmojiLeadRow(
+        emoji = "🧭",
+        title = "NomadTrack",
+        subtitle = "Version $version",
+    )
 }
 
 @Composable
