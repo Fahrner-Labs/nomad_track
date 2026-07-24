@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
@@ -51,16 +52,18 @@ class StatsViewModel(
     ): StatsUiState {
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
-        val today = now.toLocalDateTime(tz).date
-        val window = taxYearWindow(today, taxYearStartMonth)
-        val periodLabel = taxYearLabel(window, taxYearStartMonth)
-        val daysByCountry = calculateDaysInCountries(
+        val periodStats = computePeriodStats(
             stays = stays,
-            window = window,
+            taxYearStartMonth = taxYearStartMonth,
             now = now,
+            todayZone = tz,
         )
-        val schengenDays = calculateSchengenDays(stays, today, now)
-        val schengenReentry = nextSafeSchengenEntry(stays, today, now)
+        val today = periodStats.today
+        val window = periodStats.window
+        val periodLabel = periodStats.periodLabel
+        val daysByCountry = periodStats.daysByCountry
+        val schengenDays = periodStats.schengenDays
+        val schengenReentry = periodStats.schengenReentry
         val schengenNextFullEpochMs = schengenReentry.fullAllowance
             .takeIf { it > today }
             ?.atStartOfDayIn(tz)

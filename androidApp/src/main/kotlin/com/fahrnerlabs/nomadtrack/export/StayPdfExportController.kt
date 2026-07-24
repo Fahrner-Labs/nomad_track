@@ -5,7 +5,7 @@ import android.net.Uri
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
@@ -31,15 +31,21 @@ class StayPdfExportController(
             val crossings = crossingsRepository.observeAll().first()
             val tz = TimeZone.currentSystemDefault()
             val now = clock.now()
-            val today = now.toLocalDateTime(tz).date
             val startMonth = userPreferences.taxYearStartMonth.value
-            val window = taxYearWindow(today, startMonth)
+            // Same assembly the Stats screen uses — the exported report can
+            // never disagree with the numbers on screen.
+            val periodStats = computePeriodStats(
+                stays = stays,
+                taxYearStartMonth = startMonth,
+                now = now,
+                todayZone = tz,
+            )
             val data = PdfExportData(
                 stays = stays,
                 crossings = crossings,
-                schengenDays = calculateSchengenDays(stays, today, now),
-                daysByCountry = calculateDaysInCountries(stays, window, now),
-                periodLabel = taxYearLabel(window, startMonth),
+                schengenDays = periodStats.schengenDays,
+                daysByCountry = periodStats.daysByCountry,
+                periodLabel = periodStats.periodLabel,
                 generatedAt = now,
                 timeZone = tz,
             )

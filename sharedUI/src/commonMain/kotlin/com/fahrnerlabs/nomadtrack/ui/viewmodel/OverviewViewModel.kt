@@ -21,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
@@ -174,23 +175,17 @@ class OverviewViewModel(
             now = nowInstant,
         )
         val coveredDays = computeCoveredDays(all, timeZone, nowInstant)
-        val taxWindow = taxYearWindow(today, taxYearStartMonth)
-        val taxYearLabel = taxYearLabel(taxWindow, taxYearStartMonth)
-        val daysByCountry = calculateDaysInCountries(
+        val periodStats = computePeriodStats(
             stays = all,
-            window = taxWindow,
+            taxYearStartMonth = taxYearStartMonth,
             now = nowInstant,
+            todayZone = timeZone,
         )
-        val schengenDays = calculateSchengenDays(
-            stays = all,
-            referenceDate = today,
-            now = nowInstant,
-        )
-        val schengenReentry = nextSafeSchengenEntry(
-            stays = all,
-            referenceDate = today,
-            now = nowInstant,
-        )
+        val taxWindow = periodStats.window
+        val taxYearLabel = periodStats.periodLabel
+        val daysByCountry = periodStats.daysByCountry
+        val schengenDays = periodStats.schengenDays
+        val schengenReentry = periodStats.schengenReentry
         val schengenNextFullEpochMs = schengenReentry.fullAllowance
             .takeIf { it > today }
             ?.atStartOfDayIn(timeZone)

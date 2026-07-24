@@ -12,7 +12,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
@@ -82,10 +82,15 @@ class CountryDetailViewModel(
             .filter { it.covers(countryCode) }
             .sortedByDescending { it.validFrom }
 
-        val taxWindow = taxYearWindow(today, taxYearStartMonth)
-        val periodLabel = taxYearLabel(taxWindow, taxYearStartMonth)
-        val daysThisPeriod =
-            calculateDaysInCountries(allStays, taxWindow, now)[countryCode] ?: 0
+        val periodStats = computePeriodStats(
+            stays = allStays,
+            taxYearStartMonth = taxYearStartMonth,
+            now = now,
+            todayZone = tz,
+        )
+        val taxWindow = periodStats.window
+        val periodLabel = periodStats.periodLabel
+        val daysThisPeriod = periodStats.daysByCountry[countryCode] ?: 0
         val daysLifetime = countryStays.sumOf {
             inclusiveStayDays(it, now)
         }
@@ -101,9 +106,9 @@ class CountryDetailViewModel(
         val projectionLabel = formatProjectionLabel(projection, periodLabel, tz)
 
         val isSchengen = countryCode in SCHENGEN_COUNTRIES
-        val schengenDays = if (isSchengen) calculateSchengenDays(allStays, today, now) else null
+        val schengenDays = if (isSchengen) periodStats.schengenDays else null
         val schengenNextFullAllowanceEpochMs = if (isSchengen) {
-            nextSafeSchengenEntry(allStays, today, now)
+            periodStats.schengenReentry
                 .fullAllowance
                 .takeIf { it > today }
                 ?.atStartOfDayIn(tz)
