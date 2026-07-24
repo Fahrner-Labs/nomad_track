@@ -87,7 +87,7 @@ manual stays. The *cross-country* boundary double-count is intentional and teste
 **Fix:** count unique local dates per country (`MutableMap<String, MutableSet<LocalDate>>`),
 as the Schengen counter does.
 
-### 1.4 HIGH — migration `10.sqm` backfills evidence against the wrong table
+### 1.4 HIGH — migration `10.sqm` backfills evidence against the wrong table — VERIFIED N/A for current installs (2026-07-24): the only real device has 0 rows with country_code IS NULL AND crossing_id IS NULL; the broken backfill only bites pre-Plan-7 upgraders, and `stay_id` is gone (11.sqm) so no corrective migration can recover. If the app ever ships publicly, add the "unattached evidence" repair surface instead.
 `sqldelight/.../10.sqm`
 
 `... FROM border_crossings WHERE border_crossings.id = evidence.stay_id` — but legacy `stay_id`
@@ -131,7 +131,7 @@ synthetic `dep==arr` pairs, changing the crossings log/PDF after restore.
 **Fix:** bump `BACKUP_FORMAT_VERSION`, serialize crossings, restore them first, remap
 `crossingId` through an id map.
 
-### 1.8 MEDIUM — `FindWeakDays.appliesToStay` excludes entry-day evidence; ignores `tz`
+### 1.8 MEDIUM — `FindWeakDays.appliesToStay` excludes entry-day evidence; ignores `tz` — RESOLVED (2026-07-24, TZ batch: whole-calendar-day comparison in the stay's attribution zone)
 `domain/usecase/FindWeakDays.kt:85-101`
 
 Single-date evidence uses `endInstant = startDate.atStartOfDay()` and requires
@@ -177,7 +177,7 @@ Exported "proof" is not reproducible.
 ping/crossing at capture time), or at minimum pin exports to a declared fixed zone printed in
 the export. Do this **before** hash-chaining (§7.1) or Supabase sync freezes the data.
 
-### 1.11 MEDIUM — `ProcessNewPingsUseCase` is neither atomic nor reentrant
+### 1.11 MEDIUM — `ProcessNewPingsUseCase` is neither atomic nor reentrant — RESOLVED (2026-07-24, Mutex + applyMutations single transaction)
 `domain/usecase/ProcessNewPingsUseCase.kt:25-39`
 
 `getCurrent()` → `detectStays` → per-mutation repository calls with no mutex or transaction.
@@ -197,7 +197,7 @@ ended Mar 1 truncates the **FR** stay at Mar 20 and opens a phantom DE stay.
 
 **Fix:** load the derived exit and `require(splitMs < exitMs)`.
 
-### 1.13 LOW/MEDIUM — `selectByCountryAndDateRange` over-matches single-date evidence
+### 1.13 LOW/MEDIUM — `selectByCountryAndDateRange` over-matches single-date evidence — RESOLVED (2026-07-24, COALESCE(end, start) lower bound + EvidenceDateRangeQueryTest)
 `Evidence.sq:25-35`
 
 For `end_date_epoch_days IS NULL` rows the predicate reduces to `start_date <= :toEpochDays` —
@@ -424,7 +424,7 @@ the full table forever. This is the multiplier behind every other finding.
 consumes) and delete raw rows; or (b) thin raw pings to max-weight per 6 h bucket per day
 (lossless for scoring). Either bounds the table at O(days).
 
-### 3.5 HIGH — backup restore: one transaction per row + O(N²) stay inserts
+### 3.5 HIGH — backup restore: one transaction per row + O(N²) stay inserts — RESOLVED (2026-07-24, insertAll bulk APIs + latestCrossingBefore targeted query)
 `domain/backup/BackupRestorer.kt:84-95`
 
 Per-ping `insert` = own `withContext(IO) + transactionWithResult`
@@ -436,7 +436,7 @@ time. Each `insertStay` → `lookupFromCountry` → `crossingsQueries.selectAll(
 `lookupFromCountry`'s `selectAll` with
 `SELECT to_country_code ... WHERE departure_at_utc_ms < ? ORDER BY ... DESC LIMIT 1`.
 
-### 3.6 MEDIUM — stay derivation recomputed independently by 7+ subscribers
+### 3.6 MEDIUM — stay derivation recomputed independently by 7+ subscribers — RESOLVED (2026-07-24, shareIn(replay=1) derived-stays flow; in-transaction selectAll filters in updateStay/mergeStays deliberately kept — crossings table is O(hundreds))
 `SqlDelightCountryStayRepository.kt:39-64`
 
 `observeAll`/`observeCurrent`/`getCurrent`/`getById`/`count` each re-run `deriveStays` from a
