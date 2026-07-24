@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import com.fahrnerlabs.nomadtrack.ui.components.EmojiLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.Radar
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
@@ -89,12 +102,23 @@ fun TrackingHealthScreen(
 
             SectionLabel("System")
             HealthRow(
-                emoji = if (state.isTracking) "🟢" else "⚪",
+                icon = Icons.Filled.Circle,
+                iconTint = if (state.isTracking) {
+                    MaterialTheme.colorScheme.secondary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                iconSize = 12.dp,
                 title = "Tracking service",
                 detail = if (state.isTracking) "Running" else "Stopped",
             )
             HealthRow(
-                emoji = permissions.statusEmoji(),
+                icon = if (permissions.isFullyGranted) Icons.Outlined.Lock else Icons.Outlined.WarningAmber,
+                iconTint = if (permissions.isFullyGranted) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
                 title = "Location permissions",
                 detail = when {
                     permissions.isFullyGranted -> "All granted"
@@ -106,7 +130,16 @@ fun TrackingHealthScreen(
                 action = if (!permissions.isFullyGranted) "Fix" to onFixPermissions else null,
             )
             HealthRow(
-                emoji = if (permissions.batteryOptimizationIgnored) "🔋" else "⚠️",
+                icon = if (permissions.batteryOptimizationIgnored) {
+                    Icons.Outlined.BatteryFull
+                } else {
+                    Icons.Outlined.WarningAmber
+                },
+                iconTint = if (permissions.batteryOptimizationIgnored) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.tertiary
+                },
                 title = "Battery optimization",
                 detail = if (permissions.batteryOptimizationIgnored) {
                     "Exempt — tracking won't be Doze-killed"
@@ -118,7 +151,7 @@ fun TrackingHealthScreen(
 
             SectionLabel("Data")
             HealthRow(
-                emoji = "📍",
+                icon = Icons.Outlined.MyLocation,
                 title = "Last ping",
                 detail = state.lastPing?.let { ping ->
                     val time = formatDayMonthTime(ping.timestamp.toEpochMilliseconds())
@@ -128,7 +161,7 @@ fun TrackingHealthScreen(
                 mono = true,
             )
             HealthRow(
-                emoji = "📊",
+                icon = Icons.Outlined.Insights,
                 title = "Pings recorded",
                 detail = "${state.pings24h} in last 24 h · ${state.pings7d} in 7 d · ${state.pingsTotal} total",
                 mono = true,
@@ -168,26 +201,26 @@ fun TrackingHealthScreen(
 @Composable
 private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissionsState) {
     val lastPingAgo = state.lastPing?.let { formatRelativeMinutes(it.timestamp.toEpochMilliseconds(), Clock.System.now().toEpochMilliseconds()) }
-    val (container, onContainer, emoji, headline) = when {
+    val (container, onContainer, icon, headline) = when {
         !permissions.isFullyConfigured -> StatusFacet(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            "⚠️", "Setup incomplete",
+            Icons.Outlined.WarningAmber, "Setup incomplete",
         )
         !state.isTracking -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            "⏸", "Tracking is off",
+            Icons.Outlined.PauseCircle, "Tracking is off",
         )
         lastPingAgo == null -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            "📡", "Waiting for first fix",
+            Icons.Outlined.Radar, "Waiting for first fix",
         )
         else -> StatusFacet(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
-            "✅", "Tracking is healthy",
+            Icons.Outlined.CheckCircle, "Tracking is healthy",
         )
     }
     Card(
@@ -202,7 +235,7 @@ private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(text = emoji, style = MaterialTheme.typography.displaySmall)
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(32.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = headline,
@@ -224,21 +257,25 @@ private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissi
 private data class StatusFacet(
     val container: androidx.compose.ui.graphics.Color,
     val onContainer: androidx.compose.ui.graphics.Color,
-    val emoji: String,
+    val icon: ImageVector,
     val headline: String,
 )
 
 @Composable
 private fun HealthRow(
-    emoji: String,
+    icon: ImageVector,
     title: String,
     detail: String,
     action: Pair<String, () -> Unit>? = null,
     mono: Boolean = false,
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    iconSize: Dp = 24.dp,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        EmojiLeadRow(
-            emoji = emoji,
+        IconLeadRow(
+            icon = icon,
+            iconTint = iconTint,
+            iconSize = iconSize,
             title = title,
             subtitle = detail,
             subtitleFontFamily = if (mono) FontFamily.Monospace else null,
@@ -253,8 +290,4 @@ private fun HealthRow(
     }
 }
 
-private fun LocationPermissionsState.statusEmoji(): String = when {
-    isFullyGranted -> "🔐"
-    else -> "⚠️"
-}
 

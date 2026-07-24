@@ -22,7 +22,24 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
-import com.fahrnerlabs.nomadtrack.ui.components.EmojiLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MonitorHeart
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -130,7 +147,7 @@ fun SettingsScreen(
         if (!hasAllPermissions) {
             SectionDivider()
             SettingsActionRow(
-                emoji = "🔐",
+                icon = Icons.Outlined.Lock,
                 title = "Set up tracking",
                 subtitle = "Grant location, background, and notification permissions",
                 onClick = onSetupTrackingClick,
@@ -138,7 +155,7 @@ fun SettingsScreen(
         } else if (!batteryOptimizationIgnored) {
             SectionDivider()
             SettingsActionRow(
-                emoji = "🪫",
+                icon = Icons.Outlined.BatteryAlert,
                 title = "Disable battery optimization",
                 subtitle = "Doze mode can pause tracking after a few hours",
                 onClick = onDisableBatteryOptimizationClick,
@@ -149,7 +166,7 @@ fun SettingsScreen(
         SectionLabel("Personalization")
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
-            emoji = "🏠",
+            icon = Icons.Outlined.Home,
             title = "Home country",
             subtitle = homeCountryCode
                 ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
@@ -158,7 +175,7 @@ fun SettingsScreen(
         )
         SectionDivider()
         SettingsActionRow(
-            emoji = "📅",
+            icon = Icons.Outlined.CalendarMonth,
             title = "Tax year start",
             subtitle = "${monthName(taxYearStartMonth)} · " +
                 if (taxYearStartMonth == 1) "calendar year" else "cross-year",
@@ -166,7 +183,7 @@ fun SettingsScreen(
         )
         SectionDivider()
         SettingsToggleRow(
-            emoji = "🧮",
+            icon = Icons.Outlined.Calculate,
             title = "Simplified 183-day estimate",
             subtitle = if (useSimplifiedProjection) {
                 "Assumes 100% future presence in each country — easier to read while you build intuition."
@@ -181,7 +198,7 @@ fun SettingsScreen(
         SectionLabel("Auto-backup")
         Spacer(Modifier.height(4.dp))
         SettingsToggleRow(
-            emoji = "🔁",
+            icon = Icons.Outlined.Autorenew,
             title = "Auto-backup ZIP",
             subtitle = if (autoBackupEnabled) {
                 if (autoBackupFolderLabel == null) {
@@ -198,14 +215,14 @@ fun SettingsScreen(
         if (autoBackupEnabled) {
             SectionDivider()
             SettingsActionRow(
-                emoji = "⏱️",
+                icon = Icons.Outlined.Schedule,
                 title = "Interval",
                 subtitle = autoBackupIntervalLabel(autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
                 onClick = { showAutoBackupIntervalPicker = true },
             )
             SectionDivider()
             SettingsActionRow(
-                emoji = "📁",
+                icon = Icons.Outlined.FolderOpen,
                 title = "Backup folder",
                 subtitle = autoBackupFolderLabel ?: "Tap to pick a folder",
                 onClick = onAutoBackupFolderClick,
@@ -216,7 +233,7 @@ fun SettingsScreen(
         SectionLabel("Data")
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
-            emoji = "📄",
+            icon = Icons.Outlined.Description,
             title = "Export stays as CSV",
             subtitle = if (exportInProgress) "Working…" else null,
             onClick = onExportCsvClick,
@@ -224,7 +241,7 @@ fun SettingsScreen(
         )
         SectionDivider()
         SettingsActionRow(
-            emoji = "📑",
+            icon = Icons.Outlined.PictureAsPdf,
             title = "Export stays as PDF",
             subtitle = null,
             onClick = onExportPdfClick,
@@ -232,7 +249,7 @@ fun SettingsScreen(
         )
         SectionDivider()
         SettingsActionRow(
-            emoji = "📦",
+            icon = Icons.Outlined.Archive,
             title = "Backup to ZIP",
             subtitle = if (backupInProgress) "Working…" else "Stays, evidence, visas, pings",
             onClick = onBackupClick,
@@ -240,7 +257,7 @@ fun SettingsScreen(
         )
         SectionDivider()
         SettingsActionRow(
-            emoji = "♻️",
+            icon = Icons.Outlined.Restore,
             title = "Restore from backup",
             subtitle = "Replaces all data on this device",
             onClick = onRestoreClick,
@@ -251,7 +268,7 @@ fun SettingsScreen(
         SectionLabel("Troubleshoot")
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
-            emoji = "🩺",
+            icon = Icons.Outlined.MonitorHeart,
             title = "Tracking health",
             subtitle = "System status, permissions, last ping, ping counts",
             onClick = onDiagnosticsClick,
@@ -330,8 +347,8 @@ private fun TrackingToggleRow(
     onToggle: (Boolean) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    EmojiLeadRow(
-        emoji = "📍",
+    IconLeadRow(
+        icon = Icons.Outlined.MyLocation,
         title = "Location tracking",
         subtitle = if (enabled) {
             "On — polled every 6h plus border-crossing wake-ups"
@@ -355,14 +372,14 @@ private fun TrackingToggleRow(
 
 @Composable
 private fun SettingsActionRow(
-    emoji: String,
+    icon: ImageVector,
     title: String,
     subtitle: String?,
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
-    EmojiLeadRow(
-        emoji = emoji,
+    IconLeadRow(
+        icon = icon,
         title = title,
         subtitle = subtitle,
         onClick = onClick,
@@ -373,14 +390,14 @@ private fun SettingsActionRow(
 
 @Composable
 private fun SettingsToggleRow(
-    emoji: String,
+    icon: ImageVector,
     title: String,
     subtitle: String?,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    EmojiLeadRow(
-        emoji = emoji,
+    IconLeadRow(
+        icon = icon,
         title = title,
         subtitle = subtitle,
         trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
@@ -389,8 +406,8 @@ private fun SettingsToggleRow(
 
 @Composable
 private fun AboutRow(version: String) {
-    EmojiLeadRow(
-        emoji = "🧭",
+    IconLeadRow(
+        icon = Icons.Outlined.Info,
         title = "NomadTrack",
         subtitle = "Version $version",
     )

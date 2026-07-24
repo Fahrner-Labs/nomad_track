@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,7 +51,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class Step(
-    val emoji: String,
+    val icon: ImageVector,
     val title: String,
     val description: String,
     val granted: Boolean,
@@ -77,7 +86,7 @@ fun PermissionOnboardingScreen(
     ) { }
 
     val foreground = Step(
-        emoji = "📍",
+        icon = Icons.Outlined.LocationOn,
         title = "Location while app is open",
         description = "Detects your country when you are using the app.",
         granted = state.foregroundGranted,
@@ -93,7 +102,7 @@ fun PermissionOnboardingScreen(
         },
     )
     val background = Step(
-        emoji = "🌍",
+        icon = Icons.Outlined.Public,
         title = "Location in the background",
         description = "Detect border crossings even when the app is closed. " +
             "Android opens system settings — choose \"Allow all the time\".",
@@ -103,7 +112,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
     )
     val notifications = Step(
-        emoji = "🔔",
+        icon = Icons.Outlined.NotificationsActive,
         title = "Notifications",
         description = "Required for the persistent tracking notification.",
         granted = state.notificationsGranted,
@@ -112,7 +121,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
     )
     val battery = Step(
-        emoji = "🪫",
+        icon = Icons.Outlined.BatteryAlert,
         title = "Disable battery optimization",
         description = "Stops Android Doze from pausing the tracker. Without this, " +
             "ping intervals stretch from 30 min to several hours.",
@@ -190,10 +199,11 @@ private fun BaselineCountryRow(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = "🌍",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(top = 2.dp),
+        Icon(
+            imageVector = Icons.Outlined.Public,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp).size(24.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
             when (state) {
@@ -290,10 +300,11 @@ private fun StepRow(step: Step) {
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = step.emoji,
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(top = 2.dp),
+        Icon(
+            imageVector = step.icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp).size(24.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
             Row(
@@ -307,11 +318,11 @@ private fun StepRow(step: Step) {
                     modifier = Modifier.weight(1f),
                 )
                 if (step.granted) {
-                    Text(
-                        text = "✓",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = "Granted",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
