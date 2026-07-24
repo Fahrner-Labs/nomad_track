@@ -55,6 +55,16 @@ UPDATE location_pings
 SET country_code = :countryCode
 WHERE id = :id;
 
+selectBefore:
+SELECT *
+FROM location_pings
+WHERE timestamp < :cutoffEpochMs
+ORDER BY timestamp ASC, id ASC;
+
+deleteByIds:
+DELETE FROM location_pings
+WHERE id IN :ids;
+
 deleteOlderThan:
 DELETE FROM location_pings
 WHERE timestamp < :cutoffEpochMs;

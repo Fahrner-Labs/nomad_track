@@ -110,6 +110,22 @@ class SqlDelightLocationPingRepository(
         queries.countAll().executeAsOne()
     }
 
+    override suspend fun getBefore(cutoff: Instant): List<LocationPing> = withContext(ioDispatcher) {
+        queries.selectBefore(cutoffEpochMs = cutoff.toEpochMilliseconds())
+            .executeAsList()
+            .map(Location_pings::toDomain)
+    }
+
+    override suspend fun deleteByIds(ids: List<Long>) {
+        if (ids.isEmpty()) return
+        withContext(ioDispatcher) {
+            database.transaction {
+                // Chunked to stay under SQLite's bound-variable limit.
+                ids.chunked(500).forEach { chunk -> queries.deleteByIds(chunk) }
+            }
+        }
+    }
+
     override suspend fun deleteOlderThan(cutoff: Instant) {
         withContext(ioDispatcher) {
             queries.deleteOlderThan(cutoffEpochMs = cutoff.toEpochMilliseconds())

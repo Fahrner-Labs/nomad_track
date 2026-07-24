@@ -18,6 +18,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ThinOldPingsUseCase
 import org.koin.dsl.module
 
 val repositoryModule = module {
@@ -30,5 +31,6 @@ val repositoryModule = module {
     single<PersonalDocumentRepository> { SqlDelightPersonalDocumentRepository(get()) }
     single<PersonalDocumentEvidenceRepository> { SqlDelightPersonalDocumentEvidenceRepository(get()) }
     single { ProcessNewPingsUseCase(get(), get()) }
+    single { ThinOldPingsUseCase(get()) }
     single { AddManualStayUseCase(get()) }
 }

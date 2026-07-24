@@ -44,6 +44,13 @@ interface LocationPingRepository {
     }
 
     suspend fun count(): Long
+
+    /** All pings strictly before [cutoff], oldest first (thinning input). */
+    suspend fun getBefore(cutoff: Instant): List<LocationPing>
+
+    /** Delete specific rows (thinning). Implementations batch into one transaction. */
+    suspend fun deleteByIds(ids: List<Long>)
+
     suspend fun deleteOlderThan(cutoff: Instant)
     suspend fun deleteAll()
 
