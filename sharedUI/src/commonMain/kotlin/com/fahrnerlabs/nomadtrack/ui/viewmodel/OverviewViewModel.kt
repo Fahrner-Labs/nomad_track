@@ -16,6 +16,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
@@ -62,6 +63,7 @@ private const val RECENT_PING_WINDOW_DAYS = 90
 
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
+    private val addManualStayUseCase: AddManualStayUseCase,
     private val sampleDataSeeder: SampleDataSeeder,
     private val pingRepository: LocationPingRepository,
     private val evidenceRepository: EvidenceRepository,
@@ -84,46 +86,9 @@ class OverviewViewModel(
         notes: String?,
         onResult: (Result<Unit>) -> Unit = {},
     ) {
-        if (exitAt != null && exitAt < entryAt) {
-            onResult(Result.failure(IllegalArgumentException("Exit must be on or after entry")))
-            return
-        }
         viewModelScope.launch {
             _busy.value = true
-            val result = runCatching {
-                val newId = if (exitAt == null) {
-                    stayRepository.insertOpenStay(
-                        countryCode = countryCode,
-                        entryAt = entryAt,
-                        entryLat = null,
-                        entryLng = null,
-                        confidence = StayConfidence.LOW,
-                        source = StaySource.MANUAL,
-                    )
-                } else {
-                    stayRepository.insertClosedStay(
-                        countryCode = countryCode,
-                        entryAt = entryAt,
-                        exitAt = exitAt,
-                        entryLat = null,
-                        entryLng = null,
-                        exitLat = null,
-                        exitLng = null,
-                        confidence = StayConfidence.LOW,
-                        source = StaySource.MANUAL,
-                    )
-                }
-                if (notes != null) {
-                    stayRepository.updateStay(
-                        id = newId,
-                        countryCode = countryCode,
-                        entryAt = entryAt,
-                        exitAt = exitAt,
-                        confidence = StayConfidence.LOW,
-                        notes = notes,
-                    )
-                }
-            }
+            val result = addManualStayUseCase(countryCode, entryAt, exitAt, notes)
             _busy.value = false
             onResult(result)
         }
