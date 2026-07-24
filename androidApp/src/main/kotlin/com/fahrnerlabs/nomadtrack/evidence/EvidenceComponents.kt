@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDateTime
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,12 +40,8 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.time.Instant
 
-private val evidenceTimeFormat = SimpleDateFormat("dd MMM yyyy · HH:mm", Locale.US)
 
 @Composable
 fun EvidenceRow(
@@ -71,7 +68,7 @@ fun EvidenceRow(
                 fontWeight = FontWeight.Medium,
             )
             val extension = file.extension.uppercase().ifBlank { "FILE" }
-            val timestamp = evidenceTimeFormat.format(Date(createdAt.toEpochMilliseconds()))
+            val timestamp = formatFullDateTime(createdAt.toEpochMilliseconds())
             Text(
                 text = "$extension · $timestamp",
                 style = MaterialTheme.typography.bodySmall,

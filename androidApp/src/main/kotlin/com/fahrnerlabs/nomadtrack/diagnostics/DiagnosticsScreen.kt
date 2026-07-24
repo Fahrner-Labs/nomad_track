@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,11 +32,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
 import org.koin.compose.viewmodel.koinViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-private val pingTimeFormat = SimpleDateFormat("dd MMM HH:mm:ss", Locale.US)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,7 +100,7 @@ private fun PingRow(ping: LocationPing) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = pingTimeFormat.format(Date(ping.timestamp.toEpochMilliseconds())),
+                text = formatDayMonthTime(ping.timestamp.toEpochMilliseconds(), withSeconds = true),
                 style = MaterialTheme.typography.titleSmall,
                 fontFamily = FontFamily.Monospace,
             )

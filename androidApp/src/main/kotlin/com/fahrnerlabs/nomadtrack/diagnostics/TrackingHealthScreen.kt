@@ -26,6 +26,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
+import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,12 +41,8 @@ import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthState
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
 import org.koin.compose.viewmodel.koinViewModel
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.time.Clock
 
-private val lastPingFormat = SimpleDateFormat("dd MMM HH:mm", Locale.US)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,7 +118,7 @@ fun TrackingHealthScreen(
                 emoji = "📍",
                 title = "Last ping",
                 detail = state.lastPing?.let { ping ->
-                    val time = lastPingFormat.format(Date(ping.timestamp.toEpochMilliseconds()))
+                    val time = formatDayMonthTime(ping.timestamp.toEpochMilliseconds())
                     val country = ping.countryCode?.let { "${CountryCatalog.nameFor(it)} ($it)" } ?: "no geocode"
                     "$time · $country"
                 } ?: "No pings yet",
@@ -166,7 +164,7 @@ fun TrackingHealthScreen(
 
 @Composable
 private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissionsState) {
-    val lastPingAgo = state.lastPing?.let { describeRelativeTime(it.timestamp.toEpochMilliseconds()) }
+    val lastPingAgo = state.lastPing?.let { formatRelativeMinutes(it.timestamp.toEpochMilliseconds(), Clock.System.now().toEpochMilliseconds()) }
     val (container, onContainer, emoji, headline) = when {
         !permissions.isFullyConfigured -> StatusFacet(
             MaterialTheme.colorScheme.errorContainer,
@@ -286,13 +284,3 @@ private fun LocationPermissionsState.statusEmoji(): String = when {
     else -> "⚠️"
 }
 
-private fun describeRelativeTime(timestampMs: Long): String {
-    val nowMs = Clock.System.now().toEpochMilliseconds()
-    val deltaSec = (nowMs - timestampMs) / 1000
-    return when {
-        deltaSec < 60 -> "just now"
-        deltaSec < 3600 -> "${deltaSec / 60} min ago"
-        deltaSec < 86_400 -> "${deltaSec / 3600} h ago"
-        else -> "${deltaSec / 86_400} d ago"
-    }
-}

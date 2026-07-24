@@ -50,6 +50,33 @@ fun formatDateRange(
     }
 }
 
+/** "26 May 20:43" (optionally with seconds) — for diagnostics-style timestamps. */
+fun formatDayMonthTime(
+    epochMs: Long,
+    zone: TimeZone = TimeZone.currentSystemDefault(),
+    withSeconds: Boolean = false,
+): String {
+    val dt = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone)
+    return "${formatDayMonth(dt)} ${formatTime(dt, withSeconds)}"
+}
+
+/** "26 May 2026 · 20:43" — full date plus time, for evidence rows and the like. */
+fun formatFullDateTime(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault()): String {
+    val dt = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone)
+    return "${formatFullDate(dt)} · ${formatTime(dt, withSeconds = false)}"
+}
+
+private fun formatTime(dt: LocalDateTime, withSeconds: Boolean): String {
+    val h = dt.hour.toString().padStart(2, '0')
+    val m = dt.minute.toString().padStart(2, '0')
+    return if (withSeconds) {
+        val s = dt.second.toString().padStart(2, '0')
+        "$h:$m:$s"
+    } else {
+        "$h:$m"
+    }
+}
+
 fun formatRelativeMinutes(epochMs: Long, now: Long): String {
     val diffMin = ((now - epochMs) / 60_000L).coerceAtLeast(0L)
     return when {
