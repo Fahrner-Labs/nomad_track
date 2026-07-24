@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.share.IncomingShare
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     val deeplinkIntents: SharedFlow<Intent> = _deeplinkIntents.asSharedFlow()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
