@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,7 +42,9 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
         SharedCountryFlag(
             countryCode = stay.countryCode,
             transitionKey = "stay-flag-${stay.id}",
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+            // Fixed slot: flag glyph widths vary; columns must not (brief §2).
+            modifier = Modifier.width(32.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

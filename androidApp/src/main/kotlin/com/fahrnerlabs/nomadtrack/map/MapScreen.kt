@@ -52,7 +52,6 @@ import org.maplibre.android.style.layers.PropertyFactory
 
 private const val COUNTRY_FILL_LAYER_ID = "country-fill"
 private const val COUNTRY_SOURCE_ID = "countries"
-private const val EMPTY_FILL_COLOR = "#e6e6e6"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,6 +134,18 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
     val seaColor = MaterialTheme.colorScheme.surfaceVariant
     val seaArgb = seaColor.toArgb()
     val borderColor = MaterialTheme.colorScheme.outlineVariant.toArgb()
+    // Choropleth ramp from the semantic contract (design brief batch 8):
+    // crossed limit = error, approaching = amber tertiary, presence tiers =
+    // primary ladder, untouched = neutral surface tone. Previously hardcoded
+    // light-mode hex that glowed in dark theme.
+    val ramp = MapRamp(
+        crossed = argbToCssColor(MaterialTheme.colorScheme.error.toArgb()),
+        approaching = argbToCssColor(MaterialTheme.colorScheme.tertiary.toArgb()),
+        moderate = argbToCssColor(MaterialTheme.colorScheme.primary.toArgb()),
+        brief = argbToCssColor(MaterialTheme.colorScheme.primaryContainer.toArgb()),
+        touched = argbToCssColor(MaterialTheme.colorScheme.surfaceContainerHighest.toArgb()),
+        empty = argbToCssColor(MaterialTheme.colorScheme.surfaceContainerHigh.toArgb()),
+    )
 
     // Forward Compose lifecycle into MapView's own lifecycle so resume/pause work.
     DisposableEffect(lifecycleOwner) {
@@ -176,6 +187,7 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
                 daysByCountry = emptyMap(), // repainted below once data arrives
                 seaColorArgb = seaArgb,
                 borderColorArgb = borderColor,
+                ramp = ramp,
             )
             map.setStyle(Style.Builder().fromJson(styleJson)) {
                 map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
@@ -206,10 +218,10 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
         // buildFillColorExpression returns a bare color STRING for the empty map
         // (valid inside style JSON, but Expression.Converter only parses arrays).
         val paint = if (state.daysByCountry.isEmpty()) {
-            PropertyFactory.fillColor(EMPTY_FILL_COLOR)
+            PropertyFactory.fillColor(ramp.empty)
         } else {
             PropertyFactory.fillColor(
-                Expression.Converter.convert(buildFillColorExpression(state.daysByCountry)),
+                Expression.Converter.convert(buildFillColorExpression(state.daysByCountry, ramp)),
             )
         }
         mapView.getMapAsync { map ->
@@ -229,10 +241,11 @@ private fun buildMapStyleJson(
     daysByCountry: Map<String, Int>,
     seaColorArgb: Int,
     borderColorArgb: Int,
+    ramp: MapRamp,
 ): String {
     val sea = argbToCssColor(seaColorArgb)
     val border = argbToCssColor(borderColorArgb)
-    val fillExpr = buildFillColorExpression(daysByCountry)
+    val fillExpr = buildFillColorExpression(daysByCountry, ramp)
     return """
         {
           "version": 8,
@@ -266,11 +279,20 @@ private fun buildMapStyleJson(
  * Builds a MapLibre match expression that maps each visited country code to a
  * choropleth color. Countries with no presence fall through to a soft neutral.
  */
-private fun buildFillColorExpression(daysByCountry: Map<String, Int>): String {
+private data class MapRamp(
+    val crossed: String,
+    val approaching: String,
+    val moderate: String,
+    val brief: String,
+    val touched: String,
+    val empty: String,
+)
+
+private fun buildFillColorExpression(daysByCountry: Map<String, Int>, ramp: MapRamp): String {
     val cases = daysByCountry.entries.joinToString(separator = ",\n") { (code, days) ->
-        "\"$code\", \"${chropolethColor(days)}\""
+        "\"$code\", \"${chropolethColor(days, ramp)}\""
     }
-    val fallback = "\"#e6e6e6\""
+    val fallback = "\"${ramp.empty}\""
     return if (cases.isEmpty()) {
         fallback
     } else {
@@ -278,13 +300,13 @@ private fun buildFillColorExpression(daysByCountry: Map<String, Int>): String {
     }
 }
 
-private fun chropolethColor(days: Int): String = when {
-    days >= 183 -> "#b91c1c"  // residency threshold crossed
-    days >= 90 -> "#dc2626"   // approaching
-    days >= 30 -> "#3b82f6"   // moderate stay
-    days >= 7 -> "#93c5fd"    // brief
-    days >= 1 -> "#dbeafe"    // touched
-    else -> "#e6e6e6"
+private fun chropolethColor(days: Int, ramp: MapRamp): String = when {
+    days >= 183 -> ramp.crossed // residency threshold crossed — the one red
+    days >= 90 -> ramp.approaching
+    days >= 30 -> ramp.moderate
+    days >= 7 -> ramp.brief
+    days >= 1 -> ramp.touched
+    else -> ramp.empty
 }
 
 private fun argbToCssColor(argb: Int): String {

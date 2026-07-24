@@ -26,6 +26,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -114,6 +116,8 @@ private fun WeakDayListRow(entry: WeakDayUi, onClick: () -> Unit) {
         Text(
             text = countryCodeToFlag(entry.countryCode),
             style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(32.dp),
         )
         Spacer(Modifier.size(10.dp))
         Column(modifier = Modifier.weight(1f)) {
