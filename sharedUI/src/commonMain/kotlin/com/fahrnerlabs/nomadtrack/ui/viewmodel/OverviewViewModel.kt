@@ -37,10 +37,12 @@ import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -51,6 +53,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
+private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 private const val RECENT_STAYS_LIMIT = 5
 private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
@@ -158,12 +161,14 @@ class OverviewViewModel(
         evidenceRepository.observeAll(),
     ) { all, recentPings, prefs, visas, evidence ->
         buildUiState(all, recentPings, prefs, visas, evidence)
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
-        // Home tab — keep the upstream alive across tab switches so newly-added
-        // stays show up the instant the user navigates back, without a brief flash
-        // of stale data from the cached StateFlow value.
-        started = SharingStarted.Lazily,
+        // WhileSubscribed, not Lazily: this VM lives as long as the bottom-nav
+        // session, so Lazily kept the whole pipeline hot forever — every ping
+        // insert re-ran buildUiState even while the app was backgrounded. The
+        // no-stale-flash property Lazily bought is preserved anyway: the cached
+        // StateFlow value renders instantly while a fresh emission computes.
+        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = emptyState(),
     )
 

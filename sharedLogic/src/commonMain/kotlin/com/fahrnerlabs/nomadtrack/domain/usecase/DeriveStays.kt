@@ -60,7 +60,9 @@ fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay
         // Exit-only crossings (to_country == null) close the previous stay
         // (via being someone else's next-crossing exitAt) but don't open one.
         val countryCode = entryCrossing.toCountryCode ?: continue
-        val nextCrossing = sorted.drop(i + 1).firstOrNull()
+        // getOrNull, not drop().firstOrNull(): drop() copies the list tail on every
+        // iteration, making this hot path O(N²) in allocations per derivation.
+        val nextCrossing = sorted.getOrNull(i + 1)
         val entryAt = entryCrossing.arrivalAt
         val exitAt = nextCrossing?.departureAt
         stays += CountryStay(

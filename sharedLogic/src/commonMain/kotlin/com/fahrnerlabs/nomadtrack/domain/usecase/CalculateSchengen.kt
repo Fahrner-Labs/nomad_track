@@ -85,21 +85,26 @@ fun nextSafeSchengenEntry(
     now: Instant = Clock.System.now(),
     schengenCountries: Set<String> = SCHENGEN_COUNTRIES,
 ): SchengenReentry {
+    val maxLookAhead = 365
+    val capDate = referenceDate.plus(maxLookAhead, DateTimeUnit.DAY)
+
+    // Only days inside [referenceDate - 179, capDate] can ever fall into a queried
+    // backward window; materializing every Schengen day EVER made this scale with
+    // lifetime presence (years of days × ~700 window scans per emission).
+    val horizonStart = referenceDate.minus(SCHENGEN_WINDOW_DAYS - 1, DateTimeUnit.DAY)
     val schengenDays: Set<LocalDate> = buildSet {
         for (stay in stays) {
             if (stay.countryCode !in schengenCountries) continue
             val entryDate = stay.entryAt.toLocalDateTime(timeZone).date
             val exitDate = (stay.exitAt ?: now).toLocalDateTime(timeZone).date
-            var d = entryDate
-            while (d <= exitDate) {
+            var d = maxOf(entryDate, horizonStart)
+            val end = minOf(exitDate, capDate)
+            while (d <= end) {
                 add(d)
                 d = d.plus(1, DateTimeUnit.DAY)
             }
         }
     }
-
-    val maxLookAhead = 365
-    val capDate = referenceDate.plus(maxLookAhead, DateTimeUnit.DAY)
 
     fun daysInBackwardWindow(at: LocalDate, span: Int): Int {
         val from = at.minus(span, DateTimeUnit.DAY)

@@ -9,9 +9,11 @@ import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDayUi
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDaysUiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
@@ -61,7 +63,7 @@ class WeakDaysViewModel(
             },
             lookbackDays = LOOKBACK_DAYS,
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = WeakDaysUiState(entries = emptyList(), lookbackDays = LOOKBACK_DAYS),

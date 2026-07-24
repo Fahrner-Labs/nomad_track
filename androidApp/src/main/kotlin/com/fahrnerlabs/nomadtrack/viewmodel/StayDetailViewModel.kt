@@ -25,12 +25,14 @@ import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -77,7 +79,13 @@ class StayDetailViewModel(
                     evidenceRepository.observeAll(),
                     visaRepository.observeAll(),
                     stayRepository.observeAll(),
-                    pingRepository.observeSince(stay.entryAt),
+                    // Closed stays get a bounded window: day confidence only reads
+                    // pings inside [entryAt, exitAt], and observeSince on a years-old
+                    // stay would stream every ping recorded since — tens of
+                    // thousands of rows re-loaded on every combine emission. Open
+                    // stays keep the unbounded tail (new pings must stream in live).
+                    stay.exitAt?.let { exit -> pingRepository.observeInRange(stay.entryAt, exit) }
+                        ?: pingRepository.observeSince(stay.entryAt),
                     crossingsRepository.observeAll(),
                 ) { allEvidence, visas, allStays, pings, allCrossings ->
                     val tz = TimeZone.currentSystemDefault()
@@ -138,6 +146,7 @@ class StayDetailViewModel(
                 }
             }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),

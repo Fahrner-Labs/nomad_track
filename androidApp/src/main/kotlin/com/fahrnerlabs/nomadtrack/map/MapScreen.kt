@@ -29,6 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
@@ -45,9 +46,13 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.PropertyFactory
 
 private const val COUNTRY_FILL_LAYER_ID = "country-fill"
 private const val COUNTRY_SOURCE_ID = "countries"
+private const val EMPTY_FILL_COLOR = "#e6e6e6"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,47 +155,73 @@ private fun MapBox(state: MapState, onCountryClick: (String) -> Unit) {
         }
     }
 
-    AndroidView(
-        factory = { mapView },
-        modifier = Modifier.fillMaxSize(),
-        update = { view ->
+    // One-time initialization. This used to live in AndroidView(update = ...),
+    // which runs on EVERY recomposition — each pass re-parsed the multi-MB
+    // bundled GeoJSON via setStyle and registered ANOTHER click listener (after
+    // k recompositions a tap fired k callbacks).
+    val currentOnCountryClick by rememberUpdatedState(onCountryClick)
+    LaunchedEffect(Unit) {
+        mapView.getMapAsync { map ->
+            // Lock rotation + tilt — the map is a flat country choropleth, the
+            // user gains nothing from a rotated/tilted view and accidental
+            // two-finger gestures otherwise scramble the headings.
+            map.uiSettings.isRotateGesturesEnabled = false
+            map.uiSettings.isTiltGesturesEnabled = false
+            // Cap zoom — the bundled GeoJSON is country-level only; deeper zoom
+            // just renders giant pixelated polygons, and zooming out past 0
+            // shows an unhelpful tiny world.
+            map.setMinZoomPreference(0.5)
+            map.setMaxZoomPreference(6.0)
             val styleJson = buildMapStyleJson(
-                daysByCountry = state.daysByCountry,
+                daysByCountry = emptyMap(), // repainted below once data arrives
                 seaColorArgb = seaArgb,
                 borderColorArgb = borderColor,
             )
-            view.getMapAsync { map ->
-                // Lock rotation + tilt — the map is a flat country choropleth, the
-                // user gains nothing from a rotated/tilted view and accidental
-                // two-finger gestures otherwise scramble the headings.
-                map.uiSettings.isRotateGesturesEnabled = false
-                map.uiSettings.isTiltGesturesEnabled = false
-                // Cap zoom — the bundled GeoJSON is country-level only; deeper zoom
-                // just renders giant pixelated polygons, and zooming out past 0
-                // shows an unhelpful tiny world.
-                map.setMinZoomPreference(0.5)
-                map.setMaxZoomPreference(6.0)
-                map.setStyle(Style.Builder().fromJson(styleJson)) {
-                    map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
-                        .target(LatLng(20.0, 0.0))
-                        .zoom(0.5)
-                        .bearing(0.0)
-                        .tilt(0.0)
-                        .build()
-                }
-                map.addOnMapClickListener { latLng ->
-                    val screenPoint = map.projection.toScreenLocation(latLng)
-                    val features = map.queryRenderedFeatures(screenPoint, COUNTRY_FILL_LAYER_ID)
-                    val code = features.firstNotNullOfOrNull { it.getStringProperty("ISO_A2") }
-                    if (code != null && code != "-99") {
-                        onCountryClick(code)
-                        true
-                    } else {
-                        false
-                    }
+            map.setStyle(Style.Builder().fromJson(styleJson)) {
+                map.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder()
+                    .target(LatLng(20.0, 0.0))
+                    .zoom(0.5)
+                    .bearing(0.0)
+                    .tilt(0.0)
+                    .build()
+            }
+            map.addOnMapClickListener { latLng ->
+                val screenPoint = map.projection.toScreenLocation(latLng)
+                val features = map.queryRenderedFeatures(screenPoint, COUNTRY_FILL_LAYER_ID)
+                val code = features.firstNotNullOfOrNull { it.getStringProperty("ISO_A2") }
+                if (code != null && code != "-99") {
+                    currentOnCountryClick(code)
+                    true
+                } else {
+                    false
                 }
             }
-        },
+        }
+    }
+
+    // Data-driven repaint: only the fill layer's color expression changes — no
+    // style reload, no GeoJSON re-parse. getStyle's callback form waits for the
+    // style to finish loading, so an early emission isn't lost.
+    LaunchedEffect(state.daysByCountry) {
+        // buildFillColorExpression returns a bare color STRING for the empty map
+        // (valid inside style JSON, but Expression.Converter only parses arrays).
+        val paint = if (state.daysByCountry.isEmpty()) {
+            PropertyFactory.fillColor(EMPTY_FILL_COLOR)
+        } else {
+            PropertyFactory.fillColor(
+                Expression.Converter.convert(buildFillColorExpression(state.daysByCountry)),
+            )
+        }
+        mapView.getMapAsync { map ->
+            map.getStyle { style ->
+                style.getLayerAs<FillLayer>(COUNTRY_FILL_LAYER_ID)?.setProperties(paint)
+            }
+        }
+    }
+
+    AndroidView(
+        factory = { mapView },
+        modifier = Modifier.fillMaxSize(),
     )
 }
 
