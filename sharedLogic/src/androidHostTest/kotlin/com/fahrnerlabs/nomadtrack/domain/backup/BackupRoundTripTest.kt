@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPingChainRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
@@ -63,6 +64,7 @@ class BackupRoundTripTest {
             visaEvidence = SqlDelightVisaEvidenceRepository(db.database, Dispatchers.Unconfined),
             documents = SqlDelightPersonalDocumentRepository(db.database, Dispatchers.Unconfined, clock),
             documentEvidence = SqlDelightPersonalDocumentEvidenceRepository(db.database, Dispatchers.Unconfined),
+            chain = SqlDelightPingChainRepository(db.database, Dispatchers.Unconfined),
         )
     }
 
@@ -75,6 +77,7 @@ class BackupRoundTripTest {
         val visaEvidence: SqlDelightVisaEvidenceRepository,
         val documents: SqlDelightPersonalDocumentRepository,
         val documentEvidence: SqlDelightPersonalDocumentEvidenceRepository,
+        val chain: SqlDelightPingChainRepository,
     )
 
     private fun builder(r: Repos) = BackupBuilder(
@@ -86,6 +89,7 @@ class BackupRoundTripTest {
         personalDocumentRepository = r.documents,
         personalDocumentEvidenceRepository = r.documentEvidence,
         crossingsRepository = r.crossings,
+        chainRepository = r.chain,
         clock = fixedClock,
     )
 
@@ -98,6 +102,7 @@ class BackupRoundTripTest {
         personalDocumentRepository = r.documents,
         personalDocumentEvidenceRepository = r.documentEvidence,
         crossingsRepository = r.crossings,
+        chainRepository = r.chain,
     )
 
     private val openDbs = mutableListOf<Db>()
@@ -257,4 +262,40 @@ class BackupRoundTripTest {
         const val DAY_MS = 86_400_000L
         fun day(n: Int): Long = n * DAY_MS
     }
+    @Test
+    fun `ping chain rows survive a backup round trip verbatim`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        source.chain.appendAll(
+            listOf(
+                com.fahrnerlabs.nomadtrack.domain.integrity.SealedDay(
+                    dayEpoch = 20_600,
+                    digest = "d1",
+                    prevHash = com.fahrnerlabs.nomadtrack.domain.integrity.GENESIS_HASH,
+                    chainHash = "c1",
+                    pingCount = 3,
+                    sealedAt = kotlin.time.Instant.fromEpochMilliseconds(1_000),
+                ),
+                com.fahrnerlabs.nomadtrack.domain.integrity.SealedDay(
+                    dayEpoch = 20_601,
+                    digest = "d2",
+                    prevHash = "c1",
+                    chainHash = "c2",
+                    pingCount = 0,
+                    sealedAt = kotlin.time.Instant.fromEpochMilliseconds(2_000),
+                ),
+            ),
+        )
+        val manifest = builder(source).build()
+        assertEquals(2, manifest.pingChain.size)
+
+        val target = repos(newDb(), fixedClock)
+        restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, e -> e.filePath },
+            visaEvidenceFileResolver = { _, e -> e.filePath },
+            personalDocumentEvidenceFileResolver = { _, e -> e.filePath },
+        )
+        assertEquals(source.chain.getAll(), target.chain.getAll())
+    }
+
 }

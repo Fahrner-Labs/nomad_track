@@ -61,8 +61,8 @@ val appModule = module {
     single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
     single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
     single { DocumentReminderTriggers(androidContext(), get()) }
-    single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single {
         BackupController(
             context = androidContext(),

@@ -9,7 +9,8 @@ import kotlinx.serialization.Serializable
 // evidence keeps its anchor through an id remap. Also fixes stay notes, which
 // live on entry crossings and were silently dropped by the rebuild path.
 // v5: pings and crossings carry the capture-time IANA zone id (review §1.10).
-const val BACKUP_FORMAT_VERSION = 5
+// v6: the ping integrity chain (plan 8) travels with the data it seals.
+const val BACKUP_FORMAT_VERSION = 6
 
 @Serializable
 data class BackupManifest(
@@ -26,6 +27,18 @@ data class BackupManifest(
     val personalDocumentEvidence: List<BackupPersonalDocumentEvidence> = emptyList(),
     @SerialName("border_crossings")
     val crossings: List<BackupCrossing> = emptyList(),
+    @SerialName("ping_chain")
+    val pingChain: List<BackupSealedDay> = emptyList(),
+)
+
+@Serializable
+data class BackupSealedDay(
+    @SerialName("day_epoch") val dayEpoch: Long,
+    val digest: String,
+    @SerialName("prev_hash") val prevHash: String,
+    @SerialName("chain_hash") val chainHash: String,
+    @SerialName("ping_count") val pingCount: Int,
+    @SerialName("sealed_at") val sealedAtEpochMs: Long,
 )
 
 @Serializable

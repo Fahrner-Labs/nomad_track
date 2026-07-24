@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -20,6 +21,7 @@ class BackupBuilder(
     private val personalDocumentRepository: PersonalDocumentRepository,
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val crossingsRepository: BorderCrossingRepository,
+    private val chainRepository: PingChainRepository,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun build(now: Instant = clock.now()): BackupManifest {
@@ -140,6 +142,16 @@ class BackupBuilder(
             personalDocuments = personalDocuments,
             personalDocumentEvidence = personalDocumentEvidence,
             crossings = crossings,
+            pingChain = chainRepository.getAll().map { sealed ->
+                BackupSealedDay(
+                    dayEpoch = sealed.dayEpoch,
+                    digest = sealed.digest,
+                    prevHash = sealed.prevHash,
+                    chainHash = sealed.chainHash,
+                    pingCount = sealed.pingCount,
+                    sealedAtEpochMs = sealed.sealedAt.toEpochMilliseconds(),
+                )
+            },
         )
     }
 }

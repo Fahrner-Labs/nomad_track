@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
+import com.fahrnerlabs.nomadtrack.domain.integrity.SealedDay
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
@@ -13,6 +14,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -43,6 +45,7 @@ class BackupRestorer(
     private val personalDocumentRepository: PersonalDocumentRepository,
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val crossingsRepository: BorderCrossingRepository,
+    private val chainRepository: PingChainRepository,
 ) {
     @Suppress("LongParameterList")
     suspend fun restore(
@@ -74,6 +77,11 @@ class BackupRestorer(
         stayRepository.deleteAll()
         crossingsRepository.deleteAll()
         pingRepository.deleteAll()
+        // The chain is wiped with the pings regardless of backup version — a
+        // stale chain contradicting restored pings is worse than no chain.
+        // Pre-v6 backups restore chainless; history reseals from the restored
+        // pings on the next pass.
+        chainRepository.deleteAll()
 
         // v4+: crossings are the source of truth — restore them verbatim (transit
         // spans, notes, provenance) and let stays derive; the stays section is
@@ -152,6 +160,21 @@ class BackupRestorer(
                 )
             },
         )
+
+        if (manifest.formatVersion >= FORMAT_WITH_CHAIN) {
+            chainRepository.appendAll(
+                manifest.pingChain.map { backup ->
+                    SealedDay(
+                        dayEpoch = backup.dayEpoch,
+                        digest = backup.digest,
+                        prevHash = backup.prevHash,
+                        chainHash = backup.chainHash,
+                        pingCount = backup.pingCount,
+                        sealedAt = Instant.fromEpochMilliseconds(backup.sealedAtEpochMs),
+                    )
+                },
+            )
+        }
 
         val visaIdMap = HashMap<Long, Long>(manifest.visas.size)
         for (backup in manifest.visas) {
@@ -274,6 +297,9 @@ class BackupRestorer(
 
         /** Backup format version that serializes border_crossings directly. */
         const val FORMAT_WITH_CROSSINGS = 4
+
+        /** Backup format version that carries the ping integrity chain. */
+        const val FORMAT_WITH_CHAIN = 6
     }
 }
 

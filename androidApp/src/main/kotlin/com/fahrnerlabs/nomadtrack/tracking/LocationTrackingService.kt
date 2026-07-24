@@ -21,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
+import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ThinOldPingsUseCase
 import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -49,6 +50,7 @@ class LocationTrackingService : Service() {
     private val reverseGeocoder: ReverseGeocoder by inject()
     private val processNewPings: ProcessNewPingsUseCase by inject()
     private val thinOldPings: ThinOldPingsUseCase by inject()
+    private val sealPingChain: SealPingChainUseCase by inject()
     private val newCountryPromptCoordinator: NewCountryPromptCoordinator by inject()
     private val geofenceManager: GeofenceManager by inject()
     private val preferences: TrackingPreferences by inject()
@@ -182,6 +184,11 @@ class LocationTrackingService : Service() {
                     .onFailure { error -> log.w(error) { "stay processing failed" } }
                 runCatching { geofenceManager.ensureFenceFor(location.latitude, location.longitude) }
                     .onFailure { error -> log.w(error) { "geofence anchor failed" } }
+                // Integrity chain (plan 8): seal finished days BEFORE thinning
+                // touches anything. Both are self-throttled.
+                runCatching { sealPingChain() }
+                    .onSuccess { sealed -> if (sealed > 0) log.i { "sealed $sealed chain days" } }
+                    .onFailure { error -> log.w(error) { "chain sealing failed" } }
                 // Retention (§3.4): self-throttled to once per 24 h, so calling
                 // per fix is cheap. Tied to ping arrival on purpose — no new
                 // pings means the table isn't growing either.
