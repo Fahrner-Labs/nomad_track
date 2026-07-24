@@ -414,7 +414,7 @@ Tens of ms of main-thread work per DB change, growing with data.
 **Fix:** add `observeInRange(from, to)` (SQL `selectInRange` already exists) with
 `stay.exitAt ?: now` as the upper bound.
 
-### 3.4 HIGH — ping table never pruned or rolled up
+### 3.4 HIGH — ping table never pruned or rolled up — RESOLVED (2026-07-24, option b: ThinOldPingsUseCase keeps max-weight ping per country+3h-UTC window past 180 days; selectCanonicalPingIds is the deterministic seal set the future hash-chain (§7) must digest)
 `LocationPings.sq` has `deleteOlderThan`; `SqlDelightLocationPingRepository.kt:80-84`
 implements it — **no production caller**. Backups, restore, health counts, and backfills touch
 the full table forever. This is the multiplier behind every other finding.
