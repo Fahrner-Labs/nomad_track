@@ -514,7 +514,7 @@ Geocoder lazily loaded once behind a mutex; allocation-free ray casting.
 
 Owner accepts slight visual changes in exchange for consolidation.
 
-### 4.1 Date-picker dialogs — 7 near-identical private copies (highest value, ~240 lines)
+### 4.1 Date-picker dialogs — 7 near-identical private copies (highest value, ~240 lines) — RESOLVED (2026-07-24, DatePickerDialogs.kt)
 
 | Copy | Location |
 |---|---|
@@ -536,7 +536,7 @@ onDismiss, onPicked, selectableDates, title, confirmLabel, dismissLabel, onSkip)
 `AppDateRangePickerDialog(...)`; `ui/util/EpochDays.kt` with
 `LocalDate.toPickerUtcMillis()` / `Long.toLocalDateFromPickerMillis()` + one `MS_PER_DAY`.
 
-### 4.2 AddStaySheet vs StayEditCard — the entire stay form duplicated (~130 lines)
+### 4.2 AddStaySheet vs StayEditCard — the entire stay form duplicated (~130 lines) — RESOLVED (2026-07-24, StayForm.kt)
 `sharedUI/components/AddStaySheet.kt:52-222` vs `StayDetailScreen.kt:697-829`
 
 Same form: country picker → entry date → "Still here" switch (`AddStaySheet.kt:134-146` vs
@@ -549,7 +549,7 @@ exclusion.
 **Helper:** `StayForm(value, busy, lockedCountry, excludeDayMillisUtc, onCancel, onSubmit)` in
 `sharedUI/components/StayForm.kt`; sheet wraps in `ModalBottomSheet`, edit wraps in `Card`.
 
-### 4.3 `addManualStay` duplicated with behavioral drift (~80 lines)
+### 4.3 `addManualStay` duplicated with behavioral drift (~80 lines) — RESOLVED (2026-07-24, AddManualStayUseCase)
 `sharedUI/viewmodel/StaysViewModel.kt:49-133` (smart-extend + open-stay guard) vs
 `OverviewViewModel.kt:76-126` (naive — **no open-stay guard**: gap-fill can create a second
 parallel open stay the Stays path forbids). Both do insert-then-`updateStay` just to attach
@@ -558,7 +558,7 @@ notes because inserts don't accept `notes` (see §1.6).
 **Helper:** `AddManualStayUseCase` in `sharedLogic/domain/usecase/` (repository + clock,
 returns `Result<Unit>`), tests in `commonTest`; add `notes` to insert APIs.
 
-### 4.4 Tax-year/Schengen "period stats" assembled 4× (~70 lines)
+### 4.4 Tax-year/Schengen "period stats" assembled 4× (~70 lines) — RESOLVED (2026-07-24, computePeriodStats)
 `OverviewViewModel.kt:183-228, 261-272` · `StatsViewModel.kt:49-84` ·
 `CountryDetailViewModel.kt:72-110` · `export/StayPdfExportController.kt:32-45`
 
@@ -569,7 +569,7 @@ calculateSchengenDays [→ nextSafeSchengenEntry/projectResidencyThreshold]`.
 now)` in `sharedLogic/domain/usecase/PeriodStats.kt`. Guarantees the PDF matches the Stats
 screen — important for a tax-evidence product.
 
-### 4.5 Confidence badge rendered 3 ways (~70 lines)
+### 4.5 Confidence badge rendered 3 ways (~70 lines) — RESOLVED (2026-07-24, ConfidenceChip.kt)
 `ConfidenceChip` (`StayRow.kt:83-115`, labels Verified/High/Med/Low) vs `BandChip` +
 `bandColors`/`bandLabel` (`DayByDayEvidenceSection.kt:252-292`, same enum, labels
 Verified/Strong/Moderate/Weak; used by `StayDetailScreen.kt:486`) vs `ConfidenceBadge`
@@ -578,14 +578,14 @@ Verified/Strong/Moderate/Weak; used by `StayDetailScreen.kt:486`) vs `Confidence
 **Helper:** `sharedUI/components/ConfidenceChip.kt` with one canonical label set + generic
 `LabelChip(text, container, content)`.
 
-### 4.6 Hero header card — 4 hand-rolled copies (~150 lines)
+### 4.6 Hero header card — 4 hand-rolled copies (~150 lines) — RESOLVED (2026-07-24, HeroCard.kt: 5 sites incl. Overview current-stay card)
 `StayHeader` (`StayDetailScreen.kt:440-502`) · `HeaderCard` (`VisaDetailScreen.kt:271-348`) ·
 `HeroCard` (`CountryDetailScreen.kt:190-241`) · `CurrentStayCard` (`OverviewScreen.kt:366-449`).
 
 **Helper:** `HeroCard(countryCode, transitionKey, title, subtitle, bigValue, bigCaption,
 containerColor, onClick)` — one shared-transition integration point (`SharedCountryFlag` exists).
 
-### 4.7 Visa rows + "No visa on file" card (~90 lines)
+### 4.7 Visa rows + "No visa on file" card (~90 lines) — RESOLVED (2026-07-24, visaTitleLabel + NoVisaCard; the three visa row composables deliberately kept separate — genuinely different layouts)
 Rows: `VisaLinkRow` (`StayDetailScreen.kt:546-581`), `VisaRow` (`CountryDetailScreen.kt:272-306`),
 `VisaRow` (`VisasScreen.kt:151-184`). Title `buildString { type; " · Schengen" }` logic ×4
 (`StayDetailScreen.kt:558-561`, `VisaDetailScreen.kt:312-315`, `VisasScreen.kt:163-168`,
@@ -595,7 +595,7 @@ Rows: `VisaLinkRow` (`StayDetailScreen.kt:546-581`), `VisaRow` (`CountryDetailSc
 **Helper:** `sharedUI/components/VisaRows.kt` (`VisaSummaryRow`, `NoVisaCard`) +
 `visaTitleLabel(typeLabel, isSchengen)` in `ui/util/VisaTypeLabel.kt`.
 
-### 4.8 ViewModel boilerplate ×10–11 (~120 lines)
+### 4.8 ViewModel boilerplate ×10–11 (~120 lines) — PARTIALLY RESOLVED (2026-07-24, VmDefaults SUBSCRIPTION_TIMEOUT_MS; launchBusy helper skipped — busy/error shapes diverged too much to share without contorting)
 `SUBSCRIPTION_TIMEOUT_MS = 5_000L` declared in 10 files (`StaysViewModel.kt:148`,
 `VisasViewModel.kt:55`, `WeakDaysViewModel.kt:77`, `StatsViewModel.kt:106`,
 `CountryDetailViewModel.kt:169`, `BottomNavBadgesViewModel.kt:35`, `VisaDetailViewModel.kt:100`,
@@ -607,7 +607,7 @@ Rows: `VisaLinkRow` (`StayDetailScreen.kt:546-581`), `VisaRow` (`CountryDetailSc
 **Helper:** `sharedUI/viewmodel/VmExtensions.kt` — `Flow<T>.stateInVm(vm, initial)` and
 `ViewModel.launchBusy(busy, log, onResult, block)`.
 
-### 4.9 Date/time formatting reimplemented outside `DateFormatting.kt` (~60 lines; iOS blocker)
+### 4.9 Date/time formatting reimplemented outside `DateFormatting.kt` (~60 lines; iOS blocker) — RESOLVED (2026-07-24, formatDayMonthTime/formatFullDateTime + sweep)
 - `describeRelativeTime` (`TrackingHealthScreen.kt:289-298`) duplicates `formatRelativeMinutes`
   (`DateFormatting.kt:53-61`).
 - JVM-only `SimpleDateFormat`: `EvidenceComponents.kt:47`, `DiagnosticsScreen.kt:38`,
@@ -622,11 +622,11 @@ Rows: `VisaLinkRow` (`StayDetailScreen.kt:546-581`), `VisaRow` (`CountryDetailSc
 `visaDaysRemaining(validUntil, now, tz)` next to `inclusiveStayDays` in sharedLogic. Makes
 exported PDF/CSV counts provably identical to on-screen counts.
 
-### 4.10 `SectionLabel` ×3
+### 4.10 `SectionLabel` ×3 — RESOLVED (2026-07-24)
 Canonical `sharedUI/components/SectionLabel.kt:18-31`; locals at `ShareReceiverScreen.kt:560-567`
 and `TrackingHealthScreen.kt:231-238`. Delete the locals.
 
-### 4.11 Emoji-lead row ×4 (~110 lines)
+### 4.11 Emoji-lead row ×4 (~110 lines) — RESOLVED (2026-07-24, EmojiLeadRow.kt; also fixed §6.4.3 TextButton touch target)
 `SettingsActionRow`/`SettingsToggleRow`/`TrackingToggleRow`/`AboutRow`
 (`SettingsScreen.kt:325-472`) · `HealthRow` (`TrackingHealthScreen.kt:241-282`) · `StepRow`
 (`PermissionOnboardingScreen.kt:285-335`) · `WeakDaysRow`/`BackupStatusRow`
@@ -635,29 +635,29 @@ and `TrackingHealthScreen.kt:231-238`. Delete the locals.
 **Helper:** `EmojiLeadRow(emoji, title, subtitle, trailing = { Chevron() }, onClick)` +
 `EmojiLeadToggleRow`.
 
-### 4.12 Weak-day subtitle logic ×2 (~15 lines)
+### 4.12 Weak-day subtitle logic ×2 (~15 lines) — RESOLVED (2026-07-24, WeakDayLabels.kt)
 `subtitleFor` — `DayByDayEvidenceSection.kt:294-307` vs `WeakDaysScreen.kt:139-152`. →
 `weakDaySubtitle(coverageBuckets, docsCount)` in `sharedUI/util`.
 
-### 4.13 Mappers duplicated across VMs (~45 lines)
+### 4.13 Mappers duplicated across VMs (~45 lines) — RESOLVED (2026-07-24, toRecentStayUi/isActiveFor)
 `RecentStayUi` construction ×3 (`StaysViewModel.kt:135-145`, `OverviewViewModel.kt:323-333`,
 `CountryDetailViewModel.kt:158-166`) → `CountryStay.toRecentStayUi(now)` in
 `ui/model/StaysUiState.kt`. `Visa.matchesActiveFor` ×2 (`OverviewViewModel.kt:309-310`,
 `CountryDetailViewModel.kt:141-142`) → `Visa.isActiveFor(countryCode, now)` next to
 `Visa.covers` in `VisaCoverage.kt`.
 
-### 4.14 Skeleton grace-period pattern ×2 (~20 lines)
+### 4.14 Skeleton grace-period pattern ×2 (~20 lines) — RESOLVED (2026-07-24, SkeletonGrace.kt)
 `SKELETON_GRACE_MS = 180L` + `LaunchedEffect` block: `StaysScreen.kt:36, 83-99` and
 `VisasScreen.kt:213, 83-101`. → `rememberSkeletonGraceExpired()` or a `SkeletonGate` wrapper
 next to `SkeletonList.kt`.
 
-### 4.15 Repository flow/mapper boilerplate (~40 lines, nice-to-have)
+### 4.15 Repository flow/mapper boilerplate (~40 lines, nice-to-have) — SKIPPED (2026-07-24, nice-to-have; savings don't justify the indirection)
 `asFlow().mapToList(io).map { rows -> rows.map(::toDomain) }` ×7;
 `withContext(io) { executeAsList().map(...) }` ~10×; `transactionWithResult { insert;
 lastInsertedId() }` ×5. → `Query<R>.observeList(dispatcher, map)` / `Query<R>.listOn(...)` in
 `data/repository/QueryExtensions.kt`.
 
-### 4.16 Misc small duplicates
+### 4.16 Misc small duplicates — RESOLVED (2026-07-24, ConfirmDangerDialog, dateLabel, openWithViewer, EpochDays)
 - ACTION_VIEW intent helper ×2: `openEvidence` (`EvidenceComponents.kt:133-143`) vs
   `openSavedFile` (`NomadTrackNavHost.kt:451-458`); unused pass-through alias
   `openEvidenceFile` (`CrossingsSection.kt:263`).
@@ -671,7 +671,7 @@ lastInsertedId() }` ×5. → `Query<R>.observeList(dispatcher, map)` / `Query<R>
 - Duplicate import: `formatDayMonth` at `OverviewScreen.kt:59` and `:62`.
 - LargeTopAppBar "title + count subtitle" ×4 → optional `TwoLineTopBarTitle` (~25 lines).
 
-### 4.17 Template dead code (delete)
+### 4.17 Template dead code (delete) — RESOLVED (2026-07-24)
 - `Greeting.kt`, `GreetingUtil.kt`, `Platform.kt` + `Platform.android.kt`/`Platform.ios.kt`
   actuals (only caller is `Greeting`).
 - `sharedUI/.../composeResources/drawable/compose-multiplatform.xml` (no references outside build/).
@@ -680,7 +680,7 @@ lastInsertedId() }` ×5. → `Query<R>.observeList(dispatcher, map)` / `Query<R>
 - No-op `SqlDelightCountryStayRepository.updateConfidence` (:159-166) — callers still thread
   confidence through `updateStay` for nothing (`StayDetailViewModel.kt:336-345`).
 
-### 4.18 androidApp screens movable to sharedUI (iOS prep)
+### 4.18 androidApp screens movable to sharedUI (iOS prep) — BLOCKED on §5.1 (2026-07-24): moving screens into sharedUI is only worth the churn if the CMP-on-iOS route is chosen; if SwiftUI wins, these moves are wasted. Decide §5.1 first.
 **Movable now:** `DiagnosticsScreen` + VM (only blocker: `SimpleDateFormat` → §4.9);
 `VisaEditorScreen` (VM needs an interface for `VisaReminderTriggers`); `DayByDayEvidenceSection`
 + WeakDay pieces (pure Compose already).
