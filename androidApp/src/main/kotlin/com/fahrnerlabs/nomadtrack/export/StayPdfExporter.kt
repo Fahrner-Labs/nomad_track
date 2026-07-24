@@ -92,6 +92,10 @@ object StayPdfExporter {
                 canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT
             }
+            data.integrityLine?.let { line ->
+                canvas.drawText(line, MARGIN, y, body)
+                y += LINE_HEIGHT
+            }
             y += 6
         }
 

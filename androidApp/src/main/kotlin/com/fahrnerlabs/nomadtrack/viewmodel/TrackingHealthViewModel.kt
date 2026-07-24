@@ -5,6 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import kotlinx.datetime.LocalDate
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
+import com.fahrnerlabs.nomadtrack.domain.integrity.VerifyPingChainUseCase
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,8 +25,39 @@ import kotlin.time.Duration.Companion.hours
 class TrackingHealthViewModel(
     private val pingRepository: LocationPingRepository,
     trackingController: TrackingController,
+    private val chainRepository: PingChainRepository,
+    private val verifyPingChain: VerifyPingChainUseCase,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
+
+    private val _integrity = MutableStateFlow(IntegrityUi())
+    val integrity: StateFlow<IntegrityUi> = _integrity.asStateFlow()
+
+    init {
+        viewModelScope.launch { refreshSealStatus() }
+    }
+
+    private suspend fun refreshSealStatus() {
+        val last = chainRepository.lastSealed()
+        _integrity.update {
+            it.copy(
+                sealedDays = chainRepository.count(),
+                sealedThrough = last?.let { sealed ->
+                    LocalDate.fromEpochDays(sealed.dayEpoch.toInt())
+                },
+            )
+        }
+    }
+
+    /** Full on-demand re-verification of the chain from the surviving pings. */
+    fun verifyChain() {
+        viewModelScope.launch {
+            _integrity.update { it.copy(verifying = true) }
+            val result = runCatching { verifyPingChain() }.getOrNull()
+            refreshSealStatus()
+            _integrity.update { it.copy(verifying = false, result = result) }
+        }
+    }
 
     val state: StateFlow<TrackingHealthState> = combine(
         pingRepository.observeSince(clock.now() - LOOKBACK),
@@ -43,6 +82,13 @@ class TrackingHealthViewModel(
         val LOOKBACK = 7.days
     }
 }
+
+data class IntegrityUi(
+    val sealedDays: Long = 0,
+    val sealedThrough: LocalDate? = null,
+    val verifying: Boolean = false,
+    val result: ChainVerification? = null,
+)
 
 data class TrackingHealthState(
     val isTracking: Boolean = false,

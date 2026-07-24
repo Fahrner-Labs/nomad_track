@@ -13,4 +13,6 @@ data class PdfExportData(
     val periodLabel: String,
     val generatedAt: Instant,
     val timeZone: TimeZone,
+    /** "Integrity: ping chain sealed through …" (plan 8); null when nothing sealed yet. */
+    val integrityLine: String? = null,
 )

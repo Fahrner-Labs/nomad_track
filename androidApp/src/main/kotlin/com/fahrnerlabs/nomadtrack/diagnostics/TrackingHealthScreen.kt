@@ -29,6 +29,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.GppBad
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -165,6 +169,34 @@ fun TrackingHealthScreen(
                 title = "Pings recorded",
                 detail = "${state.pings24h} in last 24 h · ${state.pings7d} in 7 d · ${state.pingsTotal} total",
                 mono = true,
+            )
+
+            val integrity by viewModel.integrity.collectAsStateWithLifecycle()
+            val result = integrity.result
+            HealthRow(
+                icon = when (result) {
+                    is ChainVerification.Broken -> Icons.Outlined.GppBad
+                    is ChainVerification.Verified -> Icons.Outlined.VerifiedUser
+                    else -> Icons.Outlined.Shield
+                },
+                iconTint = when (result) {
+                    is ChainVerification.Broken -> MaterialTheme.colorScheme.error
+                    is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                title = "Evidence integrity",
+                detail = when {
+                    integrity.verifying -> "Verifying chain…"
+                    result is ChainVerification.Broken ->
+                        "CHAIN BROKEN at ${result.atDay} (${result.reason})"
+                    result is ChainVerification.Verified ->
+                        "Verified · ${result.sealedDays} days · head ${result.headHash.take(12)}…"
+                    result is ChainVerification.Empty -> "No days sealed yet"
+                    integrity.sealedThrough != null ->
+                        "Sealed through ${integrity.sealedThrough} · ${integrity.sealedDays} days"
+                    else -> "No days sealed yet"
+                },
+                action = "Verify" to { viewModel.verifyChain() },
             )
 
             Spacer(Modifier.height(8.dp))

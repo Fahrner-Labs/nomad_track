@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.net.Uri
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
+import kotlinx.datetime.LocalDate
+import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
@@ -20,6 +22,7 @@ import kotlin.time.Clock
 class StayPdfExportController(
     private val stayRepository: CountryStayRepository,
     private val crossingsRepository: BorderCrossingRepository,
+    private val chainRepository: PingChainRepository,
     private val contentResolver: ContentResolver,
     private val userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
@@ -29,6 +32,12 @@ class StayPdfExportController(
         runCatching {
             val stays = stayRepository.observeAll().first()
             val crossings = crossingsRepository.observeAll().first()
+            // Plan 8: the printed report binds to the chain state at export
+            // time — an auditor holding the PDF and the device can verify.
+            val integrityLine = chainRepository.lastSealed()?.let { sealed ->
+                val through = LocalDate.fromEpochDays(sealed.dayEpoch.toInt())
+                "Integrity: ping chain sealed through $through - head ${sealed.chainHash.take(16)}"
+            }
             val tz = TimeZone.currentSystemDefault()
             val now = clock.now()
             val startMonth = userPreferences.taxYearStartMonth.value
@@ -47,6 +56,7 @@ class StayPdfExportController(
                 daysByCountry = periodStats.daysByCountry,
                 periodLabel = periodStats.periodLabel,
                 generatedAt = now,
+                integrityLine = integrityLine,
                 timeZone = tz,
             )
             val stream = contentResolver.openOutputStream(uri)

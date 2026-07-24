@@ -50,7 +50,7 @@ val appModule = module {
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver) }
-    single { StayPdfExportController(get(), get(), androidContext().contentResolver, get()) }
+    single { StayPdfExportController(get(), get(), get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
     single { ShareIntakeHolder() }
@@ -78,7 +78,7 @@ val appModule = module {
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
     factory { SettingsViewModel(get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
-    factory { TrackingHealthViewModel(get(), get()) }
+    factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }
     factory { (stayId: Long) ->
         StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get())
