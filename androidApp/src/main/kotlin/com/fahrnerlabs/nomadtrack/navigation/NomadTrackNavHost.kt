@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.fahrnerlabs.nomadtrack.util.openWithViewer
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
@@ -525,14 +526,8 @@ private fun backupCountsLine(
     return if (parts.isEmpty()) "$verb backup ✓" else "$verb $parts ✓"
 }
 
-private fun openSavedFile(context: android.content.Context, uri: Uri) {
-    val mime = context.contentResolver.getType(uri) ?: "*/*"
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, mime)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    runCatching { context.startActivity(intent) }
-}
+private fun openSavedFile(context: android.content.Context, uri: Uri) =
+    openWithViewer(context, uri)
 
 private fun defaultFilename(extension: String, prefix: String = "nomadtrack-stays"): String {
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date

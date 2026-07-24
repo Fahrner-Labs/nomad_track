@@ -12,3 +12,7 @@ fun VisaType.displayLabel(): String = when (this) {
     VisaType.NO_VISA_REQUIRED -> "No visa needed"
     VisaType.OTHER -> "Other"
 }
+
+/** "Tourist · Schengen" — the visa title suffix logic four screens hand-rolled (review §4.7). */
+fun visaTitleLabel(typeLabel: String, isSchengenScope: Boolean): String =
+    if (isSchengenScope) "$typeLabel · Schengen" else typeLabel

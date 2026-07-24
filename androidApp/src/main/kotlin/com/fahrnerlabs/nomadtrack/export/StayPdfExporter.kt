@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
+import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import kotlinx.datetime.LocalDate
@@ -142,13 +143,7 @@ object StayPdfExporter {
         }
 
         private fun drawCrossingRow(crossing: BorderCrossing, tz: TimeZone) {
-            val depDate: LocalDate = crossing.departureAt.toLocalDateTime(tz).date
-            val arrDate: LocalDate = crossing.arrivalAt.toLocalDateTime(tz).date
-            val dateLabel = if (depDate == arrDate) {
-                depDate.toString()
-            } else {
-                "$depDate → $arrDate"
-            }
+            val dateLabel = crossing.dateLabel(tz)
             val from = crossing.fromCountryCode?.let {
                 "$it ${CountryCatalog.nameFor(it)}"
             } ?: "—"

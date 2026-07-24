@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -299,10 +300,8 @@ private fun HeaderCard(visa: Visa) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
-                val subtitle = buildString {
-                    append(visa.type.displayLabel())
-                    if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
-                }
+                val subtitle =
+                    visaTitleLabel(visa.type.displayLabel(), visa.scope == VisaScope.SCHENGEN)
                 Text(text = subtitle, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(

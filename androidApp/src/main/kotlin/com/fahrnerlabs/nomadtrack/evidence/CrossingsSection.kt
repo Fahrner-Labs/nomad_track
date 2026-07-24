@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
+import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
@@ -176,14 +177,8 @@ private fun CrossingRow(
                     Text(text = "(destination unknown)", style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            val tz = TimeZone.currentSystemDefault()
-            val depDate = crossing.departureAt.toLocalDateTime(tz).date
-            val arrDate = crossing.arrivalAt.toLocalDateTime(tz).date
-            val dateLabel = if (depDate == arrDate) {
-                depDate.toString()
-            } else {
-                "$depDate → $arrDate (transit)"
-            }
+            val dateLabel =
+                crossing.dateLabel(TimeZone.currentSystemDefault(), transitSuffix = true)
             Text(
                 text = dateLabel,
                 style = MaterialTheme.typography.bodySmall,

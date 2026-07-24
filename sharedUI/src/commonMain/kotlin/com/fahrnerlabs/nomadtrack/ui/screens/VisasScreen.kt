@@ -22,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,12 +158,8 @@ private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineSmall,
         )
         Column(modifier = Modifier.weight(1f)) {
-            val titleLabel = buildString {
-                append(visa.countryName)
-                append(" · ")
-                append(visa.typeLabel)
-                if (visa.isSchengenScope) append(" · Schengen")
-            }
+            val titleLabel =
+                "${visa.countryName} · ${visaTitleLabel(visa.typeLabel, visa.isSchengenScope)}"
             Text(
                 text = titleLabel,
                 style = MaterialTheme.typography.titleMedium,

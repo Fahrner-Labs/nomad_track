@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDateTime
+import com.fahrnerlabs.nomadtrack.util.openWithViewer
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,14 +128,4 @@ fun EvidenceThumbnail(file: File, modifier: Modifier = Modifier) {
  * configured at `${packageName}.fileprovider` is required for this to find the file
  * (filesDir is otherwise app-private).
  */
-fun openEvidence(context: Context, file: File) {
-    if (!file.exists()) return
-    val authority = "${context.packageName}.fileprovider"
-    val uri = FileProvider.getUriForFile(context, authority, file)
-    val mime = context.contentResolver.getType(uri) ?: "*/*"
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(uri, mime)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    runCatching { context.startActivity(intent) }
-}
+fun openEvidence(context: Context, file: File) = openWithViewer(context, file)

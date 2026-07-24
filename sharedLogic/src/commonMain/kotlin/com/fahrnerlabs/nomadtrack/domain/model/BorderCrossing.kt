@@ -1,5 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.model
 
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /**
@@ -65,5 +67,20 @@ enum class CrossingSource {
             "baseline" -> BASELINE
             else -> AUTO
         }
+    }
+}
+
+/**
+ * "2026-07-10" or "2026-07-10 → 2026-07-12" for a crossing's date(s) — one
+ * definition for the UI and the PDF export, which must agree (review §4.16).
+ * [transitSuffix] appends " (transit)" on multi-day spans for UI contexts.
+ */
+fun BorderCrossing.dateLabel(zone: TimeZone, transitSuffix: Boolean = false): String {
+    val dep = departureAt.toLocalDateTime(zone).date
+    val arr = arrivalAt.toLocalDateTime(zone).date
+    return when {
+        dep == arr -> dep.toString()
+        transitSuffix -> "$dep → $arr (transit)"
+        else -> "$dep → $arr"
     }
 }

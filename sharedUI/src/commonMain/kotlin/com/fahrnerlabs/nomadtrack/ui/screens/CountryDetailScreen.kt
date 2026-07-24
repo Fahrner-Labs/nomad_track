@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -123,24 +125,11 @@ fun CountryDetailScreen(
             }
             if (active == null && state.pastVisas.isEmpty()) {
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                text = "No visa on file for ${state.countryName}.",
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            OutlinedButton(onClick = { onAddVisaClick(state.countryCode) }) {
-                                Text("Add visa")
-                            }
-                        }
-                    }
+                    NoVisaCard(
+                        message = "No visa on file for ${state.countryName}.",
+                        onAddVisa = { onAddVisaClick(state.countryCode) },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                 }
             }
             item {
@@ -279,10 +268,7 @@ private fun VisaRow(visa: CountryVisaSummaryUi, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            val title = buildString {
-                append(visa.typeLabel)
-                if (visa.isSchengenScope) append(" · Schengen")
-            }
+            val title = visaTitleLabel(visa.typeLabel, visa.isSchengenScope)
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,

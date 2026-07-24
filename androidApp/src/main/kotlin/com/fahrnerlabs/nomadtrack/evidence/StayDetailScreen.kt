@@ -48,6 +48,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.StayForm
@@ -518,24 +520,10 @@ private fun VisaSection(
     )
     Spacer(Modifier.height(8.dp))
     if (applicableVisas.isEmpty()) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "No visa on file for this stay.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { onAddVisaClick(stayCountryCode) }) {
-                    Text("Add visa")
-                }
-            }
-        }
+        NoVisaCard(
+            message = "No visa on file for this stay.",
+            onAddVisa = { onAddVisaClick(stayCountryCode) },
+        )
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             applicableVisas.forEach { visa ->
@@ -547,9 +535,6 @@ private fun VisaSection(
 
 @Composable
 private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
-    val tz = TimeZone.currentSystemDefault()
-    val from = visa.validFrom.toLocalDateTime(tz).date
-    val until = visa.validUntil.toLocalDateTime(tz).date
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
@@ -558,10 +543,8 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
         ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            val titleLabel = buildString {
-                append(visa.type.displayLabel())
-                if (visa.scope == VisaScope.SCHENGEN) append(" · Schengen")
-            }
+            val titleLabel =
+                visaTitleLabel(visa.type.displayLabel(), visa.scope == VisaScope.SCHENGEN)
             Text(
                 text = titleLabel,
                 style = MaterialTheme.typography.titleSmall,
@@ -569,7 +552,10 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = "$from – $until",
+                text = formatDateRange(
+                    startEpochMs = visa.validFrom.toEpochMilliseconds(),
+                    endEpochMs = visa.validUntil.toEpochMilliseconds(),
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
             visa.documentNumber?.takeIf { it.isNotBlank() }?.let { doc ->
