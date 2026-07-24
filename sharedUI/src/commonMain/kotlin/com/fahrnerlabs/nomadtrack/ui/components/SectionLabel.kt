@@ -11,8 +11,9 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Overline-style section header for grouping form fields or settings sections.
- * Uppercased, tracked-out, primary-colored — reads as "this is the start of a new group"
- * without the visual weight of a Card boundary.
+ * Uppercased, tracked-out, quiet — onSurfaceVariant, not primary (design
+ * brief §1: colored section headers were part of the toy feel; headers
+ * organize, they don't call to action).
  */
 @Composable
 fun SectionLabel(
@@ -22,10 +23,10 @@ fun SectionLabel(
     Text(
         text = text.uppercase(),
         style = MaterialTheme.typography.labelMedium.copy(
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
             letterSpacing = 1.2.sp,
         ),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(vertical = 4.dp),
     )
 }
