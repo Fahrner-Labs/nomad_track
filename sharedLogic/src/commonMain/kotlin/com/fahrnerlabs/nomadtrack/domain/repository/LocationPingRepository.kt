@@ -22,6 +22,27 @@ interface LocationPingRepository {
         isMock: Boolean = false,
         tz: String? = null,
     ): Long
+
+    /**
+     * Bulk insert (restore path). Implementations should batch all rows into a
+     * single transaction — the default one-row-per-call loop is a fallback for
+     * fakes. Ids on the given pings are ignored.
+     */
+    suspend fun insertAll(pings: List<LocationPing>) {
+        for (p in pings) {
+            insert(
+                timestamp = p.timestamp,
+                latitude = p.latitude,
+                longitude = p.longitude,
+                accuracyMeters = p.accuracyMeters,
+                countryCode = p.countryCode,
+                source = p.source,
+                isMock = p.isMock,
+                tz = p.tz,
+            )
+        }
+    }
+
     suspend fun count(): Long
     suspend fun deleteOlderThan(cutoff: Instant)
     suspend fun deleteAll()

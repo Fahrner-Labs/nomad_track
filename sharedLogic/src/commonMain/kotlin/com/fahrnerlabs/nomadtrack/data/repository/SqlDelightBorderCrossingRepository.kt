@@ -59,6 +59,27 @@ class SqlDelightBorderCrossingRepository(
         }
     }
 
+    override suspend fun insertAll(crossings: List<BorderCrossing>): List<Long> {
+        if (crossings.isEmpty()) return emptyList()
+        return withContext(ioDispatcher) {
+            database.transactionWithResult {
+                crossings.map { c ->
+                    queries.insertCrossing(
+                        departure_at_utc_ms = c.departureAt.toEpochMilliseconds(),
+                        arrival_at_utc_ms = c.arrivalAt.toEpochMilliseconds(),
+                        from_country_code = c.fromCountryCode,
+                        to_country_code = c.toCountryCode,
+                        notes = c.notes,
+                        source = c.source.dbValue,
+                        created_at = c.createdAt.toEpochMilliseconds(),
+                        tz = c.tz,
+                    )
+                    queries.lastInsertedId().executeAsOne()
+                }
+            }
+        }
+    }
+
     override suspend fun update(
         id: Long,
         departureAt: Instant,

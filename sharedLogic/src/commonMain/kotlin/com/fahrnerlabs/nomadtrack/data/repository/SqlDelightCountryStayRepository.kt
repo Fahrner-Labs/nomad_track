@@ -7,11 +7,16 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import com.fahrnerlabs.nomadtrack.domain.usecase.deriveStays
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -38,10 +43,24 @@ class SqlDelightCountryStayRepository(
     // Capture-time zone stamp for crossings this repository creates (§1.10).
     // Provider, not value: singletons must not freeze the zone (see scanners).
     private val timeZone: () -> kotlinx.datetime.TimeZone = kotlinx.datetime.TimeZone.Companion::currentSystemDefault,
+    // Host for the shared derivation below; this repository is a process-wide
+    // singleton, so the scope lives as long as the process.
+    private val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : CountryStayRepository {
 
     private val crossingsQueries get() = database.borderCrossingsQueries
     private val evidenceQueries get() = database.evidenceQueries
+
+    /**
+     * One derivation shared by every observer (§3.6): previously each of the
+     * 7+ ViewModel subscriptions re-ran [deriveStays] over a full crossings
+     * read on every DB change. The replay cache is dropped 5 s after the last
+     * subscriber leaves so a stale "now" never survives long.
+     */
+    private val derivedStays: Flow<List<CountryStay>> =
+        crossingsRepository.observeAll()
+            .map { crossings -> deriveStays(crossings, clock.now()) }
+            .shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), replay = 1)
 
     /**
      * Re-points crossing-attached evidence at [newCrossingId] before its old
@@ -69,14 +88,10 @@ class SqlDelightCountryStayRepository(
             .ifBlank { null }
 
     override fun observeAll(): Flow<List<CountryStay>> =
-        crossingsRepository.observeAll().map { crossings ->
-            deriveStays(crossings, clock.now()).sortedByDescending { it.entryAt }
-        }
+        derivedStays.map { stays -> stays.sortedByDescending { it.entryAt } }
 
     override fun observeCurrent(): Flow<CountryStay?> =
-        crossingsRepository.observeAll().map { crossings ->
-            deriveStays(crossings, clock.now()).firstOrNull { it.exitAt == null }
-        }
+        derivedStays.map { stays -> stays.firstOrNull { it.exitAt == null } }
 
     override suspend fun getCurrent(): CountryStay? = withContext(ioDispatcher) {
         deriveStays(crossingsRepository.getAll(), clock.now()).firstOrNull { it.exitAt == null }
@@ -159,16 +174,7 @@ class SqlDelightCountryStayRepository(
             // Closing a stay manually emits an exit-only crossing (to_country
             // = null, "destination unknown"). The next entry crossing — if/when
             // it arrives — supersedes this marker's role.
-            crossingsQueries.insertCrossing(
-                departure_at_utc_ms = exitAt.toEpochMilliseconds(),
-                arrival_at_utc_ms = exitAt.toEpochMilliseconds(),
-                from_country_code = countryCode,
-                to_country_code = null,
-                notes = null,
-                source = source.toCrossingSource().dbValue,
-                created_at = clock.now().toEpochMilliseconds(),
-                tz = timeZone().id,
-            )
+            insertExitMarker(countryCode, exitAt, source.toCrossingSource())
             reconcileAdjacentCrossings()
             entryId
         }
@@ -182,17 +188,7 @@ class SqlDelightCountryStayRepository(
                 val entry = crossingsQueries.selectById(id).executeAsOneOrNull()
                     ?: return@transaction
                 val country = entry.to_country_code ?: return@transaction
-                val exitMs = exitAt.toEpochMilliseconds()
-                crossingsQueries.insertCrossing(
-                    departure_at_utc_ms = exitMs,
-                    arrival_at_utc_ms = exitMs,
-                    from_country_code = country,
-                    to_country_code = null,
-                    notes = null,
-                    source = CrossingSource.MANUAL.dbValue,
-                    created_at = clock.now().toEpochMilliseconds(),
-                    tz = timeZone().id,
-                )
+                insertExitMarker(country, exitAt, CrossingSource.MANUAL)
                 reconcileAdjacentCrossings()
             }
         }
@@ -385,6 +381,59 @@ class SqlDelightCountryStayRepository(
         }
     }
 
+    /**
+     * Applies a detector pass atomically (§1.11): all mutations of one
+     * [com.fahrnerlabs.nomadtrack.domain.usecase.detectStays] result land in a
+     * single transaction, so a crash between a CloseStay and its paired
+     * OpenStay can't leave the tracker with no open stay. Per-mutation source
+     * stamping matches the individual methods ([closeStay] marks its exit
+     * marker MANUAL; detector inserts are AUTO).
+     */
+    override suspend fun applyMutations(mutations: List<StayMutation>) {
+        if (mutations.isEmpty()) return
+        withContext(ioDispatcher) {
+            database.transaction {
+                for (mutation in mutations) when (mutation) {
+                    is StayMutation.CloseStay -> {
+                        val country = crossingsQueries.selectById(mutation.stayId)
+                            .executeAsOneOrNull()?.to_country_code
+                        if (country != null) {
+                            insertExitMarker(country, mutation.exitAt, CrossingSource.MANUAL)
+                        }
+                    }
+                    is StayMutation.OpenStay -> insertEntryCrossing(
+                        countryCode = mutation.countryCode,
+                        entryAt = mutation.entryAt,
+                        source = CrossingSource.AUTO,
+                    )
+                    is StayMutation.InsertClosedStay -> {
+                        insertEntryCrossing(
+                            countryCode = mutation.countryCode,
+                            entryAt = mutation.entryAt,
+                            source = CrossingSource.AUTO,
+                        )
+                        insertExitMarker(mutation.countryCode, mutation.exitAt, CrossingSource.AUTO)
+                    }
+                }
+                reconcileAdjacentCrossings()
+            }
+        }
+    }
+
+    private fun insertExitMarker(countryCode: String, exitAt: Instant, source: CrossingSource) {
+        val exitMs = exitAt.toEpochMilliseconds()
+        crossingsQueries.insertCrossing(
+            departure_at_utc_ms = exitMs,
+            arrival_at_utc_ms = exitMs,
+            from_country_code = countryCode,
+            to_country_code = null,
+            notes = null,
+            source = source.dbValue,
+            created_at = clock.now().toEpochMilliseconds(),
+            tz = timeZone().id,
+        )
+    }
+
     private fun insertEntryCrossing(
         countryCode: String,
         entryAt: Instant,
@@ -480,9 +529,10 @@ class SqlDelightCountryStayRepository(
     }
 
     private fun lookupFromCountry(beforeMs: Long, excludingId: Long): String? =
-        crossingsQueries.selectAll().executeAsList()
-            .filter { it.id != excludingId && it.departure_at_utc_ms < beforeMs }
-            .maxByOrNull { it.departure_at_utc_ms }
+        // Targeted query (§3.5): the selectAll + maxBy version made every stay
+        // insert O(crossings) — O(N²) across a pre-v4 backup restore.
+        crossingsQueries.latestCrossingBefore(beforeMs = beforeMs, excludingId = excludingId)
+            .executeAsOneOrNull()
             ?.to_country_code
 
     private fun promoteSourceForEdit(current: CrossingSource): CrossingSource = when (current) {

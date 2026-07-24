@@ -28,8 +28,11 @@ FROM evidence
 WHERE country_code = :countryCode
   AND crossing_id IS NULL
   AND (
+    -- Single-date rows (end NULL) cover exactly their start day (§1.13): a NULL
+    -- end used to erase the lower bound, matching a January receipt to a March
+    -- window. Undated rows (start NULL) stay relevant across the whole country.
     (start_date_epoch_days IS NOT NULL AND start_date_epoch_days <= :toEpochDays
-      AND (end_date_epoch_days IS NULL OR end_date_epoch_days >= :fromEpochDays))
+      AND COALESCE(end_date_epoch_days, start_date_epoch_days) >= :fromEpochDays)
     OR start_date_epoch_days IS NULL
   )
 ORDER BY created_at DESC;

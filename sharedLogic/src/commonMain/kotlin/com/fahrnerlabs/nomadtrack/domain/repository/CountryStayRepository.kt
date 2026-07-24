@@ -3,10 +3,40 @@ package com.fahrnerlabs.nomadtrack.domain.repository
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
+import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 
 interface CountryStayRepository {
+    /**
+     * Apply one detector pass's mutations as a unit. Implementations should run
+     * the whole list in a single DB transaction (§1.11) so a crash between a
+     * CloseStay and its paired OpenStay can't leave the tracker with no open
+     * stay. The default loop is a non-atomic fallback for fakes.
+     */
+    suspend fun applyMutations(mutations: List<StayMutation>) {
+        for (m in mutations) when (m) {
+            is StayMutation.CloseStay -> closeStay(m.stayId, m.exitAt, m.exitLat, m.exitLng)
+            is StayMutation.OpenStay -> insertOpenStay(
+                countryCode = m.countryCode,
+                entryAt = m.entryAt,
+                entryLat = m.entryLat,
+                entryLng = m.entryLng,
+                confidence = m.confidence,
+            )
+            is StayMutation.InsertClosedStay -> insertClosedStay(
+                countryCode = m.countryCode,
+                entryAt = m.entryAt,
+                exitAt = m.exitAt,
+                entryLat = m.entryLat,
+                entryLng = m.entryLng,
+                exitLat = m.exitLat,
+                exitLng = m.exitLng,
+                confidence = m.confidence,
+            )
+        }
+    }
+
     fun observeAll(): Flow<List<CountryStay>>
     fun observeCurrent(): Flow<CountryStay?>
     suspend fun getAll(): List<CountryStay>

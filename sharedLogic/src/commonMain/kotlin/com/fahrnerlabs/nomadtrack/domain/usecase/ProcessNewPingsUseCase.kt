@@ -2,6 +2,8 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -31,7 +33,13 @@ class ProcessNewPingsUseCase(
     private val fallbackLookback: Duration = DEFAULT_LOOKBACK,
     private val processingWindow: Duration = PROCESSING_WINDOW,
 ) {
-    suspend operator fun invoke(): List<StayMutation> {
+    // §1.11: the service, the geofence receiver, and workers can all trigger a
+    // pass at once (this is a process-wide singleton). Overlapping passes both
+    // read the same open stay, both detect the same transition, and both apply
+    // it — duplicate crossings, double-counted entry days. Serialize them.
+    private val mutex = Mutex()
+
+    suspend operator fun invoke(): List<StayMutation> = mutex.withLock {
         // The open-stay slot belongs to the detector regardless of source. A
         // user-asserted MANUAL/EDITED open stay (e.g. from the "Still here"
         // toggle, or the result of merging a manual stay into the current auto
@@ -47,36 +55,11 @@ class ProcessNewPingsUseCase(
         }
         val pings = pingRepository.getSince(from)
         val mutations = detectStays(pings, openStay, config)
-        for (mutation in mutations) apply(mutation)
-        return mutations
-    }
-
-    private suspend fun apply(mutation: StayMutation) {
-        when (mutation) {
-            is StayMutation.CloseStay -> stayRepository.closeStay(
-                id = mutation.stayId,
-                exitAt = mutation.exitAt,
-                exitLat = mutation.exitLat,
-                exitLng = mutation.exitLng,
-            )
-            is StayMutation.OpenStay -> stayRepository.insertOpenStay(
-                countryCode = mutation.countryCode,
-                entryAt = mutation.entryAt,
-                entryLat = mutation.entryLat,
-                entryLng = mutation.entryLng,
-                confidence = mutation.confidence,
-            )
-            is StayMutation.InsertClosedStay -> stayRepository.insertClosedStay(
-                countryCode = mutation.countryCode,
-                entryAt = mutation.entryAt,
-                exitAt = mutation.exitAt,
-                entryLat = mutation.entryLat,
-                entryLng = mutation.entryLng,
-                exitLat = mutation.exitLat,
-                exitLng = mutation.exitLng,
-                confidence = mutation.confidence,
-            )
-        }
+        // All mutations of one pass land atomically (§1.11): a crash between a
+        // CloseStay and its paired OpenStay must not strand the tracker with
+        // no open stay.
+        stayRepository.applyMutations(mutations)
+        mutations
     }
 
     private companion object {

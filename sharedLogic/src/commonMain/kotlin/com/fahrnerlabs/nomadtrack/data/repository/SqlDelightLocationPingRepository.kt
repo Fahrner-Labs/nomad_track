@@ -84,6 +84,28 @@ class SqlDelightLocationPingRepository(
         }
     }
 
+    override suspend fun insertAll(pings: List<LocationPing>) {
+        if (pings.isEmpty()) return
+        // One transaction for the whole batch (§3.5): per-row transactions made a
+        // backup restore one fsync per ping — minutes for a real ping history.
+        withContext(ioDispatcher) {
+            database.transaction {
+                for (p in pings) {
+                    queries.insertPing(
+                        timestamp = p.timestamp.toEpochMilliseconds(),
+                        latitude = p.latitude,
+                        longitude = p.longitude,
+                        accuracy_meters = p.accuracyMeters,
+                        country_code = p.countryCode,
+                        source = p.source.dbValue,
+                        is_mock = if (p.isMock) 1L else 0L,
+                        tz = p.tz,
+                    )
+                }
+            }
+        }
+    }
+
     override suspend fun count(): Long = withContext(ioDispatcher) {
         queries.countAll().executeAsOne()
     }

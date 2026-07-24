@@ -1,7 +1,9 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
+import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
@@ -79,19 +81,23 @@ class BackupRestorer(
         val crossingIdMap = HashMap<Long, Long>(manifest.crossings.size)
         val stayIdMap = HashMap<Long, Long>(manifest.stays.size)
         if (manifest.formatVersion >= FORMAT_WITH_CROSSINGS) {
-            for (backup in manifest.crossings) {
-                val newId = crossingsRepository.insert(
-                    departureAt = Instant.fromEpochMilliseconds(backup.departureAtEpochMs),
-                    arrivalAt = Instant.fromEpochMilliseconds(backup.arrivalAtEpochMs),
-                    fromCountryCode = backup.fromCountryCode,
-                    toCountryCode = backup.toCountryCode,
-                    notes = backup.notes,
-                    source = CrossingSource.fromDbValue(backup.source),
-                    createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
-                    tz = backup.tz,
-                )
-                crossingIdMap[backup.id] = newId
-            }
+            // Bulk insert (§3.5) — one transaction instead of one per crossing.
+            val newIds = crossingsRepository.insertAll(
+                manifest.crossings.map { backup ->
+                    BorderCrossing(
+                        id = 0L, // assigned on insert
+                        departureAt = Instant.fromEpochMilliseconds(backup.departureAtEpochMs),
+                        arrivalAt = Instant.fromEpochMilliseconds(backup.arrivalAtEpochMs),
+                        fromCountryCode = backup.fromCountryCode,
+                        toCountryCode = backup.toCountryCode,
+                        notes = backup.notes,
+                        source = CrossingSource.fromDbValue(backup.source),
+                        createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+                        tz = backup.tz,
+                    )
+                },
+            )
+            manifest.crossings.forEachIndexed { i, backup -> crossingIdMap[backup.id] = newIds[i] }
         } else {
             for (backup in manifest.stays) {
                 val newId = insertStay(backup)
@@ -129,18 +135,23 @@ class BackupRestorer(
             evidenceRestored++
         }
 
-        for (backup in manifest.pings) {
-            pingRepository.insert(
-                timestamp = Instant.fromEpochMilliseconds(backup.timestampEpochMs),
-                latitude = backup.latitude,
-                longitude = backup.longitude,
-                accuracyMeters = backup.accuracyMeters,
-                countryCode = backup.countryCode,
-                source = PingSource.fromDbValue(backup.source),
-                isMock = backup.isMock,
-                tz = backup.tz,
-            )
-        }
+        // Bulk insert (§3.5): pings dominate a real backup by count — per-row
+        // transactions meant one fsync each and minutes of restore time.
+        pingRepository.insertAll(
+            manifest.pings.map { backup ->
+                LocationPing(
+                    id = 0L, // assigned on insert
+                    timestamp = Instant.fromEpochMilliseconds(backup.timestampEpochMs),
+                    latitude = backup.latitude,
+                    longitude = backup.longitude,
+                    accuracyMeters = backup.accuracyMeters,
+                    countryCode = backup.countryCode,
+                    source = PingSource.fromDbValue(backup.source),
+                    isMock = backup.isMock,
+                    tz = backup.tz,
+                )
+            },
+        )
 
         val visaIdMap = HashMap<Long, Long>(manifest.visas.size)
         for (backup in manifest.visas) {

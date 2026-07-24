@@ -19,6 +19,25 @@ interface BorderCrossingRepository {
         createdAt: Instant,
         tz: String? = null,
     ): Long
+
+    /**
+     * Bulk insert (restore path); returns the new ids in input order so callers
+     * can remap references. Implementations should batch into one transaction —
+     * the default loop is a fallback for fakes. Ids on the inputs are ignored.
+     */
+    suspend fun insertAll(crossings: List<BorderCrossing>): List<Long> = crossings.map { c ->
+        insert(
+            departureAt = c.departureAt,
+            arrivalAt = c.arrivalAt,
+            fromCountryCode = c.fromCountryCode,
+            toCountryCode = c.toCountryCode,
+            notes = c.notes,
+            source = c.source,
+            createdAt = c.createdAt,
+            tz = c.tz,
+        )
+    }
+
     suspend fun update(
         id: Long,
         departureAt: Instant,

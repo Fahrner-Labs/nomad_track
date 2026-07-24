@@ -30,6 +30,16 @@ SELECT *
 FROM border_crossings
 WHERE id = :id;
 
+-- Latest crossing strictly before an instant (from-country inference). Tie
+-- order (id ASC) matches selectAll so behaviour is identical to the previous
+-- in-memory maxBy over the full table.
+latestCrossingBefore:
+SELECT id, to_country_code
+FROM border_crossings
+WHERE departure_at_utc_ms < :beforeMs AND id != :excludingId
+ORDER BY departure_at_utc_ms DESC, id ASC
+LIMIT 1;
+
 selectInRange:
 SELECT *
 FROM border_crossings

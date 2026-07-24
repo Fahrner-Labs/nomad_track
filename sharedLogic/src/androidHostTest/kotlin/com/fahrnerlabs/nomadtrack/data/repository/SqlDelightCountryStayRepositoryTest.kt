@@ -2,7 +2,10 @@ package com.fahrnerlabs.nomadtrack.data.repository
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -267,6 +270,83 @@ class SqlDelightCountryStayRepositoryTest {
             crossing_id = crossingId,
         )
         return db.evidenceQueries.lastInsertedId().executeAsOne()
+    }
+
+    // ---- applyMutations (§1.11) ----
+
+    @Test
+    fun `applyMutations applies a close-open transition like the sequential path`() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+
+        repo.applyMutations(
+            listOf(
+                StayMutation.CloseStay(
+                    stayId = de,
+                    exitAt = Instant.fromEpochMilliseconds(day(10)),
+                    exitLat = null,
+                    exitLng = null,
+                ),
+                StayMutation.OpenStay(
+                    countryCode = "FR",
+                    entryAt = Instant.fromEpochMilliseconds(day(10)),
+                    entryLat = null,
+                    entryLng = null,
+                    confidence = StayConfidence.HIGH,
+                ),
+            ),
+        )
+
+        val stays = repo.getAll().sortedBy { it.entryAt }
+        assertEquals(listOf("DE", "FR"), stays.map { it.countryCode })
+        assertEquals(day(10), stays[0].exitAt?.toEpochMilliseconds())
+        assertEquals(null, stays[1].exitAt)
+        // From-country inference (targeted latestCrossingBefore query) picked
+        // up the DE entry for the new FR crossing.
+        val frEntry = db.borderCrossingsQueries.selectById(stays[1].id).executeAsOne()
+        assertEquals("DE", frEntry.from_country_code)
+    }
+
+    @Test
+    fun `applyMutations inserts a closed stay with both boundary crossings`() = runBlocking {
+        repo.applyMutations(
+            listOf(
+                StayMutation.InsertClosedStay(
+                    countryCode = "AT",
+                    entryAt = Instant.fromEpochMilliseconds(day(3)),
+                    exitAt = Instant.fromEpochMilliseconds(day(6)),
+                    entryLat = null,
+                    entryLng = null,
+                    exitLat = null,
+                    exitLng = null,
+                    confidence = StayConfidence.MEDIUM,
+                ),
+            ),
+        )
+
+        val stays = repo.getAll()
+        assertEquals(1, stays.size)
+        assertEquals("AT", stays[0].countryCode)
+        assertEquals(day(3), stays[0].entryAt.toEpochMilliseconds())
+        assertEquals(day(6), stays[0].exitAt?.toEpochMilliseconds())
+    }
+
+    @Test
+    fun `applyMutations with an empty list is a no-op`() = runBlocking {
+        insertCrossing(dep = day(1), to = "DE")
+        repo.applyMutations(emptyList())
+        assertEquals(1, repo.count())
+    }
+
+    // ---- shared derived flow (§3.6) ----
+
+    @Test
+    fun `observeAll and observeCurrent serve from the shared derivation`() = runBlocking {
+        insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(5), from = "DE", to = "FR")
+
+        val all = repo.observeAll().first()
+        assertEquals(listOf("FR", "DE"), all.map { it.countryCode })
+        assertEquals("FR", repo.observeCurrent().first()?.countryCode)
     }
 
     private fun insertCrossing(
