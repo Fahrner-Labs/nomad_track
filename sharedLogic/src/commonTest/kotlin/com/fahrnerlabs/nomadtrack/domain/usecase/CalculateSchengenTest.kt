@@ -7,6 +7,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class CalculateSchengenTest {
 
@@ -108,11 +109,34 @@ class CalculateSchengenTest {
             timeZone = tz,
             now = refNow,
         )
-        // Earliest 1-day re-entry: Mar 17 must roll out of the 180-day backward
-        // window, i.e. D-180 > Mar 17 → D ≥ Sep 14.
-        assertEquals(LocalDate(2026, 9, 14), result.earliestReentry)
+        // Earliest 1-day re-entry day E: the 180-day window ending on E is
+        // [E-179, E] and E itself counts as one day, so prior presence in
+        // [E-179, E-1] must be ≤ 89 → Mar 17 must fall before E-179 →
+        // E > Sep 12 → Sep 13. (Check: window [Mar 18, Sep 12] holds 89 prior
+        // days + entry day = exactly 90.)
+        assertEquals(LocalDate(2026, 9, 13), result.earliestReentry)
         // Full 90-day allowance: D-90 must be > Jun 14 (last Schengen day) → D ≥ Sep 13.
         assertEquals(LocalDate(2026, 9, 13), result.fullAllowance)
+    }
+
+    @Test
+    fun earliestReentryIsNeverLaterThanFullAllowance() {
+        // A 1-day visit is a strictly weaker ask than a full 90-day stay, so
+        // earliestReentry ≤ fullAllowance must hold for any history. The maxed
+        // 90-day stay is exactly the case where the pre-fix off-by-one
+        // (review §1.5) inverted the two.
+        val maxed = stay("DE", "2026-03-17", "2026-06-14")
+        val result = nextSafeSchengenEntry(
+            stays = listOf(maxed),
+            referenceDate = refDate,
+            timeZone = tz,
+            now = refNow,
+        )
+        assertTrue(
+            result.earliestReentry <= result.fullAllowance,
+            "earliestReentry ${result.earliestReentry} must not be later than " +
+                "fullAllowance ${result.fullAllowance}",
+        )
     }
 
     @Test

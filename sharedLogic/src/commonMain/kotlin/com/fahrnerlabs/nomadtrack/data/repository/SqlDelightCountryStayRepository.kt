@@ -187,8 +187,13 @@ class SqlDelightCountryStayRepository(
                 val entryMs = entryAt.toEpochMilliseconds()
                 val priorSource = CrossingSource.fromDbValue(entry.source)
                 val nextSource = promoteSourceForEdit(priorSource).toCrossingSourceFromStaySource()
+                // The entry crossing's departure is the PREVIOUS stay's exit (and any
+                // gap to arrival is in-transit time). Editing this stay must not move
+                // it — collapsing departure to the new arrival would retroactively
+                // extend the previous stay and erase transit days. Only clamp it down
+                // when the user moved the entry to before the recorded departure.
                 crossingsQueries.updateCrossing(
-                    departureMs = entryMs,
+                    departureMs = minOf(entry.departure_at_utc_ms, entryMs),
                     arrivalMs = entryMs,
                     fromCountry = lookupFromCountry(entryMs, excludingId = id),
                     toCountry = countryCode,
@@ -239,6 +244,17 @@ class SqlDelightCountryStayRepository(
             require(splitMs > original.arrival_at_utc_ms) {
                 "Split instant must be after the stay's entry"
             }
+            // Enforce the upper bound of the interface contract: the derived exit is
+            // the next crossing's departure (same convention as deriveStays). Without
+            // this, splitting past a closed stay's exit injects an exit marker and an
+            // entry crossing into the FOLLOWING stay, truncating it with a phantom
+            // second half of this one.
+            val derivedExitMs = crossingsQueries.selectAll().executeAsList()
+                .filter { it.id != original.id && it.departure_at_utc_ms > original.arrival_at_utc_ms }
+                .minOfOrNull { it.departure_at_utc_ms }
+            require(derivedExitMs == null || splitMs < derivedExitMs) {
+                "Split instant must be before the stay's exit"
+            }
             val createdMs = clock.now().toEpochMilliseconds()
             val priorSource = CrossingSource.fromDbValue(original.source)
             val nextSource = promoteSourceForEdit(priorSource).toCrossingSourceFromStaySource()
@@ -278,6 +294,19 @@ class SqlDelightCountryStayRepository(
             require(aCountry == bCountry) { "Cannot merge stays from different countries" }
 
             val (earlier, later) = if (a.departure_at_utc_ms <= b.departure_at_utc_ms) a to b else b to a
+            // Refuse to merge across another stay: any entry crossing strictly
+            // between the two would survive the cleanup below, and derivation
+            // would then hand the merged period to that intermediate country —
+            // silently moving presence days between countries.
+            val hasIntermediateEntry = crossingsQueries.selectAll().executeAsList().any { c ->
+                c.id != earlier.id && c.id != later.id &&
+                    c.to_country_code != null &&
+                    c.departure_at_utc_ms > earlier.departure_at_utc_ms &&
+                    c.departure_at_utc_ms < later.departure_at_utc_ms
+            }
+            require(!hasIntermediateEntry) {
+                "Cannot merge stays with another stay between them"
+            }
             val mergedNotes = listOfNotNull(earlier.notes, later.notes)
                 .filter { it.isNotBlank() }
                 .joinToString("\n---\n")

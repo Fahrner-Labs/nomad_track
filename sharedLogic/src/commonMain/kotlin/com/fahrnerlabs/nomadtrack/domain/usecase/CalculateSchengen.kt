@@ -63,8 +63,9 @@ fun calculateSchengenDays(
  * Both fields are forward-walking searches; they return [referenceDate] when the
  * user already has the corresponding headroom available today.
  *
- *   - [earliestReentry]: first date the 180-day backward window contains ≤ 89 days
- *     of Schengen presence. Sufficient for a 1-day stay.
+ *   - [earliestReentry]: first date E where the 180-day window ending on E (which
+ *     includes E itself as one presence day) contains ≤ 90 days — i.e. prior
+ *     presence in [E-179, E-1] is ≤ 89. Sufficient for a 1-day stay.
  *   - [fullAllowance]: first date the user could enter and stay the full
  *     [SCHENGEN_THRESHOLD_DAYS] days without exceeding 90/180. Requires zero
  *     Schengen presence in the preceding 90 days.
@@ -106,8 +107,11 @@ fun nextSafeSchengenEntry(
         return schengenDays.count { it in from..to }
     }
 
+    // The 180-day window ending on entry day E is [E-179, E]; E itself counts as
+    // one presence day, so PRIOR presence may occupy [E-179, E-1] — a 179-day
+    // backward span, not 180 (checking 180 was off by one day, review §1.5).
     var earliest = referenceDate
-    while (earliest <= capDate && daysInBackwardWindow(earliest, SCHENGEN_WINDOW_DAYS) > SCHENGEN_THRESHOLD_DAYS - 1) {
+    while (earliest <= capDate && daysInBackwardWindow(earliest, SCHENGEN_WINDOW_DAYS - 1) > SCHENGEN_THRESHOLD_DAYS - 1) {
         earliest = earliest.plus(1, DateTimeUnit.DAY)
     }
 

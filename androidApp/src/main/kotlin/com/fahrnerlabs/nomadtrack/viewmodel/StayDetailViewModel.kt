@@ -103,12 +103,26 @@ class StayDetailViewModel(
                     val sameCountry = allStays.filter {
                         it.countryCode == stay.countryCode && it.id != stay.id
                     }
+                    // Only offer candidates with no OTHER stay in between: merging
+                    // across an intermediate stay would corrupt derivation, and the
+                    // repository rejects it (see mergeStays). "In between" means any
+                    // stay — same-country included — whose entry falls inside the gap.
+                    fun isAdjacent(candidate: CountryStay): Boolean {
+                        val gapStart = minOf(candidate.entryAt, stay.entryAt)
+                        val gapEnd = maxOf(candidate.entryAt, stay.entryAt)
+                        return allStays.none { other ->
+                            other.id != stay.id && other.id != candidate.id &&
+                                other.entryAt > gapStart && other.entryAt < gapEnd
+                        }
+                    }
                     val previous = sameCountry
                         .filter { it.entryAt < stay.entryAt }
                         .maxByOrNull { it.entryAt }
+                        ?.takeIf(::isAdjacent)
                     val next = sameCountry
                         .filter { it.entryAt > stay.entryAt }
                         .minByOrNull { it.entryAt }
+                        ?.takeIf(::isAdjacent)
                     StayDetailState(
                         stay = stay,
                         evidence = stayEvidence,

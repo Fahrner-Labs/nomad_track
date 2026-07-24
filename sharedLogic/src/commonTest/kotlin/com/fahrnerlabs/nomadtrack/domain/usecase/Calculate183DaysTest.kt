@@ -114,6 +114,36 @@ class Calculate183DaysTest {
     }
 
     @Test
+    fun sameCountryAdjacentStaysCountBoundaryDayOnce() {
+        // The exact shape splitStay produces: first half exits on the day the
+        // second half enters. That day is one physical-presence day, not two —
+        // splitting a stay must never change the country's day count (§1.3).
+        val firstHalf = stay(country = "DE", entry = "2026-03-01", exit = "2026-03-10")
+        val secondHalf = stay(country = "DE", entry = "2026-03-10", exit = "2026-03-20")
+        val result = calculateDaysInCountries(
+            stays = listOf(firstHalf, secondHalf),
+            window = year2026,
+            timeZone = tz,
+            now = instant("2026-06-15"),
+        )
+        assertEquals(20, result["DE"])
+    }
+
+    @Test
+    fun sameCountryOverlappingStaysCountEachDayOnce() {
+        val a = stay(country = "DE", entry = "2026-04-01", exit = "2026-04-10")
+        val b = stay(country = "DE", entry = "2026-04-05", exit = "2026-04-15")
+        val result = calculateDaysInCountries(
+            stays = listOf(a, b),
+            window = year2026,
+            timeZone = tz,
+            now = instant("2026-06-15"),
+        )
+        // Union 2026-04-01..2026-04-15 = 15 days
+        assertEquals(15, result["DE"])
+    }
+
+    @Test
     fun multipleStaysInSameCountrySumDays() {
         val first = stay(country = "DE", entry = "2026-01-01", exit = "2026-01-10")
         val second = stay(country = "DE", entry = "2026-06-01", exit = "2026-06-15")
