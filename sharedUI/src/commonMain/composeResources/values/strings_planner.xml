@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planner_title">Trip planner</string>
+    <string name="planner_stats_entry">Plan a trip</string>
+    <string name="planner_add">Add trip</string>
+    <string name="planner_empty_title">No planned trips</string>
+    <string name="planner_empty_body">Plan a future trip and attach its booking confirmations.</string>
+    <string name="planner_wall_note">Planned days don\'t affect your recorded day counts or exports.</string>
+
+    <string name="planner_status_tentative">Tentative</string>
+    <string name="planner_status_booked">Booked</string>
+
+    <string name="planner_editor_title_add">New trip</string>
+    <string name="planner_editor_title_edit">Edit trip</string>
+    <string name="planner_back">Back</string>
+    <string name="planner_edit">Edit</string>
+    <string name="planner_delete">Delete</string>
+
+    <string name="planner_country">Destination</string>
+    <string name="planner_country_sheet_title">Destination</string>
+    <string name="planner_pick_country">Pick a country</string>
+    <string name="planner_section_dates">Dates</string>
+    <string name="planner_start">Start</string>
+    <string name="planner_end">End</string>
+    <string name="planner_pick_date">Pick a date</string>
+    <string name="planner_section_status">Status</string>
+    <string name="planner_notes">Notes</string>
+    <string name="planner_notes_placeholder">Anything worth remembering about this trip</string>
+    <string name="planner_save">Save trip</string>
+
+    <string name="planner_invalid_country">Pick a destination country.</string>
+    <string name="planner_invalid_dates">Pick start and end dates.</string>
+    <string name="planner_invalid_range">The end date must be on or after the start.</string>
+
+    <string name="planner_delete_title">Delete trip?</string>
+    <string name="planner_delete_body">This removes the planned trip and its attachments.</string>
+    <string name="planner_delete_confirm">Delete</string>
+
+    <string name="planner_evidence_section">Booking confirmations</string>
+    <string name="planner_evidence_hint_new">Save the trip first, then attach booking confirmations.</string>
+    <string name="planner_add_photo">Add photo</string>
+    <string name="planner_add_document">Add PDF</string>
+    <string name="planner_adding">Adding…</string>
+    <string name="planner_evidence_empty">No attachments yet.</string>
+    <string name="planner_evidence_kind_title">What kind of attachment?</string>
+</resources>

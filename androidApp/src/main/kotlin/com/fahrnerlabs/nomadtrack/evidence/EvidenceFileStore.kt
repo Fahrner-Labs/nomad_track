@@ -73,4 +73,8 @@ sealed interface EvidenceOwner {
     data class PersonalDocument(val documentId: Long) : EvidenceOwner {
         override val subdirectory: String get() = "personal_document_evidence/$documentId"
     }
+
+    data class PlannedTrip(val tripId: Long) : EvidenceOwner {
+        override val subdirectory: String get() = "planned_trip_evidence/$tripId"
+    }
 }

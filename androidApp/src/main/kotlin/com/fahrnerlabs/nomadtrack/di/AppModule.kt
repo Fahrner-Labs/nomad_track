@@ -38,6 +38,8 @@ import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -65,8 +67,8 @@ val appModule = module {
     single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
     single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
     single { DocumentReminderTriggers(androidContext(), get()) }
-    single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single {
         BackupController(
             context = androidContext(),
@@ -104,4 +106,6 @@ val appModule = module {
         )
     }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
+    factory { PlannerViewModel(get()) }
+    factory { (tripId: Long?) -> PlannedTripEditorViewModel(tripId, get(), get()) }
 }

@@ -66,6 +66,8 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
+import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
+import com.fahrnerlabs.nomadtrack.planner.PlannedTripEditorScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
@@ -155,6 +157,7 @@ fun NomadTrackNavHost(
             StatsScreen(
                 state = state,
                 onMapClick = { navController.navigate(NomadTrackRoute.Map) },
+                onPlanTripClick = { navController.navigate(NomadTrackRoute.Planner) },
                 contentPadding = contentPadding,
             )
         }
@@ -249,6 +252,24 @@ fun NomadTrackNavHost(
             val route = backStackEntry.toRoute<NomadTrackRoute.PersonalDocumentEditor>()
             PersonalDocumentEditorScreen(
                 documentId = route.documentId,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.Planner> {
+            PlannerScreen(
+                onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
+                onTripClick = { tripId ->
+                    navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId))
+                },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.PlannedTripEditor> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.PlannedTripEditor>()
+            PlannedTripEditorScreen(
+                tripId = route.tripId,
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
                 contentPadding = contentPadding,

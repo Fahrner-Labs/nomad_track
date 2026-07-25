@@ -59,4 +59,10 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data class PersonalDocumentEditor(val documentId: Long? = null) : NomadTrackRoute
+
+    @Serializable
+    data object Planner : NomadTrackRoute
+
+    @Serializable
+    data class PlannedTripEditor(val tripId: Long? = null) : NomadTrackRoute
 }

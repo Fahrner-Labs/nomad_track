@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
@@ -20,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlinx.datetime.LocalDate
@@ -46,6 +48,7 @@ class BackupRestorer(
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val crossingsRepository: BorderCrossingRepository,
     private val chainRepository: PingChainRepository,
+    private val plannedTripRepository: PlannedTripRepository,
 ) {
     @Suppress("LongParameterList")
     suspend fun restore(
@@ -56,6 +59,10 @@ class BackupRestorer(
             newDocumentId: Long,
             backupEvidence: BackupPersonalDocumentEvidence,
         ) -> String?,
+        plannedTripEvidenceFileResolver: suspend (
+            newTripId: Long,
+            backupEvidence: BackupPlannedTripEvidence,
+        ) -> String? = { _, _ -> null },
     ): RestoreResult {
         require(manifest.formatVersion in 1..BACKUP_FORMAT_VERSION) {
             "Unsupported backup format ${manifest.formatVersion}"
@@ -65,6 +72,13 @@ class BackupRestorer(
         // silently destroy data the restore cannot put back.
         val hasVisaSections = manifest.formatVersion >= FORMAT_WITH_VISAS
         val hasDocumentSections = manifest.formatVersion >= FORMAT_WITH_PERSONAL_DOCUMENTS
+        val hasPlannedTrips = manifest.formatVersion >= FORMAT_WITH_PLANNED_TRIPS
+        if (hasPlannedTrips) {
+            // CASCADE clears planned_trip_evidence, but delete it explicitly for
+            // symmetry with the other sections and clarity.
+            plannedTripRepository.deleteAllEvidence()
+            plannedTripRepository.deleteAll()
+        }
         if (hasDocumentSections) {
             personalDocumentEvidenceRepository.deleteAll()
             personalDocumentRepository.deleteAll()
@@ -214,6 +228,32 @@ class BackupRestorer(
             personalDocumentEvidenceRestored++
         }
 
+        val plannedTripIdMap = HashMap<Long, Long>(manifest.plannedTrips.size)
+        for (backup in manifest.plannedTrips) {
+            val newId = plannedTripRepository.insert(
+                countryCode = backup.countryCode,
+                startDate = LocalDate.fromEpochDays(backup.startDateEpochDays.toInt()),
+                endDate = LocalDate.fromEpochDays(backup.endDateEpochDays.toInt()),
+                status = PlannedTripStatus.fromDbValue(backup.status),
+                notes = backup.notes,
+                createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+            )
+            plannedTripIdMap[backup.id] = newId
+        }
+
+        var plannedTripEvidenceRestored = 0
+        for (backup in manifest.plannedTripEvidence) {
+            val newTripId = plannedTripIdMap[backup.plannedTripId] ?: continue
+            val newFilePath = plannedTripEvidenceFileResolver(newTripId, backup) ?: continue
+            plannedTripRepository.insertEvidence(
+                tripId = newTripId,
+                type = EvidenceType.fromDbValue(backup.type),
+                filePath = newFilePath,
+                createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
+            )
+            plannedTripEvidenceRestored++
+        }
+
         val staysRestored = if (manifest.formatVersion >= FORMAT_WITH_CROSSINGS) {
             stayRepository.count().toInt() // derived from the restored crossings
         } else {
@@ -228,6 +268,8 @@ class BackupRestorer(
             personalDocumentsRestored = documentIdMap.size,
             personalDocumentEvidenceRestored = personalDocumentEvidenceRestored,
             crossingsRestored = crossingIdMap.size,
+            plannedTripsRestored = plannedTripIdMap.size,
+            plannedTripEvidenceRestored = plannedTripEvidenceRestored,
         )
     }
 
@@ -300,6 +342,9 @@ class BackupRestorer(
 
         /** Backup format version that carries the ping integrity chain. */
         const val FORMAT_WITH_CHAIN = 6
+
+        /** Backup format version that carries planned trips + their evidence. */
+        const val FORMAT_WITH_PLANNED_TRIPS = 7
     }
 }
 
@@ -312,4 +357,6 @@ data class RestoreResult(
     val personalDocumentsRestored: Int = 0,
     val personalDocumentEvidenceRestored: Int = 0,
     val crossingsRestored: Int = 0,
+    val plannedTripsRestored: Int = 0,
+    val plannedTripEvidenceRestored: Int = 0,
 )

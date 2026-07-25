@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlin.time.Clock
@@ -22,6 +23,7 @@ class BackupBuilder(
     private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
     private val crossingsRepository: BorderCrossingRepository,
     private val chainRepository: PingChainRepository,
+    private val plannedTripRepository: PlannedTripRepository,
     private val clock: Clock = Clock.System,
 ) {
     suspend fun build(now: Instant = clock.now()): BackupManifest {
@@ -132,6 +134,26 @@ class BackupBuilder(
                 tz = it.tz,
             )
         }
+        val plannedTrips = plannedTripRepository.getAll().map {
+            BackupPlannedTrip(
+                id = it.id,
+                countryCode = it.countryCode,
+                startDateEpochDays = it.startDate.toEpochDays().toLong(),
+                endDateEpochDays = it.endDate.toEpochDays().toLong(),
+                status = it.status.dbValue,
+                notes = it.notes,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
+        val plannedTripEvidence = plannedTripRepository.getAllEvidence().map {
+            BackupPlannedTripEvidence(
+                id = it.id,
+                plannedTripId = it.plannedTripId,
+                type = it.type.dbValue,
+                filePath = it.filePath,
+                createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
+            )
+        }
         return BackupManifest(
             exportedAtEpochMs = now.toEpochMilliseconds(),
             stays = stays,
@@ -152,6 +174,8 @@ class BackupBuilder(
                     sealedAtEpochMs = sealed.sealedAt.toEpochMilliseconds(),
                 )
             },
+            plannedTrips = plannedTrips,
+            plannedTripEvidence = plannedTripEvidence,
         )
     }
 }

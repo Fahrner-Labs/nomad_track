@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingReposito
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPingChainRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPlannedTripRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
@@ -35,6 +36,7 @@ data class BackupInspection(
     val evidenceFilesMissing: Int,
     val visas: Int,
     val personalDocuments: Int,
+    val plannedTrips: Int,
     val chainDays: Int,
     /** Chain re-verified from the backup's own pings; null = no chain (pre-v6). */
     val chain: ChainVerification?,
@@ -62,7 +64,8 @@ class InspectBackup(private val hasher: Hasher) {
         val exportedAt = Instant.fromEpochMilliseconds(manifest.exportedAtEpochMs)
         val evidenceRows = manifest.evidence.size +
             manifest.visaEvidence.size +
-            manifest.personalDocumentEvidence.size
+            manifest.personalDocumentEvidence.size +
+            manifest.plannedTripEvidence.size
 
         fun base(error: String? = null, supported: Boolean = true) = BackupInspection(
             formatVersion = manifest.formatVersion,
@@ -76,6 +79,7 @@ class InspectBackup(private val hasher: Hasher) {
             evidenceFilesMissing = 0,
             visas = manifest.visas.size,
             personalDocuments = manifest.personalDocuments.size,
+            plannedTrips = manifest.plannedTrips.size,
             chainDays = manifest.pingChain.size,
             chain = null,
             firstCrossingAt = null,
@@ -96,6 +100,7 @@ class InspectBackup(private val hasher: Hasher) {
         val stays = SqlDelightCountryStayRepository(scratchDatabase, crossings)
         val pings = SqlDelightLocationPingRepository(scratchDatabase)
         val chainRepo = SqlDelightPingChainRepository(scratchDatabase)
+        val plannedTrips = SqlDelightPlannedTripRepository(scratchDatabase)
         val restorer = BackupRestorer(
             stayRepository = stays,
             evidenceRepository = SqlDelightEvidenceRepository(scratchDatabase),
@@ -106,6 +111,7 @@ class InspectBackup(private val hasher: Hasher) {
             personalDocumentEvidenceRepository = SqlDelightPersonalDocumentEvidenceRepository(scratchDatabase),
             crossingsRepository = crossings,
             chainRepository = chainRepo,
+            plannedTripRepository = plannedTrips,
         )
 
         var present = 0
@@ -126,6 +132,7 @@ class InspectBackup(private val hasher: Hasher) {
                 stayEvidenceFileResolver = { _, e -> presence(e.filePath) },
                 visaEvidenceFileResolver = { _, e -> presence(e.filePath) },
                 personalDocumentEvidenceFileResolver = { _, e -> presence(e.filePath) },
+                plannedTripEvidenceFileResolver = { _, e -> presence(e.filePath) },
             )
         }.getOrElse { failure ->
             return base(error = failure.message ?: "Restore failed").copy(
@@ -148,6 +155,7 @@ class InspectBackup(private val hasher: Hasher) {
             evidenceFilesMissing = missing,
             visas = result.visasRestored,
             personalDocuments = result.personalDocumentsRestored,
+            plannedTrips = result.plannedTripsRestored,
             chainDays = chainDays,
             chain = if (chainDays > 0) {
                 VerifyPingChainUseCase(pings, chainRepo, hasher)()

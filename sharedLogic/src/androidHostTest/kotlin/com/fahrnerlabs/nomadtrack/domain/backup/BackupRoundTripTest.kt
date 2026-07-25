@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingReposito
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPingChainRepository
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPlannedTripRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
@@ -67,6 +68,7 @@ class BackupRoundTripTest {
             documents = SqlDelightPersonalDocumentRepository(db.database, Dispatchers.Unconfined, clock),
             documentEvidence = SqlDelightPersonalDocumentEvidenceRepository(db.database, Dispatchers.Unconfined),
             chain = SqlDelightPingChainRepository(db.database, Dispatchers.Unconfined),
+            plannedTrips = SqlDelightPlannedTripRepository(db.database, Dispatchers.Unconfined, clock),
         )
     }
 
@@ -80,6 +82,7 @@ class BackupRoundTripTest {
         val documents: SqlDelightPersonalDocumentRepository,
         val documentEvidence: SqlDelightPersonalDocumentEvidenceRepository,
         val chain: SqlDelightPingChainRepository,
+        val plannedTrips: SqlDelightPlannedTripRepository,
     )
 
     private fun builder(r: Repos) = BackupBuilder(
@@ -92,6 +95,7 @@ class BackupRoundTripTest {
         personalDocumentEvidenceRepository = r.documentEvidence,
         crossingsRepository = r.crossings,
         chainRepository = r.chain,
+        plannedTripRepository = r.plannedTrips,
         clock = fixedClock,
     )
 
@@ -105,6 +109,7 @@ class BackupRoundTripTest {
         personalDocumentEvidenceRepository = r.documentEvidence,
         crossingsRepository = r.crossings,
         chainRepository = r.chain,
+        plannedTripRepository = r.plannedTrips,
     )
 
     private val openDbs = mutableListOf<Db>()
@@ -258,6 +263,75 @@ class BackupRoundTripTest {
             "M5: a backup that predates documents must not delete them",
         )
         Unit
+    }
+
+    @Test
+    fun `v7 round-trip preserves planned trips and their evidence`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        val tripId = source.plannedTrips.insert(
+            countryCode = "ES",
+            startDate = kotlinx.datetime.LocalDate(2026, 9, 1),
+            endDate = kotlinx.datetime.LocalDate(2026, 9, 21),
+            status = com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus.BOOKED,
+            notes = "3 weeks Barcelona",
+            createdAt = Instant.fromEpochMilliseconds(day(5)),
+        )
+        source.plannedTrips.insertEvidence(
+            tripId = tripId,
+            type = EvidenceType.LODGING,
+            filePath = "planned_trip_evidence/$tripId/booking.pdf",
+            createdAt = Instant.fromEpochMilliseconds(day(5)),
+        )
+
+        val manifest = builder(source).build()
+        assertEquals(BACKUP_FORMAT_VERSION, manifest.formatVersion)
+        assertEquals(1, manifest.plannedTrips.size)
+        assertEquals(1, manifest.plannedTripEvidence.size)
+
+        val target = repos(newDb(), fixedClock)
+        val result = restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+            plannedTripEvidenceFileResolver = { _, b -> b.filePath },
+        )
+
+        assertEquals(1, result.plannedTripsRestored)
+        assertEquals(1, result.plannedTripEvidenceRestored)
+
+        val restored = target.plannedTrips.getAll().single()
+        assertEquals("ES", restored.countryCode)
+        assertEquals(kotlinx.datetime.LocalDate(2026, 9, 1), restored.startDate, "start date survives")
+        assertEquals(kotlinx.datetime.LocalDate(2026, 9, 21), restored.endDate, "end date survives")
+        assertEquals(
+            com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus.BOOKED,
+            restored.status,
+            "booked status survives",
+        )
+        assertEquals("3 weeks Barcelona", restored.notes)
+        assertEquals(day(5), restored.createdAt.toEpochMilliseconds(), "created_at provenance survives")
+
+        val ev = target.plannedTrips.getAllEvidence().single()
+        assertEquals(restored.id, ev.plannedTripId, "evidence re-anchors to the new trip id")
+        assertEquals(EvidenceType.LODGING, ev.type)
+    }
+
+    @Test
+    fun `inspect counts planned trips`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        source.plannedTrips.insert(
+            countryCode = "PT",
+            startDate = kotlinx.datetime.LocalDate(2026, 11, 1),
+            endDate = kotlinx.datetime.LocalDate(2026, 11, 10),
+            status = com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus.TENTATIVE,
+            notes = null,
+            createdAt = Instant.fromEpochMilliseconds(day(5)),
+        )
+        val manifest = builder(source).build()
+        val report = inspector.inspect(manifest, newDb().database) { true }
+        assertTrue(report.restorable)
+        assertEquals(1, report.plannedTrips)
     }
 
     private companion object {

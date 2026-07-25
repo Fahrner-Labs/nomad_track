@@ -10,7 +10,10 @@ import kotlinx.serialization.Serializable
 // live on entry crossings and were silently dropped by the rebuild path.
 // v5: pings and crossings carry the capture-time IANA zone id (review §1.10).
 // v6: the ping integrity chain (plan 8) travels with the data it seals.
-const val BACKUP_FORMAT_VERSION = 6
+// v7: planned (future) trips + their evidence (plan 9). Forward-looking only —
+// they never affect the historical counters; they ride along so a plan survives
+// a device move.
+const val BACKUP_FORMAT_VERSION = 7
 
 @Serializable
 data class BackupManifest(
@@ -29,6 +32,30 @@ data class BackupManifest(
     val crossings: List<BackupCrossing> = emptyList(),
     @SerialName("ping_chain")
     val pingChain: List<BackupSealedDay> = emptyList(),
+    @SerialName("planned_trips")
+    val plannedTrips: List<BackupPlannedTrip> = emptyList(),
+    @SerialName("planned_trip_evidence")
+    val plannedTripEvidence: List<BackupPlannedTripEvidence> = emptyList(),
+)
+
+@Serializable
+data class BackupPlannedTrip(
+    val id: Long,
+    @SerialName("country_code") val countryCode: String,
+    @SerialName("start_date_epoch_days") val startDateEpochDays: Long,
+    @SerialName("end_date_epoch_days") val endDateEpochDays: Long,
+    val status: String,
+    val notes: String?,
+    @SerialName("created_at") val createdAtEpochMs: Long,
+)
+
+@Serializable
+data class BackupPlannedTripEvidence(
+    val id: Long,
+    @SerialName("planned_trip_id") val plannedTripId: Long,
+    val type: String,
+    @SerialName("file_path") val filePath: String,
+    @SerialName("created_at") val createdAtEpochMs: Long,
 )
 
 @Serializable

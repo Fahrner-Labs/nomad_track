@@ -27,6 +27,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_stats_entry
+import androidx.compose.material.icons.outlined.Luggage
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_title
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_country_map
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
@@ -63,6 +65,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 fun StatsScreen(
     state: StatsUiState,
     onMapClick: () -> Unit,
+    onPlanTripClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -106,6 +109,21 @@ fun StatsScreen(
                 countriesVisited = state.countriesVisited,
                 periodLabel = periodText,
             )
+        }
+        item {
+            androidx.compose.material3.OutlinedButton(
+                onClick = onPlanTripClick,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Outlined.Luggage,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+                Text(stringResource(Res.string.planner_stats_entry))
+            }
         }
         if (state.schengenApplies) {
             item { SchengenCard(state.schengen) }

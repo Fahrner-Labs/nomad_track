@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="planner_title">Reiseplaner</string>
+    <string name="planner_stats_entry">Reise planen</string>
+    <string name="planner_add">Reise hinzufügen</string>
+    <string name="planner_empty_title">Keine geplanten Reisen</string>
+    <string name="planner_empty_body">Plane eine künftige Reise und hänge ihre Buchungsbestätigungen an.</string>
+    <string name="planner_wall_note">Geplante Tage beeinflussen deine erfassten Tageszählungen und Exporte nicht.</string>
+
+    <string name="planner_status_tentative">Vorläufig</string>
+    <string name="planner_status_booked">Gebucht</string>
+
+    <string name="planner_editor_title_add">Neue Reise</string>
+    <string name="planner_editor_title_edit">Reise bearbeiten</string>
+    <string name="planner_back">Zurück</string>
+    <string name="planner_edit">Bearbeiten</string>
+    <string name="planner_delete">Löschen</string>
+
+    <string name="planner_country">Reiseziel</string>
+    <string name="planner_country_sheet_title">Reiseziel</string>
+    <string name="planner_pick_country">Land auswählen</string>
+    <string name="planner_section_dates">Zeitraum</string>
+    <string name="planner_start">Beginn</string>
+    <string name="planner_end">Ende</string>
+    <string name="planner_pick_date">Datum wählen</string>
+    <string name="planner_section_status">Status</string>
+    <string name="planner_notes">Notizen</string>
+    <string name="planner_notes_placeholder">Was du dir zu dieser Reise merken möchtest</string>
+    <string name="planner_save">Reise speichern</string>
+
+    <string name="planner_invalid_country">Wähle ein Reiseziel.</string>
+    <string name="planner_invalid_dates">Wähle Beginn und Ende.</string>
+    <string name="planner_invalid_range">Das Enddatum muss am oder nach dem Beginn liegen.</string>
+
+    <string name="planner_delete_title">Reise löschen?</string>
+    <string name="planner_delete_body">Entfernt die geplante Reise und ihre Anhänge.</string>
+    <string name="planner_delete_confirm">Löschen</string>
+
+    <string name="planner_evidence_section">Buchungsbestätigungen</string>
+    <string name="planner_evidence_hint_new">Speichere die Reise zuerst, dann kannst du Bestätigungen anhängen.</string>
+    <string name="planner_add_photo">Foto hinzufügen</string>
+    <string name="planner_add_document">PDF hinzufügen</string>
+    <string name="planner_adding">Wird hinzugefügt…</string>
+    <string name="planner_evidence_empty">Noch keine Anhänge.</string>
+    <string name="planner_evidence_kind_title">Welche Art von Anhang?</string>
+</resources>

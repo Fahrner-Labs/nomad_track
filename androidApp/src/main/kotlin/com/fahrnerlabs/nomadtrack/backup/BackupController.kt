@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupPersonalDocumentEvidence
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupPlannedTripEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
@@ -30,6 +31,7 @@ private const val MANIFEST_NAME = "manifest.json"
 private const val EVIDENCE_PREFIX = "evidence/"
 private const val VISA_EVIDENCE_PREFIX = "visa_evidence/"
 private const val PERSONAL_DOCUMENT_EVIDENCE_PREFIX = "personal_document_evidence/"
+private const val PLANNED_TRIP_EVIDENCE_PREFIX = "planned_trip_evidence/"
 private const val BUFFER_SIZE = 8 * 1024
 
 class BackupController(
@@ -67,6 +69,9 @@ class BackupController(
                     for (documentEvidence in manifest.personalDocumentEvidence) {
                         addFileEntry(zip, documentEvidence.filePath)
                     }
+                    for (tripEvidence in manifest.plannedTripEvidence) {
+                        addFileEntry(zip, tripEvidence.filePath)
+                    }
                 }
             }
             userPreferences.setLastBackupAt(clock.now())
@@ -78,6 +83,7 @@ class BackupController(
                 visaEvidence = manifest.visaEvidence.size,
                 personalDocuments = manifest.personalDocuments.size,
                 personalDocumentEvidence = manifest.personalDocumentEvidence.size,
+                plannedTrips = manifest.plannedTrips.size,
             )
         }
     }
@@ -103,6 +109,9 @@ class BackupController(
                         },
                         personalDocumentEvidenceFileResolver = { newDocumentId, backupEvidence ->
                             extractPersonalDocumentEvidence(zipFile, backupEvidence, newDocumentId)
+                        },
+                        plannedTripEvidenceFileResolver = { newTripId, backupEvidence ->
+                            extractPlannedTripEvidence(zipFile, backupEvidence, newTripId)
                         },
                     )
                     // Restore assigns fresh AUTOINCREMENT ids, so the reminder stores'
@@ -198,6 +207,16 @@ class BackupController(
         newRelPath = "${PERSONAL_DOCUMENT_EVIDENCE_PREFIX}$newDocumentId/${backupEvidence.filePath.substringAfterLast('/')}",
     )
 
+    private fun extractPlannedTripEvidence(
+        zipFile: ZipFile,
+        backupEvidence: BackupPlannedTripEvidence,
+        newTripId: Long,
+    ): String? = extractFileEntry(
+        zipFile = zipFile,
+        backupFilePath = backupEvidence.filePath,
+        newRelPath = "${PLANNED_TRIP_EVIDENCE_PREFIX}$newTripId/${backupEvidence.filePath.substringAfterLast('/')}",
+    )
+
     private fun extractFileEntry(
         zipFile: ZipFile,
         backupFilePath: String,
@@ -229,4 +248,5 @@ data class BackupSummary(
     val visaEvidence: Int,
     val personalDocuments: Int = 0,
     val personalDocumentEvidence: Int = 0,
+    val plannedTrips: Int = 0,
 )

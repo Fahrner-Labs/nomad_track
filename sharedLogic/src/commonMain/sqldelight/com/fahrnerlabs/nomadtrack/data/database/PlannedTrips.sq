@@ -1,0 +1,47 @@
+CREATE TABLE planned_trips (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    country_code TEXT NOT NULL,
+    start_date_epoch_days INTEGER NOT NULL,
+    end_date_epoch_days INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    notes TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_planned_trips_start ON planned_trips(start_date_epoch_days);
+
+insertTrip:
+INSERT INTO planned_trips(country_code, start_date_epoch_days, end_date_epoch_days, status, notes, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+lastInsertedId:
+SELECT last_insert_rowid();
+
+selectAll:
+SELECT *
+FROM planned_trips
+ORDER BY start_date_epoch_days ASC;
+
+selectById:
+SELECT *
+FROM planned_trips
+WHERE id = :id;
+
+updateTrip:
+UPDATE planned_trips
+SET country_code = ?,
+    start_date_epoch_days = ?,
+    end_date_epoch_days = ?,
+    status = ?,
+    notes = ?
+WHERE id = :id;
+
+deleteById:
+DELETE FROM planned_trips
+WHERE id = :id;
+
+deleteAll:
+DELETE FROM planned_trips;
+
+countAll:
+SELECT count(*) FROM planned_trips;
