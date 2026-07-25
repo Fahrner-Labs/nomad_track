@@ -35,4 +35,11 @@
     <string name="share_hint_change">Zum Ändern tippen</string>
     <string name="share_mime_image">Bild</string>
     <string name="share_mime_pdf">PDF-Dokument</string>
+    <string name="share_reason_taken_in">Aufgenommen am %1$s in %2$s</string>
+    <string name="share_reason_here_now_country">Du bist gerade hier · %1$s</string>
+    <string name="share_reason_here_now">Du bist gerade hier</string>
+    <string name="share_reason_taken_during_stay">An einem Tag dieses Aufenthalts aufgenommen</string>
+    <string name="share_reason_visited">%1$s besucht</string>
+    <string name="share_reason_open_stay">Aktuell offener Aufenthalt</string>
+    <string name="share_reason_recent_stay">Kürzlicher Aufenthalt</string>
 </resources>

@@ -11,4 +11,5 @@
     <string name="shell_map_window_this_year">This year</string>
     <string name="shell_map_window_tax_year">Tax year</string>
     <string name="shell_map_window_all_time">All time</string>
+    <string name="map_period_all_time">all time</string>
 </resources>

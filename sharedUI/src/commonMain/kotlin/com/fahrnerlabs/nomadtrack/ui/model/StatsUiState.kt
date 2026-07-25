@@ -1,10 +1,13 @@
 package com.fahrnerlabs.nomadtrack.ui.model
 
 import androidx.compose.runtime.Immutable
+import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 
 @Immutable
 data class StatsUiState(
-    val periodLabel: String,
+    /** Structured period — the screen localises the label. Null while loading. */
+    val period: StatsPeriod?,
     val totalDaysTracked: Int,
     val countriesVisited: Int,
     val schengen: SchengenUi,
@@ -18,10 +21,9 @@ data class CountryStatUi(
     val countryName: String,
     val days: Int,
     val threshold: Int = THRESHOLD_DAYS,
-    /** Pre-formatted forward projection sublabel for this country's 183-day rule
-     *  within the current tax-year window. Null when the user has no presence to
-     *  project from or is already over. */
-    val projectionLabel: String? = null,
+    /** Structured forward projection for this country's 183-day rule within the
+     *  current tax-year window — the screen localises the sublabel. */
+    val projection: ResidencyProjection? = null,
 ) {
     val ratio: Float get() = (days.toFloat() / threshold).coerceIn(0f, 1f)
 

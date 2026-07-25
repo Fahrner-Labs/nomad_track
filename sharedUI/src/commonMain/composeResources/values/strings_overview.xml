@@ -30,6 +30,16 @@
     <string name="overview_detected_in">Detected in %1$s</string>
     <string name="overview_confirming_stay">Confirming stay · %1$d/%2$d pings · %3$d h / %4$d h</string>
     <string name="overview_rule183_title">183-day rule</string>
+    <string name="overview_rule183_home">home</string>
+    <string name="overview_rule183_set_home">Set a home country in Settings</string>
+    <string name="overview_backup_never">Never backed up · tap to back up now</string>
+    <string name="overview_backup_today">Last backup today</string>
+    <string name="overview_backup_yesterday">Last backup yesterday</string>
+    <plurals name="overview_backup_days_ago">
+        <item quantity="one">Last backup %1$d day ago</item>
+        <item quantity="other">Last backup %1$d days ago</item>
+    </plurals>
+    <string name="overview_backup_days_ago_stale">Last backup %1$d days ago — back up soon</string>
     <string name="overview_schengen_title">Schengen</string>
     <string name="overview_schengen_next_full">Next 90 d: %1$s</string>
     <string name="overview_no_visa_on_file">No visa on file for %1$s</string>

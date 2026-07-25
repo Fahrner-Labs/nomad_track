@@ -11,4 +11,5 @@
     <string name="shell_map_window_this_year">Dieses Jahr</string>
     <string name="shell_map_window_tax_year">Steuerjahr</string>
     <string name="shell_map_window_all_time">Gesamter Zeitraum</string>
+    <string name="map_period_all_time">Gesamt</string>
 </resources>

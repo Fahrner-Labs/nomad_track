@@ -10,4 +10,8 @@
     <string name="stats_next_full">Nächste 90 T: %1$s</string>
     <string name="stats_days_by_country">Tage pro Land (%1$s)</string>
     <string name="stats_empty_countries">Noch keine Aufenthalte in diesem Kalenderjahr.</string>
+    <string name="stats_period_calendar_year">%1$d</string>
+    <string name="stats_period_tax_year">Steuerjahr %1$d/%2$s</string>
+    <string name="stats_projection_crosses">Prognose %1$d T: %2$s</string>
+    <string name="stats_projection_never">Erreicht %1$d T in %2$s nicht</string>
 </resources>

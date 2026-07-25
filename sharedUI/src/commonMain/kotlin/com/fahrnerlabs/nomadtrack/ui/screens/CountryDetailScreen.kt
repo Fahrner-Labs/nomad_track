@@ -59,11 +59,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
+import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,19 +104,20 @@ fun CountryDetailScreen(
             contentPadding = innerPadding,
         ) {
             item { CountryHero(state) }
-            if (state.projectionLabel != null) {
-                item {
+            item {
+                val projLabel = projectionLabel(state.projection, state.period)
+                if (projLabel != null) {
                     Spacer(Modifier.height(8.dp))
-                    // projectionLabel is built in the ViewModel; only the day count is ours.
                     val daysLabel = pluralStringResource(
                         Res.plurals.country_days_count,
                         state.daysThisPeriod,
                         state.daysThisPeriod,
                     )
+                    val periodText = state.period?.let { periodLabel(it) }.orEmpty()
                     InfoCard(
                         leadIcon = Icons.Outlined.EventNote,
-                        title = stringResource(Res.string.country_rule183_title, state.periodLabel),
-                        body = "$daysLabel · ${state.projectionLabel}",
+                        title = stringResource(Res.string.country_rule183_title, periodText),
+                        body = "$daysLabel · $projLabel",
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
@@ -242,18 +246,19 @@ private fun CountryHero(state: CountryDetailUiState) {
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(4.dp))
+            val periodText = state.period?.let { periodLabel(it) }.orEmpty()
             Text(
-                text = "${state.countryCode} · ${state.periodLabel}",
+                text = "${state.countryCode} · $periodText",
                 style = MaterialTheme.typography.bodySmall,
             )
         },
         trailing = {
             HeroStat(
                 value = state.daysThisPeriod.toString(),
-                label = if (state.periodLabel.startsWith("tax")) {
-                    stringResource(Res.string.country_days_this_tax_year)
-                } else {
-                    stringResource(Res.string.country_days_this_year)
+                label = when (state.period) {
+                    is StatsPeriod.TaxYear ->
+                        stringResource(Res.string.country_days_this_tax_year)
+                    else -> stringResource(Res.string.country_days_this_year)
                 },
             )
             if (state.daysLifetime != state.daysThisPeriod) {

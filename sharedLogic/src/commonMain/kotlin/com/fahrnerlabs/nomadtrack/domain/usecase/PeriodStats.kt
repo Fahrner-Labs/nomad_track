@@ -22,6 +22,9 @@ import kotlin.time.Instant
 data class PeriodStats(
     val today: LocalDate,
     val window: ClosedRange<LocalDate>,
+    /** Structured period for UI layers to localise at composition. */
+    val period: StatsPeriod,
+    /** English display label — kept for the CSV/PDF export paths. */
     val periodLabel: String,
     val daysByCountry: Map<String, Int>,
     val schengenDays: Int,
@@ -39,6 +42,7 @@ fun computePeriodStats(
     return PeriodStats(
         today = today,
         window = window,
+        period = taxYearPeriod(window, taxYearStartMonth),
         periodLabel = taxYearLabel(window, taxYearStartMonth),
         daysByCountry = calculateDaysInCountries(stays, window, now),
         schengenDays = calculateSchengenDays(stays, today, now),

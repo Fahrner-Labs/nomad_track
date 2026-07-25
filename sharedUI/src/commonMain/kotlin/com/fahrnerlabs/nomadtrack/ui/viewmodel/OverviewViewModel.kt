@@ -30,17 +30,17 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
+import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
+import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
+import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
@@ -193,7 +193,6 @@ class OverviewViewModel(
             todayZone = timeZone,
         )
         val taxWindow = periodStats.window
-        val taxYearLabel = periodStats.periodLabel
         val daysByCountry = periodStats.daysByCountry
         val schengenDays = periodStats.schengenDays
         val schengenReentry = periodStats.schengenReentry
@@ -230,15 +229,17 @@ class OverviewViewModel(
         // residency risk they're actively accruing). Falls back to the home
         // country when between stays so the card isn't blank.
         val rule183Country = currentCode ?: homeCountryCode
-        val rule183Label = when {
-            currentCode != null && rule183Country == homeCountryCode ->
-                "$homeCountryCode · home · $taxYearLabel"
-            currentCode != null -> "$currentCode · $taxYearLabel"
-            homeCountryCode != null -> "$homeCountryCode · home · $taxYearLabel"
-            else -> "Set a home country in Settings"
+        val rule183Window = if (rule183Country != null) {
+            Rule183WindowUi.Country(
+                countryCode = rule183Country,
+                isHome = rule183Country == homeCountryCode,
+                period = periodStats.period,
+            )
+        } else {
+            Rule183WindowUi.NoHomeCountry
         }
-        val rule183ProjectionLabel = rule183Country?.let { code ->
-            val projection = projectResidencyThreshold(
+        val rule183Projection = rule183Country?.let { code ->
+            projectResidencyThreshold(
                 stays = all,
                 countryCode = code,
                 today = today,
@@ -246,15 +247,14 @@ class OverviewViewModel(
                 now = nowInstant,
                 simplified = simplifiedProjection,
             )
-            formatProjectionLabel(projection, taxYearLabel, timeZone)
         }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowInstant, lastPing),
             rule183 = Rule183Ui(
                 countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
                 daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
-                windowLabel = rule183Label,
-                projectionLabel = rule183ProjectionLabel,
+                window = rule183Window,
+                projection = rule183Projection,
             ),
             schengen = SchengenUi(
                 daysInWindow = schengenDays,
@@ -282,7 +282,7 @@ class OverviewViewModel(
                 }
             },
             pendingStay = pendingStay,
-            backupStatus = backupStatusLabel(lastBackupAt, nowInstant),
+            backupStatus = backupStatus(lastBackupAt, nowInstant),
             coveredDayMillisUtc = coveredDays,
             weakDaysCount = weakDays.size,
             weakDaysLookbackDays = RECENT_PING_WINDOW_DAYS,
@@ -313,8 +313,8 @@ class OverviewViewModel(
 
     private fun emptyState(): OverviewUiState = OverviewUiState(
         currentStay = null,
-        rule183 = Rule183Ui(countryCode = "", daysInWindow = 0, windowLabel = "—"),
-        schengen = SchengenUi(daysInWindow = 0, windowLabel = "—"),
+        rule183 = Rule183Ui(countryCode = "", daysInWindow = 0, window = Rule183WindowUi.Empty),
+        schengen = SchengenUi(daysInWindow = 0),
         recentStays = emptyList(),
     )
 
@@ -333,65 +333,31 @@ class OverviewViewModel(
 
 
 /**
+ * Backup-status row data keyed by staleness. [BackupStatusUi.ageDays] is null
+ * when the user has never backed up; the screen localises the row label.
+ */
+internal fun backupStatus(
+    lastBackupAt: kotlin.time.Instant?,
+    now: kotlin.time.Instant,
+): BackupStatusUi {
+    if (lastBackupAt == null) {
+        return BackupStatusUi(ageDays = null, severity = BackupSeverity.NEVER)
+    }
+    val ageDays = ((now - lastBackupAt).inWholeDays).toInt().coerceAtLeast(0)
+    val severity = when {
+        ageDays >= 30 -> BackupSeverity.STALE
+        ageDays >= 7 -> BackupSeverity.AGING
+        else -> BackupSeverity.FRESH
+    }
+    return BackupStatusUi(ageDays = ageDays, severity = severity)
+}
+
+/**
  * Set of UTC day-start millis (Material 3 DatePicker's coordinate system) for
  * every calendar day in [timeZone] that any stay covers. Open stays cover
  * through [now]. Used by AddStaySheet to disable picking dates that would
  * overlap an existing stay.
  */
-/**
- * Renders a [ResidencyProjection] as the caption sublabel a card can append to its
- * existing window label. Hidden (null) for [ResidencyProjection.AlreadyOver] —
- * the progress bar exceeding the threshold already signals that — and for
- * [ResidencyProjection.NoData] where there's nothing useful to say.
- */
-internal fun formatProjectionLabel(
-    projection: ResidencyProjection,
-    periodLabel: String,
-    timeZone: TimeZone,
-    threshold: Int = Rule183Ui.THRESHOLD_DAYS,
-): String? = when (projection) {
-    is ResidencyProjection.CrossesIn -> {
-        val ms = projection.date.atStartOfDayIn(timeZone).toEpochMilliseconds()
-        "Projected $threshold d: ${com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth(ms)}"
-    }
-    ResidencyProjection.NeverThisYear -> "Won't reach $threshold d in $periodLabel"
-    ResidencyProjection.AlreadyOver -> null
-    ResidencyProjection.NoData -> null
-}
-
-/**
- * Renders a backup-status row label keyed by staleness. Returns null when
- * the user has never backed up — the caller may choose to show a stronger
- * "Back up your data" prompt instead, or hide the row entirely.
- */
-internal fun backupStatusLabel(
-    lastBackupAt: kotlin.time.Instant?,
-    now: kotlin.time.Instant,
-): com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi {
-    if (lastBackupAt == null) {
-        return com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi(
-            label = "Never backed up · tap to back up now",
-            severity = com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.NEVER,
-        )
-    }
-    val ageDays = ((now - lastBackupAt).inWholeDays).toInt().coerceAtLeast(0)
-    val severity = when {
-        ageDays >= 30 -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.STALE
-        ageDays >= 7 -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.AGING
-        else -> com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity.FRESH
-    }
-    val whenLabel = when {
-        ageDays == 0 -> "today"
-        ageDays == 1 -> "yesterday"
-        ageDays < 30 -> "$ageDays days ago"
-        else -> "$ageDays days ago — back up soon"
-    }
-    return com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi(
-        label = "Last backup $whenLabel",
-        severity = severity,
-    )
-}
-
 internal fun computeCoveredDays(
     stays: List<CountryStay>,
     timeZone: TimeZone,

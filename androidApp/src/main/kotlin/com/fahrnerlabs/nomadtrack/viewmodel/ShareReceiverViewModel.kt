@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.IncomingShareItem
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.ShareSuggestionReason
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -101,7 +102,7 @@ class ShareReceiverViewModel(
                 .firstOrNull { it.departureAt > stay.entryAt }?.id
             stay.id to (exitId ?: 0L)
         }
-        val suggestions = suggestStaysForShare(item, allStays, now, tz)
+        val suggestions = suggestStaysForShare(item, allStays, now)
         val staysById = allStays.associateBy { it.id }
         val pickedStayId = suggestions.firstOrNull()?.stayId
         val defaultType = defaultEvidenceTypeFor(incoming.mimeType)
@@ -362,7 +363,8 @@ data class ShareSuggestionUi(
     val stayId: Long,
     val countryCode: String,
     val countryName: String,
-    val reason: String,
+    /** Structured reason — the screen localises the sentence. */
+    val reason: ShareSuggestionReason,
     val confidence: SuggestionConfidence,
     val entryEpochMs: Long,
     val exitEpochMs: Long?,

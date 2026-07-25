@@ -3,9 +3,8 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.IncomingShareItem
 import com.fahrnerlabs.nomadtrack.domain.model.ShareSuggestion
+import com.fahrnerlabs.nomadtrack.domain.model.ShareSuggestionReason
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /**
@@ -34,7 +33,6 @@ fun suggestStaysForShare(
     item: IncomingShareItem,
     stays: List<CountryStay>,
     now: Instant,
-    tz: TimeZone,
     maxResults: Int = 5,
 ): List<ShareSuggestion> {
     if (stays.isEmpty()) return emptyList()
@@ -51,19 +49,19 @@ fun suggestStaysForShare(
         val (confidence, reason) = when {
             timeMatch && countryMatch ->
                 SuggestionConfidence.HIGH to
-                    "Taken ${formatDate(exifTs!!, tz)} in ${stay.countryCode}"
+                    ShareSuggestionReason.TakenInCountry(exifTs!!, stay.countryCode)
             countryMatch && isOpen ->
-                SuggestionConfidence.HIGH to "You're here now · ${stay.countryCode}"
+                SuggestionConfidence.HIGH to ShareSuggestionReason.HereNowIn(stay.countryCode)
             isOpen && !hasAnyMetadata ->
-                SuggestionConfidence.HIGH to "You're here now"
+                SuggestionConfidence.HIGH to ShareSuggestionReason.HereNow
             timeMatch ->
-                SuggestionConfidence.MEDIUM to "Taken on a day in this stay"
+                SuggestionConfidence.MEDIUM to ShareSuggestionReason.TakenDuringStay
             countryMatch ->
-                SuggestionConfidence.MEDIUM to "Visited ${stay.countryCode}"
+                SuggestionConfidence.MEDIUM to ShareSuggestionReason.Visited(stay.countryCode)
             isOpen ->
-                SuggestionConfidence.MEDIUM to "Currently open stay"
+                SuggestionConfidence.MEDIUM to ShareSuggestionReason.CurrentlyOpenStay
             else ->
-                SuggestionConfidence.LOW to "Recent stay"
+                SuggestionConfidence.LOW to ShareSuggestionReason.RecentStay
         }
 
         ShareSuggestion(
@@ -85,6 +83,3 @@ fun suggestStaysForShare(
         .sortedWith(compareBy { confidenceRank(it.confidence) })
         .take(maxResults)
 }
-
-private fun formatDate(instant: Instant, tz: TimeZone): String =
-    instant.toLocalDateTime(tz).date.toString()

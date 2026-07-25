@@ -10,4 +10,11 @@
     <string name="weakdays_intro">These days have thin direct evidence. Open the stay to attach a booking, receipt, or other document covering them.</string>
     <string name="weakdays_empty_title">No weak days</string>
     <string name="weakdays_empty_caption">Every day in your recent history is at least moderately evidenced.</string>
+    <string name="weakdays_no_pings">no pings</string>
+    <string name="weakdays_buckets">%1$d/4 buckets</string>
+    <string name="weakdays_no_docs">no docs</string>
+    <plurals name="weakdays_docs_count">
+        <item quantity="one">%1$d doc</item>
+        <item quantity="other">%1$d docs</item>
+    </plurals>
 </resources>

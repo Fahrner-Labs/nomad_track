@@ -58,11 +58,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.ShareSuggestionReason
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
 import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentShareUi
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareAnchor
@@ -104,6 +106,13 @@ import com.fahrnerlabs.nomadtrack.ui.resources.share_no_documents_title
 import com.fahrnerlabs.nomadtrack.ui.resources.share_no_range_set
 import com.fahrnerlabs.nomadtrack.ui.resources.share_range_pick_end
 import com.fahrnerlabs.nomadtrack.ui.resources.share_range_pick_start
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_here_now
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_here_now_country
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_open_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_recent_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_taken_during_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_taken_in
+import com.fahrnerlabs.nomadtrack.ui.resources.share_reason_visited
 import com.fahrnerlabs.nomadtrack.ui.resources.share_section_date
 import com.fahrnerlabs.nomadtrack.ui.resources.share_section_date_range
 import com.fahrnerlabs.nomadtrack.ui.resources.share_target_document
@@ -693,7 +702,7 @@ private fun SuggestionRow(
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                text = suggestion.reason,
+                text = reasonLabel(suggestion.reason),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -734,6 +743,27 @@ private fun stayRangeLabel(suggestion: ShareSuggestionUi): String {
     val end = suggestion.exitEpochMs?.let(::formatDayMonth)
         ?: stringResource(Res.string.comp_now)
     return "$start – $end"
+}
+
+@Composable
+private fun reasonLabel(reason: ShareSuggestionReason): String = when (reason) {
+    is ShareSuggestionReason.TakenInCountry -> stringResource(
+        Res.string.share_reason_taken_in,
+        formatFullDate(reason.takenAt.toEpochMilliseconds()),
+        reason.countryCode,
+    )
+    is ShareSuggestionReason.HereNowIn ->
+        stringResource(Res.string.share_reason_here_now_country, reason.countryCode)
+    ShareSuggestionReason.HereNow ->
+        stringResource(Res.string.share_reason_here_now)
+    ShareSuggestionReason.TakenDuringStay ->
+        stringResource(Res.string.share_reason_taken_during_stay)
+    is ShareSuggestionReason.Visited ->
+        stringResource(Res.string.share_reason_visited, reason.countryCode)
+    ShareSuggestionReason.CurrentlyOpenStay ->
+        stringResource(Res.string.share_reason_open_stay)
+    ShareSuggestionReason.RecentStay ->
+        stringResource(Res.string.share_reason_recent_stay)
 }
 
 @Composable

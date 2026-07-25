@@ -17,16 +17,43 @@ data class IncomingShareItem(
 )
 
 /**
- * A single suggested stay to attach incoming evidence to. [reason] is a short
- * user-facing string the screen renders under the option so the user knows
- * *why* this stay was suggested. The list is ranked best-first by
+ * A single suggested stay to attach incoming evidence to. [reason] tells the
+ * screen *why* this stay was suggested; the screen localises it into a short
+ * sentence under the option. The list is ranked best-first by
  * `suggestStaysForShare`.
  */
 data class ShareSuggestion(
     val stayId: Long,
     val countryCode: String,
     val confidence: SuggestionConfidence,
-    val reason: String,
+    val reason: ShareSuggestionReason,
 )
+
+/**
+ * Why a stay was suggested — structured so the UI can localise the sentence
+ * at composition. Mirrors the ranking arms in `suggestStaysForShare`.
+ */
+sealed interface ShareSuggestionReason {
+    /** EXIF timestamp inside the stay window AND EXIF country matches. */
+    data class TakenInCountry(val takenAt: Instant, val countryCode: String) : ShareSuggestionReason
+
+    /** EXIF country matches the currently open stay. */
+    data class HereNowIn(val countryCode: String) : ShareSuggestionReason
+
+    /** No EXIF metadata at all and the stay is currently open. */
+    data object HereNow : ShareSuggestionReason
+
+    /** EXIF timestamp falls inside the stay window, but no country match. */
+    data object TakenDuringStay : ShareSuggestionReason
+
+    /** EXIF country matches this (closed) stay. */
+    data class Visited(val countryCode: String) : ShareSuggestionReason
+
+    /** Open stay; some EXIF present but nothing matches. */
+    data object CurrentlyOpenStay : ShareSuggestionReason
+
+    /** Fallback: just a recent stay. */
+    data object RecentStay : ShareSuggestionReason
+}
 
 enum class SuggestionConfidence { HIGH, MEDIUM, LOW }

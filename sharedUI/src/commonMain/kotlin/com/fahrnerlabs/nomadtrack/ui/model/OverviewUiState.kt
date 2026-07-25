@@ -2,6 +2,8 @@ package com.fahrnerlabs.nomadtrack.ui.model
 
 import androidx.compose.runtime.Immutable
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
 
 @Immutable
@@ -41,7 +43,8 @@ data class ExpiringVisaUi(
 
 @Immutable
 data class BackupStatusUi(
-    val label: String,
+    /** Whole days since the last backup; null when the user never backed up. */
+    val ageDays: Int?,
     val severity: BackupSeverity,
 )
 
@@ -85,11 +88,11 @@ data class Rule183Ui(
     val countryCode: String,
     val daysInWindow: Int,
     val threshold: Int = THRESHOLD_DAYS,
-    val windowLabel: String,
-    /** Pre-formatted projection sublabel, e.g. "Projected 183 d: 12 Aug" or
-     *  "Won't reach 183 d in 2026". Null when the user has no presence to
-     *  project from or is already over the threshold. */
-    val projectionLabel: String? = null,
+    /** Structured window descriptor — the screen localises it at composition. */
+    val window: Rule183WindowUi = Rule183WindowUi.Empty,
+    /** Structured 183-day projection. Null when there's no presence to project
+     *  from; the screen hides the AlreadyOver/NoData arms itself. */
+    val projection: ResidencyProjection? = null,
 ) {
     val ratio: Float get() = (daysInWindow.toFloat() / threshold).coerceIn(0f, 1f)
 
@@ -98,11 +101,27 @@ data class Rule183Ui(
     }
 }
 
+/** What the 183-day card's window caption describes. */
+@Immutable
+sealed interface Rule183WindowUi {
+    /** "DE · home · 2026"-style descriptor, formatted by the screen. */
+    data class Country(
+        val countryCode: String,
+        val isHome: Boolean,
+        val period: StatsPeriod,
+    ) : Rule183WindowUi
+
+    /** No current stay and no home country configured — prompt to set one. */
+    data object NoHomeCountry : Rule183WindowUi
+
+    /** Initial/loading state — render a placeholder. */
+    data object Empty : Rule183WindowUi
+}
+
 @Immutable
 data class SchengenUi(
     val daysInWindow: Int,
     val threshold: Int = THRESHOLD_DAYS,
-    val windowLabel: String = "Rolling 180-day window",
     /** Earliest day for a re-entry that gets the full 90-day allowance, or
      *  null when full headroom is already available today. */
     val nextFullAllowanceEpochMs: Long? = null,
@@ -140,7 +159,11 @@ object OverviewSampleData {
         rule183 = Rule183Ui(
             countryCode = "DE",
             daysInWindow = 42,
-            windowLabel = "DE · tax year 2026",
+            window = Rule183WindowUi.Country(
+                countryCode = "DE",
+                isHome = false,
+                period = StatsPeriod.CalendarYear(2026),
+            ),
         ),
         schengen = SchengenUi(
             daysInWindow = 28,

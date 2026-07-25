@@ -21,6 +21,11 @@
     <string name="comp_country_no_matches">No matches for \"%1$s\"</string>
     <string name="comp_selected">Selected</string>
     <string name="comp_now">now</string>
+    <string name="comp_just_now">just now</string>
+    <string name="comp_min_ago">%1$d min ago</string>
+    <string name="comp_hours_ago">%1$d h ago</string>
+    <string name="comp_days_ago">%1$d d ago</string>
+    <string name="comp_schengen_rolling_window">Rolling 180-day window</string>
     <string name="comp_add_visa">Add visa</string>
     <string name="comp_backup_restorable">Restorable</string>
     <string name="comp_backup_not_restorable">Not restorable</string>

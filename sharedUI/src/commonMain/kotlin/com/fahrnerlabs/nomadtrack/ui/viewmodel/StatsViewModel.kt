@@ -8,13 +8,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import kotlinx.datetime.atStartOfDayIn
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
@@ -67,7 +62,6 @@ class StatsViewModel(
         )
         val today = periodStats.today
         val window = periodStats.window
-        val periodLabel = periodStats.periodLabel
         val daysByCountry = periodStats.daysByCountry
         val schengenDays = periodStats.schengenDays
         val schengenReentry = periodStats.schengenReentry
@@ -90,11 +84,11 @@ class StatsViewModel(
                     countryCode = code,
                     countryName = CountryCatalog.nameFor(code),
                     days = days,
-                    projectionLabel = formatProjectionLabel(projection, periodLabel, tz),
+                    projection = projection,
                 )
             }
         return StatsUiState(
-            periodLabel = periodLabel,
+            period = periodStats.period,
             totalDaysTracked = daysByCountry.values.sum(),
             countriesVisited = daysByCountry.size,
             schengen = SchengenUi(
@@ -107,7 +101,7 @@ class StatsViewModel(
     }
 
     private fun emptyState(): StatsUiState = StatsUiState(
-        periodLabel = "—",
+        period = null,
         totalDaysTracked = 0,
         countriesVisited = 0,
         schengen = SchengenUi(daysInWindow = 0),

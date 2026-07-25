@@ -23,6 +23,8 @@ class PeriodStatsTest {
 
         assertEquals(LocalDate(2026, 6, 15), stats.today)
         assertEquals(LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31), stats.window)
+        assertEquals(StatsPeriod.CalendarYear(2026), stats.period)
+        // periodLabel stays for the CSV/PDF export paths.
         assertEquals("2026", stats.periodLabel)
         assertEquals(calculateDaysInCountries(stays, stats.window, now), stats.daysByCountry)
         assertEquals(calculateSchengenDays(stays, stats.today, now), stats.schengenDays)
@@ -33,6 +35,7 @@ class PeriodStatsTest {
     fun `april tax year picks the window containing today`() {
         val stats = computePeriodStats(emptyList(), taxYearStartMonth = 4, now = now, todayZone = tz)
         assertEquals(LocalDate(2026, 4, 1)..LocalDate(2027, 3, 31), stats.window)
+        assertEquals(StatsPeriod.TaxYear(startYear = 2026, endYearTwoDigit = "27"), stats.period)
         assertEquals("tax year 2026/27", stats.periodLabel)
     }
 

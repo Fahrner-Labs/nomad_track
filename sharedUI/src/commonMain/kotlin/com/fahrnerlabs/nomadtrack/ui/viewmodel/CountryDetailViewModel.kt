@@ -15,12 +15,8 @@ import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
@@ -100,7 +96,6 @@ class CountryDetailViewModel(
             todayZone = tz,
         )
         val taxWindow = periodStats.window
-        val periodLabel = periodStats.periodLabel
         val daysThisPeriod = periodStats.daysByCountry[countryCode] ?: 0
         val daysLifetime = countryStays.sumOf {
             inclusiveStayDays(it, now)
@@ -114,7 +109,6 @@ class CountryDetailViewModel(
             now = now,
             simplified = simplified,
         )
-        val projectionLabel = formatProjectionLabel(projection, periodLabel, tz)
 
         val isSchengen = countryCode in SCHENGEN_COUNTRIES
         val schengenDays = if (isSchengen) periodStats.schengenDays else null
@@ -144,8 +138,8 @@ class CountryDetailViewModel(
             countryName = CountryCatalog.nameFor(countryCode),
             daysThisPeriod = daysThisPeriod,
             daysLifetime = daysLifetime,
-            periodLabel = periodLabel,
-            projectionLabel = projectionLabel,
+            period = periodStats.period,
+            projection = projection,
             isSchengen = isSchengen,
             schengenDaysInWindow = schengenDays,
             schengenNextFullAllowanceEpochMs = schengenNextFullAllowanceEpochMs,

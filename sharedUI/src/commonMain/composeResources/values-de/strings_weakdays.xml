@@ -10,4 +10,11 @@
     <string name="weakdays_intro">Diese Tage haben nur dünne direkte Nachweise. Öffne den Aufenthalt, um eine Buchung, Quittung oder ein anderes Dokument anzuhängen, das sie abdeckt.</string>
     <string name="weakdays_empty_title">Keine schwachen Tage</string>
     <string name="weakdays_empty_caption">Jeder Tag deiner jüngeren Historie ist mindestens moderat belegt.</string>
+    <string name="weakdays_no_pings">keine Pings</string>
+    <string name="weakdays_buckets">%1$d/4 Zeitfenster</string>
+    <string name="weakdays_no_docs">keine Nachweise</string>
+    <plurals name="weakdays_docs_count">
+        <item quantity="one">%1$d Nachweis</item>
+        <item quantity="other">%1$d Nachweise</item>
+    </plurals>
 </resources>

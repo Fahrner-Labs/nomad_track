@@ -36,6 +36,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.stats_schengen_title
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_next_full
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_days_by_country
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_empty_countries
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_schengen_rolling_window
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Place
@@ -48,11 +49,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
+import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +67,7 @@ fun StatsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val periodText = state.period?.let { periodLabel(it) } ?: "—"
     Scaffold(
         modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -72,7 +77,7 @@ fun StatsScreen(
                     Column {
                         Text(stringResource(Res.string.stats_title))
                         Text(
-                            text = state.periodLabel,
+                            text = periodText,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -99,7 +104,7 @@ fun StatsScreen(
             SummaryCard(
                 totalDays = state.totalDaysTracked,
                 countriesVisited = state.countriesVisited,
-                periodLabel = state.periodLabel,
+                periodLabel = periodText,
             )
         }
         if (state.schengenApplies) {
@@ -107,7 +112,7 @@ fun StatsScreen(
         }
         item {
             Text(
-                text = stringResource(Res.string.stats_days_by_country, state.periodLabel),
+                text = stringResource(Res.string.stats_days_by_country, periodText),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -117,7 +122,7 @@ fun StatsScreen(
             item { EmptyCountries() }
         } else {
             items(state.countries, key = { it.countryCode }) { country ->
-                CountryStatRow(country)
+                CountryStatRow(country, period = state.period)
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
             }
         }
@@ -163,14 +168,14 @@ private fun StatBlock(value: String, label: String) {
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi) {
-    // windowLabel comes from state; only the "Next 90 d" sentence is ours.
+    val windowLabel = stringResource(Res.string.comp_schengen_rolling_window)
     val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
         stringResource(Res.string.stats_next_full, formatDayMonth(epochMs))
     }
     val caption = if (nextFullLabel != null) {
-        "${schengen.windowLabel} · $nextFullLabel"
+        "$windowLabel · $nextFullLabel"
     } else {
-        schengen.windowLabel
+        windowLabel
     }
     StatCard(
         title = stringResource(Res.string.stats_schengen_title),
@@ -182,7 +187,7 @@ private fun SchengenCard(schengen: SchengenUi) {
 }
 
 @Composable
-private fun CountryStatRow(country: CountryStatUi) {
+private fun CountryStatRow(country: CountryStatUi, period: StatsPeriod?) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -213,7 +218,12 @@ private fun CountryStatRow(country: CountryStatUi) {
                 progress = { country.ratio },
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
             )
-            country.projectionLabel?.let { label ->
+            val projLabel = projectionLabel(
+                projection = country.projection,
+                period = period,
+                threshold = country.threshold,
+            )
+            projLabel?.let { label ->
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = label,

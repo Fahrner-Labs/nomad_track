@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearLabel
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearPeriod
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxYearWindow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
@@ -42,19 +43,19 @@ class MapViewModel(
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
         val today = now.toLocalDateTime(tz).date
-        val periodLabel: String
+        val period: StatsPeriod
         val range: ClosedRange<LocalDate> = when (window) {
             MapWindow.ThisYear -> {
-                periodLabel = "${today.year}"
+                period = StatsPeriod.CalendarYear(today.year)
                 LocalDate(today.year, 1, 1)..LocalDate(today.year, 12, 31)
             }
             MapWindow.TaxYear -> {
                 val taxWindow = taxYearWindow(today, taxYearStartMonth)
-                periodLabel = taxYearLabel(taxWindow, taxYearStartMonth)
+                period = taxYearPeriod(taxWindow, taxYearStartMonth)
                 taxWindow
             }
             MapWindow.AllTime -> {
-                periodLabel = "all time"
+                period = StatsPeriod.AllTime
                 LocalDate.fromEpochDays(0)..LocalDate(today.year + 1, 12, 31)
             }
         }
@@ -62,7 +63,7 @@ class MapViewModel(
         MapState(
             daysByCountry = daysByCountry,
             window = window,
-            periodLabel = periodLabel,
+            period = period,
         )
     }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
@@ -73,17 +74,12 @@ class MapViewModel(
 }
 
 enum class MapWindow {
-    ThisYear, TaxYear, AllTime;
-
-    val label: String get() = when (this) {
-        ThisYear -> "This year"
-        TaxYear -> "Tax year"
-        AllTime -> "All time"
-    }
+    ThisYear, TaxYear, AllTime
 }
 
 data class MapState(
     val daysByCountry: Map<String, Int> = emptyMap(),
     val window: MapWindow = MapWindow.TaxYear,
-    val periodLabel: String = "",
+    /** Structured period — MapScreen localises the label. Null while loading. */
+    val period: StatsPeriod? = null,
 )

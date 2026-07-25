@@ -1,9 +1,16 @@
 package com.fahrnerlabs.nomadtrack.ui.util
 
+import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_days_ago
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_hours_ago
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_just_now
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_min_ago
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 
 private val months = listOf(
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -77,12 +84,14 @@ private fun formatTime(dt: LocalDateTime, withSeconds: Boolean): String {
     }
 }
 
+/** "just now" / "5 min ago" / "3 h ago" / "2 d ago" — localised at composition. */
+@Composable
 fun formatRelativeMinutes(epochMs: Long, now: Long): String {
     val diffMin = ((now - epochMs) / 60_000L).coerceAtLeast(0L)
     return when {
-        diffMin < 1 -> "just now"
-        diffMin < 60 -> "$diffMin min ago"
-        diffMin < 60 * 24 -> "${diffMin / 60} h ago"
-        else -> "${diffMin / (60 * 24)} d ago"
+        diffMin < 1 -> stringResource(Res.string.comp_just_now)
+        diffMin < 60 -> stringResource(Res.string.comp_min_ago, diffMin)
+        diffMin < 60 * 24 -> stringResource(Res.string.comp_hours_ago, diffMin / 60)
+        else -> stringResource(Res.string.comp_days_ago, diffMin / (60 * 24))
     }
 }

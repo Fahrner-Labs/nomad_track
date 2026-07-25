@@ -84,6 +84,35 @@ fun taxYearLabel(window: ClosedRange<LocalDate>, startMonth: Int): String {
 }
 
 /**
+ * Structured counterpart of [taxYearLabel]: carries the period as data so UI
+ * layers can localise the label at composition time instead of receiving a
+ * pre-built English string. [taxYearLabel] stays alive for the CSV/PDF export
+ * paths, which render device-locale-independent English reports.
+ */
+sealed interface StatsPeriod {
+    /** Tax year == calendar year (start month January), rendered as "2026". */
+    data class CalendarYear(val year: Int) : StatsPeriod
+
+    /**
+     * Tax year spanning two calendar years, rendered as "tax year 2026/27".
+     * [endYearTwoDigit] preserves the zero-padded two-digit formatting
+     * ("2099/00") that [taxYearLabel] produces.
+     */
+    data class TaxYear(val startYear: Int, val endYearTwoDigit: String) : StatsPeriod
+
+    /** No window at all — the Map screen's "all time" view. */
+    data object AllTime : StatsPeriod
+}
+
+/** Same semantics as [taxYearLabel], as data instead of a display string. */
+fun taxYearPeriod(window: ClosedRange<LocalDate>, startMonth: Int): StatsPeriod {
+    if (startMonth == 1) return StatsPeriod.CalendarYear(window.start.year)
+    val startYear = window.start.year
+    val endYearShort = ((startYear + 1) % 100).toString().padStart(2, '0')
+    return StatsPeriod.TaxYear(startYear, endYearShort)
+}
+
+/**
  * Outcome of [projectResidencyThreshold]. Communicates not just "when" but "why" —
  * a card showing the result can render a useful sublabel for every case rather
  * than going silent when the projection isn't a specific date.

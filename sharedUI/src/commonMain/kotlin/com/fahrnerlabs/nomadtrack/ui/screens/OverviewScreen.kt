@@ -59,10 +59,18 @@ import com.fahrnerlabs.nomadtrack.ui.resources.overview_days_label
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_detected_in
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_confirming_stay
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_home
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_set_home
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_never
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_today
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_yesterday
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_days_ago
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_days_ago_stale
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_title
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_next_full
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_on_file
 import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_caption
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_schengen_rolling_window
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -97,12 +105,15 @@ import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
+import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
+import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
+import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -351,9 +362,17 @@ private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
         BackupSeverity.STALE, BackupSeverity.AGING -> BannerSeverity.WARNING
         BackupSeverity.FRESH -> BannerSeverity.INFO
     }
+    val ageDays = status.ageDays
+    val title = when {
+        ageDays == null -> stringResource(Res.string.overview_backup_never)
+        ageDays == 0 -> stringResource(Res.string.overview_backup_today)
+        ageDays == 1 -> stringResource(Res.string.overview_backup_yesterday)
+        ageDays < 30 -> pluralStringResource(Res.plurals.overview_backup_days_ago, ageDays, ageDays)
+        else -> stringResource(Res.string.overview_backup_days_ago_stale, ageDays)
+    }
     StatusBanner(
         lead = if (severity == BannerSeverity.INFO) Icons.Outlined.Archive else Icons.Outlined.WarningAmber,
-        title = status.label,
+        title = title,
         severity = severity,
         onClick = onClick,
     )
@@ -509,10 +528,27 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 
 @Composable
 private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val windowLabel = when (val w = rule.window) {
+        is Rule183WindowUi.Country -> {
+            val period = periodLabel(w.period)
+            if (w.isHome) {
+                "${w.countryCode} · ${stringResource(Res.string.overview_rule183_home)} · $period"
+            } else {
+                "${w.countryCode} · $period"
+            }
+        }
+        Rule183WindowUi.NoHomeCountry -> stringResource(Res.string.overview_rule183_set_home)
+        Rule183WindowUi.Empty -> "—"
+    }
+    val projection = projectionLabel(
+        projection = rule.projection,
+        period = (rule.window as? Rule183WindowUi.Country)?.period,
+        threshold = rule.threshold,
+    )
     val caption = buildString {
-        append(rule.windowLabel)
+        append(windowLabel)
         append('\n')
-        append(rule.projectionLabel.orEmpty())
+        append(projection.orEmpty())
     }
     StatCard(
         title = stringResource(Res.string.overview_rule183_title),
@@ -526,12 +562,14 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val windowLabel = stringResource(Res.string.comp_schengen_rolling_window)
+    val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
+        stringResource(Res.string.overview_schengen_next_full, formatDayMonth(epochMs))
+    }
     val caption = buildString {
-        append(schengen.windowLabel)
+        append(windowLabel)
         append('\n')
-        schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-            append(stringResource(Res.string.overview_schengen_next_full, formatDayMonth(epochMs)))
-        }
+        append(nextFullLabel.orEmpty())
     }
     StatCard(
         title = stringResource(Res.string.overview_schengen_title),
