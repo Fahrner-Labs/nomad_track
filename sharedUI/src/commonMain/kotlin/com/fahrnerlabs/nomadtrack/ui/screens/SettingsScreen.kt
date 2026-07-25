@@ -146,7 +146,15 @@ fun SettingsScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            // Frost underlap (brief batch 7): the content area extends beneath
+            // the translucent nav bar, so the snackbar must be lifted above it
+            // — same treatment the FABs got.
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
+            )
+        },
     ) { innerPadding ->
     Column(
         modifier = Modifier
