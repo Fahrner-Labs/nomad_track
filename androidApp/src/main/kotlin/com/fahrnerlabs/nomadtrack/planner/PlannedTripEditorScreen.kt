@@ -439,9 +439,11 @@ private fun EditorForm(
     }
 
     dateField?.let { field ->
+        // The "To" picker opens on the start date when the end isn't set yet,
+        // so a trip's two dates stay anchored together.
         val current = when (field) {
             DateField.START -> startMs
-            DateField.END -> endMs
+            DateField.END -> endMs ?: startMs
         }
         AppDatePickerDialog(
             initialDate = current?.let(::pickerMillisToLocalDate),
@@ -449,7 +451,12 @@ private fun EditorForm(
             onPicked = { picked ->
                 val ms = picked.toPickerUtcMillis()
                 when (field) {
-                    DateField.START -> startMs = ms
+                    DateField.START -> {
+                        startMs = ms
+                        // Keep the end on or after the new start: carry an empty
+                        // end forward, and pull back an end that's now before it.
+                        if (endMs == null || endMs!! < ms) endMs = ms
+                    }
                     DateField.END -> endMs = ms
                 }
                 dateField = null
