@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Permission onboarding screen -->
+    <string name="onboarding_hero_title">Set up tracking</string>
+    <string name="onboarding_hero_body">NomadTrack records which country you are in so you can prove residence days. Data stays on this device.</string>
+    <string name="onboarding_section_required">Required</string>
+    <string name="onboarding_section_recommended">Recommended</string>
+    <string name="onboarding_section_baseline">Where are you starting from?</string>
+    <string name="onboarding_step_foreground_title">Location while app is open</string>
+    <string name="onboarding_step_foreground_desc">Detects your country when you are using the app.</string>
+    <string name="onboarding_step_foreground_cta">Allow location</string>
+    <string name="onboarding_step_background_title">Location in the background</string>
+    <string name="onboarding_step_background_desc">Detect border crossings even when the app is closed. Android opens system settings — choose \"Allow all the time\".</string>
+    <string name="onboarding_step_background_cta">Allow in background</string>
+    <string name="onboarding_step_notifications_title">Notifications</string>
+    <string name="onboarding_step_notifications_desc">Required for the persistent tracking notification.</string>
+    <string name="onboarding_step_notifications_cta">Allow notifications</string>
+    <string name="onboarding_step_battery_title">Disable battery optimization</string>
+    <string name="onboarding_step_battery_desc">Stops Android Doze from pausing the tracker. Without this, ping intervals stretch from 30 min to several hours.</string>
+    <string name="onboarding_step_battery_cta">Disable optimization</string>
+    <string name="onboarding_granted">Granted</string>
+    <string name="onboarding_baseline_waiting">Waiting for location permission…</string>
+    <string name="onboarding_baseline_resolving">Resolving your current country…</string>
+    <string name="onboarding_baseline_resolved">You appear to be in %1$s %2$s.</string>
+    <string name="onboarding_baseline_resolved_caption">We\'ll use this as the starting point for your stay history.</string>
+    <string name="onboarding_baseline_confirmed">Starting in %1$s %2$s ✓</string>
+    <string name="onboarding_baseline_skipped">Skipped — you can add stays manually later.</string>
+    <string name="onboarding_confirm">Confirm</string>
+    <string name="onboarding_retry">Retry</string>
+    <string name="onboarding_try_again">Try again</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_escape_hatch_question">Need to change a \"don\'t ask again\" choice?</string>
+    <string name="onboarding_open_app_settings">Open app settings</string>
+    <string name="onboarding_all_set">All set</string>
+    <string name="onboarding_finish_setup">Finish setup</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Share receiver screen -->
+    <string name="share_title">Attach shared file</string>
+    <string name="share_loading_matching_stay">Looking for a matching stay…</string>
+    <string name="share_empty_title">Nothing to attach</string>
+    <string name="share_empty_body">Share a photo or document from another app to attach it here.</string>
+    <string name="share_close">Close</string>
+    <string name="share_attach_to">Attach to</string>
+    <string name="share_target_stay">A stay</string>
+    <string name="share_target_document">A personal document</string>
+    <string name="share_kind_of_scan">Kind of scan</string>
+    <string name="share_kind_of_evidence">Kind of evidence</string>
+    <string name="share_anchor_question">What does this document prove?</string>
+    <string name="share_anchor_stay">Day(s) in country</string>
+    <string name="share_anchor_entry">Border crossing in</string>
+    <string name="share_anchor_exit">Border crossing out</string>
+    <string name="share_attaching">Attaching…</string>
+    <string name="share_attach">Attach</string>
+    <string name="share_no_documents_title">No documents yet</string>
+    <string name="share_no_documents_body">Add a passport or ID under the Profile tab first, then share again to attach this file.</string>
+    <string name="share_geotag">Geotag: %1$s %2$s</string>
+    <string name="share_confidence_best">Best match</string>
+    <string name="share_confidence_maybe">Maybe</string>
+    <string name="share_confidence_fallback">Fallback</string>
+    <string name="share_section_date_range">Date range</string>
+    <string name="share_section_date">Date</string>
+    <string name="share_clear">Clear</string>
+    <string name="share_no_date_set">No date set</string>
+    <string name="share_no_range_set">No range set</string>
+    <string name="share_range_pick_end">%1$s – (pick end)</string>
+    <string name="share_range_pick_start">(pick start) – %1$s</string>
+    <string name="share_hint_pick_day">Tap to pick the day this evidence is from</string>
+    <string name="share_hint_pick_period">Tap to pick the period this evidence covers</string>
+    <string name="share_hint_change">Tap to change</string>
+    <string name="share_mime_image">Image</string>
+    <string name="share_mime_pdf">PDF document</string>
+</resources>

@@ -71,6 +71,44 @@ import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverState
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareSuggestionUi
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareTarget
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_now
+import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_entry
+import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_exit
+import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_question
+import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_attach
+import com.fahrnerlabs.nomadtrack.ui.resources.share_attach_to
+import com.fahrnerlabs.nomadtrack.ui.resources.share_attaching
+import com.fahrnerlabs.nomadtrack.ui.resources.share_clear
+import com.fahrnerlabs.nomadtrack.ui.resources.share_close
+import com.fahrnerlabs.nomadtrack.ui.resources.share_confidence_best
+import com.fahrnerlabs.nomadtrack.ui.resources.share_confidence_fallback
+import com.fahrnerlabs.nomadtrack.ui.resources.share_confidence_maybe
+import com.fahrnerlabs.nomadtrack.ui.resources.share_empty_body
+import com.fahrnerlabs.nomadtrack.ui.resources.share_empty_title
+import com.fahrnerlabs.nomadtrack.ui.resources.share_geotag
+import com.fahrnerlabs.nomadtrack.ui.resources.share_hint_change
+import com.fahrnerlabs.nomadtrack.ui.resources.share_hint_pick_day
+import com.fahrnerlabs.nomadtrack.ui.resources.share_hint_pick_period
+import com.fahrnerlabs.nomadtrack.ui.resources.share_kind_of_evidence
+import com.fahrnerlabs.nomadtrack.ui.resources.share_kind_of_scan
+import com.fahrnerlabs.nomadtrack.ui.resources.share_loading_matching_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_mime_image
+import com.fahrnerlabs.nomadtrack.ui.resources.share_mime_pdf
+import com.fahrnerlabs.nomadtrack.ui.resources.share_no_date_set
+import com.fahrnerlabs.nomadtrack.ui.resources.share_no_documents_body
+import com.fahrnerlabs.nomadtrack.ui.resources.share_no_documents_title
+import com.fahrnerlabs.nomadtrack.ui.resources.share_no_range_set
+import com.fahrnerlabs.nomadtrack.ui.resources.share_range_pick_end
+import com.fahrnerlabs.nomadtrack.ui.resources.share_range_pick_start
+import com.fahrnerlabs.nomadtrack.ui.resources.share_section_date
+import com.fahrnerlabs.nomadtrack.ui.resources.share_section_date_range
+import com.fahrnerlabs.nomadtrack.ui.resources.share_target_document
+import com.fahrnerlabs.nomadtrack.ui.resources.share_target_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.share_title
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,10 +128,13 @@ fun ShareReceiverScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Attach shared file") },
+                title = { Text(stringResource(Res.string.share_title)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Filled.Close, contentDescription = "Cancel")
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(Res.string.comp_cancel),
+                        )
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
@@ -145,7 +186,10 @@ private fun LoadingBox(modifier: Modifier) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator()
             Spacer(Modifier.height(12.dp))
-            Text(text = "Looking for a matching stay…", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = stringResource(Res.string.share_loading_matching_stay),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }
@@ -158,12 +202,15 @@ private fun EmptyState(modifier: Modifier, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.padding(24.dp),
         ) {
-            Text(text = "Nothing to attach", style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "Share a photo or document from another app to attach it here.",
+                text = stringResource(Res.string.share_empty_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(Res.string.share_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedButton(onClick = onClose) { Text("Close") }
+            OutlinedButton(onClick = onClose) { Text(stringResource(Res.string.share_close)) }
         }
     }
 }
@@ -177,7 +224,7 @@ private fun FailureState(modifier: Modifier, message: String, onClose: () -> Uni
             modifier = Modifier.padding(24.dp),
         ) {
             Text(text = message, style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = onClose) { Text("Close") }
+            OutlinedButton(onClick = onClose) { Text(stringResource(Res.string.share_close)) }
         }
     }
 }
@@ -227,7 +274,7 @@ private fun ReadyContent(
                         )
                     }
                     if (state.suggestions.isNotEmpty()) {
-                        SectionLabel("Attach to")
+                        SectionLabel(stringResource(Res.string.share_attach_to))
                         state.suggestions.forEachIndexed { index, suggestion ->
                             SuggestionRow(
                                 suggestion = suggestion,
@@ -246,7 +293,7 @@ private fun ReadyContent(
                     if (state.personalDocuments.isEmpty()) {
                         NoDocumentsState()
                     } else {
-                        SectionLabel("Attach to")
+                        SectionLabel(stringResource(Res.string.share_attach_to))
                         state.personalDocuments.forEach { doc ->
                             DocumentRow(
                                 doc = doc,
@@ -262,12 +309,20 @@ private fun ReadyContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                OutlinedButton(onClick = onCancel, enabled = !state.busy) { Text("Cancel") }
+                OutlinedButton(onClick = onCancel, enabled = !state.busy) {
+                    Text(stringResource(Res.string.comp_cancel))
+                }
                 Button(
                     enabled = !state.busy && state.canConfirm,
                     onClick = onConfirm,
                 ) {
-                    Text(if (state.busy) "Attaching…" else "Attach")
+                    Text(
+                        if (state.busy) {
+                            stringResource(Res.string.share_attaching)
+                        } else {
+                            stringResource(Res.string.share_attach)
+                        },
+                    )
                 }
             }
         }
@@ -279,11 +334,11 @@ private fun TargetRow(
     selected: ShareTarget,
     onSelect: (ShareTarget) -> Unit,
 ) {
-    SectionLabel("Attach to")
+    SectionLabel(stringResource(Res.string.share_attach_to))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
-            ShareTarget.Stay to "A stay",
-            ShareTarget.PersonalDocument to "A personal document",
+            ShareTarget.Stay to stringResource(Res.string.share_target_stay),
+            ShareTarget.PersonalDocument to stringResource(Res.string.share_target_document),
         ).forEach { (target, label) ->
             AssistChip(
                 onClick = { onSelect(target) },
@@ -306,7 +361,7 @@ private fun DocumentEvidenceTypeRow(
     selected: PersonalDocumentEvidenceType,
     onSelect: (PersonalDocumentEvidenceType) -> Unit,
 ) {
-    SectionLabel("Kind of scan")
+    SectionLabel(stringResource(Res.string.share_kind_of_scan))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PersonalDocumentEvidenceType.entries.chunked(3).forEach { rowChoices ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -391,12 +446,12 @@ private fun NoDocumentsState() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "No documents yet",
+            text = stringResource(Res.string.share_no_documents_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            text = "Add a passport or ID under the Profile tab first, then share again to attach this file.",
+            text = stringResource(Res.string.share_no_documents_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -420,7 +475,11 @@ private fun PreviewCard(state: ShareReceiverState.Ready) {
             )
             state.geotagCountryCode?.let { code ->
                 Text(
-                    text = "Geotag: ${countryCodeToFlag(code)} ${CountryCatalog.nameFor(code)}",
+                    text = stringResource(
+                        Res.string.share_geotag,
+                        countryCodeToFlag(code),
+                        CountryCatalog.nameFor(code),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -434,11 +493,11 @@ private fun AnchorRow(
     hasExit: Boolean,
     onSelect: (ShareAnchor) -> Unit,
 ) {
-    SectionLabel("What does this document?")
+    SectionLabel(stringResource(Res.string.share_anchor_question))
     val choices = listOf(
-        ShareAnchor.Stay to "Day(s) in country",
-        ShareAnchor.EntryCrossing to "Border crossing in",
-        ShareAnchor.ExitCrossing to "Border crossing out",
+        ShareAnchor.Stay to stringResource(Res.string.share_anchor_stay),
+        ShareAnchor.EntryCrossing to stringResource(Res.string.share_anchor_entry),
+        ShareAnchor.ExitCrossing to stringResource(Res.string.share_anchor_exit),
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         choices.forEach { (anchor, label) ->
@@ -465,7 +524,7 @@ private fun EvidenceTypeRow(
     selected: EvidenceType,
     onSelect: (EvidenceType) -> Unit,
 ) {
-    SectionLabel("Kind of evidence")
+    SectionLabel(stringResource(Res.string.share_kind_of_evidence))
     val choices = listOf(
         EvidenceType.VISUAL,
         EvidenceType.LODGING,
@@ -507,7 +566,13 @@ private fun EvidenceDateRow(
 ) {
     var showPicker by remember { mutableStateOf(false) }
     val isRange = type.isDateRangeType()
-    SectionLabel(if (isRange) "Date range" else "Date")
+    SectionLabel(
+        if (isRange) {
+            stringResource(Res.string.share_section_date_range)
+        } else {
+            stringResource(Res.string.share_section_date)
+        },
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -532,7 +597,7 @@ private fun EvidenceDateRow(
         if (start != null || end != null) {
             TextButton(onClick = {
                 if (isRange) onSelectRange(null, null) else onSelectStart(null)
-            }) { Text("Clear") }
+            }) { Text(stringResource(Res.string.share_clear)) }
         }
     }
     if (showPicker) {
@@ -559,20 +624,22 @@ private fun EvidenceDateRow(
     }
 }
 
+@Composable
 private fun formatDateLabel(isRange: Boolean, start: LocalDate?, end: LocalDate?): String = when {
-    !isRange -> start?.toString() ?: "No date set"
-    start == null && end == null -> "No range set"
+    !isRange -> start?.toString() ?: stringResource(Res.string.share_no_date_set)
+    start == null && end == null -> stringResource(Res.string.share_no_range_set)
     start != null && end != null -> "$start – $end"
-    start != null -> "$start – (pick end)"
-    else -> "(pick start) – $end"
+    start != null -> stringResource(Res.string.share_range_pick_end, start)
+    else -> stringResource(Res.string.share_range_pick_start, end.toString())
 }
 
+@Composable
 private fun formatDateHint(isRange: Boolean, start: LocalDate?, end: LocalDate?): String = when {
-    !isRange && start == null -> "Tap to pick the day this evidence is from"
-    !isRange -> "Tap to change"
+    !isRange && start == null -> stringResource(Res.string.share_hint_pick_day)
+    !isRange -> stringResource(Res.string.share_hint_change)
     isRange && start == null && end == null ->
-        "Tap to pick the period this evidence covers"
-    else -> "Tap to change"
+        stringResource(Res.string.share_hint_pick_period)
+    else -> stringResource(Res.string.share_hint_change)
 }
 
 @Composable
@@ -638,17 +705,17 @@ private fun SuggestionRow(
 private fun ConfidenceBadge(confidence: SuggestionConfidence) {
     val (label, container, content) = when (confidence) {
         SuggestionConfidence.HIGH -> Triple(
-            "Best match",
+            stringResource(Res.string.share_confidence_best),
             MaterialTheme.colorScheme.primary,
             MaterialTheme.colorScheme.onPrimary,
         )
         SuggestionConfidence.MEDIUM -> Triple(
-            "Maybe",
+            stringResource(Res.string.share_confidence_maybe),
             MaterialTheme.colorScheme.tertiary,
             MaterialTheme.colorScheme.onTertiary,
         )
         SuggestionConfidence.LOW -> Triple(
-            "Fallback",
+            stringResource(Res.string.share_confidence_fallback),
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -661,15 +728,17 @@ private fun ConfidenceBadge(confidence: SuggestionConfidence) {
     )
 }
 
+@Composable
 private fun stayRangeLabel(suggestion: ShareSuggestionUi): String {
     val start = formatDayMonth(suggestion.entryEpochMs)
-    val end = suggestion.exitEpochMs?.let(::formatDayMonth) ?: "now"
+    val end = suggestion.exitEpochMs?.let(::formatDayMonth)
+        ?: stringResource(Res.string.comp_now)
     return "$start – $end"
 }
 
+@Composable
 private fun labelForMime(mime: String): String = when {
-    mime.startsWith("image/") -> "Image"
-    mime == "application/pdf" -> "PDF document"
+    mime.startsWith("image/") -> stringResource(Res.string.share_mime_image)
+    mime == "application/pdf" -> stringResource(Res.string.share_mime_pdf)
     else -> mime
 }
-

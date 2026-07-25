@@ -48,6 +48,40 @@ import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_all_set
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_confirmed
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolved
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolved_caption
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolving
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_skipped
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_waiting
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_confirm
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_escape_hatch_question
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_finish_setup
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_granted
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_hero_body
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_hero_title
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_open_app_settings
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_retry
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_baseline
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_recommended
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_required
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_skip
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_cta
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_desc
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_title
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_cta
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_desc
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_title
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_cta
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_desc
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_title
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_cta
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_desc
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_title
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_try_again
 import org.koin.compose.viewmodel.koinViewModel
 
 private data class Step(
@@ -87,11 +121,11 @@ fun PermissionOnboardingScreen(
 
     val foreground = Step(
         icon = Icons.Outlined.LocationOn,
-        title = "Location while app is open",
-        description = "Detects your country when you are using the app.",
+        title = stringResource(Res.string.onboarding_step_foreground_title),
+        description = stringResource(Res.string.onboarding_step_foreground_desc),
         granted = state.foregroundGranted,
         active = state.nextNeeded == PermissionStep.Foreground,
-        cta = "Allow location",
+        cta = stringResource(Res.string.onboarding_step_foreground_cta),
         onCta = {
             foregroundLauncher.launch(
                 arrayOf(
@@ -103,31 +137,29 @@ fun PermissionOnboardingScreen(
     )
     val background = Step(
         icon = Icons.Outlined.Public,
-        title = "Location in the background",
-        description = "Detect border crossings even when the app is closed. " +
-            "Android opens system settings — choose \"Allow all the time\".",
+        title = stringResource(Res.string.onboarding_step_background_title),
+        description = stringResource(Res.string.onboarding_step_background_desc),
         granted = state.backgroundGranted,
         active = state.nextNeeded == PermissionStep.Background,
-        cta = "Allow in background",
+        cta = stringResource(Res.string.onboarding_step_background_cta),
         onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
     )
     val notifications = Step(
         icon = Icons.Outlined.NotificationsActive,
-        title = "Notifications",
-        description = "Required for the persistent tracking notification.",
+        title = stringResource(Res.string.onboarding_step_notifications_title),
+        description = stringResource(Res.string.onboarding_step_notifications_desc),
         granted = state.notificationsGranted,
         active = state.nextNeeded == PermissionStep.Notifications,
-        cta = "Allow notifications",
+        cta = stringResource(Res.string.onboarding_step_notifications_cta),
         onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
     )
     val battery = Step(
         icon = Icons.Outlined.BatteryAlert,
-        title = "Disable battery optimization",
-        description = "Stops Android Doze from pausing the tracker. Without this, " +
-            "ping intervals stretch from 30 min to several hours.",
+        title = stringResource(Res.string.onboarding_step_battery_title),
+        description = stringResource(Res.string.onboarding_step_battery_desc),
         granted = state.batteryOptimizationIgnored,
         active = state.nextNeeded == PermissionStep.BatteryOptimization,
-        cta = "Disable optimization",
+        cta = stringResource(Res.string.onboarding_step_battery_cta),
         onCta = { launchBatteryOptimizationRequest(context) },
     )
 
@@ -141,19 +173,19 @@ fun PermissionOnboardingScreen(
         Hero()
         Spacer(Modifier.height(24.dp))
 
-        SectionLabel("Required")
+        SectionLabel(stringResource(Res.string.onboarding_section_required))
         Spacer(Modifier.height(8.dp))
         StepRow(foreground)
         StepRow(background)
         StepRow(notifications)
 
         Spacer(Modifier.height(20.dp))
-        SectionLabel("Recommended")
+        SectionLabel(stringResource(Res.string.onboarding_section_recommended))
         Spacer(Modifier.height(8.dp))
         StepRow(battery)
 
         Spacer(Modifier.height(20.dp))
-        SectionLabel("Where are you starting from?")
+        SectionLabel(stringResource(Res.string.onboarding_section_baseline))
         Spacer(Modifier.height(8.dp))
         BaselineCountryRow(
             state = baselineState,
@@ -173,9 +205,9 @@ fun PermissionOnboardingScreen(
         ) {
             Text(
                 text = if (state.isFullyConfigured && baselineState is BaselineResolveState.Confirmed) {
-                    "All set"
+                    stringResource(Res.string.onboarding_all_set)
                 } else {
-                    "Finish setup"
+                    stringResource(Res.string.onboarding_finish_setup)
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -209,7 +241,7 @@ private fun BaselineCountryRow(
             when (state) {
                 BaselineResolveState.Idle -> {
                     Text(
-                        text = "Waiting for location permission…",
+                        text = stringResource(Res.string.onboarding_baseline_waiting),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -221,33 +253,47 @@ private fun BaselineCountryRow(
                         )
                         Spacer(Modifier.height(0.dp))
                         Text(
-                            text = "  Resolving your current country…",
+                            text = "  " + stringResource(Res.string.onboarding_baseline_resolving),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
                 is BaselineResolveState.Resolved -> {
                     Text(
-                        text = "You appear to be in ${countryCodeToFlag(state.countryCode)} ${state.countryName}.",
+                        text = stringResource(
+                            Res.string.onboarding_baseline_resolved,
+                            countryCodeToFlag(state.countryCode),
+                            state.countryName,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "We'll use this as the starting point for your stay history.",
+                        text = stringResource(Res.string.onboarding_baseline_resolved_caption),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onConfirm) { Text("Confirm") }
-                        OutlinedButton(onClick = onRetry) { Text("Retry") }
-                        TextButton(onClick = onSkip) { Text("Skip") }
+                        FilledTonalButton(onClick = onConfirm) {
+                            Text(stringResource(Res.string.onboarding_confirm))
+                        }
+                        OutlinedButton(onClick = onRetry) {
+                            Text(stringResource(Res.string.onboarding_retry))
+                        }
+                        TextButton(onClick = onSkip) {
+                            Text(stringResource(Res.string.onboarding_skip))
+                        }
                     }
                 }
                 is BaselineResolveState.Confirmed -> {
                     Text(
-                        text = "Starting in ${countryCodeToFlag(state.countryCode)} ${state.countryName} ✓",
+                        text = stringResource(
+                            Res.string.onboarding_baseline_confirmed,
+                            countryCodeToFlag(state.countryCode),
+                            state.countryName,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
                     )
@@ -259,13 +305,17 @@ private fun BaselineCountryRow(
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalButton(onClick = onRetry) { Text("Try again") }
-                        TextButton(onClick = onSkip) { Text("Skip") }
+                        FilledTonalButton(onClick = onRetry) {
+                            Text(stringResource(Res.string.onboarding_try_again))
+                        }
+                        TextButton(onClick = onSkip) {
+                            Text(stringResource(Res.string.onboarding_skip))
+                        }
                     }
                 }
                 BaselineResolveState.Skipped -> {
                     Text(
-                        text = "Skipped — you can add stays manually later.",
+                        text = stringResource(Res.string.onboarding_baseline_skipped),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -278,14 +328,13 @@ private fun BaselineCountryRow(
 @Composable
 private fun Hero() {
     Text(
-        text = "Set up tracking",
+        text = stringResource(Res.string.onboarding_hero_title),
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold,
     )
     Spacer(Modifier.height(8.dp))
     Text(
-        text = "NomadTrack records which country you are in so you can prove residence days. " +
-            "Data stays on this device.",
+        text = stringResource(Res.string.onboarding_hero_body),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -320,7 +369,7 @@ private fun StepRow(step: Step) {
                 if (step.granted) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "Granted",
+                        contentDescription = stringResource(Res.string.onboarding_granted),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
@@ -349,7 +398,7 @@ private fun StepRow(step: Step) {
 private fun EscapeHatch() {
     val context = LocalContext.current
     Text(
-        text = "Need to change a \"don't ask again\" choice?",
+        text = stringResource(Res.string.onboarding_escape_hatch_question),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -363,7 +412,7 @@ private fun EscapeHatch() {
         },
         contentPadding = PaddingValues(0.dp),
     ) {
-        Text("Open app settings")
+        Text(stringResource(Res.string.onboarding_open_app_settings))
     }
 }
 

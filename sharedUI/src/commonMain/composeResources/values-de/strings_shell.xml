@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App shell: bottom navigation tabs -->
+    <string name="shell_tab_today">Heute</string>
+    <string name="shell_tab_stays">Aufenthalte</string>
+    <string name="shell_tab_visas">Visa</string>
+    <string name="shell_tab_profile">Profil</string>
+    <string name="shell_tab_settings">Einstellungen</string>
+    <!-- Map screen -->
+    <string name="shell_map_title">Karte</string>
+    <string name="shell_map_window_this_year">Dieses Jahr</string>
+    <string name="shell_map_window_tax_year">Steuerjahr</string>
+    <string name="shell_map_window_all_time">Gesamter Zeitraum</string>
+</resources>

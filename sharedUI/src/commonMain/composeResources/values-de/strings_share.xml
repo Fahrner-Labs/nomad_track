@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Share receiver screen -->
+    <string name="share_title">Geteilte Datei anhängen</string>
+    <string name="share_loading_matching_stay">Passender Aufenthalt wird gesucht…</string>
+    <string name="share_empty_title">Nichts zum Anhängen</string>
+    <string name="share_empty_body">Teile ein Foto oder Dokument aus einer anderen App, um es hier anzuhängen.</string>
+    <string name="share_close">Schließen</string>
+    <string name="share_attach_to">Anhängen an</string>
+    <string name="share_target_stay">Einen Aufenthalt</string>
+    <string name="share_target_document">Ein persönliches Dokument</string>
+    <string name="share_kind_of_scan">Art des Scans</string>
+    <string name="share_kind_of_evidence">Art des Nachweises</string>
+    <string name="share_anchor_question">Was belegt dieses Dokument?</string>
+    <string name="share_anchor_stay">Tag(e) im Land</string>
+    <string name="share_anchor_entry">Grenzübertritt (Einreise)</string>
+    <string name="share_anchor_exit">Grenzübertritt (Ausreise)</string>
+    <string name="share_attaching">Wird angehängt…</string>
+    <string name="share_attach">Anhängen</string>
+    <string name="share_no_documents_title">Noch keine Dokumente</string>
+    <string name="share_no_documents_body">Füge zuerst unter dem Profil-Tab einen Pass oder Ausweis hinzu und teile die Datei dann erneut, um sie anzuhängen.</string>
+    <string name="share_geotag">Geotag: %1$s %2$s</string>
+    <string name="share_confidence_best">Beste Übereinstimmung</string>
+    <string name="share_confidence_maybe">Vielleicht</string>
+    <string name="share_confidence_fallback">Ausweichoption</string>
+    <string name="share_section_date_range">Zeitraum</string>
+    <string name="share_section_date">Datum</string>
+    <string name="share_clear">Entfernen</string>
+    <string name="share_no_date_set">Kein Datum festgelegt</string>
+    <string name="share_no_range_set">Kein Zeitraum festgelegt</string>
+    <string name="share_range_pick_end">%1$s – (Ende wählen)</string>
+    <string name="share_range_pick_start">(Start wählen) – %1$s</string>
+    <string name="share_hint_pick_day">Tippe, um den Tag zu wählen, von dem dieser Nachweis stammt</string>
+    <string name="share_hint_pick_period">Tippe, um den Zeitraum zu wählen, den dieser Nachweis abdeckt</string>
+    <string name="share_hint_change">Zum Ändern tippen</string>
+    <string name="share_mime_image">Bild</string>
+    <string name="share_mime_pdf">PDF-Dokument</string>
+</resources>

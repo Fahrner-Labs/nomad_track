@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tracking health screen -->
+    <string name="diag_health_title">Tracking health</string>
+    <string name="diag_section_system">System</string>
+    <string name="diag_section_data">Data</string>
+    <string name="diag_tracking_service">Tracking service</string>
+    <string name="diag_service_running">Running</string>
+    <string name="diag_service_stopped">Stopped</string>
+    <string name="diag_location_permissions">Location permissions</string>
+    <string name="diag_permissions_all_granted">All granted</string>
+    <string name="diag_permission_foreground_missing">Foreground location missing</string>
+    <string name="diag_permission_background_missing">Background location missing</string>
+    <string name="diag_permission_notifications_missing">Notification permission missing</string>
+    <string name="diag_fix">Fix</string>
+    <string name="diag_battery_optimization">Battery optimization</string>
+    <string name="diag_battery_exempt">Exempt — tracking won\'t be Doze-killed</string>
+    <string name="diag_battery_not_exempt">Not exempt — Doze may pause tracking after a few hours</string>
+    <string name="diag_last_ping">Last ping</string>
+    <string name="diag_no_geocode">no geocode</string>
+    <string name="diag_no_pings_yet">No pings yet</string>
+    <string name="diag_pings_recorded_title">Pings recorded</string>
+    <string name="diag_pings_counts">%1$d in last 24 h · %2$d in 7 d · %3$d total</string>
+    <string name="diag_evidence_integrity">Evidence integrity</string>
+    <string name="diag_integrity_verifying">Verifying chain…</string>
+    <string name="diag_integrity_broken">CHAIN BROKEN at %1$s (%2$s)</string>
+    <string name="diag_integrity_verified">Verified · %1$d days · head %2$s…</string>
+    <string name="diag_integrity_sealed_through">Sealed through %1$s · %2$d days</string>
+    <string name="diag_integrity_none_sealed">No days sealed yet</string>
+    <string name="diag_verify">Verify</string>
+    <string name="diag_recent_pings_card_title">Recent pings (raw data)</string>
+    <string name="diag_recent_pings_card_caption">Last 50 location fixes with coordinates and accuracy</string>
+    <string name="diag_status_setup_incomplete">Setup incomplete</string>
+    <string name="diag_status_tracking_off">Tracking is off</string>
+    <string name="diag_status_waiting_first_fix">Waiting for first fix</string>
+    <string name="diag_status_healthy">Tracking is healthy</string>
+    <string name="diag_status_last_ping_ago">Last ping %1$s</string>
+    <!-- Recent pings (diagnostics) screen -->
+    <string name="diag_recent_pings_title">Recent pings</string>
+    <plurals name="diag_pings_recorded">
+        <item quantity="one">%1$d ping recorded</item>
+        <item quantity="other">%1$d pings recorded</item>
+    </plurals>
+    <string name="diag_empty_pings">No pings yet. Enable tracking from Settings.</string>
+    <string name="diag_accuracy_meters">%1$d m</string>
+</resources>

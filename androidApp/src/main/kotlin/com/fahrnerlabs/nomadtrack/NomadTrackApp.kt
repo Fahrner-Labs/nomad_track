@@ -41,23 +41,56 @@ import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_profile
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_settings
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_stays
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_today
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_visas
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.reflect.KClass
 
 private data class BottomTab(
-    val label: String,
+    val label: StringResource,
     val icon: ImageVector,
     val route: NomadTrackRoute,
     val routeClass: KClass<out NomadTrackRoute>,
 )
 
 private val bottomTabs = listOf(
-    BottomTab("Today", Icons.Filled.Home, NomadTrackRoute.Overview, NomadTrackRoute.Overview::class),
-    BottomTab("Stays", Icons.AutoMirrored.Filled.List, NomadTrackRoute.Stays, NomadTrackRoute.Stays::class),
-    BottomTab("Visas", Icons.Filled.CardMembership, NomadTrackRoute.Visas, NomadTrackRoute.Visas::class),
-    BottomTab("Profile", Icons.Filled.Person, NomadTrackRoute.Profile, NomadTrackRoute.Profile::class),
-    BottomTab("Settings", Icons.Filled.Settings, NomadTrackRoute.Settings, NomadTrackRoute.Settings::class),
+    BottomTab(
+        Res.string.shell_tab_today,
+        Icons.Filled.Home,
+        NomadTrackRoute.Overview,
+        NomadTrackRoute.Overview::class,
+    ),
+    BottomTab(
+        Res.string.shell_tab_stays,
+        Icons.AutoMirrored.Filled.List,
+        NomadTrackRoute.Stays,
+        NomadTrackRoute.Stays::class,
+    ),
+    BottomTab(
+        Res.string.shell_tab_visas,
+        Icons.Filled.CardMembership,
+        NomadTrackRoute.Visas,
+        NomadTrackRoute.Visas::class,
+    ),
+    BottomTab(
+        Res.string.shell_tab_profile,
+        Icons.Filled.Person,
+        NomadTrackRoute.Profile,
+        NomadTrackRoute.Profile::class,
+    ),
+    BottomTab(
+        Res.string.shell_tab_settings,
+        Icons.Filled.Settings,
+        NomadTrackRoute.Settings,
+        NomadTrackRoute.Settings::class,
+    ),
 )
 
 @Composable
@@ -127,7 +160,7 @@ fun NomadTrackApp() {
                                     Icon(tab.icon, contentDescription = null)
                                 }
                             },
-                            label = { Text(tab.label) },
+                            label = { Text(stringResource(tab.label)) },
                         )
                     }
                 }

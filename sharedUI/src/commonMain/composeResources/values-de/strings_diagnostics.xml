@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tracking health screen -->
+    <string name="diag_health_title">Tracking-Zustand</string>
+    <string name="diag_section_system">System</string>
+    <string name="diag_section_data">Daten</string>
+    <string name="diag_tracking_service">Tracking-Dienst</string>
+    <string name="diag_service_running">Läuft</string>
+    <string name="diag_service_stopped">Gestoppt</string>
+    <string name="diag_location_permissions">Standort-Berechtigungen</string>
+    <string name="diag_permissions_all_granted">Alle erteilt</string>
+    <string name="diag_permission_foreground_missing">Standort im Vordergrund fehlt</string>
+    <string name="diag_permission_background_missing">Standort im Hintergrund fehlt</string>
+    <string name="diag_permission_notifications_missing">Benachrichtigungs-Berechtigung fehlt</string>
+    <string name="diag_fix">Beheben</string>
+    <string name="diag_battery_optimization">Akku-Optimierung</string>
+    <string name="diag_battery_exempt">Ausgenommen — Doze beendet das Tracking nicht</string>
+    <string name="diag_battery_not_exempt">Nicht ausgenommen — Doze kann das Tracking nach wenigen Stunden pausieren</string>
+    <string name="diag_last_ping">Letzter Ping</string>
+    <string name="diag_no_geocode">kein Geocode</string>
+    <string name="diag_no_pings_yet">Noch keine Pings</string>
+    <string name="diag_pings_recorded_title">Aufgezeichnete Pings</string>
+    <string name="diag_pings_counts">%1$d in den letzten 24 h · %2$d in 7 Tagen · %3$d gesamt</string>
+    <string name="diag_evidence_integrity">Nachweis-Integrität</string>
+    <string name="diag_integrity_verifying">Kette wird geprüft…</string>
+    <string name="diag_integrity_broken">KETTE GEBROCHEN bei %1$s (%2$s)</string>
+    <string name="diag_integrity_verified">Verifiziert · %1$d Tage · Head %2$s…</string>
+    <string name="diag_integrity_sealed_through">Versiegelt bis %1$s · %2$d Tage</string>
+    <string name="diag_integrity_none_sealed">Noch keine Tage versiegelt</string>
+    <string name="diag_verify">Prüfen</string>
+    <string name="diag_recent_pings_card_title">Letzte Pings (Rohdaten)</string>
+    <string name="diag_recent_pings_card_caption">Die letzten 50 Ortungen mit Koordinaten und Genauigkeit</string>
+    <string name="diag_status_setup_incomplete">Einrichtung unvollständig</string>
+    <string name="diag_status_tracking_off">Tracking ist aus</string>
+    <string name="diag_status_waiting_first_fix">Warten auf die erste Ortung</string>
+    <string name="diag_status_healthy">Tracking funktioniert einwandfrei</string>
+    <string name="diag_status_last_ping_ago">Letzter Ping %1$s</string>
+    <!-- Recent pings (diagnostics) screen -->
+    <string name="diag_recent_pings_title">Letzte Pings</string>
+    <plurals name="diag_pings_recorded">
+        <item quantity="one">%1$d Ping aufgezeichnet</item>
+        <item quantity="other">%1$d Pings aufgezeichnet</item>
+    </plurals>
+    <string name="diag_empty_pings">Noch keine Pings. Aktiviere das Tracking in den Einstellungen.</string>
+    <string name="diag_accuracy_meters">%1$d m</string>
+</resources>

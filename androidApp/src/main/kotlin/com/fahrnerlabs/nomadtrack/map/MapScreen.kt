@@ -42,6 +42,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.viewmodel.MapState
 import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.MapWindow
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_map_title
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_map_window_all_time
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_map_window_tax_year
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_map_window_this_year
+import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_back
 import org.koin.compose.viewmodel.koinViewModel
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
@@ -72,7 +79,7 @@ fun MapScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Map")
+                        Text(stringResource(Res.string.shell_map_title))
                         Text(
                             text = state.periodLabel,
                             style = MaterialTheme.typography.bodyMedium,
@@ -83,7 +90,7 @@ fun MapScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.staydetail_back))
                     }
                 },
             )
@@ -117,10 +124,17 @@ private fun WindowToggle(
                 onClick = { onSelect(w) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
             ) {
-                Text(w.label)
+                Text(windowLabel(w))
             }
         }
     }
+}
+
+@Composable
+private fun windowLabel(window: MapWindow): String = when (window) {
+    MapWindow.ThisYear -> stringResource(Res.string.shell_map_window_this_year)
+    MapWindow.TaxYear -> stringResource(Res.string.shell_map_window_tax_year)
+    MapWindow.AllTime -> stringResource(Res.string.shell_map_window_all_time)
 }
 
 @Composable
