@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lock screen + biometric prompt -->
+    <string name="lock_locked_title">Locked</string>
+    <string name="lock_locked_subtitle">Unlock with your fingerprint, face, or device lock.</string>
+    <string name="lock_unlock_button">Unlock</string>
+    <string name="lock_prompt_title">Unlock NomadTrack</string>
+    <string name="lock_prompt_confirm_title">Confirm it\'s you</string>
+
+    <!-- Settings · Security section -->
+    <string name="settings_security_section">Security</string>
+    <string name="settings_app_lock_title">App lock</string>
+    <string name="settings_app_lock_on">Required when opening the app</string>
+    <string name="settings_app_lock_off">Off</string>
+    <string name="settings_app_lock_unavailable">Set up a screen lock on this device first</string>
+    <string name="settings_app_lock_relock_title">Re-lock</string>
+    <string name="settings_app_lock_relock_picker_title">Re-lock after leaving the app</string>
+    <string name="applock_timeout_immediate">Immediately</string>
+    <string name="applock_timeout_30s">After 30 seconds</string>
+    <string name="applock_timeout_5min">After 5 minutes</string>
+    <string name="applock_timeout_cold_start">Only on app start</string>
+</resources>

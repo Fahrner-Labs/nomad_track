@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack.di
 
 import com.fahrnerlabs.nomadtrack.BuildConfig
+import com.fahrnerlabs.nomadtrack.applock.AppLockManager
+import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
@@ -45,6 +47,8 @@ import org.koin.dsl.module
 val appModule = module {
     single { SampleDataSeeder(get(), enabled = BuildConfig.SEED_SAMPLE_DATA) }
     single { TrackingPreferences(androidContext()) }
+    single { AppLockPreferences(androidContext()) }
+    single { AppLockManager(get()) }
     single<UserPreferences> { AndroidUserPreferences(androidContext()) }
     single { GeofenceManager(androidContext(), get()) }
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
@@ -77,7 +81,7 @@ val appModule = module {
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
-    factory { SettingsViewModel(get(), get(), get(), get(), get()) }
+    factory { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }

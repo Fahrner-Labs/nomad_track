@@ -40,6 +40,13 @@ import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentDetailScreen
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentEditorScreen
 import com.fahrnerlabs.nomadtrack.share.ShareReceiverScreen
+import androidx.fragment.app.FragmentActivity
+import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
+import com.fahrnerlabs.nomadtrack.applock.AppLockManager
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_confirm_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
 import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
@@ -389,6 +396,24 @@ private fun SettingsRoute(
     val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
     val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
     val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
+    val appLockEnabled by settingsVm.appLockEnabled.collectAsStateWithLifecycle()
+    val appLockTimeout by settingsVm.appLockTimeout.collectAsStateWithLifecycle()
+    val appLockAvailable = remember { AppLockAuthenticator.isDeviceSecured(context) }
+    // Both enabling AND disabling require the same auth round-trip: enabling
+    // proves the unlock path works before it can lock the user out; disabling
+    // stops anyone who finds the app open from quietly switching the lock off.
+    val appLockManager: AppLockManager = koinInject()
+    val lockConfirmTitle = stringResource(Res.string.lock_prompt_confirm_title)
+    val onAppLockEnabledChange: (Boolean) -> Unit = { desired ->
+        val activity = context.findFragmentActivity()
+        if (activity != null) {
+            appLockManager.noteAuthStarted()
+            AppLockAuthenticator.authenticate(activity, lockConfirmTitle) { ok ->
+                appLockManager.noteAuthFinished()
+                if (ok) settingsVm.setAppLockEnabled(desired)
+            }
+        }
+    }
     val autoBackupEnabled by settingsVm.autoBackupEnabled.collectAsStateWithLifecycle()
     val autoBackupIntervalDays by settingsVm.autoBackupIntervalDays.collectAsStateWithLifecycle()
     val autoBackupFolderUri by settingsVm.autoBackupFolderUri.collectAsStateWithLifecycle()
@@ -436,6 +461,9 @@ private fun SettingsRoute(
         hasAllPermissions = permissions.isFullyGranted,
         batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
         useSimplifiedProjection = useSimplifiedProjection,
+        appLockAvailable = appLockAvailable,
+        appLockEnabled = appLockEnabled,
+        appLockTimeout = appLockTimeout,
         autoBackupEnabled = autoBackupEnabled,
         autoBackupIntervalDays = autoBackupIntervalDays,
         autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
@@ -453,6 +481,8 @@ private fun SettingsRoute(
             context.startActivity(intent)
         },
         onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
+        onAppLockEnabledChange = onAppLockEnabledChange,
+        onAppLockTimeoutChange = settingsVm::setAppLockTimeout,
         onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
         onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
         onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
@@ -561,4 +591,11 @@ private fun folderLabelFromTreeUri(uri: String): String? {
     val parsed = runCatching { Uri.parse(uri) }.getOrNull() ?: return null
     val segment = parsed.lastPathSegment ?: return null
     return segment.removePrefix("primary:").ifBlank { "internal storage root" }
+}
+
+/** Unwraps ContextWrappers until the hosting FragmentActivity (MainActivity). */
+private tailrec fun android.content.Context.findFragmentActivity(): FragmentActivity? = when (this) {
+    is FragmentActivity -> this
+    is android.content.ContextWrapper -> baseContext.findFragmentActivity()
+    else -> null
 }

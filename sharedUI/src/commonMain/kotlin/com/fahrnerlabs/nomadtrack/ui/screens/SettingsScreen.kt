@@ -23,6 +23,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_security_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_unavailable
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_relock_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_relock_picker_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_on
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_off
+import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_immediate
+import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_cold_start
+import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_5min
+import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_30s
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_open
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_section
@@ -72,6 +83,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_running
 import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
+import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.TextButton
@@ -90,6 +102,8 @@ import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
@@ -123,6 +137,9 @@ fun SettingsScreen(
     hasAllPermissions: Boolean,
     batteryOptimizationIgnored: Boolean,
     useSimplifiedProjection: Boolean,
+    appLockAvailable: Boolean,
+    appLockEnabled: Boolean,
+    appLockTimeout: AppLockTimeout,
     autoBackupEnabled: Boolean,
     autoBackupIntervalDays: Int,
     autoBackupFolderLabel: String?,
@@ -134,6 +151,8 @@ fun SettingsScreen(
     onSetupTrackingClick: () -> Unit,
     onDisableBatteryOptimizationClick: () -> Unit,
     onUseSimplifiedProjectionChange: (Boolean) -> Unit,
+    onAppLockEnabledChange: (Boolean) -> Unit,
+    onAppLockTimeoutChange: (AppLockTimeout) -> Unit,
     onAutoBackupEnabledChange: (Boolean) -> Unit,
     onAutoBackupIntervalChange: (Int) -> Unit,
     onAutoBackupFolderClick: () -> Unit,
@@ -154,6 +173,7 @@ fun SettingsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
+    var showAppLockTimeoutPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val openLabel = stringResource(Res.string.settings_open)
     LaunchedEffect(exportMessage, onOpenExport) {
@@ -254,6 +274,24 @@ fun SettingsScreen(
             checked = useSimplifiedProjection,
             onCheckedChange = onUseSimplifiedProjectionChange,
         )
+        SectionSpacer()
+
+        SectionLabel(stringResource(Res.string.settings_security_section))
+        Spacer(Modifier.height(4.dp))
+        AppLockToggleRow(
+            available = appLockAvailable,
+            enabled = appLockEnabled,
+            onToggle = onAppLockEnabledChange,
+        )
+        if (appLockEnabled) {
+            SectionDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.Timer,
+                title = stringResource(Res.string.settings_app_lock_relock_title),
+                subtitle = appLockTimeoutLabel(appLockTimeout),
+                onClick = { showAppLockTimeoutPicker = true },
+            )
+        }
         SectionSpacer()
 
         SectionLabel(stringResource(Res.string.settings_autobackup_section))
@@ -370,6 +408,17 @@ fun SettingsScreen(
         )
     }
 
+    if (showAppLockTimeoutPicker) {
+        OptionsBottomSheet(
+            title = stringResource(Res.string.settings_app_lock_relock_picker_title),
+            options = AppLockTimeout.entries.toList(),
+            selected = appLockTimeout,
+            labelOf = { appLockTimeoutLabel(it) },
+            onDismiss = { showAppLockTimeoutPicker = false },
+            onSelect = onAppLockTimeoutChange,
+        )
+    }
+
     if (showAutoBackupIntervalPicker) {
         // labelOf is a plain (non-composable) lambda — resolve the labels at
         // composition time and look them up inside it.
@@ -398,6 +447,34 @@ private fun autoBackupIntervalLabel(days: Int): String = when (days) {
     else -> stringResource(Res.string.settings_interval_every_days, days)
 }
 
+
+@Composable
+private fun appLockTimeoutLabel(timeout: AppLockTimeout): String = when (timeout) {
+    AppLockTimeout.IMMEDIATE -> stringResource(Res.string.applock_timeout_immediate)
+    AppLockTimeout.AFTER_30_SECONDS -> stringResource(Res.string.applock_timeout_30s)
+    AppLockTimeout.AFTER_5_MINUTES -> stringResource(Res.string.applock_timeout_5min)
+    AppLockTimeout.COLD_START_ONLY -> stringResource(Res.string.applock_timeout_cold_start)
+}
+
+@Composable
+private fun AppLockToggleRow(
+    available: Boolean,
+    enabled: Boolean,
+    onToggle: (Boolean) -> Unit,
+) {
+    IconLeadRow(
+        icon = Icons.Outlined.Fingerprint,
+        title = stringResource(Res.string.settings_app_lock_title),
+        subtitle = when {
+            !available -> stringResource(Res.string.settings_app_lock_unavailable)
+            enabled -> stringResource(Res.string.settings_app_lock_on)
+            else -> stringResource(Res.string.settings_app_lock_off)
+        },
+        trailing = {
+            Switch(checked = enabled, onCheckedChange = onToggle, enabled = available)
+        },
+    )
+}
 
 @Composable
 private fun TrackingToggleRow(

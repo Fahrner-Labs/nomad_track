@@ -35,6 +35,9 @@ class NomadTrackApplication : Application() {
                 appModule,
             )
         }
+        // Process-lifecycle re-lock watcher; must be registered on the main
+        // thread, which Application.onCreate guarantees.
+        get<com.fahrnerlabs.nomadtrack.applock.AppLockManager>().attach()
         LocationTrackingService.ensureNotificationChannel(this)
         VisaNotifications.ensureChannels(this)
         DocumentNotifications.ensureChannels(this)

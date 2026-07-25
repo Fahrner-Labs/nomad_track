@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_locked_title">Gesperrt</string>
+    <string name="lock_locked_subtitle">Mit Fingerabdruck, Gesicht oder Gerätesperre entsperren.</string>
+    <string name="lock_unlock_button">Entsperren</string>
+    <string name="lock_prompt_title">NomadTrack entsperren</string>
+    <string name="lock_prompt_confirm_title">Identität bestätigen</string>
+
+    <string name="settings_security_section">Sicherheit</string>
+    <string name="settings_app_lock_title">App-Sperre</string>
+    <string name="settings_app_lock_on">Beim Öffnen der App erforderlich</string>
+    <string name="settings_app_lock_off">Aus</string>
+    <string name="settings_app_lock_unavailable">Richte zuerst eine Displaysperre auf dem Gerät ein</string>
+    <string name="settings_app_lock_relock_title">Erneut sperren</string>
+    <string name="settings_app_lock_relock_picker_title">Erneut sperren nach Verlassen der App</string>
+    <string name="applock_timeout_immediate">Sofort</string>
+    <string name="applock_timeout_30s">Nach 30 Sekunden</string>
+    <string name="applock_timeout_5min">Nach 5 Minuten</string>
+    <string name="applock_timeout_cold_start">Nur beim App-Start</string>
+</resources>

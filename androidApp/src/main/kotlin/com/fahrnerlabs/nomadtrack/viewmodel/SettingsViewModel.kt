@@ -3,7 +3,9 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
@@ -20,9 +22,17 @@ class SettingsViewModel(
     private val pdfExportController: StayPdfExportController,
     private val backupController: BackupController,
     private val userPreferences: UserPreferences,
+    private val appLockPreferences: AppLockPreferences,
 ) : ViewModel() {
 
     val isTracking: StateFlow<Boolean> = trackingController.isTracking
+    val appLockEnabled: StateFlow<Boolean> = appLockPreferences.enabled
+    val appLockTimeout: StateFlow<AppLockTimeout> = appLockPreferences.timeout
+
+    fun setAppLockEnabled(enabled: Boolean) = appLockPreferences.setEnabled(enabled)
+
+    fun setAppLockTimeout(timeout: AppLockTimeout) = appLockPreferences.setTimeout(timeout)
+
     val homeCountryCode: StateFlow<String?> = userPreferences.homeCountryCode
     val taxYearStartMonth: StateFlow<Int> = userPreferences.taxYearStartMonth
     val useSimplifiedProjection: StateFlow<Boolean> = userPreferences.useSimplifiedProjection

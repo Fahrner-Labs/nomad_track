@@ -4,27 +4,42 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
+import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
+import com.fahrnerlabs.nomadtrack.applock.AppLockManager
+import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
+import com.fahrnerlabs.nomadtrack.applock.LockScreen
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.share.IncomingShare
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_title
+import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import org.jetbrains.compose.resources.stringResource
 import org.koin.android.ext.android.inject
 
-class MainActivity : ComponentActivity() {
+// FragmentActivity (not ComponentActivity) because BiometricPrompt hosts its
+// UI in a fragment; everything else is unaffected — it's a subclass.
+class MainActivity : FragmentActivity() {
 
     private val reminderTriggers: VisaReminderTriggers by inject()
     private val documentReminderTriggers: DocumentReminderTriggers by inject()
     private val shareIntake: ShareIntakeHolder by inject()
     private val trackingPreferences: TrackingPreferences by inject()
+    private val appLockManager: AppLockManager by inject()
+    private val appLockPreferences: AppLockPreferences by inject()
 
     private val _deeplinkIntents = MutableSharedFlow<Intent>(replay = 1, extraBufferCapacity = 4)
     val deeplinkIntents: SharedFlow<Intent> = _deeplinkIntents.asSharedFlow()
@@ -46,7 +61,26 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            NomadTrackApp()
+            val locked by appLockManager.locked.collectAsState()
+            val lockEnabled by appLockPreferences.enabled.collectAsState()
+            // Blank the recents/app-switcher preview while the lock is on —
+            // unlike FLAG_SECURE this doesn't block ordinary screenshots.
+            LaunchedEffect(lockEnabled) { setRecentsScreenshotEnabled(!lockEnabled) }
+            if (locked) {
+                NomadTrackTheme {
+                    val promptTitle = stringResource(Res.string.lock_prompt_title)
+                    val requestUnlock = {
+                        appLockManager.noteAuthStarted()
+                        AppLockAuthenticator.authenticate(this, promptTitle) { ok ->
+                            if (ok) appLockManager.unlock() else appLockManager.noteAuthFinished()
+                        }
+                    }
+                    LockScreen(onUnlockClick = requestUnlock)
+                    LaunchedEffect(Unit) { requestUnlock() }
+                }
+            } else {
+                NomadTrackApp()
+            }
         }
     }
 
