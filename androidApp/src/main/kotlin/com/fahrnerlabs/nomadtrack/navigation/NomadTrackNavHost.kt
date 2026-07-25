@@ -62,6 +62,7 @@ import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
+import com.fahrnerlabs.nomadtrack.viewmodel.BackupCheckStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -408,6 +409,11 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(settingsVm::restoreFrom) }
 
+    val checkBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let(settingsVm::checkBackup) }
+    val backupCheck by settingsVm.backupCheck.collectAsStateWithLifecycle()
+
     val autoBackupFolderLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
@@ -453,6 +459,11 @@ private fun SettingsRoute(
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
         onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
         onRestoreClick = { showRestoreConfirm = true },
+        onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },
+        backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
+        backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
+        backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.message,
+        onDismissBackupCheck = settingsVm::dismissBackupCheck,
         onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
         onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
         appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,

@@ -21,6 +21,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.LargeTopAppBar
@@ -85,6 +93,11 @@ fun SettingsScreen(
     onExportPdfClick: () -> Unit,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
+    onCheckBackupClick: () -> Unit,
+    backupCheckInProgress: Boolean = false,
+    backupCheckResult: BackupInspection? = null,
+    backupCheckError: String? = null,
+    onDismissBackupCheck: () -> Unit = {},
     onOpenExport: (() -> Unit)?,
     onOpenBackup: (() -> Unit)?,
     appVersion: String,
@@ -253,6 +266,14 @@ fun SettingsScreen(
             onClick = onRestoreClick,
             enabled = !backupInProgress,
         )
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.FactCheck,
+            title = "Check a backup",
+            subtitle = "Inspect contents and verify integrity — nothing is restored",
+            onClick = onCheckBackupClick,
+            enabled = !backupInProgress,
+        )
         SectionSpacer()
 
         SectionLabel("Troubleshoot")
@@ -272,6 +293,15 @@ fun SettingsScreen(
         Spacer(Modifier.height(contentPadding.calculateBottomPadding() + 16.dp))
         Spacer(Modifier.height(24.dp))
     }
+    }
+
+    if (backupCheckInProgress || backupCheckResult != null || backupCheckError != null) {
+        BackupCheckDialog(
+            inProgress = backupCheckInProgress,
+            inspection = backupCheckResult,
+            error = backupCheckError,
+            onDismiss = onDismissBackupCheck,
+        )
     }
 
     if (showAutoBackupIntervalPicker) {
@@ -378,4 +408,98 @@ private fun SectionDivider() {
 @Composable
 private fun SectionSpacer() {
     Spacer(Modifier.height(24.dp))
+}
+
+/**
+ * Result of the read-only backup dry run (task: backup checker). The verdict
+ * is honest: "restorable" means the real restore code succeeded against a
+ * throwaway database, and the chain verdict re-proves the archive's pings.
+ */
+@Composable
+private fun BackupCheckDialog(
+    inProgress: Boolean,
+    inspection: BackupInspection?,
+    error: String?,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        title = { Text("Backup check") },
+        text = {
+            when {
+                inProgress -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    Text("Dry-running the restore…")
+                }
+                error != null -> Text(error)
+                inspection != null -> Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    val verdict = when {
+                        inspection.restorable -> "Restorable"
+                        else -> inspection.error ?: "Not restorable"
+                    }
+                    Text(
+                        text = verdict,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (inspection.restorable) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                    )
+                    Text("Format v${inspection.formatVersion} · exported ${formatFullDate(inspection.exportedAt.toEpochMilliseconds())}")
+                    val first = inspection.firstCrossingAt
+                    val last = inspection.lastCrossingAt
+                    if (first != null && last != null) {
+                        Text(
+                            "Covers ${formatFullDate(first.toEpochMilliseconds())} – " +
+                                formatFullDate(last.toEpochMilliseconds()),
+                        )
+                    }
+                    Text(
+                        "${inspection.crossings} crossings · ${inspection.staysDerived} stays · " +
+                            "${inspection.pings} pings",
+                    )
+                    Text("${inspection.visas} visas · ${inspection.personalDocuments} documents")
+                    Text(
+                        text = "Evidence files: ${inspection.evidenceFilesPresent} of " +
+                            "${inspection.evidenceRows} present" +
+                            if (inspection.evidenceFilesMissing > 0) {
+                                " — ${inspection.evidenceFilesMissing} missing"
+                            } else {
+                                ""
+                            },
+                        color = if (inspection.evidenceFilesMissing > 0) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
+                    val chain = inspection.chain
+                    Text(
+                        text = when (chain) {
+                            null -> "Integrity chain: none (pre-v6 backup)"
+                            is ChainVerification.Empty -> "Integrity chain: empty"
+                            is ChainVerification.Verified ->
+                                "Integrity chain: VERIFIED · ${chain.sealedDays} days through " +
+                                    "${chain.throughDay} · head ${chain.headHash.take(12)}…"
+                            is ChainVerification.Broken ->
+                                "Integrity chain: BROKEN at ${chain.atDay} (${chain.reason})"
+                        },
+                        color = when (chain) {
+                            is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
+                            is ChainVerification.Broken -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        },
+    )
 }

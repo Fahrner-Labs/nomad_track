@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
@@ -34,6 +35,28 @@ class SettingsViewModel(
 
     private val _backupStatus = MutableStateFlow<BackupStatus>(BackupStatus.Idle)
     val backupStatus: StateFlow<BackupStatus> = _backupStatus.asStateFlow()
+
+    private val _backupCheck = MutableStateFlow<BackupCheckStatus>(BackupCheckStatus.Idle)
+    val backupCheck: StateFlow<BackupCheckStatus> = _backupCheck.asStateFlow()
+
+    /** Read-only inspection of a backup archive — never touches live data. */
+    fun checkBackup(uri: Uri) {
+        viewModelScope.launch {
+            _backupCheck.value = BackupCheckStatus.InProgress
+            backupController.inspect(uri).fold(
+                onSuccess = { inspection -> _backupCheck.value = BackupCheckStatus.Done(inspection) },
+                onFailure = { error ->
+                    _backupCheck.value = BackupCheckStatus.Failed(
+                        error.message ?: "Couldn't read the backup file.",
+                    )
+                },
+            )
+        }
+    }
+
+    fun dismissBackupCheck() {
+        _backupCheck.value = BackupCheckStatus.Idle
+    }
 
     fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
@@ -158,4 +181,11 @@ sealed interface BackupStatus {
         val personalDocumentEvidence: Int,
     ) : BackupStatus
     data class Failed(val message: String) : BackupStatus
+}
+
+sealed interface BackupCheckStatus {
+    data object Idle : BackupCheckStatus
+    data object InProgress : BackupCheckStatus
+    data class Done(val inspection: BackupInspection) : BackupCheckStatus
+    data class Failed(val message: String) : BackupCheckStatus
 }

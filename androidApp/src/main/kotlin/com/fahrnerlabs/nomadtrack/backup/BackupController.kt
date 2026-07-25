@@ -9,7 +9,10 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupPersonalDocumentEvidence
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
+import com.fahrnerlabs.nomadtrack.data.database.InMemoryDatabase
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
@@ -34,6 +37,7 @@ class BackupController(
     private val contentResolver: ContentResolver,
     private val backupBuilder: BackupBuilder,
     private val backupRestorer: BackupRestorer,
+    private val inspectBackup: InspectBackup,
     private val evidenceFileStore: EvidenceFileStore,
     private val userPreferences: UserPreferences,
     private val visaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore,
@@ -108,6 +112,35 @@ class BackupController(
                     visaReminderStore.clearAll()
                     documentReminderStore.clearAll()
                     result
+                }
+            } finally {
+                cacheFile.delete()
+            }
+        }
+    }
+
+    /**
+     * Read-only dry run (backup checker): stages the archive, parses the
+     * manifest with the same parser the restore uses, and hands it to
+     * [InspectBackup], which replays the REAL restore into a throwaway
+     * in-memory database. Nothing on the device changes.
+     */
+    suspend fun inspect(uri: Uri): Result<BackupInspection> = withContext(ioDispatcher) {
+        runCatching {
+            val cacheFile = stageToCache(uri)
+            try {
+                ZipFile(cacheFile).use { zipFile ->
+                    val manifestEntry = zipFile.getEntry(MANIFEST_NAME)
+                        ?: error("manifest.json missing — not a NomadTrack backup")
+                    val manifestText = zipFile.getInputStream(manifestEntry).use {
+                        it.readBytes().toString(Charsets.UTF_8)
+                    }
+                    val manifest: BackupManifest = json.decodeFromString(manifestText)
+                    InMemoryDatabase(context).use { scratch ->
+                        inspectBackup.inspect(manifest, scratch.database) { path ->
+                            zipFile.getEntry(path) != null
+                        }
+                    }
                 }
             } finally {
                 cacheFile.delete()

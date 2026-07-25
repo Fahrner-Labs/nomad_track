@@ -22,6 +22,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -296,6 +298,84 @@ class BackupRoundTripTest {
             personalDocumentEvidenceFileResolver = { _, e -> e.filePath },
         )
         assertEquals(source.chain.getAll(), target.chain.getAll())
+    }
+
+    // ---- backup checker (InspectBackup) ----
+
+    private val inspector = InspectBackup(com.fahrnerlabs.nomadtrack.data.integrity.MessageDigestHasher())
+
+    @Test
+    fun `inspect reports counts, verifies the chain, and flags missing files`() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        source.crossings.insert(
+            departureAt = Instant.fromEpochMilliseconds(day(1)),
+            arrivalAt = Instant.fromEpochMilliseconds(day(1)),
+            fromCountryCode = null,
+            toCountryCode = "DE",
+            notes = null,
+            source = CrossingSource.BASELINE,
+            createdAt = Instant.fromEpochMilliseconds(day(1)),
+        )
+        source.pings.insert(
+            timestamp = Instant.fromEpochMilliseconds(day(2)),
+            latitude = 48.2,
+            longitude = 16.3,
+            accuracyMeters = 10.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+        source.evidence.insert(
+            type = EvidenceType.DAILY_ACTIVITY,
+            filePath = "evidence/receipt.jpg",
+            createdAt = Instant.fromEpochMilliseconds(day(2)),
+            latitude = null,
+            longitude = null,
+            geotagCountryCode = null,
+            startDate = null,
+            endDate = null,
+            countryCode = "DE",
+            crossingId = null,
+        )
+        com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase(
+            pingRepository = source.pings,
+            chainRepository = source.chain,
+            hasher = com.fahrnerlabs.nomadtrack.data.integrity.MessageDigestHasher(),
+            clock = fixedClock,
+            minInterval = kotlin.time.Duration.ZERO,
+        )()
+        val manifest = builder(source).build()
+
+        // All files present.
+        val ok = inspector.inspect(manifest, newDb().database) { true }
+        assertTrue(ok.restorable)
+        assertEquals(1, ok.crossings)
+        assertEquals(1, ok.pings)
+        assertEquals(1, ok.evidenceFilesPresent)
+        assertEquals(0, ok.evidenceFilesMissing)
+        assertTrue(ok.chainDays > 0)
+        assertTrue(ok.chain is com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification.Verified)
+
+        // Same archive, files gone: still restorable, but flagged.
+        val missing = inspector.inspect(manifest, newDb().database) { false }
+        assertTrue(missing.restorable)
+        assertEquals(0, missing.evidenceFilesPresent)
+        assertEquals(1, missing.evidenceFilesMissing)
+
+        // Tamper with a ping inside the manifest: the chain catches it.
+        val tampered = manifest.copy(
+            pings = manifest.pings.map { it.copy(countryCode = "AT") },
+        )
+        val broken = inspector.inspect(tampered, newDb().database) { true }
+        assertTrue(broken.chain is com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification.Broken)
+    }
+
+    @Test
+    fun `inspect rejects a manifest from a newer app version`() = runBlocking {
+        val manifest = builder(repos(newDb(), fixedClock)).build().copy(formatVersion = 99)
+        val result = inspector.inspect(manifest, newDb().database) { true }
+        assertFalse(result.supported)
+        assertFalse(result.restorable)
+        Unit
     }
 
 }

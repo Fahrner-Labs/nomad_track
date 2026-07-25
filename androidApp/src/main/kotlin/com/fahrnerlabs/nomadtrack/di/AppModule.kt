@@ -69,6 +69,7 @@ val appModule = module {
             contentResolver = androidContext().contentResolver,
             backupBuilder = get(),
             backupRestorer = get(),
+            inspectBackup = get(),
             evidenceFileStore = get(),
             userPreferences = get(),
             visaReminderStore = get(),
