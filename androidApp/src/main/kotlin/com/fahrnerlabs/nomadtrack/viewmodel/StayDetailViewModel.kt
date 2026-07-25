@@ -16,6 +16,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
@@ -53,12 +54,17 @@ class StayDetailViewModel(
     private val evidenceFileStore: EvidenceFileStore,
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
+    observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
     private val log = Logger.withTag(TAG)
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    /** Derived citizenship set — drives the "no visa needed" transparency line. */
+    val citizenships: StateFlow<Set<String>> = observeCitizenships()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     private val stayFlow = MutableStateFlow<CountryStay?>(null)
 

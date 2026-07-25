@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.covers
@@ -44,20 +46,28 @@ class CountryDetailViewModel(
     private val visaRepository: VisaRepository,
     private val evidenceRepository: EvidenceRepository,
     userPreferences: UserPreferences,
+    observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
     private val prefsFlow = combine(
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
-    ) { month, simplified -> month to simplified }
+        observeCitizenships(),
+    ) { month, simplified, citizenships -> Triple(month, simplified, citizenships) }
 
     val state: StateFlow<CountryDetailUiState> = combine(
         stayRepository.observeAll(),
         visaRepository.observeAll(),
         prefsFlow,
     ) { allStays, allVisas, prefs ->
-        buildState(allStays, allVisas, taxYearStartMonth = prefs.first, simplified = prefs.second)
+        buildState(
+            allStays,
+            allVisas,
+            taxYearStartMonth = prefs.first,
+            simplified = prefs.second,
+            citizenships = prefs.third,
+        )
     }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
@@ -72,6 +82,7 @@ class CountryDetailViewModel(
         allVisas: List<Visa>,
         taxYearStartMonth: Int,
         simplified: Boolean,
+        citizenships: Set<String> = emptySet(),
     ): CountryDetailUiState {
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
@@ -130,6 +141,7 @@ class CountryDetailViewModel(
         }
 
         return CountryDetailUiState(
+            noVisaNeeded = noVisaNeededLabel(countryCode, citizenships),
             countryCode = countryCode,
             countryName = CountryCatalog.nameFor(countryCode),
             daysThisPeriod = daysThisPeriod,

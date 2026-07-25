@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
@@ -30,6 +32,7 @@ import kotlin.time.Clock
 class StatsViewModel(
     stayRepository: CountryStayRepository,
     userPreferences: UserPreferences,
+    observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -37,7 +40,10 @@ class StatsViewModel(
         stayRepository.observeAll(),
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
-    ) { stays, taxYearStartMonth, simplified -> compute(stays, taxYearStartMonth, simplified) }
+        observeCitizenships(),
+    ) { stays, taxYearStartMonth, simplified, citizenships ->
+        compute(stays, taxYearStartMonth, citizenships = citizenships, simplified = simplified)
+    }
         .flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
@@ -48,6 +54,7 @@ class StatsViewModel(
     private fun compute(
         stays: List<CountryStay>,
         taxYearStartMonth: Int,
+        citizenships: Set<String> = emptySet(),
         simplified: Boolean,
     ): StatsUiState {
         val now = clock.now()
@@ -94,6 +101,7 @@ class StatsViewModel(
                 daysInWindow = schengenDays,
                 nextFullAllowanceEpochMs = schengenNextFullEpochMs,
             ),
+            schengenApplies = !isSchengenExempt(citizenships),
             countries = countries,
         )
     }

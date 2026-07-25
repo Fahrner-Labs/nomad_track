@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.model.deriveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.isExpired
@@ -22,7 +23,12 @@ class ProfileViewModel(
 ) : ViewModel() {
 
     val state: StateFlow<ProfileUiState> = repository.observeAll()
-        .map { docs -> ProfileUiState(documents = docs.map(::toUi)) }
+        .map { docs ->
+            ProfileUiState(
+                documents = docs.map(::toUi),
+                citizenships = deriveCitizenships(docs, clock.now()).sorted(),
+            )
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),

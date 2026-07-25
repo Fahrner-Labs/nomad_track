@@ -53,6 +53,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
+import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.StayForm
@@ -112,6 +113,7 @@ fun StayDetailScreen(
     val viewModel: StayDetailViewModel = koinViewModel(parameters = { parametersOf(stayId) })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val citizenships by viewModel.citizenships.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
 
@@ -276,6 +278,7 @@ fun StayDetailScreen(
                     applicableVisas = current.applicableVisas,
                     onVisaClick = onVisaClick,
                     onAddVisaClick = onAddVisaClick,
+                    noVisaNeeded = noVisaNeededLabel(current.stay.countryCode, citizenships),
                 )
             }
             if (!isEditing && (current.mergeCandidates.previous != null || current.mergeCandidates.next != null)) {
@@ -507,6 +510,7 @@ private fun VisaSection(
     applicableVisas: List<Visa>,
     onVisaClick: (Long) -> Unit,
     onAddVisaClick: (countryCode: String) -> Unit,
+    noVisaNeeded: String? = null,
 ) {
     Text(
         text = "Applicable visa(s)",
@@ -515,10 +519,18 @@ private fun VisaSection(
     )
     Spacer(Modifier.height(8.dp))
     if (applicableVisas.isEmpty()) {
-        NoVisaCard(
-            message = "No visa on file for this stay.",
-            onAddVisa = { onAddVisaClick(stayCountryCode) },
-        )
+        if (noVisaNeeded != null) {
+            Text(
+                text = noVisaNeeded,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            NoVisaCard(
+                message = "No visa on file for this stay.",
+                onAddVisa = { onAddVisaClick(stayCountryCode) },
+            )
+        }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             applicableVisas.forEach { visa ->

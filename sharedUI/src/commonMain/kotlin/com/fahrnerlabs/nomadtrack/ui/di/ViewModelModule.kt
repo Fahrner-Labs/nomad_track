@@ -11,12 +11,12 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    factory { OverviewViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    factory { OverviewViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { StaysViewModel(get(), get()) }
-    factory { StatsViewModel(get(), get()) }
+    factory { StatsViewModel(get(), get(), get()) }
     factory { VisasViewModel(get()) }
     factory { ProfileViewModel(get()) }
     factory { BottomNavBadgesViewModel(get()) }
-    factory { (countryCode: String) -> CountryDetailViewModel(countryCode, get(), get(), get(), get()) }
+    factory { (countryCode: String) -> CountryDetailViewModel(countryCode, get(), get(), get(), get(), get()) }
     factory { WeakDaysViewModel(get(), get(), get()) }
 }

@@ -8,6 +8,7 @@ data class StatsUiState(
     val totalDaysTracked: Int,
     val countriesVisited: Int,
     val schengen: SchengenUi,
+    val schengenApplies: Boolean = true,
     val countries: List<CountryStatUi>,
 )
 

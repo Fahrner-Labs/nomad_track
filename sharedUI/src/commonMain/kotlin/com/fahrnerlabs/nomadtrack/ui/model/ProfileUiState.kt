@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class ProfileUiState(
     val documents: List<PersonalDocumentUi>,
+    /** Derived from valid passports/ID cards — see deriveCitizenships. */
+    val citizenships: List<String> = emptyList(),
 )
 
 @Immutable

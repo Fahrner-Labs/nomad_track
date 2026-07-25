@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.net.Uri
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
+import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -23,6 +25,7 @@ class StayPdfExportController(
     private val stayRepository: CountryStayRepository,
     private val crossingsRepository: BorderCrossingRepository,
     private val chainRepository: PingChainRepository,
+    private val observeCitizenships: ObserveCitizenships,
     private val contentResolver: ContentResolver,
     private val userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
@@ -57,6 +60,7 @@ class StayPdfExportController(
                 periodLabel = periodStats.periodLabel,
                 generatedAt = now,
                 integrityLine = integrityLine,
+                schengenApplies = !isSchengenExempt(observeCitizenships.current()),
                 timeZone = tz,
             )
             val stream = contentResolver.openOutputStream(uri)

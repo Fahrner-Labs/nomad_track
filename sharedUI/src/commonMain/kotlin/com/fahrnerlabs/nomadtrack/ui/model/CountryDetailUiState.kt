@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 
 @Immutable
 data class CountryDetailUiState(
+    val noVisaNeeded: String? = null,
     val countryCode: String,
     val countryName: String,
     val daysThisPeriod: Int = 0,

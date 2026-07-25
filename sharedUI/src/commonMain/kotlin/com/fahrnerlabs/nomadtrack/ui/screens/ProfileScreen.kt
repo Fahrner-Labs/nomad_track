@@ -22,6 +22,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -101,6 +108,14 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
         ) {
+            if (state.citizenships.isNotEmpty()) {
+                item {
+                    CitizenshipCard(
+                        codes = state.citizenships,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
             if (active.isNotEmpty()) {
                 if (hasBothSections) {
                     item {
@@ -216,3 +231,48 @@ private fun ExpiryPill(doc: PersonalDocumentUi) {
 }
 
 private const val URGENT_THRESHOLD = 90
+
+/**
+ * Transparency card, not a setting: citizenship derives from the valid
+ * passports/ID cards below it, and this is where the user discovers why the
+ * Schengen counter does (or doesn't) apply to them.
+ */
+@Composable
+private fun CitizenshipCard(codes: List<String>, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Citizenships",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = codes.joinToString("   ") { code ->
+                    "${countryCodeToFlag(code)} ${CountryCatalog.nameFor(code)}"
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = "Derived from your valid passports and ID cards below.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (isSchengenExempt(codes.toSet())) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "Schengen 90/180 does not apply — EU/EEA/CH freedom of movement.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+        }
+    }
+}

@@ -91,7 +91,9 @@ fun StatsScreen(
                 periodLabel = state.periodLabel,
             )
         }
-        item { SchengenCard(state.schengen) }
+        if (state.schengenApplies) {
+            item { SchengenCard(state.schengen) }
+        }
         item {
             Text(
                 text = "Days by country (${state.periodLabel})",

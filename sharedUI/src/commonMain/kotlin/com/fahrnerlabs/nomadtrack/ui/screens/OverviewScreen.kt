@@ -173,11 +173,13 @@ fun OverviewScreen(
                         onClick = on183DayCardClick,
                         modifier = Modifier.weight(1f),
                     )
-                    SchengenCard(
-                        schengen = state.schengen,
-                        onClick = onSchengenCardClick,
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (state.schengenApplies) {
+                        SchengenCard(
+                            schengen = state.schengen,
+                            onClick = onSchengenCardClick,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 state.backupStatus?.let { status ->
                     Spacer(Modifier.height(12.dp))

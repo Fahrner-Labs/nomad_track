@@ -87,7 +87,11 @@ object StayPdfExporter {
             listOf(
                 "Recorded stays: ${data.stays.size}",
                 "Reporting year: ${data.periodLabel}",
-                "Schengen (rolling 180 days): ${data.schengenDays} / 90 days",
+                if (data.schengenApplies) {
+                    "Schengen (rolling 180 days): ${data.schengenDays} / 90 days"
+                } else {
+                    "Schengen 90/180: not applicable (EU/EEA/CH citizen)"
+                },
             ).forEach { line ->
                 canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT

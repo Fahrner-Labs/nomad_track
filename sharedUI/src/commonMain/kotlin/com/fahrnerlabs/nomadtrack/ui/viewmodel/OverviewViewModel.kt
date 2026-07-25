@@ -13,6 +13,9 @@ import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
+import com.fahrnerlabs.nomadtrack.domain.model.visaRequiredFor
+import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
@@ -76,6 +79,7 @@ class OverviewViewModel(
     private val evidenceRepository: EvidenceRepository,
     private val userPreferences: UserPreferences,
     private val visaRepository: VisaRepository,
+    private val observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -122,8 +126,9 @@ class OverviewViewModel(
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
         userPreferences.lastBackupAt,
-    ) { home, month, simplified, lastBackup ->
-        PrefsSnapshot(home, month, simplified, lastBackup)
+        observeCitizenships(),
+    ) { home, month, simplified, lastBackup, citizenships ->
+        PrefsSnapshot(home, month, simplified, lastBackup, citizenships)
     }
 
     val state: StateFlow<OverviewUiState> = combine(
@@ -197,7 +202,11 @@ class OverviewViewModel(
             ?.atStartOfDayIn(timeZone)
             ?.toEpochMilliseconds()
         val currentCode = current?.countryCode
+        // A visa prompt only makes sense where a visa is a relevant concept:
+        // never for a citizenship country, never inside Schengen for someone
+        // with freedom of movement.
         val visaPrompt = if (currentCode != null && currentCode != homeCountryCode &&
+            visaRequiredFor(currentCode, prefs.citizenships) &&
             visas.none { it.isActiveFor(currentCode, nowInstant) }
         ) {
             VisaPromptUi(
@@ -257,6 +266,7 @@ class OverviewViewModel(
                 .take(RECENT_STAYS_LIMIT)
                 .map { it.toRecentStayUi(nowInstant) },
             visaPrompt = visaPrompt,
+            schengenApplies = !isSchengenExempt(prefs.citizenships),
             expiringVisa = run {
                 val expiring = visas
                     .map { it to it.daysRemaining(nowInstant) }
@@ -313,6 +323,7 @@ class OverviewViewModel(
         val taxYearStartMonth: Int,
         val useSimplifiedProjection: Boolean,
         val lastBackupAt: kotlin.time.Instant?,
+        val citizenships: Set<String>,
     )
 
     private companion object {

@@ -18,6 +18,8 @@ data class OverviewUiState(
     val weakDaysCount: Int = 0,
     val weakDaysLookbackDays: Int = WEAK_DAYS_LOOKBACK_DAYS,
     val expiringVisa: ExpiringVisaUi? = null,
+    /** False for EU/EEA/CH citizens — the 90/180 rule is a category error for them. */
+    val schengenApplies: Boolean = true,
 ) {
     companion object {
         const val WEAK_DAYS_LOOKBACK_DAYS = 90

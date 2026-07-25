@@ -15,4 +15,6 @@ data class PdfExportData(
     val timeZone: TimeZone,
     /** "Integrity: ping chain sealed through …" (plan 8); null when nothing sealed yet. */
     val integrityLine: String? = null,
+    /** False for EU/EEA/CH citizens; the summary then prints "not applicable". */
+    val schengenApplies: Boolean = true,
 )

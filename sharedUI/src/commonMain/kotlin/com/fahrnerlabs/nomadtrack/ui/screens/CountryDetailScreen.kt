@@ -132,11 +132,21 @@ fun CountryDetailScreen(
             }
             if (active == null && state.pastVisas.isEmpty()) {
                 item {
-                    NoVisaCard(
-                        message = "No visa on file for ${state.countryName}.",
-                        onAddVisa = { onAddVisaClick(state.countryCode) },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
+                    val noVisaNeeded = state.noVisaNeeded
+                    if (noVisaNeeded != null) {
+                        Text(
+                            text = noVisaNeeded,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    } else {
+                        NoVisaCard(
+                            message = "No visa on file for ${state.countryName}.",
+                            onAddVisa = { onAddVisaClick(state.countryCode) },
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                 }
             }
             item {

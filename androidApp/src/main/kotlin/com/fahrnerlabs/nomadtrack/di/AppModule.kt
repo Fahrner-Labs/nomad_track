@@ -50,7 +50,7 @@ val appModule = module {
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver) }
-    single { StayPdfExportController(get(), get(), get(), androidContext().contentResolver, get()) }
+    single { StayPdfExportController(get(), get(), get(), get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
     single { ShareIntakeHolder() }
@@ -81,7 +81,7 @@ val appModule = module {
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }
     factory { (stayId: Long) ->
-        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get())
+        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     factory { (visaId: Long?, initialCountryCode: String?) ->
         VisaEditorViewModel(visaId, initialCountryCode, get(), get())

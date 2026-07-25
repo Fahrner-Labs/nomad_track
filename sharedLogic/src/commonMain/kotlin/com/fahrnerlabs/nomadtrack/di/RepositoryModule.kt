@@ -19,6 +19,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
 import com.fahrnerlabs.nomadtrack.domain.integrity.VerifyPingChainUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
@@ -39,5 +40,6 @@ val repositoryModule = module {
     single<PingChainRepository> { SqlDelightPingChainRepository(get()) }
     single { SealPingChainUseCase(get(), get(), get()) }
     single { VerifyPingChainUseCase(get(), get(), get()) }
+    single { ObserveCitizenships(get()) }
     single { AddManualStayUseCase(get()) }
 }
