@@ -62,6 +62,7 @@ import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
+import com.fahrnerlabs.nomadtrack.ui.components.RestoreConfirmDialog
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupCheckStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import kotlinx.datetime.TimeZone
@@ -405,9 +406,12 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri -> uri?.let(settingsVm::backupTo) }
 
+    // Restore is pick-first: the picked archive is dry-run inspected and the
+    // confirmation shows the report, so consent is informed instead of blind.
     val restoreLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let(settingsVm::restoreFrom) }
+    ) { uri -> uri?.let(settingsVm::prepareRestore) }
+    val pendingRestore by settingsVm.pendingRestore.collectAsStateWithLifecycle()
 
     val checkBackupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -423,8 +427,6 @@ private fun SettingsRoute(
             settingsVm.setAutoBackupFolderUri(uri.toString())
         }
     }
-
-    var showRestoreConfirm by remember { mutableStateOf(false) }
 
     val exportUri = (exportStatus as? ExportStatus.Success)?.savedUri
     val backupUri = (backupStatus as? BackupStatus.ExportSuccess)?.savedUri
@@ -458,7 +460,7 @@ private fun SettingsRoute(
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
         onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
-        onRestoreClick = { showRestoreConfirm = true },
+        onRestoreClick = { restoreLauncher.launch(arrayOf("application/zip")) },
         onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },
         backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
         backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
@@ -470,17 +472,13 @@ private fun SettingsRoute(
         contentPadding = contentPadding,
     )
 
-    if (showRestoreConfirm) {
-        ConfirmDangerDialog(
-            title = "Restore from backup?",
-            body = "This will permanently replace all stays, evidence, and pings on this " +
-                "device with the contents of the backup. Continue?",
-            confirmLabel = "Pick backup file",
-            onConfirm = {
-                showRestoreConfirm = false
-                restoreLauncher.launch(arrayOf("application/zip"))
-            },
-            onDismiss = { showRestoreConfirm = false },
+    pendingRestore?.let { pending ->
+        RestoreConfirmDialog(
+            inspecting = pending.inspecting,
+            inspection = pending.inspection,
+            error = pending.error,
+            onConfirm = settingsVm::confirmPendingRestore,
+            onCancel = settingsVm::cancelPendingRestore,
         )
     }
 }

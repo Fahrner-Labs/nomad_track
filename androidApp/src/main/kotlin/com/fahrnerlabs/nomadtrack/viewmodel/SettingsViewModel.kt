@@ -58,6 +58,41 @@ class SettingsViewModel(
         _backupCheck.value = BackupCheckStatus.Idle
     }
 
+    private val _pendingRestore = MutableStateFlow<PendingRestore?>(null)
+    val pendingRestore: StateFlow<PendingRestore?> = _pendingRestore.asStateFlow()
+
+    /**
+     * Restore step 1: dry-run the picked archive so the confirmation dialog
+     * can show what the user is about to replace their data with. Nothing is
+     * restored until [confirmPendingRestore].
+     */
+    fun prepareRestore(uri: Uri) {
+        viewModelScope.launch {
+            _pendingRestore.value = PendingRestore(uri = uri, inspecting = true)
+            backupController.inspect(uri).fold(
+                onSuccess = { inspection ->
+                    _pendingRestore.value = PendingRestore(uri = uri, inspection = inspection)
+                },
+                onFailure = { error ->
+                    _pendingRestore.value = PendingRestore(
+                        uri = uri,
+                        error = error.message ?: "Couldn't read the backup file.",
+                    )
+                },
+            )
+        }
+    }
+
+    fun confirmPendingRestore() {
+        val pending = _pendingRestore.value ?: return
+        _pendingRestore.value = null
+        restoreFrom(pending.uri)
+    }
+
+    fun cancelPendingRestore() {
+        _pendingRestore.value = null
+    }
+
     fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
     }
@@ -189,3 +224,10 @@ sealed interface BackupCheckStatus {
     data class Done(val inspection: BackupInspection) : BackupCheckStatus
     data class Failed(val message: String) : BackupCheckStatus
 }
+
+data class PendingRestore(
+    val uri: Uri,
+    val inspecting: Boolean = false,
+    val inspection: BackupInspection? = null,
+    val error: String? = null,
+)

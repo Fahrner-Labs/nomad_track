@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
@@ -436,69 +437,10 @@ private fun BackupCheckDialog(
                     Text("Dry-running the restore…")
                 }
                 error != null -> Text(error)
-                inspection != null -> Column(
+                inspection != null -> BackupInspectionSummary(
+                    inspection = inspection,
                     modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    val verdict = when {
-                        inspection.restorable -> "Restorable"
-                        else -> inspection.error ?: "Not restorable"
-                    }
-                    Text(
-                        text = verdict,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (inspection.restorable) {
-                            MaterialTheme.colorScheme.secondary
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                    )
-                    Text("Format v${inspection.formatVersion} · exported ${formatFullDate(inspection.exportedAt.toEpochMilliseconds())}")
-                    val first = inspection.firstCrossingAt
-                    val last = inspection.lastCrossingAt
-                    if (first != null && last != null) {
-                        Text(
-                            "Covers ${formatFullDate(first.toEpochMilliseconds())} – " +
-                                formatFullDate(last.toEpochMilliseconds()),
-                        )
-                    }
-                    Text(
-                        "${inspection.crossings} crossings · ${inspection.staysDerived} stays · " +
-                            "${inspection.pings} pings",
-                    )
-                    Text("${inspection.visas} visas · ${inspection.personalDocuments} documents")
-                    Text(
-                        text = "Evidence files: ${inspection.evidenceFilesPresent} of " +
-                            "${inspection.evidenceRows} present" +
-                            if (inspection.evidenceFilesMissing > 0) {
-                                " — ${inspection.evidenceFilesMissing} missing"
-                            } else {
-                                ""
-                            },
-                        color = if (inspection.evidenceFilesMissing > 0) {
-                            MaterialTheme.colorScheme.tertiary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    )
-                    val chain = inspection.chain
-                    Text(
-                        text = when (chain) {
-                            null -> "Integrity chain: none (pre-v6 backup)"
-                            is ChainVerification.Empty -> "Integrity chain: empty"
-                            is ChainVerification.Verified ->
-                                "Integrity chain: VERIFIED · ${chain.sealedDays} days through " +
-                                    "${chain.throughDay} · head ${chain.headHash.take(12)}…"
-                            is ChainVerification.Broken ->
-                                "Integrity chain: BROKEN at ${chain.atDay} (${chain.reason})"
-                        },
-                        color = when (chain) {
-                            is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
-                            is ChainVerification.Broken -> MaterialTheme.colorScheme.error
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                }
+                )
             }
         },
     )
