@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Personal document detail screen -->
+    <string name="documents_title">Document</string>
+    <string name="documents_back">Back</string>
+    <string name="documents_edit">Edit</string>
+    <string name="documents_delete">Delete</string>
+    <string name="documents_delete_title">Delete document?</string>
+    <string name="documents_delete_body">This document and any attached evidence will be removed. Continue?</string>
+    <string name="documents_delete_confirm">Delete</string>
+    <string name="documents_evidence_kind_title">What kind of evidence?</string>
+    <string name="documents_document_number_label">Document number</string>
+    <string name="documents_copied">%1$s copied</string>
+    <string name="documents_document_number">Document #</string>
+    <string name="documents_full_name">Full name</string>
+    <string name="documents_nationality">Nationality</string>
+    <string name="documents_issued">Issued</string>
+    <string name="documents_notes">Notes</string>
+    <string name="documents_evidence_count">Evidence (%1$d)</string>
+    <string name="documents_adding">Adding…</string>
+    <string name="documents_add_photo">Add photo</string>
+    <string name="documents_add_pdf">Add PDF</string>
+    <string name="documents_evidence_empty">No scans yet. Add a photo of the photo page or a PDF (e-passport, permit).</string>
+    <string name="documents_expires">Expires %1$s</string>
+    <string name="documents_no_expiry">No expiry</string>
+    <string name="documents_expired">Expired</string>
+    <string name="documents_days_left">days left</string>
+    <string name="documents_copy">Copy</string>
+    <!-- Personal document editor screen -->
+    <string name="documents_editor_title_edit">Edit document</string>
+    <string name="documents_editor_title_add">Add document</string>
+    <string name="documents_section_document">Document</string>
+    <string name="documents_type">Type</string>
+    <string name="documents_pick_type">Pick a document type</string>
+    <string name="documents_issuing_country">Issuing country</string>
+    <string name="documents_pick_country_placeholder">Tap to pick a country</string>
+    <string name="documents_document_number_optional">Document number (optional)</string>
+    <string name="documents_section_holder">Holder</string>
+    <string name="documents_full_name_optional">Full name (optional)</string>
+    <string name="documents_nationality_optional">Nationality (optional)</string>
+    <string name="documents_nationality_placeholder">Same as issuing country</string>
+    <string name="documents_section_validity">Validity</string>
+    <string name="documents_issued_optional">Issued (optional)</string>
+    <string name="documents_valid_until_optional">Valid until (optional)</string>
+    <string name="documents_pick_date">Pick date</string>
+    <string name="documents_notes_placeholder">e.g. issued at consulate, replacement for stolen passport</string>
+    <string name="documents_save">Save document</string>
+    <string name="documents_type_sheet_title">Document type</string>
+</resources>

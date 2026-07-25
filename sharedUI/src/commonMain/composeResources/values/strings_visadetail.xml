@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Visa detail screen -->
+    <string name="visadetail_title">Visa</string>
+    <string name="visadetail_back">Back</string>
+    <string name="visadetail_edit">Edit</string>
+    <string name="visadetail_delete">Delete</string>
+    <string name="visadetail_delete_title">Delete visa?</string>
+    <string name="visadetail_delete_body">This visa record and any attached evidence will be removed. Continue?</string>
+    <string name="visadetail_delete_confirm">Delete</string>
+    <string name="visadetail_evidence_kind_title">What kind of evidence?</string>
+    <string name="visadetail_document_number">Document #</string>
+    <string name="visadetail_issued">Issued</string>
+    <string name="visadetail_max_stay">Max stay</string>
+    <plurals name="visadetail_days_per_entry">
+        <item quantity="one">%1$d day per entry</item>
+        <item quantity="other">%1$d days per entry</item>
+    </plurals>
+    <string name="visadetail_entries">Entries</string>
+    <string name="visadetail_multi_entry">Multi-entry</string>
+    <string name="visadetail_single_entry">Single-entry</string>
+    <string name="visadetail_notes">Notes</string>
+    <string name="visadetail_evidence_count">Evidence (%1$d)</string>
+    <string name="visadetail_adding">Adding…</string>
+    <string name="visadetail_add_photo">Add photo</string>
+    <string name="visadetail_add_document">Add document</string>
+    <string name="visadetail_evidence_empty">No evidence yet. Attach a photo of the visa page or a PDF (e-visa, permit).</string>
+    <string name="visadetail_expired">Expired</string>
+    <string name="visadetail_days_left">days left</string>
+    <!-- Visa editor screen -->
+    <string name="visadetail_editor_title_edit">Edit visa</string>
+    <string name="visadetail_section_about">About this visa</string>
+    <string name="visadetail_issuing_country">Issuing country</string>
+    <string name="visadetail_country">Country</string>
+    <string name="visadetail_pick_country_placeholder">Tap to pick a country</string>
+    <string name="visadetail_type">Type</string>
+    <string name="visadetail_pick_type">Pick a visa type</string>
+    <string name="visadetail_coverage">Visa coverage</string>
+    <string name="visadetail_coverage_single">This country</string>
+    <string name="visadetail_coverage_schengen">Whole Schengen</string>
+    <string name="visadetail_document_number_optional">Document number (optional)</string>
+    <string name="visadetail_section_validity">Validity</string>
+    <string name="visadetail_valid_from">Valid from</string>
+    <string name="visadetail_valid_until">Valid until</string>
+    <string name="visadetail_pick_date">Pick date</string>
+    <string name="visadetail_issued_optional">Issued (optional)</string>
+    <string name="visadetail_section_limits">Limits</string>
+    <string name="visadetail_max_stay_optional">Max stay days per entry (optional)</string>
+    <string name="visadetail_multi_entry_caption">Allows re-entry within the validity window</string>
+    <string name="visadetail_notes_placeholder">e.g. visa issued at consulate Hanoi, picked up on 14 Mar</string>
+    <string name="visadetail_save">Save visa</string>
+    <string name="visadetail_type_sheet_title">Visa type</string>
+    <string name="visadetail_country_sheet_title">Visa country</string>
+</resources>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stay detail screen -->
+    <string name="staydetail_title">Stay detail</string>
+    <string name="staydetail_title_edit">Edit stay</string>
+    <string name="staydetail_back">Back</string>
+    <string name="staydetail_action_edit">Edit stay</string>
+    <string name="staydetail_action_split">Split stay</string>
+    <string name="staydetail_action_delete">Delete stay</string>
+    <string name="staydetail_save_failed">Couldn\'t save the changes.</string>
+    <string name="staydetail_evidence_count">Evidence (%1$d)</string>
+    <string name="staydetail_adding">Adding…</string>
+    <string name="staydetail_add_photo">Add photo</string>
+    <string name="staydetail_add_document">Add document</string>
+    <string name="staydetail_evidence_kind_title">What kind of evidence?</string>
+    <string name="staydetail_evidence_range_title">When does this evidence cover?</string>
+    <string name="staydetail_set_range">Set range</string>
+    <string name="staydetail_evidence_date_title">When is this evidence from?</string>
+    <string name="staydetail_set_date">Set date</string>
+    <string name="staydetail_delete_title">Delete this stay?</string>
+    <string name="staydetail_delete_body">The stay and any attached evidence (photos, documents) will be permanently removed. This cannot be undone.</string>
+    <string name="staydetail_delete">Delete</string>
+    <string name="staydetail_days_here">days here</string>
+    <string name="staydetail_days">days</string>
+    <string name="staydetail_applicable_visas">Applicable visa(s)</string>
+    <string name="staydetail_no_visa_on_file">No visa on file for this stay.</string>
+    <string name="staydetail_doc_number">Doc · %1$s</string>
+    <string name="staydetail_evidence_empty">No evidence yet. Attach a photo (passport stamp, boarding pass) or a PDF.</string>
+    <string name="staydetail_merge_section">Merge with neighbor</string>
+    <string name="staydetail_merge_previous">Merge with previous</string>
+    <string name="staydetail_merge_next">Merge with next</string>
+    <string name="staydetail_merge_dialog_title">Merge stays?</string>
+    <string name="staydetail_merge_dialog_body">The two stays in %1$s (%2$s – %3$s and this one) will be combined into a single stay spanning the full range. Notes are concatenated and any attached evidence moves with the merged stay. This cannot be undone.</string>
+    <string name="staydetail_merge_confirm">Merge</string>
+    <!-- Border crossings section -->
+    <string name="staydetail_border_events">Border events</string>
+    <string name="staydetail_border_events_caption">Attach the file that documents the crossing itself — boarding pass, passport stamp photo, immigration record. Tap a date to widen it into a multi-day transit (long-haul flight, date-line crossing).</string>
+    <string name="staydetail_crossing_entry">Entry</string>
+    <string name="staydetail_crossing_exit">Exit</string>
+    <string name="staydetail_attach_photo">Attach photo</string>
+    <string name="staydetail_destination_unknown">(destination unknown)</string>
+    <string name="staydetail_chip_photo">Photo</string>
+    <string name="staydetail_chip_document">Document</string>
+    <string name="staydetail_remove_evidence">Remove evidence</string>
+    <string name="staydetail_delete_evidence_title">Delete evidence?</string>
+    <string name="staydetail_delete_evidence_body">The attached file is removed permanently. This can\'t be undone.</string>
+    <string name="staydetail_crossing_dates_title">Crossing dates</string>
+    <string name="staydetail_crossing_dates_caption">When the journey spans more than one calendar day (long-haul flight, date-line crossing), set arrival later than departure.</string>
+    <string name="staydetail_departed">Departed</string>
+    <string name="staydetail_departed_from">from %1$s</string>
+    <string name="staydetail_departed_from_previous">from previous country</string>
+    <string name="staydetail_arrived">Arrived</string>
+    <string name="staydetail_arrived_in">in %1$s</string>
+    <string name="staydetail_arrived_in_next">in next country</string>
+    <string name="staydetail_arrival_before_departure">Arrival must be on or after departure.</string>
+    <!-- Evidence components -->
+    <string name="staydetail_delete_evidence">Delete evidence</string>
+    <string name="staydetail_pdf_thumbnail">PDF document</string>
+    <!-- Day-by-day evidence section -->
+    <string name="staydetail_daybyday_title">Day-by-day evidence</string>
+    <string name="staydetail_daybyday_caption">Each day scored from pings + documents covering it.</string>
+    <string name="staydetail_days_attention">Days needing attention (%1$d)</string>
+    <string name="staydetail_all_days_ok">Every day in this stay has at least moderate evidence.</string>
+    <string name="staydetail_close">Close</string>
+    <string name="staydetail_score">Score %1$s</string>
+    <string name="staydetail_ping_coverage">Ping coverage</string>
+    <string name="staydetail_documents">Documents</string>
+    <string name="staydetail_buckets">%1$d/4 six-hour buckets</string>
+    <plurals name="staydetail_pings">
+        <item quantity="one">%1$d ping</item>
+        <item quantity="other">%1$d pings</item>
+    </plurals>
+    <string name="staydetail_no_docs_day">no documents covering this day</string>
+    <string name="staydetail_strengthen_hint">To strengthen this day: attach a hotel booking, receipt, or any other document dated around this period.</string>
+    <string name="staydetail_percent_value">%1$d%%</string>
+</resources>

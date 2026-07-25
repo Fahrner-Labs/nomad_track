@@ -58,6 +58,31 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentFormFields
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_saving
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_back
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number_optional
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_editor_title_add
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_editor_title_edit
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_full_name_optional
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_issued_optional
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_issuing_country
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality_optional
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality_placeholder
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_notes
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_notes_placeholder
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_country_placeholder
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_date
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_type
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_save
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_document
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_holder
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_validity
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_type
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_type_sheet_title
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_valid_until_optional
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -84,11 +109,19 @@ fun PersonalDocumentEditorScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(if (viewModel.isEditing) "Edit document" else "Add document") },
+                title = {
+                    Text(
+                        if (viewModel.isEditing) {
+                            stringResource(Res.string.documents_editor_title_edit)
+                        } else {
+                            stringResource(Res.string.documents_editor_title_add)
+                        },
+                    )
+                },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.documents_back))
                     }
                 },
             )
@@ -145,20 +178,20 @@ private fun EditorForm(
             .padding(horizontal = 20.dp, vertical = 16.dp)
             .animateContentSize(),
     ) {
-        SectionLabel("Document")
+        SectionLabel(stringResource(Res.string.documents_section_document))
         Spacer(Modifier.height(8.dp))
         PickerField(
-            label = "Type",
+            label = stringResource(Res.string.documents_type),
             value = type.displayLabel(),
-            placeholder = "Pick a document type",
+            placeholder = stringResource(Res.string.documents_pick_type),
             onClick = { typeDropdownOpen = true },
         )
         Spacer(Modifier.height(12.dp))
         PickerField(
-            label = "Issuing country",
+            label = stringResource(Res.string.documents_issuing_country),
             value = countryCode.takeIf { it.isNotBlank() }
                 ?.let { CountryCatalog.nameFor(it) },
-            placeholder = "Tap to pick a country",
+            placeholder = stringResource(Res.string.documents_pick_country_placeholder),
             onClick = { showCountryPicker = true },
             leading = if (countryCode.isNotBlank()) {
                 { Text(text = countryCodeToFlag(countryCode), style = MaterialTheme.typography.titleLarge) }
@@ -170,27 +203,27 @@ private fun EditorForm(
         OutlinedTextField(
             value = documentNumber,
             onValueChange = { documentNumber = it },
-            label = { Text("Document number (optional)") },
+            label = { Text(stringResource(Res.string.documents_document_number_optional)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel("Holder")
+        SectionLabel(stringResource(Res.string.documents_section_holder))
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = fullName,
             onValueChange = { fullName = it },
-            label = { Text("Full name (optional)") },
+            label = { Text(stringResource(Res.string.documents_full_name_optional)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
         Spacer(Modifier.height(12.dp))
         PickerField(
-            label = "Nationality (optional)",
+            label = stringResource(Res.string.documents_nationality_optional),
             value = nationalityCode.takeIf { it.isNotBlank() }
                 ?.let { CountryCatalog.nameFor(it) },
-            placeholder = "Same as issuing country",
+            placeholder = stringResource(Res.string.documents_nationality_placeholder),
             onClick = { showNationalityPicker = true },
             leading = if (nationalityCode.isNotBlank()) {
                 { Text(text = countryCodeToFlag(nationalityCode), style = MaterialTheme.typography.titleLarge) }
@@ -200,32 +233,32 @@ private fun EditorForm(
         )
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel("Validity")
+        SectionLabel(stringResource(Res.string.documents_section_validity))
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PickerField(
-                label = "Issued (optional)",
+                label = stringResource(Res.string.documents_issued_optional),
                 value = issuedAt?.let { formatFullDate(it) },
-                placeholder = "Pick date",
+                placeholder = stringResource(Res.string.documents_pick_date),
                 onClick = { dateField = DateField.ISSUED_AT },
                 modifier = Modifier.weight(1f),
             )
             PickerField(
-                label = "Valid until (optional)",
+                label = stringResource(Res.string.documents_valid_until_optional),
                 value = validUntil?.let { formatFullDate(it) },
-                placeholder = "Pick date",
+                placeholder = stringResource(Res.string.documents_pick_date),
                 onClick = { dateField = DateField.VALID_UNTIL },
                 modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel("Notes")
+        SectionLabel(stringResource(Res.string.documents_notes))
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = notes,
             onValueChange = { notes = it },
-            placeholder = { Text("e.g. issued at consulate, replacement for stolen passport") },
+            placeholder = { Text(stringResource(Res.string.documents_notes_placeholder)) },
             modifier = Modifier.fillMaxWidth().height(128.dp),
             minLines = 4,
         )
@@ -260,7 +293,11 @@ private fun EditorForm(
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
         ) {
             Text(
-                text = if (saving) "Saving…" else "Save document",
+                text = if (saving) {
+                    stringResource(Res.string.comp_saving)
+                } else {
+                    stringResource(Res.string.documents_save)
+                },
                 style = MaterialTheme.typography.titleMedium,
             )
         }
@@ -269,7 +306,7 @@ private fun EditorForm(
 
     if (typeDropdownOpen) {
         OptionsBottomSheet(
-            title = "Document type",
+            title = stringResource(Res.string.documents_type_sheet_title),
             options = PersonalDocumentType.entries,
             selected = type,
             labelOf = { it.displayLabel() },
@@ -281,7 +318,7 @@ private fun EditorForm(
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
-            title = "Issuing country",
+            title = stringResource(Res.string.documents_issuing_country),
             onDismiss = { showCountryPicker = false },
             onSelect = { picked -> picked?.let { countryCode = it } },
         )
@@ -290,7 +327,7 @@ private fun EditorForm(
     if (showNationalityPicker) {
         CountrySearchSheet(
             currentSelection = nationalityCode.takeIf { it.isNotBlank() },
-            title = "Nationality",
+            title = stringResource(Res.string.documents_nationality),
             onDismiss = { showNationalityPicker = false },
             onSelect = { picked -> picked?.let { nationalityCode = it } },
         )

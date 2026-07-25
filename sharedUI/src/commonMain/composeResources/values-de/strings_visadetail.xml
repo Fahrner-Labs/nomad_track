@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Visa detail screen -->
+    <string name="visadetail_title">Visum</string>
+    <string name="visadetail_back">Zurück</string>
+    <string name="visadetail_edit">Bearbeiten</string>
+    <string name="visadetail_delete">Löschen</string>
+    <string name="visadetail_delete_title">Visum löschen?</string>
+    <string name="visadetail_delete_body">Dieser Visumseintrag und alle angehängten Nachweise werden entfernt. Fortfahren?</string>
+    <string name="visadetail_delete_confirm">Löschen</string>
+    <string name="visadetail_evidence_kind_title">Welche Art von Nachweis?</string>
+    <string name="visadetail_document_number">Dokument-Nr.</string>
+    <string name="visadetail_issued">Ausgestellt</string>
+    <string name="visadetail_max_stay">Max. Aufenthalt</string>
+    <plurals name="visadetail_days_per_entry">
+        <item quantity="one">%1$d Tag pro Einreise</item>
+        <item quantity="other">%1$d Tage pro Einreise</item>
+    </plurals>
+    <string name="visadetail_entries">Einreisen</string>
+    <string name="visadetail_multi_entry">Mehrfache Einreise</string>
+    <string name="visadetail_single_entry">Einmalige Einreise</string>
+    <string name="visadetail_notes">Notizen</string>
+    <string name="visadetail_evidence_count">Nachweise (%1$d)</string>
+    <string name="visadetail_adding">Wird hinzugefügt…</string>
+    <string name="visadetail_add_photo">Foto hinzufügen</string>
+    <string name="visadetail_add_document">Dokument hinzufügen</string>
+    <string name="visadetail_evidence_empty">Noch keine Nachweise. Hänge ein Foto der Visumsseite oder ein PDF an (E-Visum, Aufenthaltstitel).</string>
+    <string name="visadetail_expired">Abgelaufen</string>
+    <string name="visadetail_days_left">Tage übrig</string>
+    <!-- Visa editor screen -->
+    <string name="visadetail_editor_title_edit">Visum bearbeiten</string>
+    <string name="visadetail_section_about">Über dieses Visum</string>
+    <string name="visadetail_issuing_country">Ausstellendes Land</string>
+    <string name="visadetail_country">Land</string>
+    <string name="visadetail_pick_country_placeholder">Tippen, um ein Land zu wählen</string>
+    <string name="visadetail_type">Typ</string>
+    <string name="visadetail_pick_type">Visumtyp wählen</string>
+    <string name="visadetail_coverage">Geltungsbereich des Visums</string>
+    <string name="visadetail_coverage_single">Dieses Land</string>
+    <string name="visadetail_coverage_schengen">Ganzer Schengen-Raum</string>
+    <string name="visadetail_document_number_optional">Dokumentnummer (optional)</string>
+    <string name="visadetail_section_validity">Gültigkeit</string>
+    <string name="visadetail_valid_from">Gültig ab</string>
+    <string name="visadetail_valid_until">Gültig bis</string>
+    <string name="visadetail_pick_date">Datum wählen</string>
+    <string name="visadetail_issued_optional">Ausgestellt (optional)</string>
+    <string name="visadetail_section_limits">Beschränkungen</string>
+    <string name="visadetail_max_stay_optional">Max. Aufenthaltstage pro Einreise (optional)</string>
+    <string name="visadetail_multi_entry_caption">Erlaubt die Wiedereinreise innerhalb des Gültigkeitszeitraums</string>
+    <string name="visadetail_notes_placeholder">z. B. Visum am Konsulat Hanoi ausgestellt, abgeholt am 14. März</string>
+    <string name="visadetail_save">Visum speichern</string>
+    <string name="visadetail_type_sheet_title">Visumtyp</string>
+    <string name="visadetail_country_sheet_title">Land des Visums</string>
+</resources>

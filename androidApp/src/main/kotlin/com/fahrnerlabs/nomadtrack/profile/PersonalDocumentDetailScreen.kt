@@ -75,6 +75,33 @@ import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
 import kotlin.time.Clock
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_add_pdf
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_add_photo
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_adding
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_back
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_copied
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_copy
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_days_left
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_delete
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_delete_body
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_delete_confirm
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_delete_title
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number_label
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_edit
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_count
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_empty
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_kind_title
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_expired
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_expires
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_full_name
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_issued
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_no_expiry
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_notes
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_title
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
@@ -119,19 +146,25 @@ fun PersonalDocumentDetailScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text("Document") },
+                title = { Text(stringResource(Res.string.documents_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.documents_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { onEdit(documentId) }) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit")
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = stringResource(Res.string.documents_edit),
+                        )
                     }
                     IconButton(onClick = { showDeleteConfirm = true }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = stringResource(Res.string.documents_delete),
+                        )
                     }
                 },
             )
@@ -145,12 +178,17 @@ fun PersonalDocumentDetailScreen(
             ) { CircularProgressIndicator() }
             return@Scaffold
         }
+        // Resolved at composition — consumed inside the non-composable copy callback.
+        val documentNumberLabel = stringResource(Res.string.documents_document_number_label)
+        val copiedToast = stringResource(Res.string.documents_copied, documentNumberLabel)
         DocumentBody(
             doc = current,
             evidence = evidence,
             busy = busy,
             fileStore = viewModel.fileStore(),
-            onCopyDocumentNumber = { value -> copyToClipboard(context, value, "Document number") },
+            onCopyDocumentNumber = { value ->
+                copyToClipboard(context, value, documentNumberLabel, copiedToast)
+            },
             onAddPhotoClick = {
                 photoLauncher.launch(
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
@@ -165,9 +203,9 @@ fun PersonalDocumentDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDangerDialog(
-            title = "Delete document?",
-            body = "This document and any attached evidence will be removed. Continue?",
-            confirmLabel = "Delete",
+            title = stringResource(Res.string.documents_delete_title),
+            body = stringResource(Res.string.documents_delete_body),
+            confirmLabel = stringResource(Res.string.documents_delete_confirm),
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 showDeleteConfirm = false
@@ -179,7 +217,7 @@ fun PersonalDocumentDetailScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = "What kind of evidence?",
+            title = stringResource(Res.string.documents_evidence_kind_title),
             options = PersonalDocumentEvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { it.displayLabel() },
@@ -215,22 +253,30 @@ private fun DocumentBody(
     ) {
         HeaderCard(doc)
         Spacer(Modifier.height(12.dp))
-        doc.documentNumber?.let { CopyableRow("Document #", it, onCopyDocumentNumber) }
-        doc.fullName?.let { DetailRow("Full name", it) }
-        doc.nationality?.takeIf { it.isNotBlank() }?.let { code ->
-            DetailRow("Nationality", CountryCatalog.nameFor(code))
+        doc.documentNumber?.let {
+            CopyableRow(stringResource(Res.string.documents_document_number), it, onCopyDocumentNumber)
         }
-        doc.issuedAt?.let { DetailRow("Issued", formatFullDate(it.toEpochMilliseconds())) }
+        doc.fullName?.let { DetailRow(stringResource(Res.string.documents_full_name), it) }
+        doc.nationality?.takeIf { it.isNotBlank() }?.let { code ->
+            DetailRow(stringResource(Res.string.documents_nationality), CountryCatalog.nameFor(code))
+        }
+        doc.issuedAt?.let {
+            DetailRow(stringResource(Res.string.documents_issued), formatFullDate(it.toEpochMilliseconds()))
+        }
         doc.notes?.let {
             Spacer(Modifier.height(12.dp))
-            Text("Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                stringResource(Res.string.documents_notes),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
             Spacer(Modifier.height(4.dp))
             Text(it, style = MaterialTheme.typography.bodyMedium)
         }
 
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "Evidence (${evidence.size})",
+            text = stringResource(Res.string.documents_evidence_count, evidence.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -240,17 +286,23 @@ private fun DocumentBody(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(enabled = !busy, onClick = onAddPhotoClick, modifier = Modifier.weight(1f)) {
-                Text(if (busy) "Adding…" else "Add photo")
+                Text(
+                    if (busy) {
+                        stringResource(Res.string.documents_adding)
+                    } else {
+                        stringResource(Res.string.documents_add_photo)
+                    },
+                )
             }
             Button(enabled = !busy, onClick = onAddDocumentClick, modifier = Modifier.weight(1f)) {
-                Text("Add PDF")
+                Text(stringResource(Res.string.documents_add_pdf))
             }
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             InlineEmptyState(
                 icon = Icons.Outlined.Description,
-                text = "No scans yet. Add a photo of the photo page or a PDF (e-passport, permit).",
+                text = stringResource(Res.string.documents_evidence_empty),
             )
         } else {
             evidence.forEach { item ->
@@ -310,7 +362,10 @@ private fun HeaderCard(doc: PersonalDocument) {
             doc.validUntil?.let { expiry ->
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Expires ${formatFullDate(expiry.toEpochMilliseconds())}",
+                    text = stringResource(
+                        Res.string.documents_expires,
+                        formatFullDate(expiry.toEpochMilliseconds()),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
@@ -318,16 +373,19 @@ private fun HeaderCard(doc: PersonalDocument) {
         trailing = {
             when {
                 daysRemaining == null -> Text(
-                    text = "No expiry",
+                    text = stringResource(Res.string.documents_no_expiry),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 isExpired -> Text(
-                    text = "Expired",
+                    text = stringResource(Res.string.documents_expired),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
-                else -> HeroStat(value = daysRemaining.toString(), label = "days left")
+                else -> HeroStat(
+                    value = daysRemaining.toString(),
+                    label = stringResource(Res.string.documents_days_left),
+                )
             }
         },
     )
@@ -362,13 +420,13 @@ private fun CopyableRow(label: String, value: String, onCopy: (String) -> Unit) 
             Text(text = value, style = MaterialTheme.typography.bodyLarge)
         }
         IconButton(onClick = { onCopy(value) }) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = "Copy")
+            Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(Res.string.documents_copy))
         }
     }
 }
 
-private fun copyToClipboard(context: Context, value: String, label: String) {
+private fun copyToClipboard(context: Context, value: String, label: String, toastMessage: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText(label, value))
-    Toast.makeText(context, "$label copied", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show()
 }

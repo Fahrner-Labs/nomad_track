@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stay detail screen -->
+    <string name="staydetail_title">Aufenthaltsdetails</string>
+    <string name="staydetail_title_edit">Aufenthalt bearbeiten</string>
+    <string name="staydetail_back">Zurück</string>
+    <string name="staydetail_action_edit">Aufenthalt bearbeiten</string>
+    <string name="staydetail_action_split">Aufenthalt teilen</string>
+    <string name="staydetail_action_delete">Aufenthalt löschen</string>
+    <string name="staydetail_save_failed">Änderungen konnten nicht gespeichert werden.</string>
+    <string name="staydetail_evidence_count">Nachweise (%1$d)</string>
+    <string name="staydetail_adding">Wird hinzugefügt…</string>
+    <string name="staydetail_add_photo">Foto hinzufügen</string>
+    <string name="staydetail_add_document">Dokument hinzufügen</string>
+    <string name="staydetail_evidence_kind_title">Welche Art von Nachweis?</string>
+    <string name="staydetail_evidence_range_title">Welchen Zeitraum deckt dieser Nachweis ab?</string>
+    <string name="staydetail_set_range">Zeitraum festlegen</string>
+    <string name="staydetail_evidence_date_title">Von wann stammt dieser Nachweis?</string>
+    <string name="staydetail_set_date">Datum festlegen</string>
+    <string name="staydetail_delete_title">Diesen Aufenthalt löschen?</string>
+    <string name="staydetail_delete_body">Der Aufenthalt und alle angehängten Nachweise (Fotos, Dokumente) werden dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="staydetail_delete">Löschen</string>
+    <string name="staydetail_days_here">Tage hier</string>
+    <string name="staydetail_days">Tage</string>
+    <string name="staydetail_applicable_visas">Zutreffende Visa</string>
+    <string name="staydetail_no_visa_on_file">Kein Visum für diesen Aufenthalt hinterlegt.</string>
+    <string name="staydetail_doc_number">Dok. · %1$s</string>
+    <string name="staydetail_evidence_empty">Noch keine Nachweise. Hänge ein Foto (Passstempel, Bordkarte) oder ein PDF an.</string>
+    <string name="staydetail_merge_section">Mit Nachbar-Aufenthalt zusammenführen</string>
+    <string name="staydetail_merge_previous">Mit vorherigem zusammenführen</string>
+    <string name="staydetail_merge_next">Mit nächstem zusammenführen</string>
+    <string name="staydetail_merge_dialog_title">Aufenthalte zusammenführen?</string>
+    <string name="staydetail_merge_dialog_body">Die beiden Aufenthalte in %1$s (%2$s – %3$s und dieser) werden zu einem einzigen Aufenthalt über den gesamten Zeitraum zusammengeführt. Notizen werden aneinandergehängt und angehängte Nachweise wandern mit dem zusammengeführten Aufenthalt. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="staydetail_merge_confirm">Zusammenführen</string>
+    <!-- Border crossings section -->
+    <string name="staydetail_border_events">Grenzereignisse</string>
+    <string name="staydetail_border_events_caption">Hänge die Datei an, die den Grenzübertritt selbst dokumentiert — Bordkarte, Foto des Passstempels, Einreisenachweis. Tippe auf ein Datum, um es zu einem mehrtägigen Transit zu erweitern (Langstreckenflug, Datumsgrenze).</string>
+    <string name="staydetail_crossing_entry">Einreise</string>
+    <string name="staydetail_crossing_exit">Ausreise</string>
+    <string name="staydetail_attach_photo">Foto anhängen</string>
+    <string name="staydetail_destination_unknown">(Ziel unbekannt)</string>
+    <string name="staydetail_chip_photo">Foto</string>
+    <string name="staydetail_chip_document">Dokument</string>
+    <string name="staydetail_remove_evidence">Nachweis entfernen</string>
+    <string name="staydetail_delete_evidence_title">Nachweis löschen?</string>
+    <string name="staydetail_delete_evidence_body">Die angehängte Datei wird dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="staydetail_crossing_dates_title">Daten des Grenzübertritts</string>
+    <string name="staydetail_crossing_dates_caption">Wenn die Reise mehr als einen Kalendertag umfasst (Langstreckenflug, Datumsgrenze), setze die Ankunft später als die Abreise.</string>
+    <string name="staydetail_departed">Abreise</string>
+    <string name="staydetail_departed_from">aus %1$s</string>
+    <string name="staydetail_departed_from_previous">aus dem vorherigen Land</string>
+    <string name="staydetail_arrived">Ankunft</string>
+    <string name="staydetail_arrived_in">in %1$s</string>
+    <string name="staydetail_arrived_in_next">im nächsten Land</string>
+    <string name="staydetail_arrival_before_departure">Die Ankunft muss am oder nach dem Abreisetag liegen.</string>
+    <!-- Evidence components -->
+    <string name="staydetail_delete_evidence">Nachweis löschen</string>
+    <string name="staydetail_pdf_thumbnail">PDF-Dokument</string>
+    <!-- Day-by-day evidence section -->
+    <string name="staydetail_daybyday_title">Nachweise Tag für Tag</string>
+    <string name="staydetail_daybyday_caption">Jeder Tag wird anhand der Pings + Dokumente bewertet, die ihn abdecken.</string>
+    <string name="staydetail_days_attention">Tage mit Handlungsbedarf (%1$d)</string>
+    <string name="staydetail_all_days_ok">Jeder Tag dieses Aufenthalts ist mindestens moderat belegt.</string>
+    <string name="staydetail_close">Schließen</string>
+    <string name="staydetail_score">Score %1$s</string>
+    <string name="staydetail_ping_coverage">Ping-Abdeckung</string>
+    <string name="staydetail_documents">Dokumente</string>
+    <string name="staydetail_buckets">%1$d/4 Sechs-Stunden-Blöcke</string>
+    <plurals name="staydetail_pings">
+        <item quantity="one">%1$d Ping</item>
+        <item quantity="other">%1$d Pings</item>
+    </plurals>
+    <string name="staydetail_no_docs_day">keine Dokumente, die diesen Tag abdecken</string>
+    <string name="staydetail_strengthen_hint">Um diesen Tag zu stärken: Hänge eine Hotelbuchung, Quittung oder ein anderes Dokument mit Datum aus diesem Zeitraum an.</string>
+    <string name="staydetail_percent_value">%1$d %%</string>
+</resources>
