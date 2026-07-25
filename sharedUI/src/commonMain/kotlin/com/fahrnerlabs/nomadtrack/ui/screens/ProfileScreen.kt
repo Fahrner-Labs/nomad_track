@@ -107,7 +107,6 @@ fun ProfileScreen(
         },
     ) { innerPadding ->
         val (active, expired) = state.documents.partition { !it.isExpired }
-        val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
@@ -152,6 +151,19 @@ fun ProfileScreen(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
+            // Own section header even for a single document — without it the
+            // first document row visually joins the Tax residence group.
+            item {
+                SectionLabel(
+                    text = "ID documents",
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 16.dp,
+                        bottom = 4.dp,
+                    ),
+                )
+            }
             if (state.documents.isEmpty()) {
                 item {
                     EmptyState(
@@ -165,14 +177,6 @@ fun ProfileScreen(
                 }
             }
             if (active.isNotEmpty()) {
-                if (hasBothSections) {
-                    item {
-                        SectionLabel(
-                            text = "Active",
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
-                    }
-                }
                 items(active, key = { it.id }) { doc ->
                     DocumentRow(
                         doc = doc,
