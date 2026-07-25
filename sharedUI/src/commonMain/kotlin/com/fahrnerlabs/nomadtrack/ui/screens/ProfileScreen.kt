@@ -22,6 +22,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
+import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.Chevron
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
@@ -49,12 +59,18 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
+    homeCountryCode: String?,
+    taxYearStartMonth: Int,
+    onHomeCountryChange: (String?) -> Unit,
+    onTaxYearStartMonthChange: (Int) -> Unit,
     onDocumentClick: (Long) -> Unit,
     onAddDocumentClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    var showHomeCountryPicker by remember { mutableStateOf(false) }
+    var showTaxYearStartPicker by remember { mutableStateOf(false) }
     Scaffold(
         // Frost underlap (brief batch 7): pad only the top; the list draws
     // beneath the translucent nav bar and pads its own bottom instead.
@@ -90,18 +106,6 @@ fun ProfileScreen(
             }
         },
     ) { innerPadding ->
-        if (state.documents.isEmpty()) {
-            EmptyState(
-                icon = Icons.Outlined.ContactPage,
-                title = "No documents yet",
-                caption = "Store your passport, ID, or driver's licence — number, expiry, and a scan, " +
-                    "so it's always one tap away.",
-                contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
-                actionLabel = "Add document",
-                onAction = onAddDocumentClick,
-            )
-            return@Scaffold
-        }
         val (active, expired) = state.documents.partition { !it.isExpired }
         val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
         LazyColumn(
@@ -113,6 +117,50 @@ fun ProfileScreen(
                     CitizenshipCard(
                         codes = state.citizenships,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            // Declared facts, next to the derived ones: home country anchors
+            // the 183-day card; the tax-year start qualifies it.
+            item {
+                SectionLabel(
+                    text = "Tax residence",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            item {
+                IconLeadRow(
+                    icon = Icons.Outlined.Home,
+                    title = "Home country",
+                    subtitle = homeCountryCode
+                        ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
+                        ?: "Not set — 183-day card follows current country",
+                    onClick = { showHomeCountryPicker = true },
+                    trailing = { Chevron() },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            item {
+                IconLeadRow(
+                    icon = Icons.Outlined.CalendarMonth,
+                    title = "Tax year start",
+                    subtitle = "${monthName(taxYearStartMonth)} · " +
+                        if (taxYearStartMonth == 1) "calendar year" else "cross-year",
+                    onClick = { showTaxYearStartPicker = true },
+                    trailing = { Chevron() },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            if (state.documents.isEmpty()) {
+                item {
+                    EmptyState(
+                        icon = Icons.Outlined.ContactPage,
+                        title = "No documents yet",
+                        caption = "Store your passport, ID, or driver's licence — number, expiry, " +
+                            "and a scan, so it's always one tap away.",
+                        actionLabel = "Add document",
+                        onAction = onAddDocumentClick,
                     )
                 }
             }
@@ -153,6 +201,29 @@ fun ProfileScreen(
                 }
             }
         }
+    }
+
+    if (showHomeCountryPicker) {
+        CountrySearchSheet(
+            currentSelection = homeCountryCode,
+            title = "Home country",
+            onDismiss = { showHomeCountryPicker = false },
+            onSelect = onHomeCountryChange,
+            allowNone = true,
+            noneLabel = "None — use current country",
+            noneDescription = "The 183-day card will follow whichever country you're currently in.",
+        )
+    }
+
+    if (showTaxYearStartPicker) {
+        OptionsBottomSheet(
+            title = "Tax year starts in",
+            options = (1..12).toList(),
+            selected = taxYearStartMonth,
+            labelOf = { monthName(it) },
+            onDismiss = { showTaxYearStartPicker = false },
+            onSelect = onTaxYearStartMonthChange,
+        )
     }
 }
 
@@ -275,4 +346,20 @@ private fun CitizenshipCard(codes: List<String>, modifier: Modifier = Modifier) 
             }
         }
     }
+}
+
+private fun monthName(month: Int): String = when (month) {
+    1 -> "January"
+    2 -> "February"
+    3 -> "March"
+    4 -> "April"
+    5 -> "May"
+    6 -> "June"
+    7 -> "July"
+    8 -> "August"
+    9 -> "September"
+    10 -> "October"
+    11 -> "November"
+    12 -> "December"
+    else -> month.toString()
 }

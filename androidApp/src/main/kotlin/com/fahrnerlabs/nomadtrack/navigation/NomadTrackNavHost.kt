@@ -198,8 +198,17 @@ fun NomadTrackNavHost(
         composable<NomadTrackRoute.Profile> {
             val profileVm: ProfileViewModel = koinViewModel()
             val state by profileVm.state.collectAsStateWithLifecycle()
+            val profilePrefs = org.koin.compose.koinInject<
+                com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences,
+                >()
+            val homeCountry by profilePrefs.homeCountryCode.collectAsStateWithLifecycle()
+            val taxYearStart by profilePrefs.taxYearStartMonth.collectAsStateWithLifecycle()
             ProfileScreen(
                 state = state,
+                homeCountryCode = homeCountry,
+                taxYearStartMonth = taxYearStart,
+                onHomeCountryChange = profilePrefs::setHomeCountryCode,
+                onTaxYearStartMonthChange = profilePrefs::setTaxYearStartMonth,
                 onDocumentClick = { id ->
                     navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
                 },
@@ -418,8 +427,6 @@ private fun SettingsRoute(
         isTrackingEnabled = isTracking,
         hasAllPermissions = permissions.isFullyGranted,
         batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
-        homeCountryCode = homeCountryCode,
-        taxYearStartMonth = taxYearStartMonth,
         useSimplifiedProjection = useSimplifiedProjection,
         autoBackupEnabled = autoBackupEnabled,
         autoBackupIntervalDays = autoBackupIntervalDays,
@@ -437,8 +444,6 @@ private fun SettingsRoute(
             }
             context.startActivity(intent)
         },
-        onHomeCountryChange = settingsVm::setHomeCountry,
-        onTaxYearStartMonthChange = settingsVm::setTaxYearStartMonth,
         onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
         onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
         onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,

@@ -65,8 +65,6 @@ fun SettingsScreen(
     isTrackingEnabled: Boolean,
     hasAllPermissions: Boolean,
     batteryOptimizationIgnored: Boolean,
-    homeCountryCode: String?,
-    taxYearStartMonth: Int,
     useSimplifiedProjection: Boolean,
     autoBackupEnabled: Boolean,
     autoBackupIntervalDays: Int,
@@ -78,8 +76,6 @@ fun SettingsScreen(
     onToggleTracking: (Boolean) -> Unit,
     onSetupTrackingClick: () -> Unit,
     onDisableBatteryOptimizationClick: () -> Unit,
-    onHomeCountryChange: (String?) -> Unit,
-    onTaxYearStartMonthChange: (Int) -> Unit,
     onUseSimplifiedProjectionChange: (Boolean) -> Unit,
     onAutoBackupEnabledChange: (Boolean) -> Unit,
     onAutoBackupIntervalChange: (Int) -> Unit,
@@ -95,8 +91,6 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    var showHomeCountryPicker by remember { mutableStateOf(false) }
-    var showTaxYearStartPicker by remember { mutableStateOf(false) }
     var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(exportMessage, onOpenExport) {
@@ -173,25 +167,11 @@ fun SettingsScreen(
         }
         SectionSpacer()
 
+        // Home country + tax year start moved to Profile: they are facts
+        // about the person (Profile = who you are), not app behaviour
+        // (Settings = how the app behaves).
         SectionLabel("Personalization")
         Spacer(Modifier.height(4.dp))
-        SettingsActionRow(
-            icon = Icons.Outlined.Home,
-            title = "Home country",
-            subtitle = homeCountryCode
-                ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
-                ?: "Not set — 183-day card follows current country",
-            onClick = { showHomeCountryPicker = true },
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.CalendarMonth,
-            title = "Tax year start",
-            subtitle = "${monthName(taxYearStartMonth)} · " +
-                if (taxYearStartMonth == 1) "calendar year" else "cross-year",
-            onClick = { showTaxYearStartPicker = true },
-        )
-        SectionDivider()
         SettingsToggleRow(
             icon = Icons.Outlined.Calculate,
             title = "Simplified 183-day estimate",
@@ -294,29 +274,6 @@ fun SettingsScreen(
     }
     }
 
-    if (showHomeCountryPicker) {
-        CountrySearchSheet(
-            currentSelection = homeCountryCode,
-            title = "Home country",
-            onDismiss = { showHomeCountryPicker = false },
-            onSelect = onHomeCountryChange,
-            allowNone = true,
-            noneLabel = "None — use current country",
-            noneDescription = "The 183-day card will follow whichever country you're currently in.",
-        )
-    }
-
-    if (showTaxYearStartPicker) {
-        OptionsBottomSheet(
-            title = "Tax year starts in",
-            options = (1..12).toList(),
-            selected = taxYearStartMonth,
-            labelOf = { monthName(it) },
-            onDismiss = { showTaxYearStartPicker = false },
-            onSelect = onTaxYearStartMonthChange,
-        )
-    }
-
     if (showAutoBackupIntervalPicker) {
         OptionsBottomSheet(
             title = "Auto-backup interval",
@@ -336,21 +293,6 @@ private fun autoBackupIntervalLabel(days: Int): String = when (days) {
     else -> "every $days days"
 }
 
-private fun monthName(month: Int): String = when (month) {
-    1 -> "January"
-    2 -> "February"
-    3 -> "March"
-    4 -> "April"
-    5 -> "May"
-    6 -> "June"
-    7 -> "July"
-    8 -> "August"
-    9 -> "September"
-    10 -> "October"
-    11 -> "November"
-    12 -> "December"
-    else -> month.toString()
-}
 
 @Composable
 private fun TrackingToggleRow(
