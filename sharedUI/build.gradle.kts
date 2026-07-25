@@ -56,3 +56,10 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
+
+compose.resources {
+    // Public + stable package so androidApp (and later iosApp) can consume
+    // the same generated Res class — strings live once, in sharedUI.
+    publicResClass = true
+    packageOfResClass = "com.fahrnerlabs.nomadtrack.ui.resources"
+}

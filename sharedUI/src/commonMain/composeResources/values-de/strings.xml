@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stays_title">Alle Aufenthalte</string>
+    <plurals name="stays_recorded">
+        <item quantity="one">%1$d erfasst</item>
+        <item quantity="other">%1$d erfasst</item>
+    </plurals>
+    <string name="stays_add">Aufenthalt hinzufügen</string>
+    <string name="stays_empty_title">Noch keine Aufenthalte</string>
+    <string name="stays_empty_caption">Aktiviere das Tracking in den Einstellungen — deine Länderaufenthalte erscheinen dann hier.</string>
+    <string name="stays_save_failed">Aufenthalt konnte nicht gespeichert werden.</string>
+</resources>
