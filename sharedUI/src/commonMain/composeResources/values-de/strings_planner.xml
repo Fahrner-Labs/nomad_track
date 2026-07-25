@@ -43,4 +43,18 @@
     <string name="planner_adding">Wird hinzugefügt…</string>
     <string name="planner_evidence_empty">Noch keine Anhänge.</string>
     <string name="planner_evidence_kind_title">Welche Art von Anhang?</string>
+
+    <!-- Projizierte Auswirkung ("Was-wäre-wenn") -->
+    <string name="planner_projection_title">Projizierte Auswirkung</string>
+    <string name="planner_projection_caption">Wenn du diese Reisen machst — ändert deine erfassten Tage nicht.</string>
+    <string name="planner_projection_schengen">Schengen 90/180</string>
+    <string name="planner_schengen_ok">%1$d / %2$d Tage im Maximum</string>
+    <string name="planner_schengen_breach">Limit überschritten — %1$d / %2$d Tage bis %3$s</string>
+    <string name="planner_projection_residency">183-Tage-Ansässigkeit</string>
+    <string name="planner_residency_crosses">%1$s — %2$d Tage, überschreitet %3$d</string>
+    <string name="planner_residency_ok">%1$s — %2$d / %3$d Tage</string>
+    <string name="planner_projection_visas">Visa</string>
+    <string name="planner_visa_needs">%1$s — Visum nötig</string>
+    <string name="planner_visa_covered">%1$s — Visum deckt ab</string>
+    <string name="planner_visa_none">%1$s — kein Visum nötig</string>
 </resources>

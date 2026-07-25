@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
+import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaStatus
+import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
@@ -41,6 +45,18 @@ import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_none
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_covered
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_needs
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_visas
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_residency_ok
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_residency_crosses
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_residency
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_schengen_breach
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_schengen_ok
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_schengen
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_caption
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_title
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_add
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_empty_body
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_empty_title
@@ -58,7 +74,8 @@ fun PlannerScreen(
     modifier: Modifier = Modifier,
 ) {
     val viewModel: PlannerViewModel = koinViewModel()
-    val trips by viewModel.trips.collectAsState()
+    val state by viewModel.state.collectAsState()
+    val trips = state.trips
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -99,6 +116,9 @@ fun PlannerScreen(
                     .plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                state.simulation?.let { simulation ->
+                    item { ProjectionCard(simulation) }
+                }
                 items(trips, key = { it.id }) { trip ->
                     TripCard(trip = trip, onClick = { onTripClick(trip.id) })
                 }
@@ -185,4 +205,133 @@ private fun tripRangeLabel(start: LocalDate, end: LocalDate): String {
     val startPart = "${start.dayOfMonth} ${month(start)}"
     val endPart = "${end.dayOfMonth} ${month(end)} ${end.year}"
     return if (start.year == end.year) "$startPart – $endPart" else "$startPart ${start.year} – $endPart"
+}
+
+private fun shortDate(d: LocalDate): String {
+    val month = localizedShortMonthName(d.monthNumber) ?: d.monthNumber.toString()
+    return "${d.dayOfMonth} $month ${d.year}"
+}
+
+@Composable
+private fun ProjectionCard(simulation: TripSimulation) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(Res.string.planner_projection_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = stringResource(Res.string.planner_projection_caption),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            simulation.schengen?.let { s ->
+                Spacer(Modifier.height(12.dp))
+                ProjectionSectionLabel(stringResource(Res.string.planner_projection_schengen))
+                if (s.breaches) {
+                    ProjectionLine(
+                        text = stringResource(
+                            Res.string.planner_schengen_breach,
+                            s.projectedPeak,
+                            s.limit,
+                            shortDate(s.firstBreachDate!!),
+                        ),
+                        tone = ProjectionTone.CRITICAL,
+                    )
+                } else {
+                    ProjectionLine(
+                        text = stringResource(Res.string.planner_schengen_ok, s.projectedPeak, s.limit),
+                        tone = ProjectionTone.OK,
+                    )
+                }
+            }
+
+            if (simulation.residency.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                ProjectionSectionLabel(stringResource(Res.string.planner_projection_residency))
+                simulation.residency.forEach { r ->
+                    val name = CountryCatalog.nameFor(r.countryCode)
+                    if (r.crosses) {
+                        ProjectionLine(
+                            text = stringResource(
+                                Res.string.planner_residency_crosses,
+                                name,
+                                r.projectedDays,
+                                r.threshold,
+                            ),
+                            tone = ProjectionTone.CRITICAL,
+                        )
+                    } else {
+                        ProjectionLine(
+                            text = stringResource(
+                                Res.string.planner_residency_ok,
+                                name,
+                                r.projectedDays,
+                                r.threshold,
+                            ),
+                            tone = ProjectionTone.NEUTRAL,
+                        )
+                    }
+                }
+            }
+
+            if (simulation.visas.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                ProjectionSectionLabel(stringResource(Res.string.planner_projection_visas))
+                simulation.visas.forEach { v ->
+                    val name = CountryCatalog.nameFor(v.countryCode)
+                    when (v.status) {
+                        TripVisaStatus.NEEDS_VISA -> ProjectionLine(
+                            text = stringResource(Res.string.planner_visa_needs, name),
+                            tone = ProjectionTone.WARNING,
+                        )
+                        TripVisaStatus.COVERED -> ProjectionLine(
+                            text = stringResource(Res.string.planner_visa_covered, name),
+                            tone = ProjectionTone.OK,
+                        )
+                        TripVisaStatus.NO_VISA_NEEDED -> ProjectionLine(
+                            text = stringResource(Res.string.planner_visa_none, name),
+                            tone = ProjectionTone.NEUTRAL,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private enum class ProjectionTone { OK, WARNING, CRITICAL, NEUTRAL }
+
+@Composable
+private fun ProjectionSectionLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun ProjectionLine(text: String, tone: ProjectionTone) {
+    // Quiet Ledger: error = crossed/breach, tertiary(amber) = attention,
+    // secondary(teal) = verified/ok, neutral otherwise.
+    val color = when (tone) {
+        ProjectionTone.CRITICAL -> MaterialTheme.colorScheme.error
+        ProjectionTone.WARNING -> MaterialTheme.colorScheme.tertiary
+        ProjectionTone.OK -> MaterialTheme.colorScheme.secondary
+        ProjectionTone.NEUTRAL -> MaterialTheme.colorScheme.onSurface
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        modifier = Modifier.padding(vertical = 1.dp),
+    )
 }

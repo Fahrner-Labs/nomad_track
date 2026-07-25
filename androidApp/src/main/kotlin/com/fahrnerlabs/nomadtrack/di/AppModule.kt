@@ -106,6 +106,6 @@ val appModule = module {
         )
     }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
-    factory { PlannerViewModel(get()) }
+    factory { PlannerViewModel(get(), get(), get(), get(), get()) }
     factory { (tripId: Long?) -> PlannedTripEditorViewModel(tripId, get(), get()) }
 }

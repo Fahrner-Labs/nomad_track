@@ -43,4 +43,18 @@
     <string name="planner_adding">Adding…</string>
     <string name="planner_evidence_empty">No attachments yet.</string>
     <string name="planner_evidence_kind_title">What kind of attachment?</string>
+
+    <!-- Projected impact ("what-if") -->
+    <string name="planner_projection_title">Projected impact</string>
+    <string name="planner_projection_caption">If you take these trips — this doesn\'t change your recorded days.</string>
+    <string name="planner_projection_schengen">Schengen 90/180</string>
+    <string name="planner_schengen_ok">%1$d / %2$d days at peak</string>
+    <string name="planner_schengen_breach">Over limit — %1$d / %2$d days by %3$s</string>
+    <string name="planner_projection_residency">183-day residency</string>
+    <string name="planner_residency_crosses">%1$s — %2$d days, crosses %3$d</string>
+    <string name="planner_residency_ok">%1$s — %2$d / %3$d days</string>
+    <string name="planner_projection_visas">Visas</string>
+    <string name="planner_visa_needs">%1$s — visa needed</string>
+    <string name="planner_visa_covered">%1$s — visa covers it</string>
+    <string name="planner_visa_none">%1$s — no visa needed</string>
 </resources>
