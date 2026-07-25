@@ -22,6 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_save
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Single-choice picker with radio rows. Used for "what kind of evidence is this?" after
@@ -33,7 +37,7 @@ fun <T : Any> RadioOptionPickerDialog(
     title: String,
     options: List<T>,
     initialSelection: T,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     onDismiss: () -> Unit,
     onConfirm: (T) -> Unit,
 ) {
@@ -60,10 +64,10 @@ fun <T : Any> RadioOptionPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selection) }) { Text("Save") }
+            TextButton(onClick = { onConfirm(selection) }) { Text(stringResource(Res.string.comp_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.comp_cancel)) }
         },
     )
 }

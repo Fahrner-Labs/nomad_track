@@ -54,6 +54,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentFormFields
@@ -309,7 +310,7 @@ private fun EditorForm(
             title = stringResource(Res.string.documents_type_sheet_title),
             options = PersonalDocumentType.entries,
             selected = type,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { typeDropdownOpen = false },
             onSelect = { type = it },
         )

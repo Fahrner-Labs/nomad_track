@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
-import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
@@ -26,7 +25,6 @@ import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
-import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -141,7 +139,7 @@ class CountryDetailViewModel(
         }
 
         return CountryDetailUiState(
-            noVisaNeeded = noVisaNeededLabel(countryCode, citizenships),
+            citizenships = citizenships,
             countryCode = countryCode,
             countryName = CountryCatalog.nameFor(countryCode),
             daysThisPeriod = daysThisPeriod,
@@ -164,7 +162,7 @@ class CountryDetailViewModel(
         val expiryDate = validUntil.toLocalDateTime(tz).date
         return CountryVisaSummaryUi(
             id = id,
-            typeLabel = type.displayLabel(),
+            type = type,
             isSchengenScope = scope == VisaScope.SCHENGEN,
             validFromEpochMs = validFrom.toEpochMilliseconds(),
             validUntilEpochMs = validUntil.toEpochMilliseconds(),

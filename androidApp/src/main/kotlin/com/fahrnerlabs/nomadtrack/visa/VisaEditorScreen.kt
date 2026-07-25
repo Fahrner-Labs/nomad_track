@@ -66,6 +66,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -388,7 +389,7 @@ private fun EditorForm(
             title = stringResource(Res.string.visadetail_type_sheet_title),
             options = VisaType.entries,
             selected = type,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { typeDropdownOpen = false },
             onSelect = { type = it },
         )

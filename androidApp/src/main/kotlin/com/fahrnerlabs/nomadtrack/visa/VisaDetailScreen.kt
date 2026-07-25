@@ -72,6 +72,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import kotlin.time.Clock
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -210,7 +211,7 @@ fun VisaDetailScreen(
             title = stringResource(Res.string.visadetail_evidence_kind_title),
             options = VisaEvidenceType.entries,
             initialSelection = defaultType,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { pendingEvidence = null },
             onConfirm = { type ->
                 viewModel.addEvidence(uri, type)

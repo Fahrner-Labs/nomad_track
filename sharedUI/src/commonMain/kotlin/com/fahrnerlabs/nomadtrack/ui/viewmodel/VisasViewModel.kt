@@ -9,7 +9,6 @@ import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
-import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -37,7 +36,7 @@ class VisasViewModel(
             id = visa.id,
             countryCode = visa.countryCode,
             countryName = CountryCatalog.nameFor(visa.countryCode),
-            typeLabel = visa.type.displayLabel(),
+            type = visa.type,
             isSchengenScope = visa.scope == VisaScope.SCHENGEN,
             validFromEpochMs = visa.validFrom.toEpochMilliseconds(),
             validUntilEpochMs = visa.validUntil.toEpochMilliseconds(),

@@ -85,6 +85,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.ui.util.formatDateRange
 import com.fahrnerlabs.nomadtrack.ui.util.isDateRangeType
 import com.fahrnerlabs.nomadtrack.viewmodel.MergeCandidates
@@ -411,7 +412,7 @@ fun StayDetailScreen(
             title = stringResource(Res.string.staydetail_evidence_kind_title),
             options = EvidenceType.entries,
             initialSelection = defaultType,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { pendingEvidence = null },
             onConfirm = { type ->
                 pendingDateForAttach = uri to type
@@ -427,7 +428,7 @@ fun StayDetailScreen(
             title = stringResource(Res.string.staydetail_evidence_kind_title),
             options = EvidenceType.entries,
             initialSelection = defaultType,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { pendingCrossingAttach = null },
             onConfirm = { type ->
                 viewModel.addCrossingEvidence(crossingId, uri, type)

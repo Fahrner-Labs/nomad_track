@@ -38,7 +38,7 @@ fun <T> OptionsBottomSheet(
     title: String,
     options: List<T>,
     selected: T,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     onDismiss: () -> Unit,
     onSelect: (T) -> Unit,
 ) {

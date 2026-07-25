@@ -72,6 +72,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
 import kotlin.time.Clock
@@ -220,7 +221,7 @@ fun PersonalDocumentDetailScreen(
             title = stringResource(Res.string.documents_evidence_kind_title),
             options = PersonalDocumentEvidenceType.entries,
             initialSelection = defaultType,
-            labelOf = { it.displayLabel() },
+            labelOf = { stringResource(it.labelRes()) },
             onDismiss = { pendingEvidence = null },
             onConfirm = { type ->
                 viewModel.addEvidence(uri, type)

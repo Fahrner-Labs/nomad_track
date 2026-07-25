@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.model
 
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import androidx.compose.runtime.Immutable
 
 @Immutable
@@ -12,7 +13,7 @@ data class ProfileUiState(
 @Immutable
 data class PersonalDocumentUi(
     val id: Long,
-    val typeLabel: String,
+    val type: PersonalDocumentType,
     val countryCode: String,
     val countryName: String,
     val documentNumber: String?,

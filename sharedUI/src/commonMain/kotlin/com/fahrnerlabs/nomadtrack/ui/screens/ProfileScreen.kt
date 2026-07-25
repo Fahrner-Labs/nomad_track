@@ -72,6 +72,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import androidx.compose.material3.CardDefaults
@@ -288,7 +289,7 @@ private fun DocumentRow(doc: PersonalDocumentUi, modifier: Modifier = Modifier) 
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "${doc.typeLabel} · ${doc.countryName}",
+                text = "${doc.type.displayLabel()} · ${doc.countryName}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
             )

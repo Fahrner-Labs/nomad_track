@@ -1,10 +1,11 @@
 package com.fahrnerlabs.nomadtrack.ui.model
 
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import androidx.compose.runtime.Immutable
 
 @Immutable
 data class CountryDetailUiState(
-    val noVisaNeeded: String? = null,
+    val citizenships: Set<String> = emptySet(),
     val countryCode: String,
     val countryName: String,
     val daysThisPeriod: Int = 0,
@@ -28,7 +29,7 @@ data class CountryDetailUiState(
 @Immutable
 data class CountryVisaSummaryUi(
     val id: Long,
-    val typeLabel: String,
+    val type: VisaType,
     val isSchengenScope: Boolean,
     val validFromEpochMs: Long,
     val validUntilEpochMs: Long,

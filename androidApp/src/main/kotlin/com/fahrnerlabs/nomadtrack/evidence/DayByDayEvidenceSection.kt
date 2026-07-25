@@ -230,7 +230,8 @@ private fun DayBreakdownDialog(day: DayConfidence, onDismiss: () -> Unit) {
                     } else {
                         day.evidenceTypes
                             .sortedBy { it.name }
-                            .joinToString(", ") { it.displayLabel() }
+                            .map { it.displayLabel() }
+                            .joinToString(", ")
                     },
                 )
 

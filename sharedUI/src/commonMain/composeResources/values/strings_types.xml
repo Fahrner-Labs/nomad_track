@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Enum display labels (review §6.2 batch 4) — resolved via the labelRes()
+         mapping in ui/util so ViewModels never build display strings. -->
+    <string name="type_visa_tourist">Tourist</string>
+    <string name="type_visa_business">Business</string>
+    <string name="type_visa_student">Student</string>
+    <string name="type_visa_work">Work</string>
+    <string name="type_visa_residence">Residence</string>
+    <string name="type_visa_transit">Transit</string>
+    <string name="type_visa_no_visa_required">No visa needed</string>
+    <string name="type_visa_other">Other</string>
+
+    <string name="type_doc_passport">Passport</string>
+    <string name="type_doc_id_card">National ID</string>
+    <string name="type_doc_drivers_license">Driver\'s licence</string>
+    <string name="type_doc_residence_permit">Residence permit</string>
+    <string name="type_doc_other">Other</string>
+
+    <string name="type_docev_photo_page">Photo page</string>
+    <string name="type_docev_front">Front</string>
+    <string name="type_docev_back">Back</string>
+    <string name="type_docev_e_document">E-document</string>
+    <string name="type_docev_other">Other</string>
+
+    <string name="type_ev_lodging">Lodging</string>
+    <string name="type_ev_daily_activity">Daily activity</string>
+    <string name="type_ev_communication">Comms / utilities</string>
+    <string name="type_ev_identity">Identity / right-to-be</string>
+    <string name="type_ev_visual">Photo / video</string>
+    <string name="type_ev_other">Other</string>
+
+    <string name="type_visaev_visa_page">Visa page</string>
+    <string name="type_visaev_e_visa">e-Visa</string>
+    <string name="type_visaev_approval_letter">Approval letter</string>
+    <string name="type_visaev_permit">Permit</string>
+    <string name="type_visaev_entry_stamp">Entry stamp</string>
+    <string name="type_visaev_exit_stamp">Exit stamp</string>
+    <string name="type_visaev_photo">Photo</string>
+    <string name="type_visaev_other">Other</string>
+
+    <string name="novisa_citizenship">No visa needed — citizenship</string>
+    <string name="novisa_freedom_of_movement">No visa needed — EU/EEA/CH freedom of movement</string>
+</resources>

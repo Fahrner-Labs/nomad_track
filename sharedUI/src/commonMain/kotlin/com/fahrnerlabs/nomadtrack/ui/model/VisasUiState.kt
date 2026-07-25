@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.model
 
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import androidx.compose.runtime.Immutable
 
 @Immutable
@@ -12,7 +13,7 @@ data class VisaUi(
     val id: Long,
     val countryCode: String,
     val countryName: String,
-    val typeLabel: String,
+    val type: VisaType,
     val isSchengenScope: Boolean,
     val validFromEpochMs: Long,
     val validUntilEpochMs: Long,

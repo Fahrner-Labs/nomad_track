@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="type_visa_tourist">Tourist</string>
+    <string name="type_visa_business">Geschäftlich</string>
+    <string name="type_visa_student">Studium</string>
+    <string name="type_visa_work">Arbeit</string>
+    <string name="type_visa_residence">Aufenthalt</string>
+    <string name="type_visa_transit">Transit</string>
+    <string name="type_visa_no_visa_required">Visumfrei</string>
+    <string name="type_visa_other">Sonstiges</string>
+
+    <string name="type_doc_passport">Reisepass</string>
+    <string name="type_doc_id_card">Personalausweis</string>
+    <string name="type_doc_drivers_license">Führerschein</string>
+    <string name="type_doc_residence_permit">Aufenthaltstitel</string>
+    <string name="type_doc_other">Sonstiges</string>
+
+    <string name="type_docev_photo_page">Fotoseite</string>
+    <string name="type_docev_front">Vorderseite</string>
+    <string name="type_docev_back">Rückseite</string>
+    <string name="type_docev_e_document">E-Dokument</string>
+    <string name="type_docev_other">Sonstiges</string>
+
+    <string name="type_ev_lodging">Unterkunft</string>
+    <string name="type_ev_daily_activity">Alltagsaktivität</string>
+    <string name="type_ev_communication">Kommunikation / Verträge</string>
+    <string name="type_ev_identity">Identität / Aufenthaltsrecht</string>
+    <string name="type_ev_visual">Foto / Video</string>
+    <string name="type_ev_other">Sonstiges</string>
+
+    <string name="type_visaev_visa_page">Visumseite</string>
+    <string name="type_visaev_e_visa">e-Visum</string>
+    <string name="type_visaev_approval_letter">Genehmigungsschreiben</string>
+    <string name="type_visaev_permit">Erlaubnis</string>
+    <string name="type_visaev_entry_stamp">Einreisestempel</string>
+    <string name="type_visaev_exit_stamp">Ausreisestempel</string>
+    <string name="type_visaev_photo">Foto</string>
+    <string name="type_visaev_other">Sonstiges</string>
+
+    <string name="novisa_citizenship">Kein Visum nötig — Staatsangehörigkeit</string>
+    <string name="novisa_freedom_of_movement">Kein Visum nötig — EU/EWR/CH-Freizügigkeit</string>
+</resources>

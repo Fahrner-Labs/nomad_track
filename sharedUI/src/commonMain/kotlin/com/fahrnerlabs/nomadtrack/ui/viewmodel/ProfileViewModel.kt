@@ -10,7 +10,6 @@ import com.fahrnerlabs.nomadtrack.domain.model.isExpired
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
-import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -39,7 +38,7 @@ class ProfileViewModel(
         val now = clock.now()
         return PersonalDocumentUi(
             id = doc.id,
-            typeLabel = doc.type.displayLabel(),
+            type = doc.type,
             countryCode = doc.countryCode,
             countryName = CountryCatalog.nameFor(doc.countryCode),
             documentNumber = doc.documentNumber,

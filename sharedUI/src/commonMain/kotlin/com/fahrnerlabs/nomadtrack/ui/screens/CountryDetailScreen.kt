@@ -51,6 +51,8 @@ import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
+import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,7 +160,7 @@ fun CountryDetailScreen(
             }
             if (active == null && state.pastVisas.isEmpty()) {
                 item {
-                    val noVisaNeeded = state.noVisaNeeded
+                    val noVisaNeeded = noVisaNeededLabel(state.countryCode, state.citizenships)
                     if (noVisaNeeded != null) {
                         Text(
                             text = noVisaNeeded,
@@ -319,7 +321,7 @@ private fun VisaRow(visa: CountryVisaSummaryUi, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            val title = visaTitleLabel(visa.typeLabel, visa.isSchengenScope)
+            val title = visaTitleLabel(visa.type.displayLabel(), visa.isSchengenScope)
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,

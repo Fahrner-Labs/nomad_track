@@ -418,7 +418,7 @@ private fun DocumentRow(
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "${doc.typeLabel} · ${doc.countryName}",
+                text = "${doc.type.displayLabel()} · ${doc.countryName}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor,

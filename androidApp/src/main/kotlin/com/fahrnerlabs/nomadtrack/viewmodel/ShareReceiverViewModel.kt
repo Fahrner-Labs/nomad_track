@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.IncomingShareItem
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.SuggestionConfidence
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -108,7 +109,7 @@ class ShareReceiverViewModel(
         val personalDocuments = personalDocumentRepository.getAll().map { doc ->
             PersonalDocumentShareUi(
                 documentId = doc.id,
-                typeLabel = doc.type.toShortLabel(),
+                type = doc.type,
                 countryCode = doc.countryCode,
                 countryName = CountryCatalog.nameFor(doc.countryCode),
                 documentNumber = doc.documentNumber,
@@ -151,14 +152,6 @@ class ShareReceiverViewModel(
         )
     }
 
-    private fun com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.toShortLabel(): String =
-        when (this) {
-            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.PASSPORT -> "Passport"
-            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.ID_CARD -> "ID card"
-            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.DRIVERS_LICENSE -> "Driver's licence"
-            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.RESIDENCE_PERMIT -> "Residence permit"
-            com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType.OTHER -> "Document"
-        }
 
     fun selectTarget(target: ShareTarget) {
         _state.update { current ->
@@ -384,7 +377,7 @@ enum class ShareTarget {
 
 data class PersonalDocumentShareUi(
     val documentId: Long,
-    val typeLabel: String,
+    val type: PersonalDocumentType,
     val countryCode: String,
     val countryName: String,
     val documentNumber: String?,
