@@ -25,6 +25,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_title
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_country_map
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_period_label
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_schengen_title
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_next_full
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_days_by_country
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_empty_countries
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Place
@@ -59,7 +70,7 @@ fun StatsScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text("Stats")
+                        Text(stringResource(Res.string.stats_title))
                         Text(
                             text = state.periodLabel,
                             style = MaterialTheme.typography.bodyMedium,
@@ -71,7 +82,7 @@ fun StatsScreen(
                     androidx.compose.material3.IconButton(onClick = onMapClick) {
                         Icon(
                             imageVector = Icons.Filled.Place,
-                            contentDescription = "Country map",
+                            contentDescription = stringResource(Res.string.stats_country_map),
                         )
                     }
                 },
@@ -96,7 +107,7 @@ fun StatsScreen(
         }
         item {
             Text(
-                text = "Days by country (${state.periodLabel})",
+                text = stringResource(Res.string.stats_days_by_country, state.periodLabel),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -127,9 +138,9 @@ private fun SummaryCard(totalDays: Int, countriesVisited: Int, periodLabel: Stri
             modifier = Modifier.fillMaxWidth().padding(20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatBlock(value = totalDays.toString(), label = "tracked days")
-            StatBlock(value = countriesVisited.toString(), label = "countries")
-            StatBlock(value = periodLabel, label = "period")
+            StatBlock(value = totalDays.toString(), label = stringResource(Res.string.stats_tracked_days_label))
+            StatBlock(value = countriesVisited.toString(), label = stringResource(Res.string.stats_countries_label))
+            StatBlock(value = periodLabel, label = stringResource(Res.string.stats_period_label))
         }
     }
 }
@@ -152,15 +163,17 @@ private fun StatBlock(value: String, label: String) {
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi) {
-    val caption = buildString {
-        append(schengen.windowLabel)
-        schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-            append(" · Next 90 d: ")
-            append(formatDayMonth(epochMs))
-        }
+    // windowLabel comes from state; only the "Next 90 d" sentence is ours.
+    val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
+        stringResource(Res.string.stats_next_full, formatDayMonth(epochMs))
+    }
+    val caption = if (nextFullLabel != null) {
+        "${schengen.windowLabel} · $nextFullLabel"
+    } else {
+        schengen.windowLabel
     }
     StatCard(
-        title = "Schengen 90 / 180",
+        title = stringResource(Res.string.stats_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
         caption = caption,
@@ -216,6 +229,6 @@ private fun CountryStatRow(country: CountryStatUi) {
 private fun EmptyCountries() {
     InlineEmptyState(
         icon = Icons.Outlined.Insights,
-        text = "No stays in this calendar year yet.",
+        text = stringResource(Res.string.stats_empty_countries),
     )
 }

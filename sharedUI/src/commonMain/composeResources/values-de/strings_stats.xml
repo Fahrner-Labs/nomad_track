@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stats screen -->
+    <string name="stats_title">Statistiken</string>
+    <string name="stats_country_map">Länderkarte</string>
+    <string name="stats_tracked_days_label">erfasste Tage</string>
+    <string name="stats_countries_label">Länder</string>
+    <string name="stats_period_label">Zeitraum</string>
+    <string name="stats_schengen_title">Schengen 90 / 180</string>
+    <string name="stats_next_full">Nächste 90 T: %1$s</string>
+    <string name="stats_days_by_country">Tage pro Land (%1$s)</string>
+    <string name="stats_empty_countries">Noch keine Aufenthalte in diesem Kalenderjahr.</string>
+</resources>

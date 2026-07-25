@@ -26,6 +26,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_title
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_count_in_lookback
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_back
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_intro
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_empty_title
+import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_empty_caption
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -58,9 +67,14 @@ fun WeakDaysScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("Weak days")
+                        Text(stringResource(Res.string.weakdays_title))
                         Text(
-                            text = "${state.entries.size} in the last ${state.lookbackDays} days",
+                            text = pluralStringResource(
+                                Res.plurals.weakdays_count_in_lookback,
+                                state.entries.size,
+                                state.entries.size,
+                                state.lookbackDays,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -70,7 +84,7 @@ fun WeakDaysScreen(
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.weakdays_back),
                         )
                     }
                 },
@@ -88,8 +102,7 @@ fun WeakDaysScreen(
                 item {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text(
-                            text = "These days have thin direct evidence. Open the stay to " +
-                                "attach a booking, receipt, or other document covering them.",
+                            text = stringResource(Res.string.weakdays_intro),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -163,12 +176,12 @@ private fun EmptyWeakDays(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(48.dp),
                 )
                 Text(
-                    text = "No weak days",
+                    text = stringResource(Res.string.weakdays_empty_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = "Every day in your recent history is at least moderately evidenced.",
+                    text = stringResource(Res.string.weakdays_empty_caption),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

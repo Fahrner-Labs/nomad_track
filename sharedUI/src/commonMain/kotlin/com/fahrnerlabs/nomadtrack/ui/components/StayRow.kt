@@ -12,6 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_now
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
@@ -52,10 +55,11 @@ fun StayRow(stay: RecentStayUi, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium,
             )
+            val nowLabel = stringResource(Res.string.comp_now)
             val range = buildString {
                 append(formatDayMonth(stay.entryEpochMs))
                 append(" – ")
-                append(stay.exitEpochMs?.let { formatDayMonth(it) } ?: "now")
+                append(stay.exitEpochMs?.let { formatDayMonth(it) } ?: nowLabel)
             }
             Text(
                 text = range,

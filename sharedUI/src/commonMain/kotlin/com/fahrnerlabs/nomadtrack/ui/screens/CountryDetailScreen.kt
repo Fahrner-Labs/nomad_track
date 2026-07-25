@@ -25,6 +25,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.country_back
+import com.fahrnerlabs.nomadtrack.ui.resources.country_rule183_title
+import com.fahrnerlabs.nomadtrack.ui.resources.country_days_count
+import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_title
+import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_window
+import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_next
+import com.fahrnerlabs.nomadtrack.ui.resources.country_visas_section
+import com.fahrnerlabs.nomadtrack.ui.resources.country_no_visa_on_file
+import com.fahrnerlabs.nomadtrack.ui.resources.country_stays_section
+import com.fahrnerlabs.nomadtrack.ui.resources.country_no_stays
+import com.fahrnerlabs.nomadtrack.ui.resources.country_evidence_across_stays
+import com.fahrnerlabs.nomadtrack.ui.resources.country_days_this_tax_year
+import com.fahrnerlabs.nomadtrack.ui.resources.country_days_this_year
+import com.fahrnerlabs.nomadtrack.ui.resources.country_days_lifetime
+import com.fahrnerlabs.nomadtrack.ui.resources.country_visa_days_left
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
@@ -68,7 +86,7 @@ fun CountryDetailScreen(
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(Res.string.country_back),
                         )
                     }
                 },
@@ -84,10 +102,16 @@ fun CountryDetailScreen(
             if (state.projectionLabel != null) {
                 item {
                     Spacer(Modifier.height(8.dp))
+                    // projectionLabel is built in the ViewModel; only the day count is ours.
+                    val daysLabel = pluralStringResource(
+                        Res.plurals.country_days_count,
+                        state.daysThisPeriod,
+                        state.daysThisPeriod,
+                    )
                     InfoCard(
                         leadIcon = Icons.Outlined.EventNote,
-                        title = "183-day rule · ${state.periodLabel}",
-                        body = "${state.daysThisPeriod} days · ${state.projectionLabel}",
+                        title = stringResource(Res.string.country_rule183_title, state.periodLabel),
+                        body = "$daysLabel · ${state.projectionLabel}",
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
@@ -95,15 +119,17 @@ fun CountryDetailScreen(
             if (state.isSchengen) {
                 item {
                     Spacer(Modifier.height(8.dp))
-                    val schengenBody = buildString {
-                        append("${state.schengenDaysInWindow ?: 0} / 90 days in the rolling 180-day window.")
-                        state.schengenNextFullAllowanceEpochMs?.let { ms ->
-                            append("\nNext 90 d available: ${formatDayMonth(ms)}.")
-                        }
+                    val windowLine = stringResource(
+                        Res.string.country_schengen_window,
+                        state.schengenDaysInWindow ?: 0,
+                    )
+                    val nextLine = state.schengenNextFullAllowanceEpochMs?.let { ms ->
+                        stringResource(Res.string.country_schengen_next, formatDayMonth(ms))
                     }
+                    val schengenBody = if (nextLine != null) "$windowLine\n$nextLine" else windowLine
                     InfoCard(
                         leadText = "🇪🇺", // EU flag — flags are data, not decoration
-                        title = "Schengen area",
+                        title = stringResource(Res.string.country_schengen_title),
                         body = schengenBody,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
@@ -112,7 +138,7 @@ fun CountryDetailScreen(
             item {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "Visas",
+                    text = stringResource(Res.string.country_visas_section),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -142,7 +168,7 @@ fun CountryDetailScreen(
                         )
                     } else {
                         NoVisaCard(
-                            message = "No visa on file for ${state.countryName}.",
+                            message = stringResource(Res.string.country_no_visa_on_file, state.countryName),
                             onAddVisa = { onAddVisaClick(state.countryCode) },
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
@@ -152,7 +178,7 @@ fun CountryDetailScreen(
             item {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = "Stays (${state.stays.size})",
+                    text = stringResource(Res.string.country_stays_section, state.stays.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -162,7 +188,7 @@ fun CountryDetailScreen(
             if (state.stays.isEmpty()) {
                 item {
                     Text(
-                        text = "No recorded stays yet.",
+                        text = stringResource(Res.string.country_no_stays),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -182,7 +208,11 @@ fun CountryDetailScreen(
             item {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = "${state.evidenceCount} evidence item${if (state.evidenceCount == 1) "" else "s"} across these stays",
+                    text = pluralStringResource(
+                        Res.plurals.country_evidence_across_stays,
+                        state.evidenceCount,
+                        state.evidenceCount,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -218,12 +248,16 @@ private fun CountryHero(state: CountryDetailUiState) {
         trailing = {
             HeroStat(
                 value = state.daysThisPeriod.toString(),
-                label = "days this ${if (state.periodLabel.startsWith("tax")) "tax year" else "year"}",
+                label = if (state.periodLabel.startsWith("tax")) {
+                    stringResource(Res.string.country_days_this_tax_year)
+                } else {
+                    stringResource(Res.string.country_days_this_year)
+                },
             )
             if (state.daysLifetime != state.daysThisPeriod) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${state.daysLifetime} d lifetime",
+                    text = stringResource(Res.string.country_days_lifetime, state.daysLifetime),
                     style = MaterialTheme.typography.labelSmall,
                 )
             }
@@ -300,7 +334,7 @@ private fun VisaRow(visa: CountryVisaSummaryUi, onClick: () -> Unit) {
         }
         if (visa.isActiveNow) {
             Text(
-                text = "${visa.daysRemaining} d left",
+                text = stringResource(Res.string.country_visa_days_left, visa.daysRemaining),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )

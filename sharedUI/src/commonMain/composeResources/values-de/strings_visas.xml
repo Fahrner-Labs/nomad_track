@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Visas screen -->
+    <string name="visas_title">Visa</string>
+    <plurals name="visas_on_file">
+        <item quantity="one">%1$d hinterlegt</item>
+        <item quantity="other">%1$d hinterlegt</item>
+    </plurals>
+    <string name="visas_add">Visum hinzufügen</string>
+    <string name="visas_empty_title">Noch keine Visa</string>
+    <string name="visas_empty_caption">Erfasse ein Visum, das dir ausgestellt wurde oder das du beantragt hast. Wir warnen dich, wenn eines bald abläuft.</string>
+    <string name="visas_section_active">Aktiv</string>
+    <string name="visas_section_expired">Abgelaufen</string>
+    <string name="visas_expired_pill">Abgelaufen</string>
+    <string name="visas_days_left">noch %1$d T</string>
+</resources>

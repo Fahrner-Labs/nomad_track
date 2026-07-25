@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Stats screen -->
+    <string name="stats_title">Stats</string>
+    <string name="stats_country_map">Country map</string>
+    <string name="stats_tracked_days_label">tracked days</string>
+    <string name="stats_countries_label">countries</string>
+    <string name="stats_period_label">period</string>
+    <string name="stats_schengen_title">Schengen 90 / 180</string>
+    <string name="stats_next_full">Next 90 d: %1$s</string>
+    <string name="stats_days_by_country">Days by country (%1$s)</string>
+    <string name="stats_empty_countries">No stays in this calendar year yet.</string>
+</resources>

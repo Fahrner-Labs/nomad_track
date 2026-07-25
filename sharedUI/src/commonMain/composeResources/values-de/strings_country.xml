@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Country detail screen -->
+    <string name="country_back">Zurück</string>
+    <string name="country_rule183_title">183-Tage-Regel · %1$s</string>
+    <plurals name="country_days_count">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <string name="country_schengen_title">Schengen-Raum</string>
+    <string name="country_schengen_window">%1$d / 90 Tage im rollierenden 180-Tage-Fenster.</string>
+    <string name="country_schengen_next">Nächste 90 T verfügbar: %1$s.</string>
+    <string name="country_visas_section">Visa</string>
+    <string name="country_no_visa_on_file">Kein Visum für %1$s hinterlegt.</string>
+    <string name="country_stays_section">Aufenthalte (%1$d)</string>
+    <string name="country_no_stays">Noch keine erfassten Aufenthalte.</string>
+    <plurals name="country_evidence_across_stays">
+        <item quantity="one">%1$d Nachweis zu diesen Aufenthalten</item>
+        <item quantity="other">%1$d Nachweise zu diesen Aufenthalten</item>
+    </plurals>
+    <string name="country_days_this_tax_year">Tage in diesem Steuerjahr</string>
+    <string name="country_days_this_year">Tage in diesem Jahr</string>
+    <string name="country_days_lifetime">%1$d T gesamt</string>
+    <string name="country_visa_days_left">noch %1$d T</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Country detail screen -->
+    <string name="country_back">Back</string>
+    <string name="country_rule183_title">183-day rule · %1$s</string>
+    <plurals name="country_days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="country_schengen_title">Schengen area</string>
+    <string name="country_schengen_window">%1$d / 90 days in the rolling 180-day window.</string>
+    <string name="country_schengen_next">Next 90 d available: %1$s.</string>
+    <string name="country_visas_section">Visas</string>
+    <string name="country_no_visa_on_file">No visa on file for %1$s.</string>
+    <string name="country_stays_section">Stays (%1$d)</string>
+    <string name="country_no_stays">No recorded stays yet.</string>
+    <plurals name="country_evidence_across_stays">
+        <item quantity="one">%1$d evidence item across these stays</item>
+        <item quantity="other">%1$d evidence items across these stays</item>
+    </plurals>
+    <string name="country_days_this_tax_year">days this tax year</string>
+    <string name="country_days_this_year">days this year</string>
+    <string name="country_days_lifetime">%1$d d lifetime</string>
+    <string name="country_visa_days_left">%1$d d left</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Weak days screen -->
+    <string name="weakdays_title">Weak days</string>
+    <plurals name="weakdays_count_in_lookback">
+        <item quantity="one">%1$d in the last %2$d days</item>
+        <item quantity="other">%1$d in the last %2$d days</item>
+    </plurals>
+    <string name="weakdays_back">Back</string>
+    <string name="weakdays_intro">These days have thin direct evidence. Open the stay to attach a booking, receipt, or other document covering them.</string>
+    <string name="weakdays_empty_title">No weak days</string>
+    <string name="weakdays_empty_caption">Every day in your recent history is at least moderately evidenced.</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared UI components -->
+    <string name="comp_cancel">Abbrechen</string>
+    <string name="comp_save">Speichern</string>
+    <string name="comp_saving">Speichern…</string>
+    <string name="comp_add_stay_title">Aufenthalt hinzufügen</string>
+    <string name="comp_stayform_country">Land</string>
+    <string name="comp_stayform_country_locked">Land (entspricht dem aktuell offenen Aufenthalt)</string>
+    <string name="comp_stayform_select_country">Land auswählen</string>
+    <string name="comp_stayform_entry">Einreise</string>
+    <string name="comp_stayform_exit">Ausreise</string>
+    <string name="comp_stayform_pick_date">Datum wählen</string>
+    <string name="comp_stayform_still_here">Noch hier</string>
+    <string name="comp_stayform_still_here_caption">Kein Ausreisedatum — offener Aufenthalt</string>
+    <string name="comp_stayform_notes">Notizen</string>
+    <string name="comp_stayform_notes_placeholder">Optionaler Kontext — Reisezweck, Unterkunft usw.</string>
+    <string name="comp_stayform_exit_before_entry">Ausreise muss am oder nach dem Einreisetag liegen</string>
+    <string name="comp_country_none_label">Keins — aktuelles Land verwenden</string>
+    <string name="comp_country_search_placeholder">Nach Name oder Code suchen</string>
+    <string name="comp_country_no_matches">Keine Treffer für \"%1$s\"</string>
+    <string name="comp_selected">Ausgewählt</string>
+    <string name="comp_now">jetzt</string>
+    <string name="comp_add_visa">Visum hinzufügen</string>
+    <string name="comp_backup_restorable">Wiederherstellbar</string>
+    <string name="comp_backup_not_restorable">Nicht wiederherstellbar</string>
+    <string name="comp_backup_format_exported">Format v%1$d · exportiert am %2$s</string>
+    <string name="comp_backup_covers">Umfasst %1$s – %2$s</string>
+    <string name="comp_backup_counts">%1$d Grenzübertritte · %2$d Aufenthalte · %3$d Pings</string>
+    <string name="comp_backup_visas_docs">%1$d Visa · %2$d Dokumente</string>
+    <string name="comp_backup_evidence_ok">Nachweisdateien: %1$d von %2$d vorhanden</string>
+    <string name="comp_backup_evidence_missing">Nachweisdateien: %1$d von %2$d vorhanden — %3$d fehlen</string>
+    <string name="comp_backup_chain_none">Integritätskette: keine (Backup vor v6)</string>
+    <string name="comp_backup_chain_empty">Integritätskette: leer</string>
+    <string name="comp_backup_chain_verified">Integritätskette: VERIFIZIERT · %1$d Tage bis %2$s · Head %3$s…</string>
+    <string name="comp_backup_chain_broken">Integritätskette: GEBROCHEN bei %1$s (%2$s)</string>
+    <string name="comp_restore_title">Aus Backup wiederherstellen?</string>
+    <string name="comp_restore_checking">Backup wird geprüft…</string>
+    <string name="comp_restore_warning">Dies ersetzt dauerhaft ALLE Daten auf diesem Gerät durch:</string>
+    <string name="comp_restore_confirm">Wiederherstellen</string>
+</resources>

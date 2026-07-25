@@ -11,6 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_add_visa
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -31,7 +34,7 @@ fun NoVisaCard(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = message, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onAddVisa) { Text("Add visa") }
+            OutlinedButton(onClick = onAddVisa) { Text(stringResource(Res.string.comp_add_visa)) }
         }
     }
 }

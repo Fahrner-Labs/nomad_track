@@ -20,6 +20,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_country_none_label
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_country_search_placeholder
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_country_no_matches
+import com.fahrnerlabs.nomadtrack.ui.resources.comp_selected
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -47,7 +53,7 @@ fun CountrySearchSheet(
     onDismiss: () -> Unit,
     onSelect: (String?) -> Unit,
     allowNone: Boolean = false,
-    noneLabel: String = "None — use current country",
+    noneLabel: String = stringResource(Res.string.comp_country_none_label),
     noneDescription: String? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -82,7 +88,7 @@ fun CountrySearchSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text("Search by name or code") },
+                placeholder = { Text(stringResource(Res.string.comp_country_search_placeholder)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
             )
@@ -152,7 +158,7 @@ private fun CountryRow(
         if (selected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
+                contentDescription = stringResource(Res.string.comp_selected),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
@@ -190,7 +196,7 @@ private fun NoneRow(
         if (selected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = "Selected",
+                contentDescription = stringResource(Res.string.comp_selected),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
@@ -204,7 +210,7 @@ private fun EmptyResults(query: String) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "No matches for \"$query\"",
+            text = stringResource(Res.string.comp_country_no_matches, query),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
