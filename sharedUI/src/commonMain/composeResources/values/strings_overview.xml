@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overview screen -->
+    <string name="overview_title">Today</string>
+    <string name="overview_in_country">in %1$s</string>
+    <string name="overview_unfilled_days_title">Unfilled days</string>
+    <string name="overview_recent_stays_title">Recent stays</string>
+    <string name="overview_see_all_stays">See all stays</string>
+    <string name="overview_save_failed">Couldn\'t save the stay.</string>
+    <string name="overview_visa_expires_today">%1$s visa expires today</string>
+    <string name="overview_visa_expires_tomorrow">%1$s visa expires tomorrow</string>
+    <string name="overview_visa_expires_in_days">%1$s visa expires in %2$d days</string>
+    <string name="overview_visa_more_expiring">%1$d more expiring soon — check your options</string>
+    <string name="overview_visa_check_options">Check your extension or exit options</string>
+    <plurals name="overview_weak_days_title">
+        <item quantity="one">%1$d weak day in the last %2$d days</item>
+        <item quantity="other">%1$d weak days in the last %2$d days</item>
+    </plurals>
+    <string name="overview_weak_days_subtitle">Attach evidence to strengthen them</string>
+    <plurals name="overview_gap_unfilled_days">
+        <item quantity="one">%1$d unfilled day</item>
+        <item quantity="other">%1$d unfilled days</item>
+    </plurals>
+    <string name="overview_gap_fill">Fill →</string>
+    <string name="overview_waiting_first_fix">Waiting for first fix</string>
+    <string name="overview_waiting_caption">Enable tracking from Settings if this stays empty.</string>
+    <string name="overview_since">since %1$s</string>
+    <string name="overview_last_ping">last ping %1$s</string>
+    <string name="overview_days_label">days</string>
+    <string name="overview_detected_in">Detected in %1$s</string>
+    <string name="overview_confirming_stay">Confirming stay · %1$d/%2$d pings · %3$d h / %4$d h</string>
+    <string name="overview_rule183_title">183-day rule</string>
+    <string name="overview_schengen_title">Schengen</string>
+    <string name="overview_schengen_next_full">Next 90 d: %1$s</string>
+    <string name="overview_no_visa_on_file">No visa on file for %1$s</string>
+    <string name="overview_no_visa_caption">Tap to add visa details, or mark \"no visa needed\" to silence this.</string>
+</resources>

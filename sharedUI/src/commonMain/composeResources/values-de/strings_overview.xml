@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overview screen -->
+    <string name="overview_title">Heute</string>
+    <string name="overview_in_country">in %1$s</string>
+    <string name="overview_unfilled_days_title">Unbelegte Tage</string>
+    <string name="overview_recent_stays_title">Letzte Aufenthalte</string>
+    <string name="overview_see_all_stays">Alle Aufenthalte anzeigen</string>
+    <string name="overview_save_failed">Aufenthalt konnte nicht gespeichert werden.</string>
+    <string name="overview_visa_expires_today">%1$s-Visum läuft heute ab</string>
+    <string name="overview_visa_expires_tomorrow">%1$s-Visum läuft morgen ab</string>
+    <string name="overview_visa_expires_in_days">%1$s-Visum läuft in %2$d Tagen ab</string>
+    <string name="overview_visa_more_expiring">%1$d weitere laufen bald ab — prüfe deine Optionen</string>
+    <string name="overview_visa_check_options">Prüfe deine Verlängerungs- oder Ausreiseoptionen</string>
+    <plurals name="overview_weak_days_title">
+        <item quantity="one">%1$d schwacher Tag in den letzten %2$d Tagen</item>
+        <item quantity="other">%1$d schwache Tage in den letzten %2$d Tagen</item>
+    </plurals>
+    <string name="overview_weak_days_subtitle">Nachweise anhängen, um sie zu stärken</string>
+    <plurals name="overview_gap_unfilled_days">
+        <item quantity="one">%1$d unbelegter Tag</item>
+        <item quantity="other">%1$d unbelegte Tage</item>
+    </plurals>
+    <string name="overview_gap_fill">Ausfüllen →</string>
+    <string name="overview_waiting_first_fix">Warten auf die erste Ortung</string>
+    <string name="overview_waiting_caption">Aktiviere das Tracking in den Einstellungen, falls dies leer bleibt.</string>
+    <string name="overview_since">seit %1$s</string>
+    <string name="overview_last_ping">letzter Ping %1$s</string>
+    <string name="overview_days_label">Tage</string>
+    <string name="overview_detected_in">In %1$s erkannt</string>
+    <string name="overview_confirming_stay">Aufenthalt wird bestätigt · %1$d/%2$d Pings · %3$d h / %4$d h</string>
+    <string name="overview_rule183_title">183-Tage-Regel</string>
+    <string name="overview_schengen_title">Schengen</string>
+    <string name="overview_schengen_next_full">Nächste 90 T: %1$s</string>
+    <string name="overview_no_visa_on_file">Kein Visum für %1$s hinterlegt</string>
+    <string name="overview_no_visa_caption">Tippen, um Visumsdetails hinzuzufügen, oder \"kein Visum nötig\" markieren, um diesen Hinweis auszublenden.</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile screen -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_on_file">%1$d hinterlegt</string>
+    <string name="profile_add_document">Dokument hinzufügen</string>
+    <string name="profile_tax_residence_section">Steuerlicher Wohnsitz</string>
+    <string name="profile_home_country_title">Heimatland</string>
+    <string name="profile_home_country_not_set">Nicht festgelegt — die 183-Tage-Karte folgt dem aktuellen Land</string>
+    <string name="profile_tax_year_start_title">Beginn des Steuerjahres</string>
+    <string name="profile_calendar_year">Kalenderjahr</string>
+    <string name="profile_cross_year">jahresübergreifend</string>
+    <string name="profile_id_documents_section">Ausweisdokumente</string>
+    <string name="profile_no_documents_title">Noch keine Dokumente</string>
+    <string name="profile_no_documents_caption">Hinterlege Reisepass, Ausweis oder Führerschein — Nummer, Ablaufdatum und Scan, damit alles nur einen Tipp entfernt ist.</string>
+    <string name="profile_expired_section">Abgelaufen</string>
+    <string name="profile_home_country_none">Keins — aktuelles Land verwenden</string>
+    <string name="profile_home_country_none_description">Die 183-Tage-Karte folgt dem Land, in dem du dich gerade aufhältst.</string>
+    <string name="profile_tax_year_starts_in">Steuerjahr beginnt im</string>
+    <string name="profile_doc_expires">gültig bis %1$s</string>
+    <string name="profile_no_expiry">Kein Ablaufdatum</string>
+    <string name="profile_expired_pill">Abgelaufen</string>
+    <string name="profile_days_left">noch %1$d T</string>
+    <string name="profile_citizenships_title">Staatsangehörigkeiten</string>
+    <string name="profile_citizenships_caption">Abgeleitet aus deinen gültigen Reisepässen und Ausweisen unten.</string>
+    <string name="profile_schengen_exempt">Schengen 90/180 gilt nicht — EU/EWR/CH-Freizügigkeit.</string>
+    <string name="month_january">Januar</string>
+    <string name="month_february">Februar</string>
+    <string name="month_march">März</string>
+    <string name="month_april">April</string>
+    <string name="month_may">Mai</string>
+    <string name="month_june">Juni</string>
+    <string name="month_july">Juli</string>
+    <string name="month_august">August</string>
+    <string name="month_september">September</string>
+    <string name="month_october">Oktober</string>
+    <string name="month_november">November</string>
+    <string name="month_december">Dezember</string>
+</resources>

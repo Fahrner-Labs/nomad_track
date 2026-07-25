@@ -33,6 +33,36 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_in_country
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_unfilled_days_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_recent_stays_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_see_all_stays
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_save_failed
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_today
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_tomorrow
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_in_days
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_more_expiring
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_check_options
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_weak_days_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_weak_days_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_gap_unfilled_days
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_gap_fill
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_waiting_first_fix
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_waiting_caption
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_since
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_last_ping
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_days_label
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_detected_in
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_confirming_stay
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_title
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_next_full
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_on_file
+import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_caption
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -112,12 +142,12 @@ fun OverviewScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text("Today")
+                        Text(stringResource(Res.string.overview_title))
                         val headlineCountry = state.pendingStay?.countryName
                             ?: state.currentStay?.countryName
                         headlineCountry?.let { name ->
                             Text(
-                                text = "in $name",
+                                text = stringResource(Res.string.overview_in_country, name),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -203,7 +233,7 @@ fun OverviewScreen(
                 if (state.gaps.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
                     Text(
-                        text = "Unfilled days",
+                        text = stringResource(Res.string.overview_unfilled_days_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -216,7 +246,7 @@ fun OverviewScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = "Recent stays",
+                    text = stringResource(Res.string.overview_recent_stays_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -238,7 +268,7 @@ fun OverviewScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 OutlinedButton(onClick = onSeeAllStaysClick) {
-                    Text("See all stays")
+                    Text(stringResource(Res.string.overview_see_all_stays))
                 }
             }
         }
@@ -247,6 +277,7 @@ fun OverviewScreen(
 
     fillPrefill?.let { gap ->
         var fillError by remember(gap) { mutableStateOf<String?>(null) }
+        val saveFailed = stringResource(Res.string.overview_save_failed)
         AddStaySheet(
             busy = busy,
             onDismiss = { fillPrefill = null },
@@ -261,7 +292,7 @@ fun OverviewScreen(
                         if (result.isSuccess) {
                             fillPrefill = null
                         } else {
-                            fillError = result.exceptionOrNull()?.message ?: "Couldn't save the stay."
+                            fillError = result.exceptionOrNull()?.message ?: saveFailed
                         }
                     }
                 }
@@ -283,17 +314,17 @@ fun OverviewScreen(
 @Composable
 private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
     val headline = when (visa.daysRemaining) {
-        0 -> "${visa.countryName} visa expires today"
-        1 -> "${visa.countryName} visa expires tomorrow"
-        else -> "${visa.countryName} visa expires in ${visa.daysRemaining} days"
+        0 -> stringResource(Res.string.overview_visa_expires_today, visa.countryName)
+        1 -> stringResource(Res.string.overview_visa_expires_tomorrow, visa.countryName)
+        else -> stringResource(Res.string.overview_visa_expires_in_days, visa.countryName, visa.daysRemaining)
     }
     StatusBanner(
         lead = Icons.Outlined.Badge,
         title = headline,
         subtitle = if (visa.moreCount > 0) {
-            "${visa.moreCount} more expiring soon — check your options"
+            stringResource(Res.string.overview_visa_more_expiring, visa.moreCount)
         } else {
-            "Check your extension or exit options"
+            stringResource(Res.string.overview_visa_check_options)
         },
         severity = BannerSeverity.WARNING,
         onClick = onClick,
@@ -304,8 +335,8 @@ private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
     StatusBanner(
         lead = Icons.Outlined.WarningAmber,
-        title = "$count weak day${if (count == 1) "" else "s"} in the last $lookbackDays days",
-        subtitle = "Attach evidence to strengthen them",
+        title = pluralStringResource(Res.plurals.overview_weak_days_title, count, count, lookbackDays),
+        subtitle = stringResource(Res.string.overview_weak_days_subtitle),
         severity = BannerSeverity.WARNING,
         onClick = onClick,
     )
@@ -343,7 +374,7 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${gap.dayCount} unfilled day${if (gap.dayCount == 1) "" else "s"}",
+                    text = pluralStringResource(Res.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -356,7 +387,7 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
                 Text(text = label, style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                text = "Fill →",
+                text = stringResource(Res.string.overview_gap_fill),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -380,13 +411,13 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String
             },
             center = {
                 Text(
-                    text = "Waiting for first fix",
+                    text = stringResource(Res.string.overview_waiting_first_fix),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Enable tracking from Settings if this stays empty.",
+                    text = stringResource(Res.string.overview_waiting_caption),
                     style = MaterialTheme.typography.bodySmall,
                 )
             },
@@ -408,20 +439,24 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(4.dp))
+            val since = stringResource(Res.string.overview_since, formatDayMonth(currentStay.sinceEpochMs))
             val sinceLabel = buildString {
                 currentStay.cityLabel?.let { append(it).append(" · ") }
-                append("since ").append(formatDayMonth(currentStay.sinceEpochMs))
+                append(since)
             }
             Text(text = sinceLabel, style = MaterialTheme.typography.bodyMedium)
             currentStay.lastPingEpochMs?.let { ping ->
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "last ping ${formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds())}",
+                    text = stringResource(
+                        Res.string.overview_last_ping,
+                        formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds()),
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
         },
-        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = "days") },
+        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = stringResource(Res.string.overview_days_label)) },
     )
 }
 
@@ -445,7 +480,7 @@ private fun PendingStayBanner(pending: PendingStayUi) {
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Detected in ${pending.countryName}",
+                    text = stringResource(Res.string.overview_detected_in, pending.countryName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -459,12 +494,17 @@ private fun PendingStayBanner(pending: PendingStayUi) {
     }
 }
 
+@Composable
 private fun pendingStayProgress(pending: PendingStayUi): String {
-    val pingsPart = "${pending.pingCount}/${pending.minPings} pings"
     val elapsedH = (pending.elapsedMs / 3_600_000L).coerceAtLeast(0)
     val minH = pending.minDurationMs / 3_600_000L
-    val durationPart = "$elapsedH h / $minH h"
-    return "Confirming stay · $pingsPart · $durationPart"
+    return stringResource(
+        Res.string.overview_confirming_stay,
+        pending.pingCount,
+        pending.minPings,
+        elapsedH,
+        minH,
+    )
 }
 
 @Composable
@@ -475,7 +515,7 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
         append(rule.projectionLabel.orEmpty())
     }
     StatCard(
-        title = "183-day rule",
+        title = stringResource(Res.string.overview_rule183_title),
         valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
         ratio = rule.ratio,
         caption = caption,
@@ -490,12 +530,11 @@ private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Mo
         append(schengen.windowLabel)
         append('\n')
         schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-            append("Next 90 d: ")
-            append(formatDayMonth(epochMs))
+            append(stringResource(Res.string.overview_schengen_next_full, formatDayMonth(epochMs)))
         }
     }
     StatCard(
-        title = "Schengen",
+        title = stringResource(Res.string.overview_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
         caption = caption,
@@ -524,13 +563,13 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "No visa on file for ${prompt.countryName}",
+                    text = stringResource(Res.string.overview_no_visa_on_file, prompt.countryName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Tap to add visa details, or mark \"no visa needed\" to silence this.",
+                    text = stringResource(Res.string.overview_no_visa_caption),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

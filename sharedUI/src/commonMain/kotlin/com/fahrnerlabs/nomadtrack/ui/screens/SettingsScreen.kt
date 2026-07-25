@@ -21,6 +21,54 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_open
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_location_tracking_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_on
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_off_permissions
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_off
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_setup_tracking_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_setup_tracking_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_battery_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_battery_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_personalization_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_on
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_off
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_enabled_pick_folder
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_schedule
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_off
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_daily
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_weekly
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_monthly
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_every_days
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_picker_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_folder_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_folder_pick
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_data_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_export_csv_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_working
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_export_pdf_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_zip_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_zip_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_restore_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_restore_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_troubleshoot_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_about_section
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_version
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_close
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_running
 import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
@@ -107,12 +155,13 @@ fun SettingsScreen(
 ) {
     var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val openLabel = stringResource(Res.string.settings_open)
     LaunchedEffect(exportMessage, onOpenExport) {
         val message = exportMessage ?: return@LaunchedEffect
         val action = onOpenExport
         val result = snackbarHostState.showSnackbar(
             message = message,
-            actionLabel = if (action != null) "Open" else null,
+            actionLabel = if (action != null) openLabel else null,
         )
         if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
             action()
@@ -123,7 +172,7 @@ fun SettingsScreen(
         val action = onOpenBackup
         val result = snackbarHostState.showSnackbar(
             message = message,
-            actionLabel = if (action != null) "Open" else null,
+            actionLabel = if (action != null) openLabel else null,
         )
         if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
             action()
@@ -141,7 +190,7 @@ fun SettingsScreen(
         topBar = {
             // The one tab without a LargeTopAppBar until now (audit 6.5.4).
             LargeTopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(Res.string.settings_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,
             )
@@ -163,7 +212,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        SectionLabel("Tracking")
+        SectionLabel(stringResource(Res.string.settings_tracking_section))
         Spacer(Modifier.height(4.dp))
         TrackingToggleRow(
             enabled = isTrackingEnabled,
@@ -174,16 +223,16 @@ fun SettingsScreen(
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.Lock,
-                title = "Set up tracking",
-                subtitle = "Grant location, background, and notification permissions",
+                title = stringResource(Res.string.settings_setup_tracking_title),
+                subtitle = stringResource(Res.string.settings_setup_tracking_subtitle),
                 onClick = onSetupTrackingClick,
             )
         } else if (!batteryOptimizationIgnored) {
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.BatteryAlert,
-                title = "Disable battery optimization",
-                subtitle = "Doze mode can pause tracking after a few hours",
+                title = stringResource(Res.string.settings_battery_title),
+                subtitle = stringResource(Res.string.settings_battery_subtitle),
                 onClick = onDisableBatteryOptimizationClick,
             )
         }
@@ -192,34 +241,38 @@ fun SettingsScreen(
         // Home country + tax year start moved to Profile: they are facts
         // about the person (Profile = who you are), not app behaviour
         // (Settings = how the app behaves).
-        SectionLabel("Personalization")
+        SectionLabel(stringResource(Res.string.settings_personalization_section))
         Spacer(Modifier.height(4.dp))
         SettingsToggleRow(
             icon = Icons.Outlined.Calculate,
-            title = "Simplified 183-day estimate",
+            title = stringResource(Res.string.settings_simplified_projection_title),
             subtitle = if (useSimplifiedProjection) {
-                "Assumes 100% future presence in each country — easier to read while you build intuition."
+                stringResource(Res.string.settings_simplified_projection_on)
             } else {
-                "Uses last-90-day cadence (1.0 only for countries you're currently in)."
+                stringResource(Res.string.settings_simplified_projection_off)
             },
             checked = useSimplifiedProjection,
             onCheckedChange = onUseSimplifiedProjectionChange,
         )
         SectionSpacer()
 
-        SectionLabel("Auto-backup")
+        SectionLabel(stringResource(Res.string.settings_autobackup_section))
         Spacer(Modifier.height(4.dp))
         SettingsToggleRow(
             icon = Icons.Outlined.Autorenew,
-            title = "Auto-backup ZIP",
+            title = stringResource(Res.string.settings_autobackup_title),
             subtitle = if (autoBackupEnabled) {
                 if (autoBackupFolderLabel == null) {
-                    "Enabled — pick a folder below to start the schedule"
+                    stringResource(Res.string.settings_autobackup_enabled_pick_folder)
                 } else {
-                    "Every ${autoBackupIntervalLabel(autoBackupIntervalDays)} into $autoBackupFolderLabel"
+                    stringResource(
+                        Res.string.settings_autobackup_schedule,
+                        autoBackupIntervalLabel(autoBackupIntervalDays),
+                        autoBackupFolderLabel,
+                    )
                 }
             } else {
-                "Off — backup runs only when you tap manually"
+                stringResource(Res.string.settings_autobackup_off)
             },
             checked = autoBackupEnabled,
             onCheckedChange = onAutoBackupEnabledChange,
@@ -228,33 +281,33 @@ fun SettingsScreen(
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.Schedule,
-                title = "Interval",
+                title = stringResource(Res.string.settings_interval_title),
                 subtitle = autoBackupIntervalLabel(autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
                 onClick = { showAutoBackupIntervalPicker = true },
             )
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.FolderOpen,
-                title = "Backup folder",
-                subtitle = autoBackupFolderLabel ?: "Tap to pick a folder",
+                title = stringResource(Res.string.settings_backup_folder_title),
+                subtitle = autoBackupFolderLabel ?: stringResource(Res.string.settings_backup_folder_pick),
                 onClick = onAutoBackupFolderClick,
             )
         }
         SectionSpacer()
 
-        SectionLabel("Data")
+        SectionLabel(stringResource(Res.string.settings_data_section))
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
             icon = Icons.Outlined.Description,
-            title = "Export stays as CSV",
-            subtitle = if (exportInProgress) "Working…" else null,
+            title = stringResource(Res.string.settings_export_csv_title),
+            subtitle = if (exportInProgress) stringResource(Res.string.settings_working) else null,
             onClick = onExportCsvClick,
             enabled = !exportInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.PictureAsPdf,
-            title = "Export stays as PDF",
+            title = stringResource(Res.string.settings_export_pdf_title),
             subtitle = null,
             onClick = onExportPdfClick,
             enabled = !exportInProgress,
@@ -262,40 +315,44 @@ fun SettingsScreen(
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Archive,
-            title = "Backup to ZIP",
-            subtitle = if (backupInProgress) "Working…" else "Stays, evidence, visas, pings",
+            title = stringResource(Res.string.settings_backup_zip_title),
+            subtitle = if (backupInProgress) {
+                stringResource(Res.string.settings_working)
+            } else {
+                stringResource(Res.string.settings_backup_zip_subtitle)
+            },
             onClick = onBackupClick,
             enabled = !backupInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Restore,
-            title = "Restore from backup",
-            subtitle = "Replaces all data on this device",
+            title = stringResource(Res.string.settings_restore_title),
+            subtitle = stringResource(Res.string.settings_restore_subtitle),
             onClick = onRestoreClick,
             enabled = !backupInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.FactCheck,
-            title = "Check a backup",
-            subtitle = "Inspect contents and verify integrity — nothing is restored",
+            title = stringResource(Res.string.settings_check_backup_title),
+            subtitle = stringResource(Res.string.settings_check_backup_subtitle),
             onClick = onCheckBackupClick,
             enabled = !backupInProgress,
         )
         SectionSpacer()
 
-        SectionLabel("Troubleshoot")
+        SectionLabel(stringResource(Res.string.settings_troubleshoot_section))
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
             icon = Icons.Outlined.MonitorHeart,
-            title = "Tracking health",
-            subtitle = "System status, permissions, last ping, ping counts",
+            title = stringResource(Res.string.settings_tracking_health_title),
+            subtitle = stringResource(Res.string.settings_tracking_health_subtitle),
             onClick = onDiagnosticsClick,
         )
         SectionSpacer()
 
-        SectionLabel("About")
+        SectionLabel(stringResource(Res.string.settings_about_section))
         Spacer(Modifier.height(4.dp))
         AboutRow(version = appVersion)
         // Clears the translucent nav bar the screen now draws beneath.
@@ -314,22 +371,31 @@ fun SettingsScreen(
     }
 
     if (showAutoBackupIntervalPicker) {
+        // labelOf is a plain (non-composable) lambda — resolve the labels at
+        // composition time and look them up inside it.
+        val intervalOptions = listOf(1, 7, 30)
+        val intervalLabels = mapOf(
+            1 to autoBackupIntervalLabel(1),
+            7 to autoBackupIntervalLabel(7),
+            30 to autoBackupIntervalLabel(30),
+        )
         OptionsBottomSheet(
-            title = "Auto-backup interval",
-            options = listOf(1, 7, 30),
+            title = stringResource(Res.string.settings_interval_picker_title),
+            options = intervalOptions,
             selected = autoBackupIntervalDays.coerceAtLeast(1),
-            labelOf = ::autoBackupIntervalLabel,
+            labelOf = { intervalLabels.getValue(it) },
             onDismiss = { showAutoBackupIntervalPicker = false },
             onSelect = onAutoBackupIntervalChange,
         )
     }
 }
 
+@Composable
 private fun autoBackupIntervalLabel(days: Int): String = when (days) {
-    1 -> "daily"
-    7 -> "weekly"
-    30 -> "monthly"
-    else -> "every $days days"
+    1 -> stringResource(Res.string.settings_interval_daily)
+    7 -> stringResource(Res.string.settings_interval_weekly)
+    30 -> stringResource(Res.string.settings_interval_monthly)
+    else -> stringResource(Res.string.settings_interval_every_days, days)
 }
 
 
@@ -342,13 +408,13 @@ private fun TrackingToggleRow(
     val haptic = LocalHapticFeedback.current
     IconLeadRow(
         icon = Icons.Outlined.MyLocation,
-        title = "Location tracking",
+        title = stringResource(Res.string.settings_location_tracking_title),
         subtitle = if (enabled) {
-            "On — polled every 6h plus border-crossing wake-ups"
+            stringResource(Res.string.settings_tracking_on)
         } else if (!hasAllPermissions) {
-            "Off — permissions needed first"
+            stringResource(Res.string.settings_tracking_off_permissions)
         } else {
-            "Off"
+            stringResource(Res.string.settings_tracking_off)
         },
         trailing = {
             Switch(
@@ -402,7 +468,7 @@ private fun AboutRow(version: String) {
     IconLeadRow(
         icon = Icons.Outlined.Info,
         title = "NomadTrack",
-        subtitle = "Version $version",
+        subtitle = stringResource(Res.string.settings_version, version),
     )
 }
 
@@ -433,8 +499,8 @@ private fun BackupCheckDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
-        title = { Text("Backup check") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close)) } },
+        title = { Text(stringResource(Res.string.settings_backup_check_title)) },
         text = {
             when {
                 inProgress -> Row(
@@ -442,7 +508,7 @@ private fun BackupCheckDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text("Dry-running the restore…")
+                    Text(stringResource(Res.string.settings_backup_check_running))
                 }
                 error != null -> Text(error)
                 inspection != null -> BackupInspectionSummary(

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_open">Open</string>
+    <string name="settings_tracking_section">Tracking</string>
+    <string name="settings_location_tracking_title">Location tracking</string>
+    <string name="settings_tracking_on">On — polled every 6h plus border-crossing wake-ups</string>
+    <string name="settings_tracking_off_permissions">Off — permissions needed first</string>
+    <string name="settings_tracking_off">Off</string>
+    <string name="settings_setup_tracking_title">Set up tracking</string>
+    <string name="settings_setup_tracking_subtitle">Grant location, background, and notification permissions</string>
+    <string name="settings_battery_title">Disable battery optimization</string>
+    <string name="settings_battery_subtitle">Doze mode can pause tracking after a few hours</string>
+    <string name="settings_personalization_section">Personalization</string>
+    <string name="settings_simplified_projection_title">Simplified 183-day estimate</string>
+    <string name="settings_simplified_projection_on">Assumes 100%% future presence in each country — easier to read while you build intuition.</string>
+    <string name="settings_simplified_projection_off">Uses last-90-day cadence (1.0 only for countries you\'re currently in).</string>
+    <string name="settings_autobackup_section">Auto-backup</string>
+    <string name="settings_autobackup_title">Auto-backup ZIP</string>
+    <string name="settings_autobackup_enabled_pick_folder">Enabled — pick a folder below to start the schedule</string>
+    <string name="settings_autobackup_schedule">Every %1$s into %2$s</string>
+    <string name="settings_autobackup_off">Off — backup runs only when you tap manually</string>
+    <string name="settings_interval_title">Interval</string>
+    <string name="settings_interval_daily">daily</string>
+    <string name="settings_interval_weekly">weekly</string>
+    <string name="settings_interval_monthly">monthly</string>
+    <string name="settings_interval_every_days">every %1$d days</string>
+    <string name="settings_interval_picker_title">Auto-backup interval</string>
+    <string name="settings_backup_folder_title">Backup folder</string>
+    <string name="settings_backup_folder_pick">Tap to pick a folder</string>
+    <string name="settings_data_section">Data</string>
+    <string name="settings_export_csv_title">Export stays as CSV</string>
+    <string name="settings_working">Working…</string>
+    <string name="settings_export_pdf_title">Export stays as PDF</string>
+    <string name="settings_backup_zip_title">Backup to ZIP</string>
+    <string name="settings_backup_zip_subtitle">Stays, evidence, visas, pings</string>
+    <string name="settings_restore_title">Restore from backup</string>
+    <string name="settings_restore_subtitle">Replaces all data on this device</string>
+    <string name="settings_check_backup_title">Check a backup</string>
+    <string name="settings_check_backup_subtitle">Inspect contents and verify integrity — nothing is restored</string>
+    <string name="settings_troubleshoot_section">Troubleshoot</string>
+    <string name="settings_tracking_health_title">Tracking health</string>
+    <string name="settings_tracking_health_subtitle">System status, permissions, last ping, ping counts</string>
+    <string name="settings_about_section">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_close">Close</string>
+    <string name="settings_backup_check_title">Backup check</string>
+    <string name="settings_backup_check_running">Dry-running the restore…</string>
+</resources>
