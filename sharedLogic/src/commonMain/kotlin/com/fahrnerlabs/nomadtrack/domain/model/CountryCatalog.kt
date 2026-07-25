@@ -1,12 +1,16 @@
 package com.fahrnerlabs.nomadtrack.domain.model
 
 /**
- * ISO 3166-1 alpha-2 codes and English short names. Source-of-truth for both display
- * names and the country picker. Covers every code currently assigned (~249 entries).
+ * ISO 3166-1 alpha-2 codes with locale-aware display names. The platform's
+ * ICU data localizes names into the app language (review §6.2 — country
+ * names are data, not UI strings, so they never live in strings.xml); the
+ * bundled English map below is the canonical code universe for pickers and
+ * the fallback when a platform has no name for a code.
  *
- * Naming reflects the common English form used in passports and tax documents (e.g.
- * "Czechia" not "Czech Republic", "Türkiye" not "Turkey"). For codes deprecated by
- * ISO but still occasionally seen in old data, the value falls back to the bare code.
+ * English naming reflects the common form used in passports and tax documents
+ * (e.g. "Czechia" not "Czech Republic", "Türkiye" not "Turkey"). For codes
+ * deprecated by ISO but still occasionally seen in old data, the value falls
+ * back to the bare code.
  */
 object CountryCatalog {
     private val names = mapOf(
@@ -262,8 +266,23 @@ object CountryCatalog {
         "ZW" to "Zimbabwe",
     )
 
-    fun nameFor(code: String): String = names[code.uppercase()] ?: code.uppercase()
+    fun nameFor(code: String): String {
+        val upper = code.uppercase()
+        return localizedCountryName(upper) ?: names[upper] ?: upper
+    }
 
-    /** All known (code, name) pairs sorted by country name — for picker UIs. */
-    val all: List<Pair<String, String>> = names.toList().sortedBy { it.second }
+    /**
+     * All known (code, localized name) pairs sorted by name — for picker UIs.
+     * A getter, not a cached val: the app locale can change at runtime.
+     */
+    val all: List<Pair<String, String>>
+        get() = names.keys.map { it to nameFor(it) }.sortedBy { it.second }
 }
+
+/**
+ * Platform-localized display name for an ISO 3166-1 alpha-2 code, or null
+ * when the platform has no name (falls back to the bundled English map).
+ * Android/JVM answers from ICU via java.util.Locale; iOS from NSLocale once
+ * the target revives.
+ */
+internal expect fun localizedCountryName(code: String): String?
