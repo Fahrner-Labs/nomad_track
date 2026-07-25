@@ -5,6 +5,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -35,7 +36,8 @@ class StayCsvExporterTest {
         val row = sb.toString().lines()[1].split(',')
         assertEquals("1", row[0])
         assertEquals("DE", row[1])
-        assertEquals("Germany", row[2])
+        // Locale-independent: nameFor localizes via platform ICU on JVM/Android.
+        assertEquals(CountryCatalog.nameFor("DE"), row[2])
         assertEquals("2026-03-01", row[3])
         assertEquals("00:00:00", row[4])
         assertEquals("2026-03-15", row[5])
