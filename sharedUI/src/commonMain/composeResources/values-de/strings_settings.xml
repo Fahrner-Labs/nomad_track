@@ -47,4 +47,5 @@
     <string name="settings_close">Schließen</string>
     <string name="settings_backup_check_title">Backup-Prüfung</string>
     <string name="settings_backup_check_running">Probelauf der Wiederherstellung…</string>
+    <string name="settings_pdf_language_title">PDF-Sprache</string>
 </resources>

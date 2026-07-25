@@ -13,4 +13,74 @@
     <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
 
     <string name="share_receiver_label">Attach to stay</string>
+
+    <!-- New-country visa prompt -->
+    <string name="notif_new_country_title">New country: %1$s</string>
+    <string name="notif_new_country_text">Tap to add visa details, or mark \"no visa needed\".</string>
+
+    <!-- Visa expiry -->
+    <string name="notif_visa_expiry_today">Visa expires today — %1$s</string>
+    <string name="notif_visa_expiry_tomorrow">Visa expires tomorrow — %1$s</string>
+    <plurals name="notif_visa_expiry_in_days">
+        <item quantity="one">Visa expires in %1$d day — %2$s</item>
+        <item quantity="other">Visa expires in %1$d days — %2$s</item>
+    </plurals>
+    <string name="notif_visa_expiry_text">Tap to review or renew.</string>
+
+    <!-- Document expiry -->
+    <string name="notif_doc_expiry_today">%1$s expires today — %2$s</string>
+    <string name="notif_doc_expiry_tomorrow">%1$s expires tomorrow — %2$s</string>
+    <plurals name="notif_doc_expiry_in_days">
+        <item quantity="one">%1$s expires in %2$d day — %3$s</item>
+        <item quantity="other">%1$s expires in %2$d days — %3$s</item>
+    </plurals>
+    <plurals name="notif_doc_expiry_in_months">
+        <item quantity="one">%1$s expires in %2$d month — %3$s</item>
+        <item quantity="other">%1$s expires in %2$d months — %3$s</item>
+    </plurals>
+    <string name="notif_doc_expiry_text_passport">Many countries require six months\' validity on entry — start the renewal.</string>
+    <string name="notif_doc_expiry_text_generic">Tap to review or update the document.</string>
+
+    <!-- Document type labels used in notifications (classic-res twin of the in-app labels) -->
+    <string name="notif_doc_type_passport">Passport</string>
+    <string name="notif_doc_type_id_card">ID card</string>
+    <string name="notif_doc_type_drivers_license">Driver\'s licence</string>
+    <string name="notif_doc_type_residence_permit">Residence permit</string>
+    <string name="notif_doc_type_other">Document</string>
+
+    <!-- PDF export report (rendered in the language chosen at export time) -->
+    <string name="pdf_title">NomadTrack — Country stay overview</string>
+    <string name="pdf_generated">Generated %1$s</string>
+    <string name="pdf_section_summary">Summary</string>
+    <string name="pdf_summary_stays">Recorded stays: %1$d</string>
+    <string name="pdf_summary_period">Reporting year: %1$s</string>
+    <string name="pdf_summary_schengen">Schengen (rolling 180 days): %1$d / 90 days</string>
+    <string name="pdf_summary_schengen_na">Schengen 90/180: not applicable (EU/EEA/CH citizen)</string>
+    <string name="pdf_integrity">Integrity: ping chain sealed through %1$s — head %2$s</string>
+    <string name="pdf_section_days_by_country">Days by country (%1$s)</string>
+    <string name="pdf_no_stays_window">No stays in window.</string>
+    <plurals name="pdf_country_days">
+        <item quantity="one">%1$s  %2$s — %3$d day</item>
+        <item quantity="other">%1$s  %2$s — %3$d days</item>
+    </plurals>
+    <string name="pdf_section_crossings">Border crossings log (%1$d)</string>
+    <string name="pdf_no_crossings">No crossings recorded yet.</string>
+    <string name="pdf_col_dates">Date(s)</string>
+    <string name="pdf_col_from">From</string>
+    <string name="pdf_col_to">To</string>
+    <string name="pdf_col_source">Source</string>
+    <string name="pdf_crossing_exit">(exit)</string>
+    <string name="pdf_section_all_stays">All stays</string>
+    <string name="pdf_col_country">Country</string>
+    <string name="pdf_col_entry">Entry</string>
+    <string name="pdf_col_exit">Exit</string>
+    <string name="pdf_col_days">Days</string>
+    <string name="pdf_col_conf">Conf.</string>
+    <string name="pdf_footer">NomadTrack export · Page %1$d</string>
+    <string name="pdf_period_tax_year">tax year %1$d/%2$s</string>
+    <string name="pdf_period_all_time">all time</string>
+    <string name="pdf_conf_verified">Verified</string>
+    <string name="pdf_conf_high">High</string>
+    <string name="pdf_conf_medium">Medium</string>
+    <string name="pdf_conf_low">Low</string>
 </resources>

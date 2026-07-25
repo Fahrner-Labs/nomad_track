@@ -54,7 +54,7 @@ val appModule = module {
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver) }
-    single { StayPdfExportController(get(), get(), get(), get(), androidContext().contentResolver, get()) }
+    single { StayPdfExportController(androidContext(), get(), get(), get(), get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
     single { ShareIntakeHolder() }

@@ -41,6 +41,7 @@ import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentDetailScreen
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentEditorScreen
 import com.fahrnerlabs.nomadtrack.share.ShareReceiverScreen
 import androidx.fragment.app.FragmentActivity
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
 import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
@@ -423,9 +424,12 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
     ) { uri -> uri?.let(settingsVm::exportToCsv) }
 
+    // Language is chosen (in SettingsScreen) BEFORE the file dialog opens, so
+    // it is stashed here and consumed when the create-document result returns.
+    var pendingPdfLanguage by remember { mutableStateOf(PdfExportLanguage.ENGLISH) }
     val pdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/pdf"),
-    ) { uri -> uri?.let(settingsVm::exportToPdf) }
+    ) { uri -> uri?.let { settingsVm.exportToPdf(it, pendingPdfLanguage) } }
 
     val backupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
@@ -488,7 +492,10 @@ private fun SettingsRoute(
         onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
-        onExportPdfClick = { pdfLauncher.launch(defaultFilename("pdf")) },
+        onExportPdfClick = { language ->
+            pendingPdfLanguage = language
+            pdfLauncher.launch(defaultFilename("pdf"))
+        },
         onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
         onRestoreClick = { restoreLauncher.launch(arrayOf("application/zip")) },
         onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },

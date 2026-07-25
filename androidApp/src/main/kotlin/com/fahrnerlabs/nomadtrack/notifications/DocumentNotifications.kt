@@ -48,17 +48,34 @@ object DocumentNotifications {
     ) {
         val manager = context.getSystemService<NotificationManager>() ?: return
         val countryName = CountryCatalog.nameFor(countryCode)
-        val typeLabel = type.shortLabel()
+        val typeLabel = context.getString(type.shortLabelRes())
         val title = when {
-            daysUntilExpiry == 0 -> "$typeLabel expires today — $countryName"
-            daysUntilExpiry == 1 -> "$typeLabel expires tomorrow — $countryName"
-            daysUntilExpiry < 60 -> "$typeLabel expires in $daysUntilExpiry days — $countryName"
-            else -> "$typeLabel expires in ${daysUntilExpiry / 30} months — $countryName"
+            daysUntilExpiry == 0 ->
+                context.getString(R.string.notif_doc_expiry_today, typeLabel, countryName)
+            daysUntilExpiry == 1 ->
+                context.getString(R.string.notif_doc_expiry_tomorrow, typeLabel, countryName)
+            daysUntilExpiry < 60 -> context.resources.getQuantityString(
+                R.plurals.notif_doc_expiry_in_days,
+                daysUntilExpiry,
+                typeLabel,
+                daysUntilExpiry,
+                countryName,
+            )
+            else -> {
+                val months = daysUntilExpiry / 30
+                context.resources.getQuantityString(
+                    R.plurals.notif_doc_expiry_in_months,
+                    months,
+                    typeLabel,
+                    months,
+                    countryName,
+                )
+            }
         }
         val body = when (type) {
             PersonalDocumentType.PASSPORT ->
-                "Many countries require six months' validity on entry — start the renewal."
-            else -> "Tap to review or update the document."
+                context.getString(R.string.notif_doc_expiry_text_passport)
+            else -> context.getString(R.string.notif_doc_expiry_text_generic)
         }
         val pendingIntent = deeplinkPendingIntent(
             context = context,
@@ -82,12 +99,12 @@ object DocumentNotifications {
         )
     }
 
-    private fun PersonalDocumentType.shortLabel(): String = when (this) {
-        PersonalDocumentType.PASSPORT -> "Passport"
-        PersonalDocumentType.ID_CARD -> "ID card"
-        PersonalDocumentType.DRIVERS_LICENSE -> "Driver's licence"
-        PersonalDocumentType.RESIDENCE_PERMIT -> "Residence permit"
-        PersonalDocumentType.OTHER -> "Document"
+    private fun PersonalDocumentType.shortLabelRes(): Int = when (this) {
+        PersonalDocumentType.PASSPORT -> R.string.notif_doc_type_passport
+        PersonalDocumentType.ID_CARD -> R.string.notif_doc_type_id_card
+        PersonalDocumentType.DRIVERS_LICENSE -> R.string.notif_doc_type_drivers_license
+        PersonalDocumentType.RESIDENCE_PERMIT -> R.string.notif_doc_type_residence_permit
+        PersonalDocumentType.OTHER -> R.string.notif_doc_type_other
     }
 
     private fun deeplinkPendingIntent(

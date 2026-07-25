@@ -61,8 +61,8 @@ object VisaNotifications {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_NEW_COUNTRY)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("New country: $countryName")
-            .setContentText("Tap to add visa details, or mark \"no visa needed\".")
+            .setContentTitle(context.getString(R.string.notif_new_country_title, countryName))
+            .setContentText(context.getString(R.string.notif_new_country_text))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()
@@ -78,9 +78,14 @@ object VisaNotifications {
         val manager = context.getSystemService<NotificationManager>() ?: return
         val countryName = CountryCatalog.nameFor(countryCode)
         val title = when (daysUntilExpiry) {
-            0 -> "Visa expires today — $countryName"
-            1 -> "Visa expires tomorrow — $countryName"
-            else -> "Visa expires in $daysUntilExpiry days — $countryName"
+            0 -> context.getString(R.string.notif_visa_expiry_today, countryName)
+            1 -> context.getString(R.string.notif_visa_expiry_tomorrow, countryName)
+            else -> context.resources.getQuantityString(
+                R.plurals.notif_visa_expiry_in_days,
+                daysUntilExpiry,
+                daysUntilExpiry,
+                countryName,
+            )
         }
         val pendingIntent = deeplinkPendingIntent(
             context = context,
@@ -93,7 +98,7 @@ object VisaNotifications {
         val notification = NotificationCompat.Builder(context, CHANNEL_EXPIRY)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
-            .setContentText("Tap to review or renew.")
+            .setContentText(context.getString(R.string.notif_visa_expiry_text))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
             .build()

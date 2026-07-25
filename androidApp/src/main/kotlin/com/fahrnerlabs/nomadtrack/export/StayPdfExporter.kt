@@ -1,15 +1,18 @@
 package com.fahrnerlabs.nomadtrack.export
 
+import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
-import kotlinx.datetime.LocalDate
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -38,10 +41,17 @@ object StayPdfExporter {
     private const val COL_CROSS_TO_X = MARGIN + 290f
     private const val COL_CROSS_SOURCE_X = MARGIN + 410f
 
-    fun write(data: PdfExportData, output: OutputStream) {
+    /**
+     * [res] is a resource handle already localized to the chosen export
+     * language (see [StayPdfExportController]); every user-visible string is
+     * pulled from it so the document renders in that language independent of
+     * the app's UI locale. Calendar dates stay ISO (yyyy-MM-dd) — unambiguous
+     * for any authority, in any language.
+     */
+    fun write(data: PdfExportData, output: OutputStream, res: Resources) {
         val pdf = PdfDocument()
         try {
-            val ctx = DrawCtx(pdf)
+            val ctx = DrawCtx(pdf, res)
             ctx.drawHeader(data)
             ctx.drawSummary(data)
             ctx.drawCountryBreakdown(data)
@@ -54,7 +64,7 @@ object StayPdfExporter {
         }
     }
 
-    private class DrawCtx(private val pdf: PdfDocument) {
+    private class DrawCtx(private val pdf: PdfDocument, private val res: Resources) {
         private var pageNumber = 1
         private var page: PdfDocument.Page = pdf.startPage(pageInfo(pageNumber))
         private var canvas: Canvas = page.canvas
@@ -71,9 +81,28 @@ object StayPdfExporter {
             strokeWidth = 0.5f
         }
 
+        private fun periodLabel(period: StatsPeriod): String = when (period) {
+            is StatsPeriod.CalendarYear -> period.year.toString()
+            is StatsPeriod.TaxYear ->
+                res.getString(R.string.pdf_period_tax_year, period.startYear, period.endYearTwoDigit)
+            StatsPeriod.AllTime -> res.getString(R.string.pdf_period_all_time)
+        }
+
+        private fun confidenceLabel(confidence: StayConfidence): String = res.getString(
+            when (confidence) {
+                StayConfidence.VERIFIED -> R.string.pdf_conf_verified
+                StayConfidence.HIGH -> R.string.pdf_conf_high
+                StayConfidence.MEDIUM -> R.string.pdf_conf_medium
+                StayConfidence.LOW -> R.string.pdf_conf_low
+            },
+        )
+
         fun drawHeader(data: PdfExportData) {
-            canvas.drawText("NomadTrack — Country stay overview", MARGIN, y, title)
-            val generated = "Generated ${formatDateTime(data.generatedAt, data.timeZone)}"
+            canvas.drawText(res.getString(R.string.pdf_title), MARGIN, y, title)
+            val generated = res.getString(
+                R.string.pdf_generated,
+                formatDateTime(data.generatedAt, data.timeZone),
+            )
             val w = subtitle.measureText(generated)
             canvas.drawText(generated, PAGE_WIDTH - MARGIN - w, y, subtitle)
             y += 8
@@ -82,37 +111,52 @@ object StayPdfExporter {
         }
 
         fun drawSummary(data: PdfExportData) {
-            canvas.drawText("Summary", MARGIN, y, section)
+            canvas.drawText(res.getString(R.string.pdf_section_summary), MARGIN, y, section)
             y += LINE_HEIGHT
             listOf(
-                "Recorded stays: ${data.stays.size}",
-                "Reporting year: ${data.periodLabel}",
+                res.getString(R.string.pdf_summary_stays, data.stays.size),
+                res.getString(R.string.pdf_summary_period, periodLabel(data.period)),
                 if (data.schengenApplies) {
-                    "Schengen (rolling 180 days): ${data.schengenDays} / 90 days"
+                    res.getString(R.string.pdf_summary_schengen, data.schengenDays)
                 } else {
-                    "Schengen 90/180: not applicable (EU/EEA/CH citizen)"
+                    res.getString(R.string.pdf_summary_schengen_na)
                 },
             ).forEach { line ->
                 canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT
             }
-            data.integrityLine?.let { line ->
-                canvas.drawText(line, MARGIN, y, body)
+            val sealedThrough = data.integritySealedThrough
+            val head = data.integrityHead
+            if (sealedThrough != null && head != null) {
+                canvas.drawText(
+                    res.getString(R.string.pdf_integrity, sealedThrough.toString(), head),
+                    MARGIN, y, body,
+                )
                 y += LINE_HEIGHT
             }
             y += 6
         }
 
         fun drawCountryBreakdown(data: PdfExportData) {
-            canvas.drawText("Days by country (${data.periodLabel})", MARGIN, y, section)
+            canvas.drawText(
+                res.getString(R.string.pdf_section_days_by_country, periodLabel(data.period)),
+                MARGIN, y, section,
+            )
             y += LINE_HEIGHT
             val entries = data.daysByCountry.entries.sortedByDescending { it.value }
             if (entries.isEmpty()) {
-                canvas.drawText("No stays in window.", MARGIN, y, body)
+                canvas.drawText(res.getString(R.string.pdf_no_stays_window), MARGIN, y, body)
                 y += LINE_HEIGHT
             } else {
                 for ((code, days) in entries) {
-                    canvas.drawText("$code  ${CountryCatalog.nameFor(code)} — $days days", MARGIN, y, body)
+                    val line = res.getQuantityString(
+                        R.plurals.pdf_country_days,
+                        days,
+                        code,
+                        CountryCatalog.nameFor(code),
+                        days,
+                    )
+                    canvas.drawText(line, MARGIN, y, body)
                     y += LINE_HEIGHT
                 }
             }
@@ -122,12 +166,13 @@ object StayPdfExporter {
         fun drawCrossingsLog(data: PdfExportData) {
             // Plan 7's "first thing the auditor wants" view: chronological
             // entries and exits with date(s), origin, destination, and source.
-            // Long-haul crossings show both departure and arrival dates side
-            // by side so transit days are explicit.
-            canvas.drawText("Border crossings log (${data.crossings.size})", MARGIN, y, section)
+            canvas.drawText(
+                res.getString(R.string.pdf_section_crossings, data.crossings.size),
+                MARGIN, y, section,
+            )
             y += LINE_HEIGHT
             if (data.crossings.isEmpty()) {
-                canvas.drawText("No crossings recorded yet.", MARGIN, y, body)
+                canvas.drawText(res.getString(R.string.pdf_no_crossings), MARGIN, y, body)
                 y += LINE_HEIGHT
                 y += 8
                 return
@@ -141,10 +186,10 @@ object StayPdfExporter {
         }
 
         private fun drawCrossingsHeader() {
-            canvas.drawText("Date(s)", MARGIN, y, headerCell)
-            canvas.drawText("From", COL_CROSS_FROM_X, y, headerCell)
-            canvas.drawText("To", COL_CROSS_TO_X, y, headerCell)
-            canvas.drawText("Source", COL_CROSS_SOURCE_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_dates), MARGIN, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_from), COL_CROSS_FROM_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_to), COL_CROSS_TO_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_source), COL_CROSS_SOURCE_X, y, headerCell)
             y += 4
             canvas.drawLine(MARGIN, y, PAGE_WIDTH - MARGIN, y, rule)
             y += LINE_HEIGHT
@@ -157,7 +202,7 @@ object StayPdfExporter {
             } ?: "—"
             val to = crossing.toCountryCode?.let {
                 "$it ${CountryCatalog.nameFor(it)}"
-            } ?: "(exit)"
+            } ?: res.getString(R.string.pdf_crossing_exit)
             canvas.drawText(dateLabel, MARGIN, y, body)
             canvas.drawText(from, COL_CROSS_FROM_X, y, body)
             canvas.drawText(to, COL_CROSS_TO_X, y, body)
@@ -166,7 +211,7 @@ object StayPdfExporter {
         }
 
         fun drawStaysTable(data: PdfExportData) {
-            canvas.drawText("All stays", MARGIN, y, section)
+            canvas.drawText(res.getString(R.string.pdf_section_all_stays), MARGIN, y, section)
             y += LINE_HEIGHT
             drawTableHeader()
             for (stay in data.stays.sortedBy { it.entryAt }) {
@@ -181,12 +226,12 @@ object StayPdfExporter {
         }
 
         private fun drawTableHeader() {
-            canvas.drawText("Country", COL_COUNTRY_X, y, headerCell)
-            canvas.drawText("Entry", COL_ENTRY_X, y, headerCell)
-            canvas.drawText("Exit", COL_EXIT_X, y, headerCell)
-            canvas.drawText("Days", COL_DAYS_X, y, headerCell)
-            canvas.drawText("Conf.", COL_CONF_X, y, headerCell)
-            canvas.drawText("Source", COL_SOURCE_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_country), COL_COUNTRY_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_entry), COL_ENTRY_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_exit), COL_EXIT_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_days), COL_DAYS_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_conf), COL_CONF_X, y, headerCell)
+            canvas.drawText(res.getString(R.string.pdf_col_source), COL_SOURCE_X, y, headerCell)
             y += 4
             canvas.drawLine(MARGIN, y, PAGE_WIDTH - MARGIN, y, rule)
             y += LINE_HEIGHT
@@ -204,8 +249,8 @@ object StayPdfExporter {
             canvas.drawText(entryLocal.date.toString(), COL_ENTRY_X, y, body)
             canvas.drawText(exitLocal?.date?.toString() ?: "—", COL_EXIT_X, y, body)
             canvas.drawText(days.toString(), COL_DAYS_X, y, body)
-            canvas.drawText(stay.confidence.name, COL_CONF_X, y, body)
-            canvas.drawText(stay.source.name, COL_SOURCE_X, y, body)
+            canvas.drawText(confidenceLabel(stay.confidence), COL_CONF_X, y, body)
+            canvas.drawText(stay.source.name.lowercase(), COL_SOURCE_X, y, body)
             y += ROW_HEIGHT
         }
 
@@ -220,7 +265,7 @@ object StayPdfExporter {
         }
 
         private fun drawFooter() {
-            val text = "NomadTrack export · Page $pageNumber"
+            val text = res.getString(R.string.pdf_footer, pageNumber)
             canvas.drawText(text, MARGIN, PAGE_HEIGHT - MARGIN + 14, footer)
         }
 

@@ -42,4 +42,5 @@
     <string name="share_reason_visited">%1$s besucht</string>
     <string name="share_reason_open_stay">Aktuell offener Aufenthalt</string>
     <string name="share_reason_recent_stay">Kürzlicher Aufenthalt</string>
+    <string name="share_load_failed">Die geteilte Datei konnte nicht gelesen werden.</string>
 </resources>

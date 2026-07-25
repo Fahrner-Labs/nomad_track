@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.ui.util
 
 import androidx.compose.runtime.Composable
+import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.comp_days_ago
 import com.fahrnerlabs.nomadtrack.ui.resources.comp_hours_ago
@@ -12,10 +13,15 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
+// English fallback for platforms without ICU (iOS, until the port revives).
 private val months = listOf(
     "Jan", "Feb", "Mar", "Apr", "May", "Jun",
     "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 )
+
+/** Localized 3-letter month name in the app language, English otherwise. */
+private fun shortMonth(dt: LocalDateTime): String =
+    localizedShortMonthName(dt.month.ordinal + 1) ?: months[dt.month.ordinal]
 
 fun formatDayMonth(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault()): String {
     val dt = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(zone)
@@ -24,8 +30,7 @@ fun formatDayMonth(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault
 
 fun formatDayMonth(dt: LocalDateTime): String {
     val day = dt.day.toString().padStart(2, '0')
-    val month = months[dt.month.ordinal]
-    return "$day $month"
+    return "$day ${shortMonth(dt)}"
 }
 
 /** Full date — "26 May 2026". Use this anywhere the year matters (validity, evidence timestamps). */
@@ -36,8 +41,7 @@ fun formatFullDate(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault
 
 fun formatFullDate(dt: LocalDateTime): String {
     val day = dt.day.toString().padStart(2, '0')
-    val month = months[dt.month.ordinal]
-    return "$day $month ${dt.year}"
+    return "$day ${shortMonth(dt)} ${dt.year}"
 }
 
 /** "26 May – 14 Jun 2026" when both fall in the same year, otherwise full both sides. */

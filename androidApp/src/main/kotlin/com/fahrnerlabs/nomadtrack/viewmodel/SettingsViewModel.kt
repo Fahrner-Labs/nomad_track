@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
@@ -133,7 +134,8 @@ class SettingsViewModel(
 
     fun exportToCsv(uri: Uri) = runExport(uri) { csvExportController.export(uri) }
 
-    fun exportToPdf(uri: Uri) = runExport(uri) { pdfExportController.export(uri) }
+    fun exportToPdf(uri: Uri, language: PdfExportLanguage) =
+        runExport(uri) { pdfExportController.export(uri, language) }
 
     fun backupTo(uri: Uri) {
         viewModelScope.launch {

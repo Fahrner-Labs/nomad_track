@@ -1,0 +1,85 @@
+<resources>
+    <string name="tracking_notification_channel_name">Standortverfolgung</string>
+    <string name="tracking_notification_channel_description">Dauerhafte Benachrichtigung, während NomadTrack deinen Standort aufzeichnet.</string>
+    <string name="tracking_notification_title">Land wird verfolgt</string>
+    <string name="tracking_notification_text">NomadTrack zeichnet im Hintergrund Standort-Pings auf.</string>
+
+    <string name="visa_new_country_channel_name">Visa-Hinweis für neues Land</string>
+    <string name="visa_new_country_channel_description">Erscheint einmal, wenn du ein Land ohne hinterlegtes Visum betrittst.</string>
+    <string name="visa_expiry_channel_name">Visa-Ablauferinnerungen</string>
+    <string name="visa_expiry_channel_description">Erinnerungen 30, 7 und 1 Tage vor Ablauf eines Visums.</string>
+    <string name="document_expiry_channel_name">Dokument-Ablauferinnerungen</string>
+    <string name="document_expiry_channel_description">Erinnerungen 180, 90 und 30 Tage vor Ablauf eines Reisepasses oder anderen Ausweisdokuments.</string>
+
+    <string name="share_receiver_label">An Aufenthalt anhängen</string>
+
+    <!-- Visa-Hinweis für neues Land -->
+    <string name="notif_new_country_title">Neues Land: %1$s</string>
+    <string name="notif_new_country_text">Tippen, um Visadaten hinzuzufügen, oder \"Kein Visum nötig\" markieren.</string>
+
+    <!-- Visum-Ablauf -->
+    <string name="notif_visa_expiry_today">Visum läuft heute ab — %1$s</string>
+    <string name="notif_visa_expiry_tomorrow">Visum läuft morgen ab — %1$s</string>
+    <plurals name="notif_visa_expiry_in_days">
+        <item quantity="one">Visum läuft in %1$d Tag ab — %2$s</item>
+        <item quantity="other">Visum läuft in %1$d Tagen ab — %2$s</item>
+    </plurals>
+    <string name="notif_visa_expiry_text">Tippen zum Prüfen oder Verlängern.</string>
+
+    <!-- Dokument-Ablauf -->
+    <string name="notif_doc_expiry_today">%1$s läuft heute ab — %2$s</string>
+    <string name="notif_doc_expiry_tomorrow">%1$s läuft morgen ab — %2$s</string>
+    <plurals name="notif_doc_expiry_in_days">
+        <item quantity="one">%1$s läuft in %2$d Tag ab — %3$s</item>
+        <item quantity="other">%1$s läuft in %2$d Tagen ab — %3$s</item>
+    </plurals>
+    <plurals name="notif_doc_expiry_in_months">
+        <item quantity="one">%1$s läuft in %2$d Monat ab — %3$s</item>
+        <item quantity="other">%1$s läuft in %2$d Monaten ab — %3$s</item>
+    </plurals>
+    <string name="notif_doc_expiry_text_passport">Viele Länder verlangen bei Einreise sechs Monate Gültigkeit — starte die Verlängerung.</string>
+    <string name="notif_doc_expiry_text_generic">Tippen zum Prüfen oder Aktualisieren des Dokuments.</string>
+
+    <!-- Dokumenttyp-Bezeichnungen für Benachrichtigungen -->
+    <string name="notif_doc_type_passport">Reisepass</string>
+    <string name="notif_doc_type_id_card">Personalausweis</string>
+    <string name="notif_doc_type_drivers_license">Führerschein</string>
+    <string name="notif_doc_type_residence_permit">Aufenthaltstitel</string>
+    <string name="notif_doc_type_other">Dokument</string>
+
+    <!-- PDF-Export-Bericht (in der beim Export gewählten Sprache) -->
+    <string name="pdf_title">NomadTrack — Länderaufenthalts-Übersicht</string>
+    <string name="pdf_generated">Erstellt %1$s</string>
+    <string name="pdf_section_summary">Zusammenfassung</string>
+    <string name="pdf_summary_stays">Erfasste Aufenthalte: %1$d</string>
+    <string name="pdf_summary_period">Berichtszeitraum: %1$s</string>
+    <string name="pdf_summary_schengen">Schengen (rollierende 180 Tage): %1$d / 90 Tage</string>
+    <string name="pdf_summary_schengen_na">Schengen 90/180: nicht anwendbar (EU-/EWR-/CH-Bürger)</string>
+    <string name="pdf_integrity">Integrität: Ping-Kette versiegelt bis %1$s — Kopf %2$s</string>
+    <string name="pdf_section_days_by_country">Tage nach Land (%1$s)</string>
+    <string name="pdf_no_stays_window">Keine Aufenthalte im Zeitraum.</string>
+    <plurals name="pdf_country_days">
+        <item quantity="one">%1$s  %2$s — %3$d Tag</item>
+        <item quantity="other">%1$s  %2$s — %3$d Tage</item>
+    </plurals>
+    <string name="pdf_section_crossings">Grenzübertritts-Protokoll (%1$d)</string>
+    <string name="pdf_no_crossings">Noch keine Grenzübertritte erfasst.</string>
+    <string name="pdf_col_dates">Datum/Daten</string>
+    <string name="pdf_col_from">Von</string>
+    <string name="pdf_col_to">Nach</string>
+    <string name="pdf_col_source">Quelle</string>
+    <string name="pdf_crossing_exit">(Ausreise)</string>
+    <string name="pdf_section_all_stays">Alle Aufenthalte</string>
+    <string name="pdf_col_country">Land</string>
+    <string name="pdf_col_entry">Einreise</string>
+    <string name="pdf_col_exit">Ausreise</string>
+    <string name="pdf_col_days">Tage</string>
+    <string name="pdf_col_conf">Konf.</string>
+    <string name="pdf_footer">NomadTrack-Export · Seite %1$d</string>
+    <string name="pdf_period_tax_year">Steuerjahr %1$d/%2$s</string>
+    <string name="pdf_period_all_time">Gesamt</string>
+    <string name="pdf_conf_verified">Verifiziert</string>
+    <string name="pdf_conf_high">Hoch</string>
+    <string name="pdf_conf_medium">Mittel</string>
+    <string name="pdf_conf_low">Niedrig</string>
+</resources>

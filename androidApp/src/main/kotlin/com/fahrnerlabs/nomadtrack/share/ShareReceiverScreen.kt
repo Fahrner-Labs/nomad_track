@@ -78,6 +78,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
 import com.fahrnerlabs.nomadtrack.ui.resources.comp_now
 import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_entry
+import com.fahrnerlabs.nomadtrack.ui.resources.share_load_failed
 import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_exit
 import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_question
 import com.fahrnerlabs.nomadtrack.ui.resources.share_anchor_stay
@@ -156,9 +157,9 @@ fun ShareReceiverScreen(
                 modifier = Modifier.fillMaxSize().padding(inner),
                 onClose = onClose,
             )
-            is ShareReceiverState.Failed -> FailureState(
+            ShareReceiverState.Failed -> FailureState(
                 modifier = Modifier.fillMaxSize().padding(inner),
-                message = current.message,
+                message = stringResource(Res.string.share_load_failed),
                 onClose = onClose,
             )
             is ShareReceiverState.Ready -> ReadyContent(

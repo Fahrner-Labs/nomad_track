@@ -42,4 +42,5 @@
     <string name="share_reason_visited">Visited %1$s</string>
     <string name="share_reason_open_stay">Currently open stay</string>
     <string name="share_reason_recent_stay">Recent stay</string>
+    <string name="share_load_failed">Couldn\'t read the shared file.</string>
 </resources>

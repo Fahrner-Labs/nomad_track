@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_pdf_language_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_security_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_unavailable
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_title
@@ -84,6 +85,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.TextButton
@@ -158,7 +160,7 @@ fun SettingsScreen(
     onAutoBackupFolderClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
-    onExportPdfClick: () -> Unit,
+    onExportPdfClick: (PdfExportLanguage) -> Unit,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onCheckBackupClick: () -> Unit,
@@ -174,6 +176,7 @@ fun SettingsScreen(
 ) {
     var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
     var showAppLockTimeoutPicker by remember { mutableStateOf(false) }
+    var showPdfLanguagePicker by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val openLabel = stringResource(Res.string.settings_open)
     LaunchedEffect(exportMessage, onOpenExport) {
@@ -347,7 +350,7 @@ fun SettingsScreen(
             icon = Icons.Outlined.PictureAsPdf,
             title = stringResource(Res.string.settings_export_pdf_title),
             subtitle = null,
-            onClick = onExportPdfClick,
+            onClick = { showPdfLanguagePicker = true },
             enabled = !exportInProgress,
         )
         SectionDivider()
@@ -405,6 +408,26 @@ fun SettingsScreen(
             inspection = backupCheckResult,
             error = backupCheckError,
             onDismiss = onDismissBackupCheck,
+        )
+    }
+
+    if (showPdfLanguagePicker) {
+        // Endonyms — identical in every UI locale, so they are not translated.
+        OptionsBottomSheet(
+            title = stringResource(Res.string.settings_pdf_language_title),
+            options = PdfExportLanguage.entries.toList(),
+            selected = PdfExportLanguage.ENGLISH,
+            labelOf = {
+                when (it) {
+                    PdfExportLanguage.ENGLISH -> "English"
+                    PdfExportLanguage.GERMAN -> "Deutsch"
+                }
+            },
+            onDismiss = { showPdfLanguagePicker = false },
+            onSelect = { language ->
+                showPdfLanguagePicker = false
+                onExportPdfClick(language)
+            },
         )
     }
 

@@ -66,7 +66,7 @@ class ShareReceiverViewModel(
             .onSuccess { _state.value = it }
             .onFailure { error ->
                 log.e(error) { "share analysis failed for ${incoming.uri}" }
-                _state.value = ShareReceiverState.Failed("Couldn't read the shared file.")
+                _state.value = ShareReceiverState.Failed
             }
     }
 
@@ -310,7 +310,7 @@ class ShareReceiverViewModel(
 sealed interface ShareReceiverState {
     data object Loading : ShareReceiverState
     data object Empty : ShareReceiverState
-    data class Failed(val message: String) : ShareReceiverState
+    data object Failed : ShareReceiverState
     data class Ready(
         val uri: Uri,
         val mimeType: String,
