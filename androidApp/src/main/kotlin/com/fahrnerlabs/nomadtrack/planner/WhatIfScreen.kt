@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.planner
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -429,30 +433,36 @@ private fun buildColorMap(preview: ConflictPreview): Map<Long, Color> {
 
 @Composable
 private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, colorMap: Map<Long, Color>) {
-    val sorted = trips.sortedBy { it.startDate }
+    // Absolute proportional positions against the SHARED window, so a given day
+    // lands at the same x in the "Now" and "After" rows (weights would normalise
+    // per-row and misalign / lose a leading offset).
     val fallback = MaterialTheme.colorScheme.outline
-    Row(
-        modifier = Modifier.fillMaxWidth().height(14.dp).padding(top = 3.dp),
+    val track = MaterialTheme.colorScheme.surfaceContainerLowest
+    val totalF = total.toFloat().coerceAtLeast(1f)
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(12.dp)
+            .padding(top = 3.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(track),
     ) {
-        var cursor = minEpochDay
-        sorted.forEach { trip ->
-            val start = trip.startDate.toEpochDays()
-            val end = trip.endDate.toEpochDays()
-            val gap = start - cursor
-            if (gap > 0) Spacer(Modifier.weight(gap.toFloat()))
-            val len = (end - start + 1).coerceAtLeast(1)
-            Box(
-                modifier = Modifier
-                    .weight(len.toFloat())
-                    .fillMaxSize()
-                    .padding(horizontal = 1.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(colorMap[trip.key] ?: fallback),
+        val w = size.width
+        val h = size.height
+        val radius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+        val inset = 1.dp.toPx()
+        trips.forEach { trip ->
+            val x0 = ((trip.startDate.toEpochDays() - minEpochDay).toFloat() / totalF) * w
+            val x1 = ((trip.endDate.toEpochDays() + 1 - minEpochDay).toFloat() / totalF) * w
+            val left = (x0 + inset).coerceIn(0f, w)
+            val right = (x1 - inset).coerceIn(left, w)
+            drawRoundRect(
+                color = colorMap[trip.key] ?: fallback,
+                topLeft = Offset(left, 0f),
+                size = Size((right - left).coerceAtLeast(0f), h),
+                cornerRadius = radius,
             )
-            cursor = end + 1
         }
-        val trailing = (minEpochDay + total) - cursor
-        if (trailing > 0) Spacer(Modifier.weight(trailing.toFloat()))
     }
 }
 
