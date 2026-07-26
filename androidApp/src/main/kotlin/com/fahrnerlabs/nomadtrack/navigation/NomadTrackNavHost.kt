@@ -6,12 +6,13 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -106,19 +107,21 @@ fun NomadTrackNavHost(
             // reads as lateral movement. Shared-element flag/hero transitions
             // still fly on top of the slide.
             enterTransition = {
-                slideIntoContainer(tabSlideDirection(), animationSpec = tween(NAV_ANIM_MS)) +
+                val sign = tabSlideSign()
+                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> sign * full } +
                     fadeIn(tween(NAV_ANIM_MS))
             },
             exitTransition = {
-                slideOutOfContainer(tabSlideDirection(), animationSpec = tween(NAV_ANIM_MS)) +
+                val sign = tabSlideSign()
+                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> -sign * full } +
                     fadeOut(tween(NAV_ANIM_MS))
             },
             popEnterTransition = {
-                slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_ANIM_MS)) +
+                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> -full } +
                     fadeIn(tween(NAV_ANIM_MS))
             },
             popExitTransition = {
-                slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_ANIM_MS)) +
+                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> full } +
                     fadeOut(tween(NAV_ANIM_MS))
             },
         ) {
@@ -460,14 +463,14 @@ private fun NavDestination?.bottomTabIndex(): Int? = when {
 }
 
 /**
- * Slide direction for a forward/lateral transition: moving to a lower-index tab
- * slides right (feels like going back); everything else — a higher tab or a
- * push into a detail — slides left.
+ * Slide sign for a forward/lateral transition: -1 when moving to a lower-index
+ * tab (feels like going back — new content enters from the left); +1 for a
+ * higher tab or a push into a detail (new content enters from the right).
  */
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSlideDirection(): SlideDirection {
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSlideSign(): Int {
     val from = initialState.destination.bottomTabIndex()
     val to = targetState.destination.bottomTabIndex()
-    return if (from != null && to != null && to < from) SlideDirection.Right else SlideDirection.Left
+    return if (from != null && to != null && to < from) -1 else 1
 }
 
 @Composable
