@@ -36,6 +36,7 @@ class MainActivity : FragmentActivity() {
 
     private val reminderTriggers: VisaReminderTriggers by inject()
     private val documentReminderTriggers: DocumentReminderTriggers by inject()
+    private val tripVisaReminderTriggers: com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers by inject()
     private val shareIntake: ShareIntakeHolder by inject()
     private val trackingPreferences: TrackingPreferences by inject()
     private val appLockManager: AppLockManager by inject()
@@ -94,6 +95,7 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         reminderTriggers.onForeground()
         documentReminderTriggers.onForeground()
+        tripVisaReminderTriggers.onForeground()
     }
 
     /**

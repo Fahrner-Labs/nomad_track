@@ -11,6 +11,8 @@
     <string name="visa_expiry_channel_description">Reminders 30, 7, and 1 days before a visa expires.</string>
     <string name="document_expiry_channel_name">Document expiry reminders</string>
     <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
+    <string name="trip_visa_channel_name">Trip visa reminders</string>
+    <string name="trip_visa_channel_description">Heads-up before a planned trip that needs a visa you don\'t have yet.</string>
 
     <string name="share_receiver_label">Attach to stay</string>
 
@@ -40,6 +42,15 @@
     </plurals>
     <string name="notif_doc_expiry_text_passport">Many countries require six months\' validity on entry — start the renewal.</string>
     <string name="notif_doc_expiry_text_generic">Tap to review or update the document.</string>
+
+    <!-- Trip visa reminders -->
+    <string name="notif_trip_visa_today">Trip to %1$s starts today — visa needed</string>
+    <string name="notif_trip_visa_tomorrow">Trip to %1$s starts tomorrow — visa needed</string>
+    <plurals name="notif_trip_visa_in_days">
+        <item quantity="one">Trip to %2$s in %1$d day — visa needed</item>
+        <item quantity="other">Trip to %2$s in %1$d days — visa needed</item>
+    </plurals>
+    <string name="notif_trip_visa_text">Tap to review the trip and sort out a visa in time.</string>
 
     <!-- Document type labels used in notifications (classic-res twin of the in-app labels) -->
     <string name="notif_doc_type_passport">Passport</string>

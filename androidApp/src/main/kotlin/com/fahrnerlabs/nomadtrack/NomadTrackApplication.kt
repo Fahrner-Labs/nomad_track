@@ -43,6 +43,7 @@ class NomadTrackApplication : Application() {
         DocumentNotifications.ensureChannels(this)
         VisaExpiryScannerWorker.schedulePeriodic(this)
         DocumentExpiryScannerWorker.schedulePeriodic(this)
+        com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderScannerWorker.schedulePeriodic(this)
         get<AutoBackupScheduler>().start(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
         )

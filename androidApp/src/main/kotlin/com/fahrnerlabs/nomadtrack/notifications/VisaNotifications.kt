@@ -21,9 +21,11 @@ object VisaNotifications {
 
     const val CHANNEL_NEW_COUNTRY = "visa_new_country"
     const val CHANNEL_EXPIRY = "visa_expiry"
+    const val CHANNEL_TRIP_VISA = "trip_visa"
 
     private const val NOTIFICATION_TAG_NEW_COUNTRY = "visa_new_country"
     private const val NOTIFICATION_TAG_EXPIRY = "visa_expiry"
+    private const val NOTIFICATION_TAG_TRIP_VISA = "trip_visa"
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService<NotificationManager>() ?: return
@@ -49,6 +51,50 @@ object VisaNotifications {
                 },
             )
         }
+        if (manager.getNotificationChannel(CHANNEL_TRIP_VISA) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_TRIP_VISA,
+                    context.getString(R.string.trip_visa_channel_name),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = context.getString(R.string.trip_visa_channel_description)
+                },
+            )
+        }
+    }
+
+    fun postTripVisaReminder(
+        context: Context,
+        tripId: Long,
+        countryCode: String,
+        daysUntilStart: Int,
+    ) {
+        val manager = context.getSystemService<NotificationManager>() ?: return
+        val countryName = CountryCatalog.nameFor(countryCode)
+        val title = when (daysUntilStart) {
+            0 -> context.getString(R.string.notif_trip_visa_today, countryName)
+            1 -> context.getString(R.string.notif_trip_visa_tomorrow, countryName)
+            else -> context.resources.getQuantityString(
+                R.plurals.notif_trip_visa_in_days,
+                daysUntilStart,
+                daysUntilStart,
+                countryName,
+            )
+        }
+        val pendingIntent = deeplinkPendingIntent(
+            context = context,
+            uri = "$DEEPLINK_SCHEME://planner".toUri(),
+            requestCode = ("trip-visa-$tripId").hashCode(),
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_TRIP_VISA)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(context.getString(R.string.notif_trip_visa_text))
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIFICATION_TAG_TRIP_VISA, tripId.hashCode(), notification)
     }
 
     fun postNewCountryPrompt(context: Context, countryCode: String) {

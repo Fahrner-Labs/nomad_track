@@ -257,7 +257,11 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
-        composable<NomadTrackRoute.Planner> {
+        composable<NomadTrackRoute.Planner>(
+            deepLinks = listOf(
+                navDeepLink<NomadTrackRoute.Planner>(basePath = "nomadtrack://planner"),
+            ),
+        ) {
             PlannerScreen(
                 onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
                 onTripClick = { tripId ->

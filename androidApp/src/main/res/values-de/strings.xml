@@ -10,6 +10,8 @@
     <string name="visa_expiry_channel_description">Erinnerungen 30, 7 und 1 Tage vor Ablauf eines Visums.</string>
     <string name="document_expiry_channel_name">Dokument-Ablauferinnerungen</string>
     <string name="document_expiry_channel_description">Erinnerungen 180, 90 und 30 Tage vor Ablauf eines Reisepasses oder anderen Ausweisdokuments.</string>
+    <string name="trip_visa_channel_name">Visa-Erinnerungen für Reisen</string>
+    <string name="trip_visa_channel_description">Hinweis vor einer geplanten Reise, für die du noch ein Visum brauchst.</string>
 
     <string name="share_receiver_label">An Aufenthalt anhängen</string>
 
@@ -39,6 +41,15 @@
     </plurals>
     <string name="notif_doc_expiry_text_passport">Viele Länder verlangen bei Einreise sechs Monate Gültigkeit — starte die Verlängerung.</string>
     <string name="notif_doc_expiry_text_generic">Tippen zum Prüfen oder Aktualisieren des Dokuments.</string>
+
+    <!-- Visa-Erinnerungen für Reisen -->
+    <string name="notif_trip_visa_today">Reise nach %1$s beginnt heute — Visum nötig</string>
+    <string name="notif_trip_visa_tomorrow">Reise nach %1$s beginnt morgen — Visum nötig</string>
+    <plurals name="notif_trip_visa_in_days">
+        <item quantity="one">Reise nach %2$s in %1$d Tag — Visum nötig</item>
+        <item quantity="other">Reise nach %2$s in %1$d Tagen — Visum nötig</item>
+    </plurals>
+    <string name="notif_trip_visa_text">Tippen, um die Reise zu prüfen und rechtzeitig ein Visum zu klären.</string>
 
     <!-- Dokumenttyp-Bezeichnungen für Benachrichtigungen -->
     <string name="notif_doc_type_passport">Reisepass</string>

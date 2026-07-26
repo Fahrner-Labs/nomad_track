@@ -109,9 +109,16 @@ file becomes **corroboration of presence** — exactly what a stay wants. So evi
    toSyntheticStay() →` re-run Schengen / 183 engines, diff vs. baseline. A clearly
    "projected" result on the Planner screen. What-if = edit a draft (memory-first),
    watch projections move, "Save as planned trips" commits.
-3. **Visa awareness.** Per planned trip, check coverage; surface + remind when a trip
-   needs a visa the user lacks or that expires before the trip. Reuses reminder infra.
-   Realized-trip lifecycle + evidence graduation land here.
+3. **Visa awareness.**
+   - **3a (done).** Trip-visa reminders: a scanner (`ScanForTripVisaRemindersUseCase`,
+     lead buckets 60/30/14 days, dedupe store) mirrors the visa/document reminder
+     stack — worker + triggers + a `trip_visa` notification channel; the notification
+     deep-links to the Planner. Reuses `tripVisaStatus` (a visa expiring mid-trip
+     reads as "needs a visa"). Skipped for Schengen-exempt citizens.
+   - **3b (deferred).** Realized-trip lifecycle + evidence graduation: when a planned
+     trip comes to overlap a recorded stay, offer to move its booking evidence onto
+     the stay (suggest-and-confirm, move-not-duplicate) and mark the trip realized.
+     Its own batch — touches the plan-7 evidence anchoring model.
 4. **v2 recommendations.** Proximity / visa-ease suggestions and the "extend an existing
    stay instead of a new trip to stay under limits" optimizer. Needs an external
    **visa-requirement dataset** (which passports need visas where) + proximity data —

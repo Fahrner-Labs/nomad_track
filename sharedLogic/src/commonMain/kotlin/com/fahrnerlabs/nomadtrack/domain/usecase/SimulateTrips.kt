@@ -184,18 +184,30 @@ private fun visaCheck(
     trip: PlannedTrip,
     visas: List<Visa>,
     citizenships: Set<String>,
-): TripVisaCheck {
-    val status = when {
-        !visaRequiredFor(trip.countryCode, citizenships) -> TripVisaStatus.NO_VISA_NEEDED
-        else -> {
-            val zone = CountryTimeZones.zoneFor(trip.countryCode)
-            val start = trip.startDate.atStartOfDayIn(zone)
-            val end = trip.endDate.atStartOfDayIn(zone)
-            val covered = visas.any {
-                it.covers(trip.countryCode) && it.validFrom <= start && it.validUntil >= end
-            }
-            if (covered) TripVisaStatus.COVERED else TripVisaStatus.NEEDS_VISA
-        }
+): TripVisaCheck = TripVisaCheck(
+    tripId = trip.id,
+    countryCode = trip.countryCode,
+    status = tripVisaStatus(trip, visas, citizenships),
+)
+
+/**
+ * Whether [trip] needs a visa, has one that covers it, or needs none at all.
+ * Shared by the what-if simulation and the trip-visa reminder scanner.
+ * "Covered" requires a visa on file that spans the whole trip window — so a
+ * visa expiring mid-trip reads as [TripVisaStatus.NEEDS_VISA], which is what
+ * the user needs to act on.
+ */
+fun tripVisaStatus(
+    trip: PlannedTrip,
+    visas: List<Visa>,
+    citizenships: Set<String>,
+): TripVisaStatus {
+    if (!visaRequiredFor(trip.countryCode, citizenships)) return TripVisaStatus.NO_VISA_NEEDED
+    val zone = CountryTimeZones.zoneFor(trip.countryCode)
+    val start = trip.startDate.atStartOfDayIn(zone)
+    val end = trip.endDate.atStartOfDayIn(zone)
+    val covered = visas.any {
+        it.covers(trip.countryCode) && it.validFrom <= start && it.validUntil >= end
     }
-    return TripVisaCheck(tripId = trip.id, countryCode = trip.countryCode, status = status)
+    return if (covered) TripVisaStatus.COVERED else TripVisaStatus.NEEDS_VISA
 }

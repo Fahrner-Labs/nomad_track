@@ -44,6 +44,7 @@ class BackupController(
     private val userPreferences: UserPreferences,
     private val visaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore,
     private val documentReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore,
+    private val tripVisaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -120,6 +121,7 @@ class BackupController(
                     // already acknowledged. Start clean.
                     visaReminderStore.clearAll()
                     documentReminderStore.clearAll()
+                    tripVisaReminderStore.clearAll()
                     result
                 }
             } finally {

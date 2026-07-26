@@ -21,11 +21,15 @@ import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsDocumentReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsTripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsVisaReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
 import com.fahrnerlabs.nomadtrack.tracking.GeofenceManager
@@ -64,6 +68,9 @@ val appModule = module {
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single { ScanForExpiryRemindersUseCase(get(), get()) }
     single { VisaReminderTriggers(androidContext(), get()) }
+    single<TripVisaReminderStore> { SharedPrefsTripVisaReminderStore(androidContext()) }
+    single { ScanForTripVisaRemindersUseCase(get(), get(), get(), get()) }
+    single { TripVisaReminderTriggers(androidContext(), get()) }
     single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
     single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
     single { DocumentReminderTriggers(androidContext(), get()) }
@@ -80,6 +87,7 @@ val appModule = module {
             userPreferences = get(),
             visaReminderStore = get(),
             documentReminderStore = get(),
+            tripVisaReminderStore = get(),
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
@@ -107,5 +115,5 @@ val appModule = module {
     }
     factory { OnboardingViewModel(androidContext(), get(), get()) }
     factory { PlannerViewModel(get(), get(), get(), get(), get()) }
-    factory { (tripId: Long?) -> PlannedTripEditorViewModel(tripId, get(), get()) }
+    factory { (tripId: Long?) -> PlannedTripEditorViewModel(tripId, get(), get(), get()) }
 }

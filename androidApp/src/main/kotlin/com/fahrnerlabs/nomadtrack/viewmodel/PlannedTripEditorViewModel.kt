@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
+import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +32,7 @@ class PlannedTripEditorViewModel(
     private val tripId: Long?,
     private val repository: PlannedTripRepository,
     private val evidenceFileStore: EvidenceFileStore,
+    private val reminderTriggers: TripVisaReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -97,8 +99,12 @@ class PlannedTripEditorViewModel(
                     repository.insert(countryCode, startDate, endDate, status, cleanNotes)
                 } else {
                     repository.update(tripId, countryCode, startDate, endDate, status, cleanNotes)
+                    tripId
                 }
-            }.onSuccess {
+            }.onSuccess { savedId ->
+                // Re-arm the visa reminder: dates/country may have moved, so the
+                // dedupe marker is cleared and a fresh scan runs.
+                reminderTriggers.onTripSaved(savedId)
                 _result.value = SaveResult.Saved
             }.onFailure { error ->
                 log.e(error) { "planned-trip save failed" }
@@ -113,6 +119,7 @@ class PlannedTripEditorViewModel(
             // Files first: evidence rows cascade with the trip via FK, files never do.
             evidenceFileStore.deleteAllFor(EvidenceOwner.PlannedTrip(id))
             repository.deleteById(id)
+            reminderTriggers.onTripDeleted(id)
             _deleted.value = true
         }
     }
