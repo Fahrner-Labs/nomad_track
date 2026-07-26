@@ -167,7 +167,11 @@ fun WhatIfScreen(
             Spacer(Modifier.height(16.dp))
 
             state.simulation?.let { simulation ->
-                ProjectionCard(simulation)
+                ProjectionCard(
+                    simulation = simulation,
+                    fixes = state.fixes,
+                    onApplyFix = viewModel::applyFix,
+                )
                 Spacer(Modifier.height(20.dp))
             }
 

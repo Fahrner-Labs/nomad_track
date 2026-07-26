@@ -97,4 +97,12 @@
     <string name="planner_whatif_clash_removed">%1$s entfernt</string>
     <string name="planner_whatif_clash_shrunk">%1$s verschoben auf %2$s – %3$s</string>
     <string name="planner_whatif_clash_split">%1$s um diese Reise in zwei Teile geteilt</string>
+
+    <!-- Limit-Fix-Optimierer -->
+    <string name="planner_fix_section">Wege, unter das Limit zu kommen</string>
+    <plurals name="planner_fix_shorten">
+        <item quantity="one">%1$s um %2$d Tag kürzen</item>
+        <item quantity="other">%1$s um %2$d Tage kürzen</item>
+    </plurals>
+    <string name="planner_fix_remove">%1$s entfernen</string>
 </resources>

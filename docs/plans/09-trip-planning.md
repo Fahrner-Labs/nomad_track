@@ -122,10 +122,17 @@ file becomes **corroboration of presence** — exactly what a stay wants. So evi
      on the stay automatically) via `EvidenceFileStore.copyExisting`, and the
      now-realized plan is removed. Suggest-and-confirm; the evidence graduates from
      intent to presence corroboration.
-4. **v2 recommendations.** Proximity / visa-ease suggestions and the "extend an existing
-   stay instead of a new trip to stay under limits" optimizer. Needs an external
-   **visa-requirement dataset** (which passports need visas where) + proximity data —
-   a separate project from 1–3; the optimizer is a solver over the same engines.
+4. **Optimizer + recommendations.**
+   - **Optimizer (done).** `suggestBreachFixes` — when a plan breaches Schengen 90/180 or a
+     183 limit, binary-search the minimal shorten of each offending trip that clears it
+     (Remove when only full removal works), verified against `simulateTrips`. Surfaced in
+     the what-if projection card as one-tap "Ways to get under" suggestions that apply into
+     the working copy; the freed window then shows as a tappable gap to slot a cheaper trip.
+     Note: adding a new trip can't *reduce* a breach in the independent-trip model, so fixes
+     only ever trim the trips causing it.
+   - **Recommendations (deferred).** Proximity / visa-ease "where could I go" suggestions
+     need an external visa-requirement dataset (which passports need visas where) + geography
+     — skipped until a maintained data source is chosen.
 
 ## Cross-cutting
 

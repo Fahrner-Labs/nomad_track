@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,8 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Luggage
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +40,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
+import com.fahrnerlabs.nomadtrack.domain.usecase.BreachFix
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaStatus
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
@@ -44,8 +48,12 @@ import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_remove
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_shorten
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_section
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_none
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_covered
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_needs
@@ -224,7 +232,11 @@ private fun shortDate(d: LocalDate): String {
 }
 
 @Composable
-internal fun ProjectionCard(simulation: TripSimulation) {
+internal fun ProjectionCard(
+    simulation: TripSimulation,
+    fixes: List<BreachFix> = emptyList(),
+    onApplyFix: ((BreachFix) -> Unit)? = null,
+) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(16.dp),
@@ -314,6 +326,43 @@ internal fun ProjectionCard(simulation: TripSimulation) {
                     }
                 }
             }
+
+            if (fixes.isNotEmpty() && onApplyFix != null) {
+                Spacer(Modifier.height(12.dp))
+                ProjectionSectionLabel(stringResource(Res.string.planner_fix_section))
+                fixes.forEach { fix ->
+                    FixRow(fix = fix, onApply = { onApplyFix(fix) })
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FixRow(fix: BreachFix, onApply: () -> Unit) {
+    val name = CountryCatalog.nameFor(fix.countryCode)
+    val label = when (fix) {
+        is BreachFix.Shorten -> pluralStringResource(Res.plurals.planner_fix_shorten, fix.days, name, fix.days)
+        is BreachFix.Remove -> stringResource(Res.string.planner_fix_remove, name)
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onApply),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                Icons.Outlined.AutoFixHigh,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

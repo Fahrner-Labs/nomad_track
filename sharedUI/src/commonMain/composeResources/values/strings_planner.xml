@@ -97,4 +97,12 @@
     <string name="planner_whatif_clash_removed">%1$s removed</string>
     <string name="planner_whatif_clash_shrunk">%1$s moved to %2$s – %3$s</string>
     <string name="planner_whatif_clash_split">%1$s split in two around this trip</string>
+
+    <!-- Breach-fix optimizer -->
+    <string name="planner_fix_section">Ways to get under</string>
+    <plurals name="planner_fix_shorten">
+        <item quantity="one">Shorten %1$s by %2$d day</item>
+        <item quantity="other">Shorten %1$s by %2$d days</item>
+    </plurals>
+    <string name="planner_fix_remove">Remove %1$s</string>
 </resources>

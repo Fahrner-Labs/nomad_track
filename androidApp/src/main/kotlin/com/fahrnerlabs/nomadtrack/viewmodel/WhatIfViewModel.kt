@@ -11,11 +11,13 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.BreachFix
 import com.fahrnerlabs.nomadtrack.domain.usecase.PlanSegment
 import com.fahrnerlabs.nomadtrack.domain.usecase.SegmentChange
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.domain.usecase.resolveAgainst
 import com.fahrnerlabs.nomadtrack.domain.usecase.simulateTrips
+import com.fahrnerlabs.nomadtrack.domain.usecase.suggestBreachFixes
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
@@ -84,20 +86,36 @@ class WhatIfViewModel(
         val now = clock.now()
         val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date
         val sorted = trips.sortedBy { it.startDate }
+        val asPlanned = sorted.map { it.toPlannedTrip(now) }
         val simulation = simulateTrips(
             realStays = base.stays,
-            plannedTrips = sorted.map { it.toPlannedTrip(now) },
+            plannedTrips = asPlanned,
             visas = base.visas,
             citizenships = base.citizenships,
             today = today,
             taxYearStartMonth = base.taxYearStartMonth,
             now = now,
         )
+        val breaches = simulation.schengen?.breaches == true || simulation.residency.any { it.crosses }
+        val fixes = if (breaches) {
+            suggestBreachFixes(
+                realStays = base.stays,
+                plannedTrips = asPlanned,
+                visas = base.visas,
+                citizenships = base.citizenships,
+                today = today,
+                taxYearStartMonth = base.taxYearStartMonth,
+                now = now,
+            )
+        } else {
+            emptyList()
+        }
         WhatIfUiState(
             timeline = buildTimeline(sorted),
             dirty = trips.sortedBy { it.startDate } != savedSnapshot.sortedBy { it.startDate },
             hasTrips = trips.isNotEmpty(),
             simulation = simulation.takeUnless { it.isEmpty },
+            fixes = fixes,
         )
     }
         .flowOn(Dispatchers.Default)
@@ -150,6 +168,17 @@ class WhatIfViewModel(
 
     fun removeTrip(key: Long) {
         working.value = working.value.filterNot { it.key == key }
+    }
+
+    /** Apply an optimizer suggestion to the working copy (edits by trip key). */
+    fun applyFix(fix: BreachFix) {
+        when (fix) {
+            is BreachFix.Shorten -> {
+                val t = working.value.firstOrNull { it.key == fix.tripId } ?: return
+                editTrip(fix.tripId, t.countryCode, t.startDate, fix.newEndDate)
+            }
+            is BreachFix.Remove -> removeTrip(fix.tripId)
+        }
     }
 
     fun tripFor(key: Long): WorkingTrip? = working.value.firstOrNull { it.key == key }
@@ -360,4 +389,5 @@ data class WhatIfUiState(
     val dirty: Boolean = false,
     val hasTrips: Boolean = false,
     val simulation: TripSimulation? = null,
+    val fixes: List<BreachFix> = emptyList(),
 )
