@@ -233,6 +233,7 @@ fun NomadTrackNavHost(
                 onAddDocumentClick = {
                     navController.navigate(NomadTrackRoute.PersonalDocumentEditor())
                 },
+                onStatsClick = { navController.navigate(NomadTrackRoute.Stats) },
                 onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )

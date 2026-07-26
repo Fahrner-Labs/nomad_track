@@ -15,7 +15,7 @@ val viewModelModule = module {
     factory { StaysViewModel(get(), get()) }
     factory { StatsViewModel(get(), get(), get()) }
     factory { VisasViewModel(get()) }
-    factory { ProfileViewModel(get()) }
+    factory { ProfileViewModel(get(), get(), get()) }
     factory { BottomNavBadgesViewModel(get()) }
     factory { (countryCode: String) -> CountryDetailViewModel(countryCode, get(), get(), get(), get(), get()) }
     factory { WeakDaysViewModel(get(), get(), get()) }

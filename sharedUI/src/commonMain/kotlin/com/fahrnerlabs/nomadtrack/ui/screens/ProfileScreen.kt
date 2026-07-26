@@ -28,6 +28,9 @@ import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_title
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_back
+import com.fahrnerlabs.nomadtrack.ui.resources.profile_stats_section
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_on_file
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_add_document
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_residence_section
@@ -75,15 +78,18 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -107,6 +113,7 @@ fun ProfileScreen(
     onTaxYearStartMonthChange: (Int) -> Unit,
     onDocumentClick: (Long) -> Unit,
     onAddDocumentClick: () -> Unit,
+    onStatsClick: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -165,6 +172,17 @@ fun ProfileScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
         ) {
+            // Travel stats teaser leads the "you" hub and is the front door to
+            // the full Stats screen (otherwise only reachable from Today's cards).
+            item {
+                TravelStatsCard(
+                    totalDays = state.totalDaysTracked,
+                    countriesVisited = state.countriesVisited,
+                    period = state.statsPeriod,
+                    onClick = onStatsClick,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
             if (state.citizenships.isNotEmpty()) {
                 item {
                     CitizenshipCard(
@@ -284,6 +302,86 @@ fun ProfileScreen(
             labelOf = { monthLabel(monthNames, it) },
             onDismiss = { showTaxYearStartPicker = false },
             onSelect = onTaxYearStartMonthChange,
+        )
+    }
+}
+
+/**
+ * Tappable travel-stats teaser. Mirrors the Stats screen's summary numbers
+ * (days tracked, countries) for the current period and opens the full Stats
+ * screen on tap — giving that screen the first-class entry point it otherwise
+ * lacks.
+ */
+@Composable
+private fun TravelStatsCard(
+    totalDays: Int,
+    countriesVisited: Int,
+    period: StatsPeriod?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.profile_stats_section),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+            ) {
+                TravelStatBlock(
+                    value = totalDays.toString(),
+                    label = stringResource(Res.string.stats_tracked_days_label),
+                )
+                TravelStatBlock(
+                    value = countriesVisited.toString(),
+                    label = stringResource(Res.string.stats_countries_label),
+                )
+            }
+            period?.let {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = periodLabel(it),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TravelStatBlock(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.Start) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }

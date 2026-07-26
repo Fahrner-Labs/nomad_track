@@ -3,6 +3,7 @@
     <!-- Profile screen -->
     <string name="profile_title">Profile</string>
     <string name="profile_back">Back</string>
+    <string name="profile_stats_section">Travel statistics</string>
     <string name="profile_on_file">%1$d on file</string>
     <string name="profile_add_document">Add document</string>
     <string name="profile_tax_residence_section">Tax residence</string>
