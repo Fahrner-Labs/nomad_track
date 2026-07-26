@@ -30,7 +30,9 @@ import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_stats_entry
 import androidx.compose.material.icons.outlined.Luggage
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_title
+import com.fahrnerlabs.nomadtrack.ui.resources.stats_back
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_country_map
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_period_label
@@ -66,6 +68,7 @@ fun StatsScreen(
     state: StatsUiState,
     onMapClick: () -> Unit,
     onPlanTripClick: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -83,6 +86,14 @@ fun StatsScreen(
                             text = periodText,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                navigationIcon = {
+                    androidx.compose.material3.IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.stats_back),
                         )
                     }
                 },

@@ -2,6 +2,7 @@
 <resources>
     <!-- Stats screen -->
     <string name="stats_title">Stats</string>
+    <string name="stats_back">Back</string>
     <string name="stats_country_map">Country map</string>
     <string name="stats_tracked_days_label">tracked days</string>
     <string name="stats_countries_label">countries</string>

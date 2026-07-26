@@ -161,6 +161,7 @@ fun NomadTrackNavHost(
                 state = state,
                 onMapClick = { navController.navigate(NomadTrackRoute.Map) },
                 onPlanTripClick = { navController.navigate(NomadTrackRoute.Planner) },
+                onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
         }
