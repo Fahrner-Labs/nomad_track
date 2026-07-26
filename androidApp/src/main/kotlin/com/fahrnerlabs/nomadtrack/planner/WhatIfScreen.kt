@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
@@ -56,6 +58,9 @@ import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
+import com.fahrnerlabs.nomadtrack.viewmodel.ConflictChange
+import com.fahrnerlabs.nomadtrack.viewmodel.ConflictKind
+import com.fahrnerlabs.nomadtrack.viewmodel.ConflictPreview
 import com.fahrnerlabs.nomadtrack.viewmodel.TimelineItem
 import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.WorkingTrip
@@ -80,12 +85,13 @@ import com.fahrnerlabs.nomadtrack.ui.resources.planner_pick_date
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_save
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_start
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_caption
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_removed
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_shrunk
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_split
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_commit
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_after
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_apply
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_body
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_now
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_title
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_empty
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_gap
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove
@@ -99,6 +105,18 @@ private sealed interface EditorTarget {
     data class Edit(val trip: WorkingTrip) : EditorTarget
 }
 
+// Categorical series palette — deliberately distinct from the Quiet Ledger
+// semantic colours (this is a transient data-viz surface). Mid-tones legible on
+// both light and dark surfaces.
+private val SERIES_COLORS = listOf(
+    Color(0xFF5C6BC0), // indigo
+    Color(0xFF26A69A), // teal
+    Color(0xFFEF6C00), // orange
+    Color(0xFFAB47BC), // purple
+    Color(0xFF66BB6A), // green
+    Color(0xFFEC407A), // pink
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhatIfScreen(
@@ -109,7 +127,6 @@ fun WhatIfScreen(
     val viewModel: WhatIfViewModel = koinViewModel()
     val state by viewModel.state.collectAsState()
     val committed by viewModel.committed.collectAsState()
-    val pending by viewModel.pendingResolution.collectAsState()
 
     var editorTarget by remember { mutableStateOf<EditorTarget?>(null) }
     var pendingRemoval by remember { mutableStateOf<WorkingTrip?>(null) }
@@ -204,8 +221,10 @@ fun WhatIfScreen(
     }
 
     editorTarget?.let { target ->
+        val editingKey = (target as? EditorTarget.Edit)?.trip?.key
         TripEditorSheet(
             target = target,
+            previewProvider = { country, start, end -> viewModel.previewChange(editingKey, country, start, end) },
             onDismiss = { editorTarget = null },
             onSave = { country, start, end ->
                 when (target) {
@@ -213,30 +232,6 @@ fun WhatIfScreen(
                     is EditorTarget.Edit -> viewModel.editTrip(target.trip.key, country, start, end)
                 }
                 editorTarget = null
-            },
-        )
-    }
-
-    pending?.let { preview ->
-        AlertDialog(
-            onDismissRequest = viewModel::cancelPending,
-            title = { Text(stringResource(Res.string.planner_whatif_conflict_title)) },
-            text = {
-                Column {
-                    Text(stringResource(Res.string.planner_whatif_conflict_body))
-                    Spacer(Modifier.height(16.dp))
-                    BeforeAfterTimeline(before = preview.before, after = preview.after)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = viewModel::confirmPending) {
-                    Text(stringResource(Res.string.planner_whatif_conflict_apply))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::cancelPending) {
-                    Text(stringResource(Res.string.comp_cancel))
-                }
             },
         )
     }
@@ -281,7 +276,7 @@ private fun TripRow(trip: WorkingTrip, onEdit: () -> Unit, onRemove: () -> Unit)
                     fontWeight = FontWeight.Medium,
                 )
                 Text(
-                    text = "${trip.startDate} – ${trip.endDate}",
+                    text = "${shortDate(trip.startDate)} – ${shortDate(trip.endDate)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -312,39 +307,132 @@ private fun GapDivider(days: Int, onClick: () -> Unit) {
     }
 }
 
-/** Two proportional bar rows over a shared date axis: current vs. proposed. */
+// ---- Conflict preview (inline in the editor) ----
+
 @Composable
-private fun BeforeAfterTimeline(before: List<WorkingTrip>, after: List<WorkingTrip>) {
-    val all = before + after
-    if (all.isEmpty()) return
-    val min = all.minOf { it.startDate }.toEpochDays()
-    val max = all.maxOf { it.endDate }.toEpochDays()
-    val total = (max - min + 1).coerceAtLeast(1)
-    Column {
-        Text(
-            stringResource(Res.string.planner_whatif_conflict_now),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        BarRow(before, min, total, MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(Res.string.planner_whatif_conflict_after),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        BarRow(after, min, total, MaterialTheme.colorScheme.primary)
+private fun ConflictPanel(preview: ConflictPreview) {
+    // Stable colour per trip across both rows and the legend, keyed by trip key.
+    // The trip being edited always takes the first series colour so it's easy to
+    // follow as it moves between "Now" and "After".
+    val colorMap = remember(preview) { buildColorMap(preview) }
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(
+                text = stringResource(Res.string.planner_whatif_conflict_body),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+
+            val all = preview.before + preview.after
+            val minDay = all.minOf { it.startDate.toEpochDays() }
+            val maxDay = all.maxOf { it.endDate.toEpochDays() }
+            val pad = ((maxDay - minDay) / 8).coerceAtLeast(1)
+            val windowStart = minDay - pad
+            val total = (maxDay + pad) - windowStart + 1
+
+            Text(
+                stringResource(Res.string.planner_whatif_conflict_now),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BarRow(preview.before, windowStart, total, colorMap)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(Res.string.planner_whatif_conflict_after),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            BarRow(preview.after, windowStart, total, colorMap)
+            Spacer(Modifier.height(4.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    shortDate(LocalDate.fromEpochDays(windowStart)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    shortDate(LocalDate.fromEpochDays(windowStart + total - 1)),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+            // Legend: which colour is which trip.
+            preview.after.sortedBy { it.startDate }.forEach { trip ->
+                LegendRow(color = colorMap[trip.key] ?: MaterialTheme.colorScheme.outline, trip = trip)
+                Spacer(Modifier.height(4.dp))
+            }
+
+            if (preview.changes.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                preview.changes.forEach { change ->
+                    Text(
+                        text = changeLine(change),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, color: Color) {
+private fun LegendRow(color: Color, trip: WorkingTrip) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(modifier = Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(color))
+        Text(countryCodeToFlag(trip.countryCode), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = "${CountryCatalog.nameFor(trip.countryCode)}  ·  ${shortDate(trip.startDate)} – ${shortDate(trip.endDate)}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
+private fun changeLine(change: ConflictChange): String {
+    val name = CountryCatalog.nameFor(change.countryCode)
+    return when (change.kind) {
+        ConflictKind.REMOVED -> stringResource(Res.string.planner_whatif_clash_removed, name)
+        ConflictKind.SHRUNK -> stringResource(
+            Res.string.planner_whatif_clash_shrunk,
+            name,
+            change.newStart?.let(::shortDate).orEmpty(),
+            change.newEnd?.let(::shortDate).orEmpty(),
+        )
+        ConflictKind.SPLIT -> stringResource(Res.string.planner_whatif_clash_split, name)
+    }
+}
+
+private fun buildColorMap(preview: ConflictPreview): Map<Long, Color> {
+    val keys = (preview.before + preview.after)
+        .distinctBy { it.key }
+        .sortedBy { it.startDate }
+        .map { it.key }
+    val map = HashMap<Long, Color>()
+    // Edited trip pinned to the first colour; the rest cycle the remaining palette.
+    map[preview.editedKey] = SERIES_COLORS.first()
+    var i = 1
+    for (key in keys) {
+        if (key == preview.editedKey) continue
+        map[key] = SERIES_COLORS[i % SERIES_COLORS.size]
+        i++
+    }
+    return map
+}
+
+@Composable
+private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, colorMap: Map<Long, Color>) {
     val sorted = trips.sortedBy { it.startDate }
+    val fallback = MaterialTheme.colorScheme.outline
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(14.dp)
-            .padding(top = 3.dp),
+        modifier = Modifier.fillMaxWidth().height(14.dp).padding(top = 3.dp),
     ) {
         var cursor = minEpochDay
         sorted.forEach { trip ->
@@ -359,7 +447,7 @@ private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, col
                     .fillMaxSize()
                     .padding(horizontal = 1.dp)
                     .clip(RoundedCornerShape(3.dp))
-                    .background(color),
+                    .background(colorMap[trip.key] ?: fallback),
             )
             cursor = end + 1
         }
@@ -372,6 +460,7 @@ private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, col
 @Composable
 private fun TripEditorSheet(
     target: EditorTarget,
+    previewProvider: (String, LocalDate, LocalDate) -> ConflictPreview?,
     onDismiss: () -> Unit,
     onSave: (String, LocalDate, LocalDate) -> Unit,
 ) {
@@ -393,8 +482,22 @@ private fun TripEditorSheet(
     val invalidRange = stringResource(Res.string.planner_invalid_range)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+    val startLd = startMs?.let(::pickerMillisToLocalDate)
+    val endLd = endMs?.let(::pickerMillisToLocalDate)
+    val preview = if (countryCode.isNotBlank() && startLd != null && endLd != null && endLd >= startLd) {
+        remember(countryCode, startLd, endLd) { previewProvider(countryCode, startLd, endLd) }
+    } else {
+        null
+    }
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        ) {
             Text(
                 text = if (editing != null) {
                     stringResource(Res.string.planner_editor_title_edit)
@@ -433,6 +536,12 @@ private fun TripEditorSheet(
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            preview?.let {
+                Spacer(Modifier.height(16.dp))
+                ConflictPanel(it)
+            }
+
             error?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -444,15 +553,13 @@ private fun TripEditorSheet(
                 }
                 Button(
                     onClick = {
-                        val start = startMs?.let(::pickerMillisToLocalDate)
-                        val end = endMs?.let(::pickerMillisToLocalDate)
                         error = when {
                             countryCode.isBlank() -> invalidCountry
-                            start == null || end == null -> invalidDates
-                            end < start -> invalidRange
+                            startLd == null || endLd == null -> invalidDates
+                            endLd < startLd -> invalidRange
                             else -> null
                         }
-                        if (error == null) onSave(countryCode, start!!, end!!)
+                        if (error == null) onSave(countryCode, startLd!!, endLd!!)
                     },
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(Res.string.planner_save)) }
@@ -485,4 +592,9 @@ private fun TripEditorSheet(
             },
         )
     }
+}
+
+private fun shortDate(d: LocalDate): String {
+    val month = localizedShortMonthName(d.monthNumber) ?: d.monthNumber.toString()
+    return "${d.dayOfMonth} $month"
 }

@@ -12,6 +12,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.PlanSegment
+import com.fahrnerlabs.nomadtrack.domain.usecase.SegmentChange
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.domain.usecase.resolveAgainst
 import com.fahrnerlabs.nomadtrack.domain.usecase.simulateTrips
@@ -59,9 +60,6 @@ class WhatIfViewModel(
     private val working = MutableStateFlow<List<WorkingTrip>>(emptyList())
     private var savedSnapshot: List<WorkingTrip> = emptyList()
     private var nextDraftKey = -1L
-
-    private val _pendingResolution = MutableStateFlow<ResolvePreview?>(null)
-    val pendingResolution: StateFlow<ResolvePreview?> = _pendingResolution.asStateFlow()
 
     private val _committed = MutableStateFlow(false)
     val committed: StateFlow<Boolean> = _committed.asStateFlow()
@@ -156,31 +154,59 @@ class WhatIfViewModel(
 
     fun tripFor(key: Long): WorkingTrip? = working.value.firstOrNull { it.key == key }
 
-    /**
-     * Resolves [candidateSet] with [edited] authoritative. If neighbours have to
-     * yield, stashes a before/after preview for the UI to confirm; otherwise
-     * applies straight away.
-     */
+    /** Resolves [candidateSet] with [edited] authoritative and applies it. The
+     *  editor already showed the user any conflicts inline, so there's no
+     *  separate confirm step. */
     private fun apply(candidateSet: List<WorkingTrip>, edited: WorkingTrip) {
         val result = resolveAgainst(candidateSet.map { it.toSegment() }, edited.toSegment())
-        val resolved = mapSegments(result.segments, candidateSet)
-        if (result.changes.isEmpty()) {
-            working.value = resolved
-        } else {
-            _pendingResolution.value = ResolvePreview(
-                before = working.value.sortedBy { it.startDate },
-                after = resolved.sortedBy { it.startDate },
-            )
+        working.value = mapSegments(result.segments, candidateSet)
+    }
+
+    /**
+     * Pure, side-effect-free preview of what editing/adding a trip would do,
+     * for the live conflict panel in the editor. Returns null when there's no
+     * clash. [editingKey] is null when adding.
+     */
+    fun previewChange(
+        editingKey: Long?,
+        countryCode: String,
+        startDate: LocalDate,
+        endDate: LocalDate,
+    ): ConflictPreview? {
+        if (startDate > endDate) return null
+        val before = working.value
+        val editedKey = editingKey ?: IN_PROGRESS_KEY
+        val base = before.filterNot { it.key == editedKey }
+        val template = before.firstOrNull { it.key == editedKey }
+            ?: WorkingTrip(editedKey, null, countryCode, startDate, endDate, PlannedTripStatus.TENTATIVE, false)
+        val edited = template.copy(countryCode = countryCode, startDate = startDate, endDate = endDate)
+        val candidate = base + edited
+        val result = resolveAgainst(candidate.map { it.toSegment() }, edited.toSegment())
+        if (result.changes.isEmpty()) return null
+
+        var tailKey = PREVIEW_TAIL_KEY_BASE
+        val after = result.segments.map { seg ->
+            if (seg.key == PlanSegment.NEW_KEY) {
+                val parent = candidate.firstOrNull { it.countryCode == seg.countryCode }
+                WorkingTrip(tailKey--, null, seg.countryCode, seg.start, seg.end, parent?.status ?: PlannedTripStatus.TENTATIVE, false)
+            } else {
+                candidate.first { it.key == seg.key }.copy(startDate = seg.start, endDate = seg.end)
+            }
         }
-    }
-
-    fun confirmPending() {
-        _pendingResolution.value?.let { working.value = it.after }
-        _pendingResolution.value = null
-    }
-
-    fun cancelPending() {
-        _pendingResolution.value = null
+        val changes = result.changes.map { ch ->
+            val country = candidate.first { it.key == ch.key }.countryCode
+            when (ch) {
+                is SegmentChange.Removed -> ConflictChange(country, ConflictKind.REMOVED, null, null)
+                is SegmentChange.Shrunk -> ConflictChange(country, ConflictKind.SHRUNK, ch.newStart, ch.newEnd)
+                is SegmentChange.Split -> ConflictChange(country, ConflictKind.SPLIT, ch.firstEnd, ch.secondStart)
+            }
+        }
+        return ConflictPreview(
+            before = before,
+            after = after,
+            changes = changes,
+            editedKey = editedKey,
+        )
     }
 
     /** Map resolver output back to working trips, preserving metadata by key and
@@ -269,6 +295,14 @@ class WhatIfViewModel(
         countryCode != other.countryCode || startDate != other.startDate ||
             endDate != other.endDate || status != other.status
 
+    private companion object {
+        /** Key for the not-yet-added trip being drafted in the editor. */
+        const val IN_PROGRESS_KEY = Long.MIN_VALUE
+
+        /** Base for preview-only split-tail keys; distinct from everything else. */
+        const val PREVIEW_TAIL_KEY_BASE = Long.MIN_VALUE + 1000
+    }
+
     private fun buildTimeline(sorted: List<WorkingTrip>): List<TimelineItem> {
         val items = mutableListOf<TimelineItem>()
         sorted.forEachIndexed { i, trip ->
@@ -304,9 +338,21 @@ sealed interface TimelineItem {
     data class Gap(val days: Int, val start: LocalDate, val end: LocalDate) : TimelineItem
 }
 
-data class ResolvePreview(
+data class ConflictPreview(
     val before: List<WorkingTrip>,
     val after: List<WorkingTrip>,
+    val changes: List<ConflictChange>,
+    /** The trip being edited/added — the UI colours it as authoritative. */
+    val editedKey: Long,
+)
+
+enum class ConflictKind { REMOVED, SHRUNK, SPLIT }
+
+data class ConflictChange(
+    val countryCode: String,
+    val kind: ConflictKind,
+    val newStart: LocalDate?,
+    val newEnd: LocalDate?,
 )
 
 data class WhatIfUiState(

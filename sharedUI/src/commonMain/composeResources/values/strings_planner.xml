@@ -94,4 +94,7 @@
     <string name="planner_whatif_conflict_apply">Apply</string>
     <string name="planner_whatif_remove_ev_title">Remove trip with attachments?</string>
     <string name="planner_whatif_remove_ev_body">This trip has booking confirmations. Removing it and saving will delete them.</string>
+    <string name="planner_whatif_clash_removed">%1$s removed</string>
+    <string name="planner_whatif_clash_shrunk">%1$s moved to %2$s – %3$s</string>
+    <string name="planner_whatif_clash_split">%1$s split in two around this trip</string>
 </resources>

@@ -94,4 +94,7 @@
     <string name="planner_whatif_conflict_apply">Übernehmen</string>
     <string name="planner_whatif_remove_ev_title">Reise mit Anhängen entfernen?</string>
     <string name="planner_whatif_remove_ev_body">Diese Reise hat Buchungsbestätigungen. Wenn du sie entfernst und speicherst, werden sie gelöscht.</string>
+    <string name="planner_whatif_clash_removed">%1$s entfernt</string>
+    <string name="planner_whatif_clash_shrunk">%1$s verschoben auf %2$s – %3$s</string>
+    <string name="planner_whatif_clash_split">%1$s um diese Reise in zwei Teile geteilt</string>
 </resources>
