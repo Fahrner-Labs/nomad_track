@@ -42,7 +42,6 @@ fun AppDatePickerDialog(
     title: String? = null,
     confirmLabel: String = "OK",
     onSkip: (() -> Unit)? = null,
-    header: (@Composable () -> Unit)? = null,
 ) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate?.toPickerUtcMillis(),
@@ -64,7 +63,7 @@ fun AppDatePickerDialog(
             }
         },
     ) {
-        PickerContent(title, header) { DatePicker(state = state) }
+        PickerContent(title) { DatePicker(state = state) }
     }
 }
 
@@ -108,7 +107,7 @@ fun AppDateRangePickerDialog(
             }
         },
     ) {
-        PickerContent(title, header = null) { DateRangePicker(state = state) }
+        PickerContent(title) { DateRangePicker(state = state) }
     }
 }
 
@@ -139,23 +138,16 @@ fun AppDateInstantPickerDialog(
 }
 
 @Composable
-private fun PickerContent(
-    title: String?,
-    header: (@Composable () -> Unit)?,
-    picker: @Composable () -> Unit,
-) {
-    if (title == null && header == null) {
+private fun PickerContent(title: String?, picker: @Composable () -> Unit) {
+    if (title == null) {
         picker()
     } else {
         Column {
-            header?.invoke()
-            if (title != null) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
-                )
-            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+            )
             picker()
         }
     }
