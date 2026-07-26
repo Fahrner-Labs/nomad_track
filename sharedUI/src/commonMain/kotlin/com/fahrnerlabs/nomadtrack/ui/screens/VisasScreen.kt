@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
@@ -66,6 +67,8 @@ fun VisasScreen(
     state: VisasUiState,
     onVisaClick: (Long) -> Unit,
     onAddVisaClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -90,6 +93,12 @@ fun VisasScreen(
                             )
                         }
                     }
+                },
+                actions = {
+                    AccountAvatarAction(
+                        onProfileClick = onProfileClick,
+                        onSettingsClick = onSettingsClick,
+                    )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,

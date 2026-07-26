@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -25,6 +27,7 @@ import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_title
+import com.fahrnerlabs.nomadtrack.ui.resources.profile_back
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_on_file
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_add_document
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_residence_section
@@ -80,6 +83,7 @@ import androidx.compose.material3.Card
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.ContactPage
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +107,7 @@ fun ProfileScreen(
     onTaxYearStartMonthChange: (Int) -> Unit,
     onDocumentClick: (Long) -> Unit,
     onAddDocumentClick: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -131,6 +136,14 @@ fun ProfileScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.profile_back),
+                        )
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),

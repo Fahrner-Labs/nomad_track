@@ -7,8 +7,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Luggage
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,8 +42,6 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_profile
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_settings
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_today
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_trips
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_visas
@@ -79,18 +75,9 @@ private val bottomTabs = listOf(
         NomadTrackRoute.Visas,
         NomadTrackRoute.Visas::class,
     ),
-    BottomTab(
-        Res.string.shell_tab_profile,
-        Icons.Filled.Person,
-        NomadTrackRoute.Profile,
-        NomadTrackRoute.Profile::class,
-    ),
-    BottomTab(
-        Res.string.shell_tab_settings,
-        Icons.Filled.Settings,
-        NomadTrackRoute.Settings,
-        NomadTrackRoute.Settings::class,
-    ),
+    // Profile and Settings moved off the bar into the account avatar in each
+    // tab-root top bar (see AccountAvatarAction) — three destinations reads
+    // cleaner than five, and both are low-frequency config screens.
 )
 
 @Composable

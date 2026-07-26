@@ -36,6 +36,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_cold_start
 import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_5min
 import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_30s
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_back
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_open
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_location_tracking_title
@@ -94,7 +95,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import androidx.compose.material.icons.Icons
@@ -171,6 +175,7 @@ fun SettingsScreen(
     onOpenExport: (() -> Unit)?,
     onOpenBackup: (() -> Unit)?,
     appVersion: String,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -214,6 +219,14 @@ fun SettingsScreen(
             // The one tab without a LargeTopAppBar until now (audit 6.5.4).
             LargeTopAppBar(
                 title = { Text(stringResource(Res.string.settings_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(Res.string.settings_back),
+                        )
+                    }
+                },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,
             )

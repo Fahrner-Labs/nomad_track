@@ -73,6 +73,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_booked
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_tentative
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_title
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_entry
+import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +82,8 @@ fun PlannerScreen(
     onAddTrip: () -> Unit,
     onTripClick: (Long) -> Unit,
     onWhatIfClick: () -> Unit,
+    onProfileClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -105,6 +108,10 @@ fun PlannerScreen(
                             contentDescription = stringResource(Res.string.planner_whatif_entry),
                         )
                     }
+                    AccountAvatarAction(
+                        onProfileClick = onProfileClick,
+                        onSettingsClick = onSettingsClick,
+                    )
                 },
                 scrollBehavior = scrollBehavior,
             )

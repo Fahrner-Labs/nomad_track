@@ -7,6 +7,8 @@
     <string name="shell_tab_visas">Visas</string>
     <string name="shell_tab_profile">Profile</string>
     <string name="shell_tab_settings">Settings</string>
+    <!-- Account avatar (top-bar action opening Profile / Settings) -->
+    <string name="shell_account_menu">Profile and settings</string>
     <!-- Map screen -->
     <string name="shell_map_title">Map</string>
     <string name="shell_map_window_this_year">This year</string>

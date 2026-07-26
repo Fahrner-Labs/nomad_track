@@ -129,6 +129,8 @@ fun NomadTrackNavHost(
                     onFillGap = { country, entry, exit, notes, onResult ->
                         viewModel.addManualStay(country, entry, exit, notes, onResult)
                     },
+                    onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+                    onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
                     contentPadding = contentPadding,
                 )
             }
@@ -173,6 +175,8 @@ fun NomadTrackNavHost(
                     state = state,
                     onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
                     onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
+                    onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+                    onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
                     contentPadding = contentPadding,
                 )
             }
@@ -229,6 +233,7 @@ fun NomadTrackNavHost(
                 onAddDocumentClick = {
                     navController.navigate(NomadTrackRoute.PersonalDocumentEditor())
                 },
+                onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
         }
@@ -269,6 +274,8 @@ fun NomadTrackNavHost(
                     navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId))
                 },
                 onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
+                onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+                onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
                 contentPadding = contentPadding,
             )
         }
@@ -539,6 +546,7 @@ private fun SettingsRoute(
         onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
         onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
         appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
+        onBack = { navController.popBackStack() },
         contentPadding = contentPadding,
     )
 

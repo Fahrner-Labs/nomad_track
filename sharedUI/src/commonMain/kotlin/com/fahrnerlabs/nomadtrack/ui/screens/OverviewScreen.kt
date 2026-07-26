@@ -110,6 +110,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
 import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
@@ -130,6 +131,8 @@ fun OverviewScreen(
     onBackupStatusClick: () -> Unit,
     onWeakDaysClick: () -> Unit,
     onVisaExpiryClick: (visaId: Long) -> Unit,
+    onProfileClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onFillGap: (
         countryCode: String,
         entryAt: Instant,
@@ -164,6 +167,12 @@ fun OverviewScreen(
                             )
                         }
                     }
+                },
+                actions = {
+                    AccountAvatarAction(
+                        onProfileClick = onProfileClick,
+                        onSettingsClick = onSettingsClick,
+                    )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,
@@ -630,6 +639,8 @@ private fun OverviewScreenPreviewHelper() {
         onBackupStatusClick = {},
         onWeakDaysClick = {},
         onVisaExpiryClick = {},
+        onProfileClick = {},
+        onSettingsClick = {},
         onFillGap = { _, _, _, _, _ -> },
     )
 }

@@ -2,6 +2,7 @@
 <resources>
     <!-- Profile screen -->
     <string name="profile_title">Profil</string>
+    <string name="profile_back">Zurück</string>
     <string name="profile_on_file">%1$d hinterlegt</string>
     <string name="profile_add_document">Dokument hinzufügen</string>
     <string name="profile_tax_residence_section">Steuerlicher Wohnsitz</string>
