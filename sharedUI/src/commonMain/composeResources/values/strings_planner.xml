@@ -97,4 +97,5 @@
     <string name="planner_whatif_clash_removed">%1$s removed</string>
     <string name="planner_whatif_clash_shrunk">%1$s moved to %2$s – %3$s</string>
     <string name="planner_whatif_clash_split">%1$s split in two around this trip</string>
+    <string name="planner_whatif_taken_header">Already planned</string>
 </resources>

@@ -102,6 +102,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove_ev_body
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove_ev_title
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_title
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_taken_header
 import org.koin.compose.viewmodel.koinViewModel
 
 private sealed interface EditorTarget {
@@ -226,8 +227,13 @@ fun WhatIfScreen(
 
     editorTarget?.let { target ->
         val editingKey = (target as? EditorTarget.Edit)?.trip?.key
+        val otherTrips = state.timeline
+            .filterIsInstance<TimelineItem.Trip>()
+            .map { it.trip }
+            .filter { it.key != editingKey }
         TripEditorSheet(
             target = target,
+            otherTrips = otherTrips,
             previewProvider = { country, start, end -> viewModel.previewChange(editingKey, country, start, end) },
             onDismiss = { editorTarget = null },
             onSave = { country, start, end ->
@@ -470,10 +476,14 @@ private fun BarRow(trips: List<WorkingTrip>, minEpochDay: Long, total: Long, col
 @Composable
 private fun TripEditorSheet(
     target: EditorTarget,
+    otherTrips: List<WorkingTrip>,
     previewProvider: (String, LocalDate, LocalDate) -> ConflictPreview?,
     onDismiss: () -> Unit,
     onSave: (String, LocalDate, LocalDate) -> Unit,
 ) {
+    val takenColors = remember(otherTrips) {
+        otherTrips.mapIndexed { i, t -> t.key to SERIES_COLORS[i % SERIES_COLORS.size] }.toMap()
+    }
     val editing = target as? EditorTarget.Edit
     val add = target as? EditorTarget.Add
     var countryCode by remember { mutableStateOf(editing?.trip?.countryCode ?: "") }
@@ -600,6 +610,11 @@ private fun TripEditorSheet(
                 }
                 dateField = null
             },
+            header = if (otherTrips.isNotEmpty()) {
+                { TakenDaysHeader(otherTrips, takenColors) }
+            } else {
+                null
+            },
         )
     }
 }
@@ -607,4 +622,38 @@ private fun TripEditorSheet(
 private fun shortDate(d: LocalDate): String {
     val month = localizedShortMonthName(d.monthNumber) ?: d.monthNumber.toString()
     return "${d.dayOfMonth} $month"
+}
+
+/** Non-blocking "already planned" strip shown above the date-picker calendar so
+ *  the user sees which days other trips occupy without days being disabled. */
+@Composable
+private fun TakenDaysHeader(otherTrips: List<WorkingTrip>, colorMap: Map<Long, Color>) {
+    if (otherTrips.isEmpty()) return
+    val minDay = otherTrips.minOf { it.startDate.toEpochDays() }
+    val maxDay = otherTrips.maxOf { it.endDate.toEpochDays() }
+    val pad = ((maxDay - minDay) / 8).coerceAtLeast(1)
+    val windowStart = minDay - pad
+    val total = (maxDay + pad) - windowStart + 1
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Text(
+            text = stringResource(Res.string.planner_whatif_taken_header),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(4.dp))
+        BarRow(otherTrips, windowStart, total, colorMap)
+        Spacer(Modifier.height(2.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                shortDate(LocalDate.fromEpochDays(windowStart)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                shortDate(LocalDate.fromEpochDays(windowStart + total - 1)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
