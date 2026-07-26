@@ -54,7 +54,12 @@ class PlannerViewModel(
             taxYearStartMonth = taxYearStartMonth,
             now = now,
         )
-        PlannerUiState(trips = trips, simulation = simulation.takeUnless { it.isEmpty })
+        // Upcoming/ongoing first (soonest next trip at the top), past trips below
+        // (most recent first). The repo returns start-ascending, which otherwise
+        // buries the next trip under old ones.
+        val (past, upcoming) = trips.partition { it.endDate < today }
+        val ordered = upcoming.sortedBy { it.startDate } + past.sortedByDescending { it.startDate }
+        PlannerUiState(trips = ordered, simulation = simulation.takeUnless { it.isEmpty })
     }
         .flowOn(Dispatchers.Default)
         .stateIn(
