@@ -82,5 +82,16 @@
     <string name="planner_whatif_add_section">Add a hypothetical trip</string>
     <string name="planner_whatif_add_button">Add to what-if</string>
     <string name="planner_whatif_remove">Remove</string>
-    <string name="planner_whatif_commit">Save as planned trips</string>
+    <string name="planner_whatif_commit">Save changes</string>
+    <plurals name="planner_whatif_gap">
+        <item quantity="one">%1$d day free — tap to fill</item>
+        <item quantity="other">%1$d days free — tap to fill</item>
+    </plurals>
+    <string name="planner_whatif_conflict_title">Adjust overlapping trips?</string>
+    <string name="planner_whatif_conflict_body">Your change overlaps other trips. They\'ll be adjusted as shown.</string>
+    <string name="planner_whatif_conflict_now">Now</string>
+    <string name="planner_whatif_conflict_after">After</string>
+    <string name="planner_whatif_conflict_apply">Apply</string>
+    <string name="planner_whatif_remove_ev_title">Remove trip with attachments?</string>
+    <string name="planner_whatif_remove_ev_body">This trip has booking confirmations. Removing it and saving will delete them.</string>
 </resources>

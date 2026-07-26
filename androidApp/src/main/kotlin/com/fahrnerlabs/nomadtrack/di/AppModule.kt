@@ -119,5 +119,5 @@ val appModule = module {
     factory { (tripId: Long?) ->
         PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get())
     }
-    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get()) }
+    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get(), get()) }
 }

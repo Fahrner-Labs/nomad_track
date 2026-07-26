@@ -82,5 +82,16 @@
     <string name="planner_whatif_add_section">Hypothetische Reise hinzufügen</string>
     <string name="planner_whatif_add_button">Zum Was-wäre-wenn hinzufügen</string>
     <string name="planner_whatif_remove">Entfernen</string>
-    <string name="planner_whatif_commit">Als geplante Reisen speichern</string>
+    <string name="planner_whatif_commit">Änderungen speichern</string>
+    <plurals name="planner_whatif_gap">
+        <item quantity="one">%1$d Tag frei — zum Füllen tippen</item>
+        <item quantity="other">%1$d Tage frei — zum Füllen tippen</item>
+    </plurals>
+    <string name="planner_whatif_conflict_title">Überlappende Reisen anpassen?</string>
+    <string name="planner_whatif_conflict_body">Deine Änderung überschneidet sich mit anderen Reisen. Sie werden wie gezeigt angepasst.</string>
+    <string name="planner_whatif_conflict_now">Jetzt</string>
+    <string name="planner_whatif_conflict_after">Danach</string>
+    <string name="planner_whatif_conflict_apply">Übernehmen</string>
+    <string name="planner_whatif_remove_ev_title">Reise mit Anhängen entfernen?</string>
+    <string name="planner_whatif_remove_ev_body">Diese Reise hat Buchungsbestätigungen. Wenn du sie entfernst und speicherst, werden sie gelöscht.</string>
 </resources>
