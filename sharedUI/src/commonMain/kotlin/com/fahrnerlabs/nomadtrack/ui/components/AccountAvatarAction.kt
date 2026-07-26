@@ -50,15 +50,15 @@ fun AccountAvatarAction(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(40.dp),
             ) {
                 // Surface propagates its min constraints to the single child, so
                 // the symmetric padding both sizes the glyph and centers it in
-                // the circle.
+                // the circle (40dp - 2*8dp = 24dp, the standard icon size).
                 Icon(
                     imageVector = Icons.Filled.Person,
                     contentDescription = stringResource(Res.string.shell_account_menu),
-                    modifier = Modifier.padding(7.dp),
+                    modifier = Modifier.padding(8.dp),
                 )
             }
         }
