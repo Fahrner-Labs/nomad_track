@@ -53,6 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
+import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
@@ -74,6 +76,7 @@ fun StatsScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val periodText = state.period?.let { periodLabel(it) } ?: "—"
+    val graceExpired = rememberSkeletonGraceExpired()
     Scaffold(
         modifier = modifier.padding(contentPadding).nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -148,11 +151,19 @@ fun StatsScreen(
             )
         }
         if (state.countries.isEmpty()) {
-            item { EmptyCountries() }
+            item {
+                if (!graceExpired) {
+                    SkeletonRows(count = 3, modifier = Modifier.padding(vertical = 8.dp))
+                } else {
+                    EmptyCountries()
+                }
+            }
         } else {
             items(state.countries, key = { it.countryCode }) { country ->
-                CountryStatRow(country, period = state.period)
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                Column(Modifier.animateItem()) {
+                    CountryStatRow(country, period = state.period)
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                }
             }
         }
     }

@@ -44,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
+import com.fahrnerlabs.nomadtrack.ui.components.ListPhase
+import com.fahrnerlabs.nomadtrack.ui.components.listPhase
+import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.coroutines.delay
@@ -100,32 +103,35 @@ fun StaysScreen(
             }
         },
     ) { innerPadding ->
-        val skeletonGracePeriod = !rememberSkeletonGraceExpired()
-        if (state.stays.isEmpty()) {
-            if (skeletonGracePeriod) {
-                SkeletonList(contentPadding = innerPadding)
-            } else {
-                EmptyState(
+        val graceExpired = rememberSkeletonGraceExpired()
+        Crossfade(
+            targetState = listPhase(state.stays.isNotEmpty(), graceExpired),
+            label = "stays-content",
+        ) { phase ->
+            when (phase) {
+                ListPhase.LOADING -> SkeletonList(contentPadding = innerPadding)
+                ListPhase.EMPTY -> EmptyState(
                     icon = Icons.Outlined.Map,
                     title = stringResource(Res.string.stays_empty_title),
                     caption = stringResource(Res.string.stays_empty_caption),
                     contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                 )
-            }
-            return@Scaffold
-        }
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
-        ) {
-            items(state.stays, key = { it.id }) { stay ->
-                StayRow(
-                    stay = stay,
-                    modifier = Modifier
-                        .clickable { onStayClick(stay.id) }
-                        .padding(horizontal = 16.dp),
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                ListPhase.CONTENT -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                ) {
+                    items(state.stays, key = { it.id }) { stay ->
+                        Column(Modifier.animateItem()) {
+                            StayRow(
+                                stay = stay,
+                                modifier = Modifier
+                                    .clickable { onStayClick(stay.id) }
+                                    .padding(horizontal = 16.dp),
+                            )
+                            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                    }
+                }
             }
         }
     }

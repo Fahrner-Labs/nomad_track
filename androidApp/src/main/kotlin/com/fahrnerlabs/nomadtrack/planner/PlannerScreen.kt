@@ -146,7 +146,9 @@ fun PlannerScreen(
                     item { ProjectionCard(simulation) }
                 }
                 items(trips, key = { it.id }) { trip ->
-                    TripCard(trip = trip, onClick = { onTripClick(trip.id) })
+                    Box(Modifier.animateItem()) {
+                        TripCard(trip = trip, onClick = { onTripClick(trip.id) })
+                    }
                 }
             }
         }

@@ -111,6 +111,8 @@ import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
+import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
 import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
@@ -145,6 +147,7 @@ fun OverviewScreen(
 ) {
     var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val graceExpired = rememberSkeletonGraceExpired()
     Scaffold(
         // Frost underlap (brief batch 7): pad only the top; the list draws
     // beneath the translucent nav bar and pads its own bottom instead.
@@ -273,14 +276,19 @@ fun OverviewScreen(
                 Spacer(Modifier.height(8.dp))
             }
         }
+        if (state.recentStays.isEmpty() && !graceExpired) {
+            item { SkeletonRows(count = 3, modifier = Modifier.padding(vertical = 8.dp)) }
+        }
         items(state.recentStays, key = { it.id }) { stay ->
-            StayRow(
-                stay = stay,
-                modifier = Modifier
-                    .clickable { onStayClick(stay.id) }
-                    .padding(horizontal = 16.dp),
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            Column(Modifier.animateItem()) {
+                StayRow(
+                    stay = stay,
+                    modifier = Modifier
+                        .clickable { onStayClick(stay.id) }
+                        .padding(horizontal = 16.dp),
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
         }
         item {
             Box(

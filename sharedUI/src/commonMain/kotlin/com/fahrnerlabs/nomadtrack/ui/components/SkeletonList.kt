@@ -31,6 +31,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
+ * The three states a list screen crossfades between: a loading skeleton, an
+ * empty state, or real content. Lets screens animate the skeleton→content swap
+ * (content fades in on load) instead of snapping.
+ */
+enum class ListPhase { LOADING, EMPTY, CONTENT }
+
+/**
+ * Resolves the [ListPhase] from whether content exists yet and whether the
+ * skeleton grace window has elapsed — the shared rule behind every list screen.
+ */
+fun listPhase(hasContent: Boolean, graceExpired: Boolean): ListPhase = when {
+    hasContent -> ListPhase.CONTENT
+    !graceExpired -> ListPhase.LOADING
+    else -> ListPhase.EMPTY
+}
+
+/**
  * Renders a few placeholder rows mimicking a stay/visa list. Used during the brief
  * window between screen mount and the first StateFlow emission so the user sees
  * structure-loading instead of an empty-state flash.
@@ -49,6 +66,24 @@ fun SkeletonList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         repeat(rowCount) { SkeletonRow() }
+    }
+}
+
+/**
+ * A short run of placeholder rows for use *inside* an existing scroll container
+ * (e.g. as a single LazyColumn item, below a summary card), where the
+ * full-screen [SkeletonList] wouldn't fit.
+ */
+@Composable
+fun SkeletonRows(
+    count: Int = 3,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        repeat(count) { SkeletonRow() }
     }
 }
 

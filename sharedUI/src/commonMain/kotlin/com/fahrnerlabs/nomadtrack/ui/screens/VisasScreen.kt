@@ -56,6 +56,9 @@ import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
+import com.fahrnerlabs.nomadtrack.ui.components.ListPhase
+import com.fahrnerlabs.nomadtrack.ui.components.listPhase
+import androidx.compose.animation.Crossfade
 import kotlinx.coroutines.delay
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -114,12 +117,14 @@ fun VisasScreen(
             }
         },
     ) { innerPadding ->
-        val skeletonGracePeriod = !rememberSkeletonGraceExpired()
-        if (state.visas.isEmpty()) {
-            if (skeletonGracePeriod) {
-                SkeletonList(contentPadding = innerPadding)
-            } else {
-                EmptyState(
+        val graceExpired = rememberSkeletonGraceExpired()
+        Crossfade(
+            targetState = listPhase(state.visas.isNotEmpty(), graceExpired),
+            label = "visas-content",
+        ) { phase ->
+            when (phase) {
+                ListPhase.LOADING -> SkeletonList(contentPadding = innerPadding)
+                ListPhase.EMPTY -> EmptyState(
                     icon = Icons.Outlined.Badge,
                     title = stringResource(Res.string.visas_empty_title),
                     caption = stringResource(Res.string.visas_empty_caption),
@@ -127,49 +132,54 @@ fun VisasScreen(
                     actionLabel = stringResource(Res.string.visas_add),
                     onAction = onAddVisaClick,
                 )
-            }
-            return@Scaffold
-        }
-        val (active, expired) = state.visas.partition { !it.isExpired }
-        val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
-        ) {
-            if (active.isNotEmpty()) {
-                if (hasBothSections) {
-                    item {
-                        SectionLabel(
-                            text = stringResource(Res.string.visas_section_active),
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                        )
+                ListPhase.CONTENT -> {
+                    val (active, expired) = state.visas.partition { !it.isExpired }
+                    val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                    ) {
+                        if (active.isNotEmpty()) {
+                            if (hasBothSections) {
+                                item {
+                                    SectionLabel(
+                                        text = stringResource(Res.string.visas_section_active),
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
+                            items(active, key = { it.id }) { visa ->
+                                Column(Modifier.animateItem()) {
+                                    VisaRow(
+                                        visa = visa,
+                                        modifier = Modifier
+                                            .clickable { onVisaClick(visa.id) }
+                                            .padding(horizontal = 16.dp),
+                                    )
+                                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                                }
+                            }
+                        }
+                        if (expired.isNotEmpty()) {
+                            item {
+                                SectionLabel(
+                                    text = stringResource(Res.string.visas_section_expired),
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                )
+                            }
+                            items(expired, key = { it.id }) { visa ->
+                                Column(Modifier.animateItem()) {
+                                    VisaRow(
+                                        visa = visa,
+                                        modifier = Modifier
+                                            .clickable { onVisaClick(visa.id) }
+                                            .padding(horizontal = 16.dp),
+                                    )
+                                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                                }
+                            }
+                        }
                     }
-                }
-                items(active, key = { it.id }) { visa ->
-                    VisaRow(
-                        visa = visa,
-                        modifier = Modifier
-                            .clickable { onVisaClick(visa.id) }
-                            .padding(horizontal = 16.dp),
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                }
-            }
-            if (expired.isNotEmpty()) {
-                item {
-                    SectionLabel(
-                        text = stringResource(Res.string.visas_section_expired),
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-                items(expired, key = { it.id }) { visa ->
-                    VisaRow(
-                        visa = visa,
-                        modifier = Modifier
-                            .clickable { onVisaClick(visa.id) }
-                            .padding(horizontal = 16.dp),
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                 }
             }
         }

@@ -97,6 +97,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
+import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
@@ -168,6 +170,7 @@ fun ProfileScreen(
         },
     ) { innerPadding ->
         val (active, expired) = state.documents.partition { !it.isExpired }
+        val graceExpired = rememberSkeletonGraceExpired()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
@@ -242,24 +245,30 @@ fun ProfileScreen(
             }
             if (state.documents.isEmpty()) {
                 item {
-                    EmptyState(
-                        icon = Icons.Outlined.ContactPage,
-                        title = stringResource(Res.string.profile_no_documents_title),
-                        caption = stringResource(Res.string.profile_no_documents_caption),
-                        actionLabel = stringResource(Res.string.profile_add_document),
-                        onAction = onAddDocumentClick,
-                    )
+                    if (!graceExpired) {
+                        SkeletonRows(count = 3, modifier = Modifier.padding(vertical = 8.dp))
+                    } else {
+                        EmptyState(
+                            icon = Icons.Outlined.ContactPage,
+                            title = stringResource(Res.string.profile_no_documents_title),
+                            caption = stringResource(Res.string.profile_no_documents_caption),
+                            actionLabel = stringResource(Res.string.profile_add_document),
+                            onAction = onAddDocumentClick,
+                        )
+                    }
                 }
             }
             if (active.isNotEmpty()) {
                 items(active, key = { it.id }) { doc ->
-                    DocumentRow(
-                        doc = doc,
-                        modifier = Modifier
-                            .clickable { onDocumentClick(doc.id) }
-                            .padding(horizontal = 16.dp),
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    Column(Modifier.animateItem()) {
+                        DocumentRow(
+                            doc = doc,
+                            modifier = Modifier
+                                .clickable { onDocumentClick(doc.id) }
+                                .padding(horizontal = 16.dp),
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    }
                 }
             }
             if (expired.isNotEmpty()) {
@@ -270,13 +279,15 @@ fun ProfileScreen(
                     )
                 }
                 items(expired, key = { it.id }) { doc ->
-                    DocumentRow(
-                        doc = doc,
-                        modifier = Modifier
-                            .clickable { onDocumentClick(doc.id) }
-                            .padding(horizontal = 16.dp),
-                    )
-                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    Column(Modifier.animateItem()) {
+                        DocumentRow(
+                            doc = doc,
+                            modifier = Modifier
+                                .clickable { onDocumentClick(doc.id) }
+                                .padding(horizontal = 16.dp),
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                    }
                 }
             }
         }

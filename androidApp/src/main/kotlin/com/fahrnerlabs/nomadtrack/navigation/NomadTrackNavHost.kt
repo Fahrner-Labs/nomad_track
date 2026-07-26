@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -26,6 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.fahrnerlabs.nomadtrack.util.openWithViewer
@@ -95,10 +100,27 @@ fun NomadTrackNavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = modifier,
-            enterTransition = { fadeIn(animationSpec = tween(220)) },
-            exitTransition = { fadeOut(animationSpec = tween(180)) },
-            popEnterTransition = { fadeIn(animationSpec = tween(220)) },
-            popExitTransition = { fadeOut(animationSpec = tween(180)) },
+            // Shared-axis X motion: forward navigation (and moving to a
+            // higher-index bottom tab) slides left; back / lower tab slides
+            // right. Tab order drives direction so switching Today→Trips→Visas
+            // reads as lateral movement. Shared-element flag/hero transitions
+            // still fly on top of the slide.
+            enterTransition = {
+                slideIntoContainer(tabSlideDirection(), animationSpec = tween(NAV_ANIM_MS)) +
+                    fadeIn(tween(NAV_ANIM_MS))
+            },
+            exitTransition = {
+                slideOutOfContainer(tabSlideDirection(), animationSpec = tween(NAV_ANIM_MS)) +
+                    fadeOut(tween(NAV_ANIM_MS))
+            },
+            popEnterTransition = {
+                slideIntoContainer(SlideDirection.Right, animationSpec = tween(NAV_ANIM_MS)) +
+                    fadeIn(tween(NAV_ANIM_MS))
+            },
+            popExitTransition = {
+                slideOutOfContainer(SlideDirection.Right, animationSpec = tween(NAV_ANIM_MS)) +
+                    fadeOut(tween(NAV_ANIM_MS))
+            },
         ) {
         composable<NomadTrackRoute.Overview> {
             CompositionLocalProvider(
@@ -424,6 +446,28 @@ fun NomadTrackNavHost(
         }
         }
     }
+}
+
+private const val NAV_ANIM_MS = 300
+
+/** Bottom-tab order, so tab switches slide in the direction of travel. */
+private fun NavDestination?.bottomTabIndex(): Int? = when {
+    this == null -> null
+    hasRoute(NomadTrackRoute.Overview::class) -> 0
+    hasRoute(NomadTrackRoute.Planner::class) -> 1
+    hasRoute(NomadTrackRoute.Visas::class) -> 2
+    else -> null
+}
+
+/**
+ * Slide direction for a forward/lateral transition: moving to a lower-index tab
+ * slides right (feels like going back); everything else — a higher tab or a
+ * push into a detail — slides left.
+ */
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSlideDirection(): SlideDirection {
+    val from = initialState.destination.bottomTabIndex()
+    val to = targetState.destination.bottomTabIndex()
+    return if (from != null && to != null && to < from) SlideDirection.Right else SlideDirection.Left
 }
 
 @Composable
