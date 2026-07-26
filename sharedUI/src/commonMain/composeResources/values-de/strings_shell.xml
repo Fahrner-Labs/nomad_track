@@ -3,6 +3,7 @@
     <!-- App shell: bottom navigation tabs -->
     <string name="shell_tab_today">Heute</string>
     <string name="shell_tab_stays">Aufenthalte</string>
+    <string name="shell_tab_trips">Reisen</string>
     <string name="shell_tab_visas">Visa</string>
     <string name="shell_tab_profile">Profil</string>
     <string name="shell_tab_settings">Einstellungen</string>

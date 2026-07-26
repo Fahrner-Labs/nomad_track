@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Luggage
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Badge
@@ -46,8 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_profile
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_settings
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_stays
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_today
+import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_trips
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_visas
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -68,10 +68,10 @@ private val bottomTabs = listOf(
         NomadTrackRoute.Overview::class,
     ),
     BottomTab(
-        Res.string.shell_tab_stays,
-        Icons.AutoMirrored.Filled.List,
-        NomadTrackRoute.Stays,
-        NomadTrackRoute.Stays::class,
+        Res.string.shell_tab_trips,
+        Icons.Filled.Luggage,
+        NomadTrackRoute.Planner,
+        NomadTrackRoute.Planner::class,
     ),
     BottomTab(
         Res.string.shell_tab_visas,
