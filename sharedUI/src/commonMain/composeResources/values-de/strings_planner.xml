@@ -57,4 +57,15 @@
     <string name="planner_visa_needs">%1$s — Visum nötig</string>
     <string name="planner_visa_covered">%1$s — Visum deckt ab</string>
     <string name="planner_visa_none">%1$s — kein Visum nötig</string>
+
+    <!-- Beleg-Überführung (durchgeführte Reise → erfasster Aufenthalt) -->
+    <string name="planner_graduate_title">Diese Reise hat stattgefunden</string>
+    <plurals name="planner_graduate_body">
+        <item quantity="one">Du wurdest in diesem Zeitraum in diesem Land erfasst. Buchungsbestätigung als Aufenthaltsnachweis zu deinen Aufenthalten verschieben?</item>
+        <item quantity="other">Du wurdest in diesem Zeitraum in diesem Land erfasst. Die %1$d Buchungsbestätigungen als Aufenthaltsnachweis zu deinen Aufenthalten verschieben?</item>
+    </plurals>
+    <string name="planner_graduate_button">Zu meinen Nachweisen verschieben</string>
+    <string name="planner_graduate_confirm_title">Zu den Nachweisen verschieben?</string>
+    <string name="planner_graduate_confirm_body">Die Anhänge werden zu deinem erfassten Aufenthalt verschoben und diese geplante Reise wird entfernt.</string>
+    <string name="planner_graduate_confirm_ok">Verschieben</string>
 </resources>

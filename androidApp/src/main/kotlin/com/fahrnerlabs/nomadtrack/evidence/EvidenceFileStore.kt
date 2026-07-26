@@ -30,6 +30,25 @@ class EvidenceFileStore(
         relPath
     }
 
+    /**
+     * Copies an already-stored file into [owner]'s subdirectory under a fresh
+     * name, returning the new relative path. Used when evidence graduates from a
+     * planned trip onto a recorded stay (plan 9, phase 3b) — the caller deletes
+     * the source afterwards. The byte copy (not a rename) keeps it correct even
+     * if a future store spans volumes.
+     */
+    suspend fun copyExisting(fromRelativePath: String, owner: EvidenceOwner): String =
+        withContext(ioDispatcher) {
+            val source = File(context.filesDir, fromRelativePath)
+            val ext = fromRelativePath.substringAfterLast('.', DEFAULT_EXT)
+            val relPath = "${owner.subdirectory}/${System.currentTimeMillis()}.$ext"
+            val target = File(context.filesDir, relPath).apply { parentFile?.mkdirs() }
+            source.inputStream().use { src ->
+                target.outputStream().use { dst -> src.copyTo(dst) }
+            }
+            relPath
+        }
+
     suspend fun delete(relativePath: String) {
         withContext(ioDispatcher) {
             File(context.filesDir, relativePath).takeIf { it.exists() }?.delete()

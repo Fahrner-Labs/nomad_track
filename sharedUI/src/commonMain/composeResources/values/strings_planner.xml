@@ -57,4 +57,15 @@
     <string name="planner_visa_needs">%1$s — visa needed</string>
     <string name="planner_visa_covered">%1$s — visa covers it</string>
     <string name="planner_visa_none">%1$s — no visa needed</string>
+
+    <!-- Evidence graduation (realized trip → recorded stay) -->
+    <string name="planner_graduate_title">This trip happened</string>
+    <plurals name="planner_graduate_body">
+        <item quantity="one">You were recorded in this country over these dates. Move the booking confirmation onto your stay records as proof of presence?</item>
+        <item quantity="other">You were recorded in this country over these dates. Move the %1$d booking confirmations onto your stay records as proof of presence?</item>
+    </plurals>
+    <string name="planner_graduate_button">Move to my records</string>
+    <string name="planner_graduate_confirm_title">Move to records?</string>
+    <string name="planner_graduate_confirm_body">The attachments move onto your recorded stay and this planned trip is removed.</string>
+    <string name="planner_graduate_confirm_ok">Move</string>
 </resources>

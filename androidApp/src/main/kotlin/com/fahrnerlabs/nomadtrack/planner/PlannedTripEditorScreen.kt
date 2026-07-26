@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -34,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -49,6 +51,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripEvidence
@@ -66,11 +69,19 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
+import com.fahrnerlabs.nomadtrack.viewmodel.GraduationInfo
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripInitial
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_ok
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_body
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_title
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_button
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_body
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_title
 import com.fahrnerlabs.nomadtrack.ui.resources.comp_saving
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_add_document
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_add_photo
@@ -122,9 +133,11 @@ fun PlannedTripEditorScreen(
     val evidence by viewModel.evidence.collectAsState()
     val busy by viewModel.busy.collectAsState()
     val deleted by viewModel.deleted.collectAsState()
+    val graduation by viewModel.graduation.collectAsState()
 
     val context = LocalContext.current
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showGraduateConfirm by remember { mutableStateOf(false) }
     var pendingEvidence by remember { mutableStateOf<Pair<Uri, EvidenceType>?>(null) }
 
     val photoLauncher = rememberLauncherForActivityResult(
@@ -181,6 +194,8 @@ fun PlannedTripEditorScreen(
             saving = result is SaveResult.Saving,
             evidence = evidence,
             evidenceBusy = busy,
+            graduation = graduation,
+            onGraduate = { showGraduateConfirm = true },
             fileStore = viewModel.fileStore(),
             onSave = viewModel::save,
             onAddPhoto = {
@@ -208,6 +223,19 @@ fun PlannedTripEditorScreen(
         )
     }
 
+    if (showGraduateConfirm) {
+        ConfirmDangerDialog(
+            title = stringResource(Res.string.planner_graduate_confirm_title),
+            body = stringResource(Res.string.planner_graduate_confirm_body),
+            confirmLabel = stringResource(Res.string.planner_graduate_confirm_ok),
+            onConfirm = {
+                showGraduateConfirm = false
+                viewModel.graduateEvidence()
+            },
+            onDismiss = { showGraduateConfirm = false },
+        )
+    }
+
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
             title = stringResource(Res.string.planner_evidence_kind_title),
@@ -232,6 +260,8 @@ private fun EditorForm(
     saving: Boolean,
     evidence: List<PlannedTripEvidence>,
     evidenceBusy: Boolean,
+    graduation: GraduationInfo?,
+    onGraduate: () -> Unit,
     fileStore: com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore,
     onSave: (String, kotlinx.datetime.LocalDate, kotlinx.datetime.LocalDate, PlannedTripStatus, String) -> Unit,
     onAddPhoto: () -> Unit,
@@ -371,6 +401,13 @@ private fun EditorForm(
         }
         Spacer(Modifier.height(24.dp))
 
+        // Graduation: once the trip is realized (recorded presence overlaps),
+        // offer to move its booking confirmations onto the stay records.
+        graduation?.let { info ->
+            GraduationCard(evidenceCount = info.evidenceCount, busy = evidenceBusy, onGraduate = onGraduate)
+            Spacer(Modifier.height(20.dp))
+        }
+
         // Evidence: booking confirmations. Attach only makes sense once the
         // trip has an id, so it appears only when editing an existing trip.
         SectionLabel(stringResource(Res.string.planner_evidence_section))
@@ -466,3 +503,31 @@ private fun EditorForm(
 }
 
 private enum class DateField { START, END }
+
+@Composable
+private fun GraduationCard(evidenceCount: Int, busy: Boolean, onGraduate: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(Res.string.planner_graduate_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = pluralStringResource(Res.plurals.planner_graduate_body, evidenceCount, evidenceCount),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onGraduate, enabled = !busy) {
+                Text(stringResource(Res.string.planner_graduate_button))
+            }
+        }
+    }
+}

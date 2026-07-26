@@ -115,10 +115,13 @@ file becomes **corroboration of presence** — exactly what a stay wants. So evi
      stack — worker + triggers + a `trip_visa` notification channel; the notification
      deep-links to the Planner. Reuses `tripVisaStatus` (a visa expiring mid-trip
      reads as "needs a visa"). Skipped for Schengen-exempt citizens.
-   - **3b (deferred).** Realized-trip lifecycle + evidence graduation: when a planned
-     trip comes to overlap a recorded stay, offer to move its booking evidence onto
-     the stay (suggest-and-confirm, move-not-duplicate) and mark the trip realized.
-     Its own batch — touches the plan-7 evidence anchoring model.
+   - **3b (done).** Realized-trip evidence graduation: `matchRealizedTrips` (pure,
+     tested) flags a trip that has begun and overlaps a same-country recorded stay.
+     The trip editor then offers to move its booking evidence onto the stay — the
+     file is re-anchored to the stay's country+dates (plan-7 anchoring, so it shows
+     on the stay automatically) via `EvidenceFileStore.copyExisting`, and the
+     now-realized plan is removed. Suggest-and-confirm; the evidence graduates from
+     intent to presence corroboration.
 4. **v2 recommendations.** Proximity / visa-ease suggestions and the "extend an existing
    stay instead of a new trip to stay under limits" optimizer. Needs an external
    **visa-requirement dataset** (which passports need visas where) + proximity data —
