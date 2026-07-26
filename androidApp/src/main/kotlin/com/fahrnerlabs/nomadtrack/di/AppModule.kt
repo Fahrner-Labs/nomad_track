@@ -44,6 +44,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -118,4 +119,5 @@ val appModule = module {
     factory { (tripId: Long?) ->
         PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get())
     }
+    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get()) }
 }

@@ -65,4 +65,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data class PlannedTripEditor(val tripId: Long? = null) : NomadTrackRoute
+
+    @Serializable
+    data object WhatIf : NomadTrackRoute
 }

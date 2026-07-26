@@ -68,4 +68,19 @@
     <string name="planner_graduate_confirm_title">Zu den Nachweisen verschieben?</string>
     <string name="planner_graduate_confirm_body">Die Anhänge werden zu deinem erfassten Aufenthalt verschoben und diese geplante Reise wird entfernt.</string>
     <string name="planner_graduate_confirm_ok">Verschieben</string>
+
+    <!-- Kurzlebiges Was-wäre-wenn -->
+    <string name="planner_whatif_title">Was-wäre-wenn</string>
+    <string name="planner_whatif_entry">Was-wäre-wenn-Planer</string>
+    <string name="planner_whatif_caption">Reisen ausprobieren, ohne zu speichern — sie beeinflussen nur diese Vorschau, bis du sie übernimmst.</string>
+    <plurals name="planner_whatif_baseline">
+        <item quantity="one">Zusätzlich zu deiner %1$d gespeicherten Reise.</item>
+        <item quantity="other">Zusätzlich zu deinen %1$d gespeicherten Reisen.</item>
+    </plurals>
+    <string name="planner_whatif_drafts_section">Entwurfsreisen</string>
+    <string name="planner_whatif_empty">Füge unten eine Reise hinzu, um ihre projizierte Auswirkung zu sehen.</string>
+    <string name="planner_whatif_add_section">Hypothetische Reise hinzufügen</string>
+    <string name="planner_whatif_add_button">Zum Was-wäre-wenn hinzufügen</string>
+    <string name="planner_whatif_remove">Entfernen</string>
+    <string name="planner_whatif_commit">Als geplante Reisen speichern</string>
 </resources>

@@ -68,4 +68,19 @@
     <string name="planner_graduate_confirm_title">Move to records?</string>
     <string name="planner_graduate_confirm_body">The attachments move onto your recorded stay and this planned trip is removed.</string>
     <string name="planner_graduate_confirm_ok">Move</string>
+
+    <!-- Ephemeral what-if scratchpad -->
+    <string name="planner_whatif_title">What-if</string>
+    <string name="planner_whatif_entry">What-if planner</string>
+    <string name="planner_whatif_caption">Try trips without saving — they only affect this projection until you commit them.</string>
+    <plurals name="planner_whatif_baseline">
+        <item quantity="one">On top of your %1$d saved trip.</item>
+        <item quantity="other">On top of your %1$d saved trips.</item>
+    </plurals>
+    <string name="planner_whatif_drafts_section">Draft trips</string>
+    <string name="planner_whatif_empty">Add a trip below to see its projected impact.</string>
+    <string name="planner_whatif_add_section">Add a hypothetical trip</string>
+    <string name="planner_whatif_add_button">Add to what-if</string>
+    <string name="planner_whatif_remove">Remove</string>
+    <string name="planner_whatif_commit">Save as planned trips</string>
 </resources>

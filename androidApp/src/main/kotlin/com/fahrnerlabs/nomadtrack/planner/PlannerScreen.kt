@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Luggage
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -63,6 +64,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.planner_empty_title
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_booked
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_tentative
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_title
+import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_entry
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +72,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PlannerScreen(
     onAddTrip: () -> Unit,
     onTripClick: (Long) -> Unit,
+    onWhatIfClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -87,6 +90,14 @@ fun PlannerScreen(
             LargeTopAppBar(
                 title = { Text(stringResource(Res.string.planner_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
+                actions = {
+                    androidx.compose.material3.IconButton(onClick = onWhatIfClick) {
+                        androidx.compose.material3.Icon(
+                            Icons.Outlined.Calculate,
+                            contentDescription = stringResource(Res.string.planner_whatif_entry),
+                        )
+                    }
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -213,7 +224,7 @@ private fun shortDate(d: LocalDate): String {
 }
 
 @Composable
-private fun ProjectionCard(simulation: TripSimulation) {
+internal fun ProjectionCard(simulation: TripSimulation) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(16.dp),

@@ -67,6 +67,7 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
+import com.fahrnerlabs.nomadtrack.planner.WhatIfScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannedTripEditorScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
@@ -267,6 +268,13 @@ fun NomadTrackNavHost(
                 onTripClick = { tripId ->
                     navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId))
                 },
+                onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
+                contentPadding = contentPadding,
+            )
+        }
+        composable<NomadTrackRoute.WhatIf> {
+            WhatIfScreen(
+                onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
         }
