@@ -292,10 +292,14 @@ internal fun ProjectionCard(simulation: TripSimulation) {
                 }
             }
 
-            if (simulation.visas.isNotEmpty()) {
+            // Only visa-relevant trips: "no visa needed" is non-actionable and
+            // would be every trip for a Schengen-exempt traveller, burying the
+            // ones that actually need a visa.
+            val visaChecks = simulation.visas.filter { it.status != TripVisaStatus.NO_VISA_NEEDED }
+            if (visaChecks.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 ProjectionSectionLabel(stringResource(Res.string.planner_projection_visas))
-                simulation.visas.forEach { v ->
+                visaChecks.forEach { v ->
                     val name = CountryCatalog.nameFor(v.countryCode)
                     when (v.status) {
                         TripVisaStatus.NEEDS_VISA -> ProjectionLine(
@@ -306,10 +310,7 @@ internal fun ProjectionCard(simulation: TripSimulation) {
                             text = stringResource(Res.string.planner_visa_covered, name),
                             tone = ProjectionTone.OK,
                         )
-                        TripVisaStatus.NO_VISA_NEEDED -> ProjectionLine(
-                            text = stringResource(Res.string.planner_visa_none, name),
-                            tone = ProjectionTone.NEUTRAL,
-                        )
+                        TripVisaStatus.NO_VISA_NEEDED -> Unit // filtered out above
                     }
                 }
             }
