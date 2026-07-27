@@ -87,6 +87,10 @@ fun NomadTrackApp() {
         val pagerState = rememberPagerState(pageCount = { HOME_PAGE_COUNT })
         val scope = rememberCoroutineScope()
         val onHome = currentDestination?.hasRoute(NomadTrackRoute.Home::class) == true
+        // The permission wizard is a full-screen first-run gate; it owns its own
+        // bottom navigation (dots + Continue), so hide the tab bar there.
+        val onOnboarding =
+            currentDestination?.hasRoute(NomadTrackRoute.PermissionOnboarding::class) == true
         val activity = LocalContext.current as? MainActivity
         LaunchedEffect(activity) {
             activity?.deeplinkIntents?.collect { intent ->
@@ -104,10 +108,11 @@ fun NomadTrackApp() {
         val hazeState = remember { HazeState() }
         Scaffold(
             bottomBar = {
-                NavigationBar(
-                    containerColor = Color.Transparent,
-                    modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
-                ) {
+                if (!onOnboarding) {
+                    NavigationBar(
+                        containerColor = Color.Transparent,
+                        modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
+                    ) {
                     bottomTabs.forEachIndexed { index, tab ->
                         val selected = onHome && pagerState.currentPage == index
                         val badgeCount = if (index == VISAS_PAGE) expiringSoon else 0
@@ -138,6 +143,7 @@ fun NomadTrackApp() {
                             },
                             label = { Text(stringResource(tab.label)) },
                         )
+                    }
                     }
                 }
             },

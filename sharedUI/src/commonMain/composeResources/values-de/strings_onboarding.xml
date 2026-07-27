@@ -3,6 +3,14 @@
     <!-- Permission onboarding screen -->
     <string name="onboarding_hero_title">Tracking einrichten</string>
     <string name="onboarding_hero_body">NomadTrack zeichnet auf, in welchem Land du bist, damit du Aufenthaltstage nachweisen kannst. Die Daten bleiben auf diesem Gerät.</string>
+    <!-- Welcome (first wizard page) -->
+    <string name="onboarding_welcome_title">Deine Reisehistorie – vollautomatisch</string>
+    <string name="onboarding_welcome_body">NomadTrack erfasst unauffällig, in welchem Land du dich an welchem Tag befindest – akkuschonend und komplett offline – damit du jederzeit einen Nachweis deiner Aufenthaltstage für Banken und Finanzbehörden hast.</string>
+    <string name="onboarding_welcome_privacy">Deine Standortdaten bleiben auf diesem Gerät. Cloud-Sync ist optional und standardmäßig aus.</string>
+    <string name="onboarding_welcome_cta">Los geht\'s</string>
+    <!-- Wizard navigation -->
+    <string name="onboarding_continue">Weiter</string>
+    <string name="onboarding_back">Zurück</string>
     <string name="onboarding_section_required">Erforderlich</string>
     <string name="onboarding_section_recommended">Empfohlen</string>
     <string name="onboarding_section_baseline">Wo startest du?</string>

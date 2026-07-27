@@ -3,6 +3,14 @@
     <!-- Permission onboarding screen -->
     <string name="onboarding_hero_title">Set up tracking</string>
     <string name="onboarding_hero_body">NomadTrack records which country you are in so you can prove residence days. Data stays on this device.</string>
+    <!-- Welcome (first wizard page) -->
+    <string name="onboarding_welcome_title">Your travel history, on autopilot</string>
+    <string name="onboarding_welcome_body">NomadTrack quietly records which country you are in each day — battery-light and fully offline — so you always have proof of your days for banks and tax authorities.</string>
+    <string name="onboarding_welcome_privacy">Your location data stays on this device. Cloud sync is optional and off by default.</string>
+    <string name="onboarding_welcome_cta">Get started</string>
+    <!-- Wizard navigation -->
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_back">Back</string>
     <string name="onboarding_section_required">Required</string>
     <string name="onboarding_section_recommended">Recommended</string>
     <string name="onboarding_section_baseline">Where are you starting from?</string>
