@@ -9,5 +9,5 @@
     <string name="stays_add">Add stay</string>
     <string name="stays_empty_title">No stays yet</string>
     <string name="stays_empty_caption">Enable tracking from Settings and your country stays will appear here.</string>
-    <string name="stays_save_failed">Couldn\'t save the stay.</string>
+    <string name="stays_save_failed">Couldn’t save the stay.</string>
 </resources>

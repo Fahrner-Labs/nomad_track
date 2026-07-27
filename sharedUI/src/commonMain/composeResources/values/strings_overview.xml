@@ -6,7 +6,7 @@
     <string name="overview_unfilled_days_title">Unfilled days</string>
     <string name="overview_recent_stays_title">Recent stays</string>
     <string name="overview_see_all_stays">See all stays</string>
-    <string name="overview_save_failed">Couldn\'t save the stay.</string>
+    <string name="overview_save_failed">Couldn’t save the stay.</string>
     <string name="overview_visa_expires_today">%1$s visa expires today</string>
     <string name="overview_visa_expires_tomorrow">%1$s visa expires tomorrow</string>
     <string name="overview_visa_expires_in_days">%1$s visa expires in %2$d days</string>
@@ -43,5 +43,5 @@
     <string name="overview_schengen_title">Schengen</string>
     <string name="overview_schengen_next_full">Next 90 d: %1$s</string>
     <string name="overview_no_visa_on_file">No visa on file for %1$s</string>
-    <string name="overview_no_visa_caption">Tap to add visa details, or mark \"no visa needed\" to silence this.</string>
+    <string name="overview_no_visa_caption">Tap to add visa details, or mark "no visa needed" to silence this.</string>
 </resources>

@@ -13,7 +13,7 @@
 
     <string name="type_doc_passport">Passport</string>
     <string name="type_doc_id_card">National ID</string>
-    <string name="type_doc_drivers_license">Driver\'s licence</string>
+    <string name="type_doc_drivers_license">Driver’s licence</string>
     <string name="type_doc_residence_permit">Residence permit</string>
     <string name="type_doc_other">Other</string>
 

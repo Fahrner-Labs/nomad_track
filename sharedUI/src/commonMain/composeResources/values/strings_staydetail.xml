@@ -7,7 +7,7 @@
     <string name="staydetail_action_edit">Edit stay</string>
     <string name="staydetail_action_split">Split stay</string>
     <string name="staydetail_action_delete">Delete stay</string>
-    <string name="staydetail_save_failed">Couldn\'t save the changes.</string>
+    <string name="staydetail_save_failed">Couldn’t save the changes.</string>
     <string name="staydetail_evidence_count">Evidence (%1$d)</string>
     <string name="staydetail_adding">Adding…</string>
     <string name="staydetail_add_photo">Add photo</string>
@@ -43,7 +43,7 @@
     <string name="staydetail_chip_document">Document</string>
     <string name="staydetail_remove_evidence">Remove evidence</string>
     <string name="staydetail_delete_evidence_title">Delete evidence?</string>
-    <string name="staydetail_delete_evidence_body">The attached file is removed permanently. This can\'t be undone.</string>
+    <string name="staydetail_delete_evidence_body">The attached file is removed permanently. This can’t be undone.</string>
     <string name="staydetail_crossing_dates_title">Crossing dates</string>
     <string name="staydetail_crossing_dates_caption">When the journey spans more than one calendar day (long-haul flight, date-line crossing), set arrival later than departure.</string>
     <string name="staydetail_departed">Departed</string>

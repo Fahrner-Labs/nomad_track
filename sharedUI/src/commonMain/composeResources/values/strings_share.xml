@@ -36,11 +36,11 @@
     <string name="share_mime_image">Image</string>
     <string name="share_mime_pdf">PDF document</string>
     <string name="share_reason_taken_in">Taken %1$s in %2$s</string>
-    <string name="share_reason_here_now_country">You\'re here now · %1$s</string>
-    <string name="share_reason_here_now">You\'re here now</string>
+    <string name="share_reason_here_now_country">You’re here now · %1$s</string>
+    <string name="share_reason_here_now">You’re here now</string>
     <string name="share_reason_taken_during_stay">Taken on a day in this stay</string>
     <string name="share_reason_visited">Visited %1$s</string>
     <string name="share_reason_open_stay">Currently open stay</string>
     <string name="share_reason_recent_stay">Recent stay</string>
-    <string name="share_load_failed">Couldn\'t read the shared file.</string>
+    <string name="share_load_failed">Couldn’t read the shared file.</string>
 </resources>

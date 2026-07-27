@@ -14,7 +14,7 @@
     <string name="diag_permission_notifications_missing">Notification permission missing</string>
     <string name="diag_fix">Fix</string>
     <string name="diag_battery_optimization">Battery optimization</string>
-    <string name="diag_battery_exempt">Exempt — tracking won\'t be Doze-killed</string>
+    <string name="diag_battery_exempt">Exempt — tracking won’t be Doze-killed</string>
     <string name="diag_battery_not_exempt">Not exempt — Doze may pause tracking after a few hours</string>
     <string name="diag_last_ping">Last ping</string>
     <string name="diag_no_geocode">no geocode</string>

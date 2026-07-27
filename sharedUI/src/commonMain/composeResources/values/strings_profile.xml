@@ -14,10 +14,10 @@
     <string name="profile_cross_year">cross-year</string>
     <string name="profile_id_documents_section">ID documents</string>
     <string name="profile_no_documents_title">No documents yet</string>
-    <string name="profile_no_documents_caption">Store your passport, ID, or driver\'s licence — number, expiry, and a scan, so it\'s always one tap away.</string>
+    <string name="profile_no_documents_caption">Store your passport, ID, or driver’s licence — number, expiry, and a scan, so it’s always one tap away.</string>
     <string name="profile_expired_section">Expired</string>
     <string name="profile_home_country_none">None — use current country</string>
-    <string name="profile_home_country_none_description">The 183-day card will follow whichever country you\'re currently in.</string>
+    <string name="profile_home_country_none_description">The 183-day card will follow whichever country you’re currently in.</string>
     <string name="profile_tax_year_starts_in">Tax year starts in</string>
     <string name="profile_doc_expires">exp %1$s</string>
     <string name="profile_no_expiry">No expiry</string>

@@ -8,7 +8,7 @@
     </plurals>
     <string name="visas_add">Add visa</string>
     <string name="visas_empty_title">No visas yet</string>
-    <string name="visas_empty_caption">Log a visa you\'ve been issued or applied for. We\'ll warn you when one\'s about to expire.</string>
+    <string name="visas_empty_caption">Log a visa you’ve been issued or applied for. We’ll warn you when one’s about to expire.</string>
     <string name="visas_section_active">Active</string>
     <string name="visas_section_expired">Expired</string>
     <string name="visas_expired_pill">Expired</string>

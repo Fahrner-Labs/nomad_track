@@ -7,7 +7,7 @@
     <string name="onboarding_welcome_title">Deine Reisehistorie – vollautomatisch</string>
     <string name="onboarding_welcome_body">NomadTrack erfasst unauffällig, in welchem Land du dich an welchem Tag befindest – akkuschonend und komplett offline – damit du jederzeit einen Nachweis deiner Aufenthaltstage für Banken und Finanzbehörden hast.</string>
     <string name="onboarding_welcome_privacy">Deine Standortdaten bleiben auf diesem Gerät. Cloud-Sync ist optional und standardmäßig aus.</string>
-    <string name="onboarding_welcome_cta">Los geht\'s</string>
+    <string name="onboarding_welcome_cta">Los geht’s</string>
     <!-- Wizard navigation -->
     <string name="onboarding_continue">Weiter</string>
     <string name="onboarding_back">Zurück</string>
@@ -18,7 +18,7 @@
     <string name="onboarding_step_foreground_desc">Erkennt dein Land, während du die App verwendest.</string>
     <string name="onboarding_step_foreground_cta">Standort erlauben</string>
     <string name="onboarding_step_background_title">Standort im Hintergrund</string>
-    <string name="onboarding_step_background_desc">Erkennt Grenzübertritte auch bei geschlossener App. Android öffnet die Systemeinstellungen — wähle \"Immer zulassen\".</string>
+    <string name="onboarding_step_background_desc">Erkennt Grenzübertritte auch bei geschlossener App. Android öffnet die Systemeinstellungen — wähle "Immer zulassen".</string>
     <string name="onboarding_step_background_cta">Im Hintergrund erlauben</string>
     <string name="onboarding_step_notifications_title">Benachrichtigungen</string>
     <string name="onboarding_step_notifications_desc">Erforderlich für die dauerhafte Tracking-Benachrichtigung.</string>
@@ -37,7 +37,7 @@
     <string name="onboarding_retry">Erneut versuchen</string>
     <string name="onboarding_try_again">Erneut versuchen</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_escape_hatch_question">Möchtest du eine \"Nicht mehr fragen\"-Entscheidung ändern?</string>
+    <string name="onboarding_escape_hatch_question">Möchtest du eine "Nicht mehr fragen"-Entscheidung ändern?</string>
     <string name="onboarding_open_app_settings">App-Einstellungen öffnen</string>
     <string name="onboarding_all_set">Alles bereit</string>
     <string name="onboarding_finish_setup">Einrichtung abschließen</string>

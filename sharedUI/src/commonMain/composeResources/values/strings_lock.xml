@@ -5,7 +5,7 @@
     <string name="lock_locked_subtitle">Unlock with your fingerprint, face, or device lock.</string>
     <string name="lock_unlock_button">Unlock</string>
     <string name="lock_prompt_title">Unlock NomadTrack</string>
-    <string name="lock_prompt_confirm_title">Confirm it\'s you</string>
+    <string name="lock_prompt_confirm_title">Confirm it’s you</string>
 
     <!-- Settings · Security section -->
     <string name="settings_security_section">Security</string>

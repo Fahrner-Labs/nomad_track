@@ -5,7 +5,7 @@
     <string name="planner_add">Add trip</string>
     <string name="planner_empty_title">No planned trips</string>
     <string name="planner_empty_body">Plan a future trip and attach its booking confirmations.</string>
-    <string name="planner_wall_note">Planned days don\'t affect your recorded day counts or exports.</string>
+    <string name="planner_wall_note">Planned days don’t affect your recorded day counts or exports.</string>
 
     <string name="planner_status_tentative">Tentative</string>
     <string name="planner_status_booked">Booked</string>
@@ -46,7 +46,7 @@
 
     <!-- Projected impact ("what-if") -->
     <string name="planner_projection_title">Projected impact</string>
-    <string name="planner_projection_caption">If you take these trips — this doesn\'t change your recorded days.</string>
+    <string name="planner_projection_caption">If you take these trips — this doesn’t change your recorded days.</string>
     <string name="planner_projection_schengen">Schengen 90/180</string>
     <string name="planner_schengen_ok">%1$d / %2$d days at peak</string>
     <string name="planner_schengen_breach">Over limit — %1$d / %2$d days by %3$s</string>
@@ -88,7 +88,7 @@
         <item quantity="other">%1$d days free — tap to fill</item>
     </plurals>
     <string name="planner_whatif_conflict_title">Adjust overlapping trips?</string>
-    <string name="planner_whatif_conflict_body">Your change overlaps other trips. They\'ll be adjusted as shown.</string>
+    <string name="planner_whatif_conflict_body">Your change overlaps other trips. They’ll be adjusted as shown.</string>
     <string name="planner_whatif_conflict_now">Now</string>
     <string name="planner_whatif_conflict_after">After</string>
     <string name="planner_whatif_conflict_apply">Apply</string>
