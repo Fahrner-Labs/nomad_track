@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,14 +31,14 @@ import dev.chrisbanes.haze.materials.HazeMaterials
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.navigation.HOME_PAGE_COUNT
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
+import com.fahrnerlabs.nomadtrack.navigation.VISAS_PAGE
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import org.jetbrains.compose.resources.StringResource
@@ -47,37 +49,20 @@ import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_trips
 import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_visas
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.reflect.KClass
+import kotlinx.coroutines.launch
 
 private data class BottomTab(
     val label: StringResource,
     val icon: ImageVector,
-    val route: NomadTrackRoute,
-    val routeClass: KClass<out NomadTrackRoute>,
 )
 
+// Order matches the Home pager pages (OVERVIEW_PAGE / PLANNER_PAGE / VISAS_PAGE).
+// Profile and Settings live in the account avatar (see AccountAvatarAction), so
+// the bar stays at three swipeable destinations.
 private val bottomTabs = listOf(
-    BottomTab(
-        Res.string.shell_tab_today,
-        Icons.Filled.Home,
-        NomadTrackRoute.Overview,
-        NomadTrackRoute.Overview::class,
-    ),
-    BottomTab(
-        Res.string.shell_tab_trips,
-        Icons.Filled.Luggage,
-        NomadTrackRoute.Planner,
-        NomadTrackRoute.Planner::class,
-    ),
-    BottomTab(
-        Res.string.shell_tab_visas,
-        Icons.Filled.CardMembership,
-        NomadTrackRoute.Visas,
-        NomadTrackRoute.Visas::class,
-    ),
-    // Profile and Settings moved off the bar into the account avatar in each
-    // tab-root top bar (see AccountAvatarAction) — three destinations reads
-    // cleaner than five, and both are low-frequency config screens.
+    BottomTab(Res.string.shell_tab_today, Icons.Filled.Home),
+    BottomTab(Res.string.shell_tab_trips, Icons.Filled.Luggage),
+    BottomTab(Res.string.shell_tab_visas, Icons.Filled.CardMembership),
 )
 
 @Composable
@@ -90,13 +75,18 @@ fun NomadTrackApp() {
         // to Today. The StateFlow seeds synchronously from SharedPreferences
         // so we don't flash an empty Today before redirecting.
         val startDestination: NomadTrackRoute = if (onboardingCompleted) {
-            NomadTrackRoute.Overview
+            NomadTrackRoute.Home
         } else {
             NomadTrackRoute.PermissionOnboarding
         }
         val navController = rememberNavController()
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = backStackEntry?.destination
+        // Home hosts the swipeable Today/Trips/Visas pager. The bottom nav both
+        // drives it (tap → animate to page) and follows it (swipe → highlight).
+        val pagerState = rememberPagerState(pageCount = { HOME_PAGE_COUNT })
+        val scope = rememberCoroutineScope()
+        val onHome = currentDestination?.hasRoute(NomadTrackRoute.Home::class) == true
         val activity = LocalContext.current as? MainActivity
         LaunchedEffect(activity) {
             activity?.deeplinkIntents?.collect { intent ->
@@ -118,23 +108,22 @@ fun NomadTrackApp() {
                     containerColor = Color.Transparent,
                     modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
                 ) {
-                    bottomTabs.forEach { tab ->
-                        val selected = currentDestination.matches(tab.routeClass)
-                        val badgeCount = if (tab.route is NomadTrackRoute.Visas) expiringSoon else 0
+                    bottomTabs.forEachIndexed { index, tab ->
+                        val selected = onHome && pagerState.currentPage == index
+                        val badgeCount = if (index == VISAS_PAGE) expiringSoon else 0
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (!selected) {
-                                    navController.navigate(tab.route) {
-                                        // Each tab tap collapses any sub-screens (e.g. StayDetail
-                                        // drill-downs) back to a clean top-of-tab. Deliberately
-                                        // NOT using saveState/restoreState — those preserve each
-                                        // tab's drill-down and surprise users by re-opening a
-                                        // child screen when they tap the parent tab.
-                                        popUpTo(NomadTrackRoute.Overview)
+                                // From a detail screen, collapse back to Home first
+                                // (dropping any drill-down); then swipe the pager to
+                                // the tapped page.
+                                if (!onHome) {
+                                    navController.navigate(NomadTrackRoute.Home) {
+                                        popUpTo(NomadTrackRoute.Home)
                                         launchSingleTop = true
                                     }
                                 }
+                                scope.launch { pagerState.animateScrollToPage(index) }
                             },
                             icon = {
                                 BadgedBox(
@@ -157,12 +146,10 @@ fun NomadTrackApp() {
                 NomadTrackNavHost(
                     navController = navController,
                     contentPadding = innerPadding,
+                    pagerState = pagerState,
                     startDestination = startDestination,
                 )
             }
         }
     }
 }
-
-private fun NavDestination?.matches(routeClass: KClass<out NomadTrackRoute>): Boolean =
-    this?.hierarchy?.any { it.hasRoute(routeClass) } == true

@@ -3,6 +3,10 @@ package com.fahrnerlabs.nomadtrack.navigation
 import kotlinx.serialization.Serializable
 
 sealed interface NomadTrackRoute {
+    /** Swipeable shell hosting the Overview / Planner / Visas pager pages. */
+    @Serializable
+    data object Home : NomadTrackRoute
+
     @Serializable
     data object Overview : NomadTrackRoute
 

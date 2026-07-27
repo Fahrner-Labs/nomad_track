@@ -5,7 +5,6 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
@@ -13,6 +12,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -29,9 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavDestination
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.fahrnerlabs.nomadtrack.util.openWithViewer
@@ -92,9 +94,21 @@ import kotlin.time.Clock
 fun NomadTrackNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
-    startDestination: NomadTrackRoute = NomadTrackRoute.Overview,
+    pagerState: PagerState,
+    startDestination: NomadTrackRoute = NomadTrackRoute.Home,
     modifier: Modifier = Modifier,
 ) {
+    val scope = rememberCoroutineScope()
+    // Land on the Home shell and swipe its pager to [page] — used by detail
+    // screens (Stats → Trips) and the planner deep link, where there is no
+    // bottom-nav tap to drive the pager directly.
+    val goToHomeTab: (Int) -> Unit = { page ->
+        navController.navigate(NomadTrackRoute.Home) {
+            popUpTo(NomadTrackRoute.Home)
+            launchSingleTop = true
+        }
+        scope.launch { pagerState.animateScrollToPage(page) }
+    }
     SharedTransitionLayout {
         val sharedScope = this
         NavHost(
@@ -106,59 +120,27 @@ fun NomadTrackNavHost(
             // right. Tab order drives direction so switching Today→Trips→Visas
             // reads as lateral movement. Shared-element flag/hero transitions
             // still fly on top of the slide.
+            // Detail screens push over the Home shell: new screen slides in from
+            // the right, back reverses. (Lateral tab motion is the pager's job.)
             enterTransition = {
-                val sign = tabSlideSign()
-                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> sign * full } +
-                    fadeIn(tween(NAV_ANIM_MS))
+                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> full } + fadeIn(tween(NAV_ANIM_MS))
             },
             exitTransition = {
-                val sign = tabSlideSign()
-                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> -sign * full } +
-                    fadeOut(tween(NAV_ANIM_MS))
+                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> -full / 4 } + fadeOut(tween(NAV_ANIM_MS))
             },
             popEnterTransition = {
-                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> -full } +
-                    fadeIn(tween(NAV_ANIM_MS))
+                slideInHorizontally(tween(NAV_ANIM_MS)) { full -> -full / 4 } + fadeIn(tween(NAV_ANIM_MS))
             },
             popExitTransition = {
-                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> full } +
-                    fadeOut(tween(NAV_ANIM_MS))
+                slideOutHorizontally(tween(NAV_ANIM_MS)) { full -> full } + fadeOut(tween(NAV_ANIM_MS))
             },
         ) {
-        composable<NomadTrackRoute.Overview> {
-            CompositionLocalProvider(
-                LocalSharedTransitionScope provides sharedScope,
-                LocalAnimatedContentScope provides this,
-            ) {
-                val viewModel: OverviewViewModel = koinViewModel()
-                val state by viewModel.state.collectAsStateWithLifecycle()
-                val busy by viewModel.busy.collectAsStateWithLifecycle()
-                OverviewScreen(
-                    state = state,
-                    busy = busy,
-                    onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
-                    on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-                    onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-                    onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                    onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
-                    onAddVisaClick = { countryCode ->
-                        navController.navigate(
-                            NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
-                        )
-                    },
-                    onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
-                    onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
-                    onVisaExpiryClick = { visaId ->
-                        navController.navigate(NomadTrackRoute.VisaDetail(visaId))
-                    },
-                    onFillGap = { country, entry, exit, notes, onResult ->
-                        viewModel.addManualStay(country, entry, exit, notes, onResult)
-                    },
-                    onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-                    onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
-                    contentPadding = contentPadding,
-                )
-            }
+        composable<NomadTrackRoute.Home> {
+            HomePager(
+                pagerState = pagerState,
+                navController = navController,
+                contentPadding = contentPadding,
+            )
         }
         composable<NomadTrackRoute.Stays> {
             CompositionLocalProvider(
@@ -185,27 +167,10 @@ fun NomadTrackNavHost(
             StatsScreen(
                 state = state,
                 onMapClick = { navController.navigate(NomadTrackRoute.Map) },
-                onPlanTripClick = { navController.navigate(NomadTrackRoute.Planner) },
+                onPlanTripClick = { goToHomeTab(PLANNER_PAGE) },
                 onBack = { navController.popBackStack() },
                 contentPadding = contentPadding,
             )
-        }
-        composable<NomadTrackRoute.Visas> {
-            CompositionLocalProvider(
-                LocalSharedTransitionScope provides sharedScope,
-                LocalAnimatedContentScope provides this,
-            ) {
-                val visasVm: VisasViewModel = koinViewModel()
-                val state by visasVm.state.collectAsStateWithLifecycle()
-                VisasScreen(
-                    state = state,
-                    onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-                    onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
-                    onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-                    onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
-                    contentPadding = contentPadding,
-                )
-            }
         }
         composable<NomadTrackRoute.VisaDetail>(
             deepLinks = listOf(
@@ -290,21 +255,21 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
+        // Planner is a pager page now, not a standalone screen. This entry only
+        // exists so the `nomadtrack://planner` notification deep link still
+        // resolves: it bounces to the Home shell and swipes to the Trips page.
         composable<NomadTrackRoute.Planner>(
             deepLinks = listOf(
                 navDeepLink<NomadTrackRoute.Planner>(basePath = "nomadtrack://planner"),
             ),
         ) {
-            PlannerScreen(
-                onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
-                onTripClick = { tripId ->
-                    navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId))
-                },
-                onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
-                onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-                onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
-                contentPadding = contentPadding,
-            )
+            LaunchedEffect(Unit) {
+                navController.navigate(NomadTrackRoute.Home) {
+                    popUpTo(NomadTrackRoute.Planner) { inclusive = true }
+                    launchSingleTop = true
+                }
+                pagerState.animateScrollToPage(PLANNER_PAGE)
+            }
         }
         composable<NomadTrackRoute.WhatIf> {
             WhatIfScreen(
@@ -334,7 +299,7 @@ fun NomadTrackNavHost(
                     // root composable will route them straight to Overview.
                     userPrefs.setOnboardingCompleted(true)
                     if (!navController.popBackStack()) {
-                        navController.navigate(NomadTrackRoute.Overview) {
+                        navController.navigate(NomadTrackRoute.Home) {
                             popUpTo(NomadTrackRoute.PermissionOnboarding) { inclusive = true }
                         }
                     }
@@ -410,19 +375,19 @@ fun NomadTrackNavHost(
             ShareReceiverScreen(
                 onClose = {
                     if (!navController.popBackStack()) {
-                        navController.navigate(NomadTrackRoute.Overview) {
-                            popUpTo(NomadTrackRoute.Overview) { inclusive = true }
+                        navController.navigate(NomadTrackRoute.Home) {
+                            popUpTo(NomadTrackRoute.Home) { inclusive = true }
                         }
                     }
                 },
                 onAttachedToStay = { stayId ->
                     navController.navigate(NomadTrackRoute.StayDetail(stayId)) {
-                        popUpTo(NomadTrackRoute.Overview)
+                        popUpTo(NomadTrackRoute.Home)
                     }
                 },
                 onAttachedToDocument = { documentId ->
                     navController.navigate(NomadTrackRoute.PersonalDocumentDetail(documentId)) {
-                        popUpTo(NomadTrackRoute.Overview)
+                        popUpTo(NomadTrackRoute.Home)
                     }
                 },
                 contentPadding = contentPadding,
@@ -453,24 +418,85 @@ fun NomadTrackNavHost(
 
 private const val NAV_ANIM_MS = 300
 
-/** Bottom-tab order, so tab switches slide in the direction of travel. */
-private fun NavDestination?.bottomTabIndex(): Int? = when {
-    this == null -> null
-    hasRoute(NomadTrackRoute.Overview::class) -> 0
-    hasRoute(NomadTrackRoute.Planner::class) -> 1
-    hasRoute(NomadTrackRoute.Visas::class) -> 2
-    else -> null
+// Pager page indices for the Home shell — one source of truth for the bottom
+// nav, the deep-link redirect and the Stats→Trips jump.
+const val OVERVIEW_PAGE = 0
+const val PLANNER_PAGE = 1
+const val VISAS_PAGE = 2
+const val HOME_PAGE_COUNT = 3
+
+/** Swipeable shell: Today / Trips / Visas as horizontally-paged tabs. */
+@Composable
+private fun HomePager(
+    pagerState: PagerState,
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxSize(),
+        key = { page -> page },
+    ) { page ->
+        when (page) {
+            OVERVIEW_PAGE -> OverviewPage(navController, contentPadding)
+            PLANNER_PAGE -> PlannerPage(navController, contentPadding)
+            VISAS_PAGE -> VisasPage(navController, contentPadding)
+        }
+    }
 }
 
-/**
- * Slide sign for a forward/lateral transition: -1 when moving to a lower-index
- * tab (feels like going back — new content enters from the left); +1 for a
- * higher tab or a push into a detail (new content enters from the right).
- */
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.tabSlideSign(): Int {
-    val from = initialState.destination.bottomTabIndex()
-    val to = targetState.destination.bottomTabIndex()
-    return if (from != null && to != null && to < from) -1 else 1
+@Composable
+private fun OverviewPage(navController: NavHostController, contentPadding: PaddingValues) {
+    val viewModel: OverviewViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
+    OverviewScreen(
+        state = state,
+        busy = busy,
+        onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
+        on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+        onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+        onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+        onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
+        onAddVisaClick = { countryCode ->
+            navController.navigate(NomadTrackRoute.VisaEditor(initialCountryCode = countryCode))
+        },
+        onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
+        onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
+        onVisaExpiryClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+        onFillGap = { country, entry, exit, notes, onResult ->
+            viewModel.addManualStay(country, entry, exit, notes, onResult)
+        },
+        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
+private fun PlannerPage(navController: NavHostController, contentPadding: PaddingValues) {
+    PlannerScreen(
+        onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
+        onTripClick = { tripId -> navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId)) },
+        onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
+        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
+private fun VisasPage(navController: NavHostController, contentPadding: PaddingValues) {
+    val visasVm: VisasViewModel = koinViewModel()
+    val state by visasVm.state.collectAsStateWithLifecycle()
+    VisasScreen(
+        state = state,
+        onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+        onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
+        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        contentPadding = contentPadding,
+    )
 }
 
 @Composable
