@@ -22,6 +22,13 @@ data class OverviewUiState(
     val expiringVisa: ExpiringVisaUi? = null,
     /** False for EU/EEA/CH citizens — the 90/180 rule is a category error for them. */
     val schengenApplies: Boolean = true,
+    /**
+     * True only for the initial placeholder value, before the DB flows have
+     * emitted. Lets the screen show a skeleton instead of the "waiting for the
+     * first ping" empty state during the brief load after launch/onboarding —
+     * an empty flash reads as data loss on a proof-of-residence app.
+     */
+    val isLoading: Boolean = false,
 ) {
     companion object {
         const val WEAK_DAYS_LOOKBACK_DAYS = 90

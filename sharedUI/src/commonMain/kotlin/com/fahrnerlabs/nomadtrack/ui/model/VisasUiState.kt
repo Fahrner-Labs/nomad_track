@@ -6,6 +6,9 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class VisasUiState(
     val visas: List<VisaUi>,
+    /** True only for the initial placeholder value, before the DB flow emits —
+     *  drives a loading skeleton instead of a false "no visas yet" empty state. */
+    val isLoading: Boolean = false,
 )
 
 @Immutable

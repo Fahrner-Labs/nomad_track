@@ -316,6 +316,7 @@ class OverviewViewModel(
         rule183 = Rule183Ui(countryCode = "", daysInWindow = 0, window = Rule183WindowUi.Empty),
         schengen = SchengenUi(daysInWindow = 0),
         recentStays = emptyList(),
+        isLoading = true,
     )
 
     private data class PrefsSnapshot(

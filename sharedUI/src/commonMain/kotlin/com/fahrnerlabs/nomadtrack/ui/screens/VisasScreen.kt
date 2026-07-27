@@ -40,7 +40,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
-import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +56,6 @@ import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
 import com.fahrnerlabs.nomadtrack.ui.components.ListPhase
-import com.fahrnerlabs.nomadtrack.ui.components.listPhase
 import androidx.compose.animation.Crossfade
 import kotlinx.coroutines.delay
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
@@ -117,9 +115,12 @@ fun VisasScreen(
             }
         },
     ) { innerPadding ->
-        val graceExpired = rememberSkeletonGraceExpired()
         Crossfade(
-            targetState = listPhase(state.visas.isNotEmpty(), graceExpired),
+            targetState = when {
+                state.isLoading -> ListPhase.LOADING
+                state.visas.isEmpty() -> ListPhase.EMPTY
+                else -> ListPhase.CONTENT
+            },
             label = "visas-content",
         ) { phase ->
             when (phase) {

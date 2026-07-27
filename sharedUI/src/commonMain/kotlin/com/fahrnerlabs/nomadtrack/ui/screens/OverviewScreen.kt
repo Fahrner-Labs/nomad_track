@@ -112,6 +112,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
+import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
@@ -182,6 +183,11 @@ fun OverviewScreen(
             )
         },
     ) { innerPadding ->
+    if (state.isLoading) {
+        // First emission hasn't landed yet — show the skeleton rather than the
+        // "waiting for the first ping" empty state, which reads as data loss.
+        SkeletonList(contentPadding = innerPadding)
+    } else {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 16.dp),
@@ -300,6 +306,7 @@ fun OverviewScreen(
                 }
             }
         }
+    }
     }
     }
 

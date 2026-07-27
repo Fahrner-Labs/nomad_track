@@ -22,12 +22,12 @@ class VisasViewModel(
 
     val state: StateFlow<VisasUiState> = visaRepository.observeAll()
         .map { visas ->
-            VisasUiState(visas = visas.map(::toUi))
+            VisasUiState(visas = visas.map(::toUi), isLoading = false)
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = VisasUiState(emptyList()),
+            initialValue = VisasUiState(emptyList(), isLoading = true),
         )
 
     private fun toUi(visa: Visa): VisaUi {
