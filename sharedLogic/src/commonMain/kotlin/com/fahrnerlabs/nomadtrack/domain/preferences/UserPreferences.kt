@@ -54,6 +54,14 @@ interface UserPreferences {
      */
     val onboardingCompleted: StateFlow<Boolean>
 
+    /**
+     * When true, on-device logging drops to verbose so the user-shared
+     * diagnostic log carries full breadcrumbs (support flow: enable, reproduce,
+     * share). Off by default; release logging otherwise keeps only Warn+.
+     * Safe to expose because log call sites carry no raw coordinates/PII.
+     */
+    val verboseLogging: StateFlow<Boolean>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
@@ -62,4 +70,5 @@ interface UserPreferences {
     fun setAutoBackupIntervalDays(days: Int)
     fun setAutoBackupFolderUri(uri: String?)
     fun setOnboardingCompleted(value: Boolean)
+    fun setVerboseLogging(enabled: Boolean)
 }

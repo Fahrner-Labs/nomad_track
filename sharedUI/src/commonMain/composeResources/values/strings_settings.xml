@@ -43,6 +43,8 @@
     <string name="settings_troubleshoot_section">Troubleshoot</string>
     <string name="settings_tracking_health_title">Tracking health</string>
     <string name="settings_tracking_health_subtitle">System status, permissions, last ping, ping counts</string>
+    <string name="settings_verbose_logging_title">Detailed logging</string>
+    <string name="settings_verbose_logging_subtitle">Record extra diagnostic detail. Turn on to reproduce an issue, then share logs from Recent pings.</string>
     <string name="settings_about_section">About</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_close">Close</string>

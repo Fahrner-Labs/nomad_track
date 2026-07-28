@@ -9,6 +9,8 @@ import com.fahrnerlabs.nomadtrack.di.appModule
 import com.fahrnerlabs.nomadtrack.di.databaseModule
 import com.fahrnerlabs.nomadtrack.di.geocoderModule
 import com.fahrnerlabs.nomadtrack.di.repositoryModule
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import kotlinx.coroutines.launch
 import com.fahrnerlabs.nomadtrack.notifications.DocumentExpiryScannerWorker
 import com.fahrnerlabs.nomadtrack.notifications.DocumentNotifications
 import com.fahrnerlabs.nomadtrack.notifications.VisaExpiryScannerWorker
@@ -53,6 +55,18 @@ class NomadTrackApplication : Application() {
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             fileLogWriter.logCrashBlocking(thread, throwable)
             defaultHandler?.uncaughtException(thread, throwable)
+        }
+        // Apply the persisted log level and keep it live — the "Detailed
+        // logging" toggle in Settings flips Kermit's min severity at runtime.
+        val userPreferences = get<UserPreferences>()
+        kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default,
+        ).launch {
+            userPreferences.verboseLogging.collect { verbose ->
+                Logger.setMinSeverity(
+                    if (verbose || BuildConfig.DEBUG) Severity.Verbose else Severity.Warn,
+                )
+            }
         }
         // Process-lifecycle re-lock watcher; must be registered on the main
         // thread, which Application.onCreate guarantees.

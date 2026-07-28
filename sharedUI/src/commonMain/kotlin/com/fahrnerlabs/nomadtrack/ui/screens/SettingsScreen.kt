@@ -76,6 +76,8 @@ import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_troubleshoot_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_about_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_version
@@ -105,6 +107,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BatteryAlert
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
@@ -143,6 +146,7 @@ fun SettingsScreen(
     hasAllPermissions: Boolean,
     batteryOptimizationIgnored: Boolean,
     useSimplifiedProjection: Boolean,
+    verboseLogging: Boolean,
     appLockAvailable: Boolean,
     appLockEnabled: Boolean,
     appLockTimeout: AppLockTimeout,
@@ -157,6 +161,7 @@ fun SettingsScreen(
     onSetupTrackingClick: () -> Unit,
     onDisableBatteryOptimizationClick: () -> Unit,
     onUseSimplifiedProjectionChange: (Boolean) -> Unit,
+    onVerboseLoggingChange: (Boolean) -> Unit,
     onAppLockEnabledChange: (Boolean) -> Unit,
     onAppLockTimeoutChange: (AppLockTimeout) -> Unit,
     onAutoBackupEnabledChange: (Boolean) -> Unit,
@@ -403,6 +408,13 @@ fun SettingsScreen(
             title = stringResource(Res.string.settings_tracking_health_title),
             subtitle = stringResource(Res.string.settings_tracking_health_subtitle),
             onClick = onDiagnosticsClick,
+        )
+        SettingsToggleRow(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(Res.string.settings_verbose_logging_title),
+            subtitle = stringResource(Res.string.settings_verbose_logging_subtitle),
+            checked = verboseLogging,
+            onCheckedChange = onVerboseLoggingChange,
         )
         SectionSpacer()
 

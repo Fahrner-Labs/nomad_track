@@ -515,6 +515,7 @@ private fun SettingsRoute(
     val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
     val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
     val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
+    val verboseLogging by settingsVm.verboseLogging.collectAsStateWithLifecycle()
     val appLockEnabled by settingsVm.appLockEnabled.collectAsStateWithLifecycle()
     val appLockTimeout by settingsVm.appLockTimeout.collectAsStateWithLifecycle()
     val appLockAvailable = remember { AppLockAuthenticator.isDeviceSecured(context) }
@@ -583,6 +584,8 @@ private fun SettingsRoute(
         hasAllPermissions = permissions.isFullyGranted,
         batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
         useSimplifiedProjection = useSimplifiedProjection,
+        verboseLogging = verboseLogging,
+        onVerboseLoggingChange = settingsVm::setVerboseLogging,
         appLockAvailable = appLockAvailable,
         appLockEnabled = appLockEnabled,
         appLockTimeout = appLockTimeout,
