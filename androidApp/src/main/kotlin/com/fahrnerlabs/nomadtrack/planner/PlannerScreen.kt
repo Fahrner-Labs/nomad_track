@@ -54,7 +54,6 @@ import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_remove
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_shorten
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_section
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_none
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_covered
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_needs
 import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_visas

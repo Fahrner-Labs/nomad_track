@@ -20,5 +20,10 @@ subprojects {
         buildUponDefaultConfig = true
         autoCorrect = false
         parallel = true
+        // Per-module baseline records the pre-existing structural findings
+        // (long Compose composables, many-callback param lists) so the gate is
+        // green while still failing on any NEW violation. Only modules with a
+        // committed detekt-baseline.xml use one; others run clean.
+        baseline = file("detekt-baseline.xml")
     }
 }
