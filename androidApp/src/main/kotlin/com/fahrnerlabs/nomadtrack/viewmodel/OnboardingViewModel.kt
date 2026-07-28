@@ -100,6 +100,15 @@ class OnboardingViewModel(
     fun confirmBaseline() {
         val resolved = _state.value as? BaselineResolveState.Resolved ?: return
         viewModelScope.launch {
+            // The baseline seeds the FIRST crossing on an empty install. If presence
+            // is already recorded (e.g. onboarding re-run, or a backup restore that
+            // left onboarding incomplete), inserting an "arrived now, from nowhere"
+            // crossing reads to the derivation as leave-and-reenter and truncates the
+            // current stay. Never seed on top of existing history — just confirm.
+            if (crossingsRepository.count() > 0L) {
+                _state.value = BaselineResolveState.Confirmed(resolved.countryCode, resolved.countryName)
+                return@launch
+            }
             runCatching {
                 val now = clock.now()
                 crossingsRepository.insert(
