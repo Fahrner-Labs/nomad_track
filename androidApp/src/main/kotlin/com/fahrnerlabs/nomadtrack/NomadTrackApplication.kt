@@ -40,6 +40,10 @@ class NomadTrackApplication : Application() {
                 appModule,
             )
         }
+        // Mirror logs to a capped on-device file for user-exported diagnostics
+        // (alongside the default logcat writer). Registered right after Koin so
+        // it captures everything from here on.
+        Logger.addLogWriter(get<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>())
         // Process-lifecycle re-lock watcher; must be registered on the main
         // thread, which Application.onCreate guarantees.
         get<com.fahrnerlabs.nomadtrack.applock.AppLockManager>().attach()

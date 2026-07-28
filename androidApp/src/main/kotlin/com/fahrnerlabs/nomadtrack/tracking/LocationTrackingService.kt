@@ -158,7 +158,8 @@ class LocationTrackingService : Service() {
     }
 
     private fun handleLocation(location: Location) {
-        log.d { "ping ${location.latitude},${location.longitude} (${location.accuracy} m)" }
+        // No raw coordinates in logs — the file is user-shareable (see FileLogWriter).
+        log.d { "ping received (${location.accuracy} m accuracy)" }
         scope.launch {
             pingMutex.withLock {
                 val countryCode = runCatching {

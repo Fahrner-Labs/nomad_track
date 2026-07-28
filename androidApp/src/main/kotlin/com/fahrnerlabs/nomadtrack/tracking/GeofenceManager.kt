@@ -81,7 +81,7 @@ class GeofenceManager(
         runCatching { client.addGeofences(request, pendingIntent).await() }
             .onSuccess {
                 preferences.setFenceCenter(lat, lng)
-                log.i { "Geofence registered at $lat,$lng (${FENCE_RADIUS_METERS.toInt()} m)" }
+                log.i { "Geofence registered (radius ${FENCE_RADIUS_METERS.toInt()} m)" }
             }
             .onFailure { log.w(it) { "addGeofences failed" } }
     }

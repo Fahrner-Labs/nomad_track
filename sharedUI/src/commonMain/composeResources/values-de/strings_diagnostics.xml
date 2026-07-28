@@ -43,4 +43,6 @@
     </plurals>
     <string name="diag_empty_pings">Noch keine Pings. Aktiviere das Tracking in den Einstellungen.</string>
     <string name="diag_accuracy_meters">%1$d m</string>
+    <string name="diag_share_logs">Logs teilen</string>
+    <string name="diag_no_logs">Noch keine Diagnoseprotokolle.</string>
 </resources>

@@ -14,6 +14,7 @@ import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
+import com.fahrnerlabs.nomadtrack.logging.FileLogWriter
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
@@ -52,6 +53,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val appModule = module {
+    single { FileLogWriter(androidContext().filesDir) }
     single { SampleDataSeeder(get(), enabled = BuildConfig.SEED_SAMPLE_DATA) }
     single { TrackingPreferences(androidContext()) }
     single { AppLockPreferences(androidContext()) }

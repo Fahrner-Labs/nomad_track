@@ -10,8 +10,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import android.content.Context
+import android.content.Intent
+import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.ui.platform.LocalContext
+import com.fahrnerlabs.nomadtrack.logging.FileLogWriter
+import org.koin.compose.koinInject
+import java.io.File
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,6 +48,8 @@ import com.fahrnerlabs.nomadtrack.ui.resources.diag_accuracy_meters
 import com.fahrnerlabs.nomadtrack.ui.resources.diag_empty_pings
 import com.fahrnerlabs.nomadtrack.ui.resources.diag_pings_recorded
 import com.fahrnerlabs.nomadtrack.ui.resources.diag_recent_pings_title
+import com.fahrnerlabs.nomadtrack.ui.resources.diag_share_logs
+import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_logs
 import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_back
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -52,6 +63,9 @@ fun DiagnosticsScreen(
 ) {
     val viewModel: DiagnosticsViewModel = koinViewModel()
     val pings by viewModel.pings.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val fileLogWriter = koinInject<FileLogWriter>()
+    val noLogsMessage = stringResource(Res.string.diag_no_logs)
 
     Scaffold(
         modifier = modifier.padding(contentPadding),
@@ -65,6 +79,14 @@ fun DiagnosticsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.staydetail_back),
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { shareLogs(context, fileLogWriter.currentLogFile(), noLogsMessage) }) {
+                        Icon(
+                            imageVector = Icons.Filled.IosShare,
+                            contentDescription = stringResource(Res.string.diag_share_logs),
                         )
                     }
                 },
@@ -90,6 +112,28 @@ fun DiagnosticsScreen(
             }
         }
     }
+}
+
+/**
+ * Shares the on-device diagnostic log via the system share sheet. The file is
+ * served through the app's FileProvider; nothing leaves the device until the
+ * user picks a target here.
+ */
+private fun shareLogs(context: Context, logFile: File?, noLogsMessage: String) {
+    if (logFile == null) {
+        Toast.makeText(context, noLogsMessage, Toast.LENGTH_SHORT).show()
+        return
+    }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", logFile)
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_SUBJECT, "NomadTrack diagnostics")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(
+        Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
 }
 
 @Composable
