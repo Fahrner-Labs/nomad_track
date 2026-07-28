@@ -11,6 +11,14 @@ val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
 }
 
+// Single source of truth for the app version. Bump this semver on each release;
+// versionCode is derived from it (MAJOR*1_000_000 + MINOR*1_000 + PATCH) so it
+// always increases monotonically and Play never rejects a re-used code.
+val appVersionName = "1.0.0"
+val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
+    major * 1_000_000 + minor * 1_000 + patch
+}
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
@@ -67,8 +75,8 @@ android {
         applicationId = "com.fahrnerlabs.nomadtrack"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
     packaging {
         resources {
