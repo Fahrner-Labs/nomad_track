@@ -1,4 +1,15 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+// Release signing is driven by a gitignored `keystore.properties` at the repo
+// root (see keystore.properties.template). When it's absent — CI, a fresh
+// clone, everyday dev — the release build falls back to the pinned debug key so
+// nothing breaks; only a machine holding the real upload key produces an
+// uploadable artifact.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
+}
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -80,6 +91,14 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -87,8 +106,16 @@ android {
             buildConfigField("boolean", "SEED_SAMPLE_DATA", "true")
         }
         getByName("release") {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("pinnedDebug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            // Real upload key when keystore.properties is present; pinned debug
+            // key otherwise so local `assembleRelease` still works.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("pinnedDebug")
             buildConfigField("boolean", "SEED_SAMPLE_DATA", "false")
         }
     }

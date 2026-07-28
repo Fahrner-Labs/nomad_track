@@ -18,3 +18,9 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 .claude/
+
+# Release signing — never commit the real upload key or its passwords
+keystore.properties
+*.jks
+*.keystore
+!androidApp/debug.keystore
