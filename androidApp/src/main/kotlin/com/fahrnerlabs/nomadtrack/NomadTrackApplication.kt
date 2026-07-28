@@ -43,7 +43,17 @@ class NomadTrackApplication : Application() {
         // Mirror logs to a capped on-device file for user-exported diagnostics
         // (alongside the default logcat writer). Registered right after Koin so
         // it captures everything from here on.
-        Logger.addLogWriter(get<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>())
+        val fileLogWriter = get<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>()
+        Logger.addLogWriter(fileLogWriter)
+        // Capture uncaught crashes into that same file so they appear in the
+        // user-shared diagnostics — uncaught exceptions never flow through
+        // Kermit. Chain to the previous handler so the OS crash dialog and
+        // Play's Android-vitals crash reporting still fire.
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            fileLogWriter.logCrashBlocking(thread, throwable)
+            defaultHandler?.uncaughtException(thread, throwable)
+        }
         // Process-lifecycle re-lock watcher; must be registered on the main
         // thread, which Application.onCreate guarantees.
         get<com.fahrnerlabs.nomadtrack.applock.AppLockManager>().attach()

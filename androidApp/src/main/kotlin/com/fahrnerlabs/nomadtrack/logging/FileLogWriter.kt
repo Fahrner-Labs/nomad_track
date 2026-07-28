@@ -58,6 +58,27 @@ class FileLogWriter(filesDir: File) : LogWriter() {
      */
     fun currentLogFile(): File? = current.takeIf { it.exists() && it.length() > 0 }
 
+    /**
+     * Writes a fatal, uncaught exception to the log **synchronously** — the
+     * process is about to die, so this bypasses the background executor (which
+     * might never run) to guarantee the stack trace reaches disk. Installed as
+     * an uncaught-exception handler so crashes show up in the user-shared log
+     * even without a third-party crash reporter. Severity-gate independent.
+     */
+    fun logCrashBlocking(thread: Thread, throwable: Throwable) {
+        runCatching {
+            if (current.length() > MAX_BYTES) {
+                previous.delete()
+                current.renameTo(previous)
+            }
+            current.appendText(
+                stamp.format(Date()) +
+                    " E/CRASH: uncaught on thread '${thread.name}'\n" +
+                    throwable.stackTraceToString() + "\n",
+            )
+        }
+    }
+
     private companion object {
         const val MAX_BYTES = 512L * 1024L // ~0.5 MB before rotating to .1
     }
