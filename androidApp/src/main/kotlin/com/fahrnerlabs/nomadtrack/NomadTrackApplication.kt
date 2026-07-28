@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack
 
 import android.app.Application
+import co.touchlab.kermit.Logger
+import co.touchlab.kermit.Severity
 import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.di.androidPlatformModule
 import com.fahrnerlabs.nomadtrack.di.appModule
@@ -22,6 +24,9 @@ import org.koin.core.logger.Level
 class NomadTrackApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Keep verbose/debug/info logs — which can carry coordinates and other
+        // sensitive data — out of release logcat. Only warnings and above ship.
+        Logger.setMinSeverity(if (BuildConfig.DEBUG) Severity.Verbose else Severity.Warn)
         org.maplibre.android.MapLibre.getInstance(this)
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
