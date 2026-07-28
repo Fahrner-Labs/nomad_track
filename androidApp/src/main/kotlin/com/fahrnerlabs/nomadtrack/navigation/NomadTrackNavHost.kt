@@ -130,11 +130,20 @@ fun NomadTrackNavHost(
             },
         ) {
         composable<NomadTrackRoute.Home> {
-            HomePager(
-                pagerState = pagerState,
-                navController = navController,
-                contentPadding = contentPadding,
-            )
+            // Provide the Home destination's shared-transition + animated-content
+            // scopes to the pager pages so the country-flag shared element still
+            // flies from Today/Visas into a detail screen (the pager pages aren't
+            // their own NavHost destinations, so they'd otherwise lack a scope).
+            CompositionLocalProvider(
+                LocalSharedTransitionScope provides sharedScope,
+                LocalAnimatedContentScope provides this,
+            ) {
+                HomePager(
+                    pagerState = pagerState,
+                    navController = navController,
+                    contentPadding = contentPadding,
+                )
+            }
         }
         composable<NomadTrackRoute.Stays> {
             CompositionLocalProvider(
