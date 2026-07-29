@@ -78,6 +78,8 @@ import com.fahrnerlabs.nomadtrack.ui.resources.settings_troubleshoot_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_about_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_version
@@ -168,6 +170,7 @@ fun SettingsScreen(
     onAutoBackupIntervalChange: (Int) -> Unit,
     onAutoBackupFolderClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
+    onShareLogsClick: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: (PdfExportLanguage) -> Unit,
     onBackupClick: () -> Unit,
@@ -415,6 +418,12 @@ fun SettingsScreen(
             subtitle = stringResource(Res.string.settings_verbose_logging_subtitle),
             checked = verboseLogging,
             onCheckedChange = onVerboseLoggingChange,
+        )
+        SettingsActionRow(
+            icon = Icons.Outlined.Description,
+            title = stringResource(Res.string.settings_share_logs_title),
+            subtitle = stringResource(Res.string.settings_share_logs_subtitle),
+            onClick = onShareLogsClick,
         )
         SectionSpacer()
 

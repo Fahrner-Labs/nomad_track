@@ -44,7 +44,9 @@
     <string name="settings_tracking_health_title">Tracking-Status</string>
     <string name="settings_tracking_health_subtitle">Systemstatus, Berechtigungen, letzter Ping, Ping-Anzahl</string>
     <string name="settings_verbose_logging_title">Ausführliches Protokoll</string>
-    <string name="settings_verbose_logging_subtitle">Zusätzliche Diagnosedetails aufzeichnen. Zum Nachstellen eines Problems einschalten und dann unter „Letzte Pings“ die Logs teilen.</string>
+    <string name="settings_verbose_logging_subtitle">Zusätzliche Diagnosedetails aufzeichnen. Zum Nachstellen eines Problems einschalten und dann unten die Logs teilen.</string>
+    <string name="settings_share_logs_title">Diagnoseprotokolle teilen</string>
+    <string name="settings_share_logs_subtitle">Das lokale Protokoll für den Support exportieren. Es enthält keine Standortkoordinaten.</string>
     <string name="settings_about_section">Über</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_close">Schließen</string>

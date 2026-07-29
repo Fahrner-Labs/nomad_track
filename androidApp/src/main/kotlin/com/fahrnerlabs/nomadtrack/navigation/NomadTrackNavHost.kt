@@ -47,6 +47,7 @@ import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
 import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_logs
 import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_confirm_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -509,6 +510,8 @@ private fun SettingsRoute(
 ) {
     val context = LocalContext.current
     val settingsVm: SettingsViewModel = koinViewModel()
+    val fileLogWriter = koinInject<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>()
+    val noLogsMessage = stringResource(Res.string.diag_no_logs)
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
     val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
     val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
@@ -612,6 +615,11 @@ private fun SettingsRoute(
         onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
         onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
         onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
+        onShareLogsClick = {
+            com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
+                context, fileLogWriter.currentLogFile(), noLogsMessage,
+            )
+        },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { language ->
             pendingPdfLanguage = language
