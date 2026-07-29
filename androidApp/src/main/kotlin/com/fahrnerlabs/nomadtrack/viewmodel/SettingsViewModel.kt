@@ -10,6 +10,8 @@ import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
+import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +26,8 @@ class SettingsViewModel(
     private val backupController: BackupController,
     private val userPreferences: UserPreferences,
     private val appLockPreferences: AppLockPreferences,
+    private val clearAllData: ClearAllData,
+    private val evidenceFileStore: EvidenceFileStore,
 ) : ViewModel() {
 
     val isTracking: StateFlow<Boolean> = trackingController.isTracking
@@ -123,6 +127,20 @@ class SettingsViewModel(
 
     fun setVerboseLogging(enabled: Boolean) {
         userPreferences.setVerboseLogging(enabled)
+    }
+
+    /**
+     * Erases all records (DB) and evidence files from the device — the GDPR
+     * "delete my data" path. Settings persist; only user data is removed. The
+     * reactive flows re-emit empty, so every screen updates on its own.
+     */
+    fun deleteAllData(onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            clearAllData()
+            evidenceFileStore.deleteAllFiles()
+            userPreferences.setLastBackupAt(null)
+            onDone()
+        }
     }
 
     fun setAutoBackupEnabled(enabled: Boolean) {

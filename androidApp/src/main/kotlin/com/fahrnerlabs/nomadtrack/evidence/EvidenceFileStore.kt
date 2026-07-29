@@ -66,6 +66,18 @@ class EvidenceFileStore(
         }
     }
 
+    /**
+     * Wipes every stored evidence file across all owners. Used by "delete all
+     * data" — DB rows are cleared separately; these files must go too or
+     * sensitive scans linger on disk.
+     */
+    suspend fun deleteAllFiles() {
+        withContext(ioDispatcher) {
+            listOf("evidence", "visa_evidence", "personal_document_evidence", "planned_trip_evidence")
+                .forEach { File(context.filesDir, it).deleteRecursively() }
+        }
+    }
+
     fun fileFor(relativePath: String): File = File(context.filesDir, relativePath)
 
     private fun inferExtension(uri: Uri): String? {

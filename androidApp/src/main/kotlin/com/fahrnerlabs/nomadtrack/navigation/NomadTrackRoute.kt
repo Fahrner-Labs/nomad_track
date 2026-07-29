@@ -72,4 +72,7 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data object WhatIf : NomadTrackRoute
+
+    @Serializable
+    data object About : NomadTrackRoute
 }

@@ -48,6 +48,7 @@ import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
 import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
 import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_logs
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_done
 import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_confirm_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -293,6 +294,13 @@ fun NomadTrackNavHost(
         composable<NomadTrackRoute.Settings> {
             SettingsRoute(navController = navController, contentPadding = contentPadding)
         }
+        composable<NomadTrackRoute.About> {
+            com.fahrnerlabs.nomadtrack.legal.AboutScreen(
+                appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
+                onBack = { navController.popBackStack() },
+                contentPadding = contentPadding,
+            )
+        }
         composable<NomadTrackRoute.PermissionOnboarding> {
             val userPrefs = org.koin.compose.koinInject<
                 com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences,
@@ -512,6 +520,7 @@ private fun SettingsRoute(
     val settingsVm: SettingsViewModel = koinViewModel()
     val fileLogWriter = koinInject<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>()
     val noLogsMessage = stringResource(Res.string.diag_no_logs)
+    val deletedMessage = stringResource(Res.string.settings_delete_all_done)
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
     val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
     val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
@@ -619,6 +628,14 @@ private fun SettingsRoute(
             com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
                 context, fileLogWriter.currentLogFile(), noLogsMessage,
             )
+        },
+        onAboutClick = { navController.navigate(NomadTrackRoute.About) },
+        onDeleteAllData = {
+            settingsVm.deleteAllData {
+                android.widget.Toast.makeText(
+                    context, deletedMessage, android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
         },
         onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
         onExportPdfClick = { language ->

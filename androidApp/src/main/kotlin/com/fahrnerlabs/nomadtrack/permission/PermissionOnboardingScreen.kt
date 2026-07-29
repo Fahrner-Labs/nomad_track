@@ -94,6 +94,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_try_again
 import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_body
 import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_cta
 import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_privacy
+import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_disclaimer
 import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_title
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -266,6 +267,13 @@ private fun WelcomePage() {
     Text(
         text = stringResource(Res.string.onboarding_welcome_privacy),
         style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.height(14.dp))
+    Text(
+        text = stringResource(Res.string.onboarding_welcome_disclaimer),
+        style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )

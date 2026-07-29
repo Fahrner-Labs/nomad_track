@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- About & legal screen -->
+    <string name="about_title">Über &amp; Rechtliches</string>
+    <string name="about_open">Über &amp; Rechtliches</string>
+    <string name="about_open_subtitle">Haftungshinweis, Datenschutz, Lizenzen</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_disclaimer_title">Zu deinen Daten</string>
+    <string name="about_disclaimer_body">NomadTrack zeichnet für deine eigenen Unterlagen auf, wo du warst. Es ist keine Steuer- oder Rechtsberatung, und die automatische Erfassung kann Tage übersehen oder falsch zuordnen. Prüfe die Angaben immer anhand deiner eigenen Unterlagen und bewahre Originalnachweise auf (Stempel, Tickets, Belege). Für die Richtigkeit dessen, worauf du dich verlässt, bist du selbst verantwortlich.</string>
+    <string name="about_legal_section">Rechtliches</string>
+    <string name="about_privacy_policy">Datenschutzerklärung</string>
+    <string name="about_impressum">Impressum</string>
+    <string name="about_licenses_section">Open-Source-Lizenzen</string>
+    <string name="about_licenses_caption">NomadTrack nutzt diese Open-Source-Komponenten. Tippen, um ein Projekt zu öffnen.</string>
+    <!-- Delete all data -->
+    <string name="settings_delete_all_title">Alle Daten löschen</string>
+    <string name="settings_delete_all_subtitle">Alle Aufenthalte, Pings, Visa, Dokumente und Anhänge auf diesem Gerät endgültig löschen</string>
+    <string name="settings_delete_all_confirm_title">Alle Daten löschen?</string>
+    <string name="settings_delete_all_confirm_body">Dies löscht endgültig jeden Aufenthalt, Ping, jedes Visum, Dokument und jede angehängte Datei auf diesem Gerät. Das kann nicht rückgängig gemacht werden. Erstelle vorher ein Backup, falls du die Daten noch brauchst.</string>
+    <string name="settings_delete_all_confirm_cta">Alles löschen</string>
+    <string name="settings_delete_all_done">Alle Daten gelöscht</string>
+</resources>

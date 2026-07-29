@@ -19,6 +19,7 @@ import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
+import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
@@ -94,7 +95,8 @@ val appModule = module {
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
-    factory { SettingsViewModel(get(), get(), get(), get(), get(), get()) }
+    single { ClearAllData(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }

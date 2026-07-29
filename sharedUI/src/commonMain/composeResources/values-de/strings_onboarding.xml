@@ -7,6 +7,7 @@
     <string name="onboarding_welcome_title">Deine Reisehistorie – vollautomatisch</string>
     <string name="onboarding_welcome_body">NomadTrack erfasst unauffällig, in welchem Land du dich an welchem Tag befindest – akkuschonend und komplett offline – damit du jederzeit einen Nachweis deiner Aufenthaltstage für Banken und Finanzbehörden hast.</string>
     <string name="onboarding_welcome_privacy">Deine Standortdaten bleiben auf diesem Gerät. Cloud-Sync ist optional und standardmäßig aus.</string>
+    <string name="onboarding_welcome_disclaimer">Keine Steuer- oder Rechtsberatung – bewahre immer eigene Nachweise auf.</string>
     <string name="onboarding_welcome_cta">Los geht’s</string>
     <!-- Wizard navigation -->
     <string name="onboarding_continue">Weiter</string>

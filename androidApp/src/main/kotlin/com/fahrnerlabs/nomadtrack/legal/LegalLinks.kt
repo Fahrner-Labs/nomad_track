@@ -1,0 +1,38 @@
+package com.fahrnerlabs.nomadtrack.legal
+
+/**
+ * Externally-hosted legal pages linked from the About & legal screen and the
+ * Play Console listing.
+ *
+ * TODO(release): point these at the real, published pages before submitting to
+ * Play. A privacy policy is mandatory for a location/personal-data app, and a
+ * German operator generally needs an Impressum (§5 DDG). Placeholders use the
+ * example.com domain — confirm or replace.
+ */
+object LegalLinks {
+    const val PRIVACY_POLICY_URL = "https://example.com/nomadtrack/privacy"
+    const val IMPRESSUM_URL = "https://example.com/nomadtrack/impressum"
+}
+
+/** One open-source component shown on the About screen. */
+data class OpenSourceComponent(
+    val name: String,
+    val license: String,
+    val url: String,
+)
+
+/**
+ * The notable third-party components bundled in the app, for attribution.
+ * Hand-curated — review when dependencies change. Most are Apache-2.0; MapLibre
+ * is BSD-2-Clause and the country-boundary data is public domain.
+ */
+val OPEN_SOURCE_COMPONENTS = listOf(
+    OpenSourceComponent("Jetpack Compose & AndroidX", "Apache-2.0", "https://developer.android.com/jetpack"),
+    OpenSourceComponent("Kotlin, Coroutines, Serialization, kotlinx-datetime", "Apache-2.0", "https://github.com/JetBrains/kotlin"),
+    OpenSourceComponent("Koin", "Apache-2.0", "https://insert-koin.io"),
+    OpenSourceComponent("SQLDelight", "Apache-2.0", "https://github.com/cashapp/sqldelight"),
+    OpenSourceComponent("Kermit", "Apache-2.0", "https://github.com/touchlab/Kermit"),
+    OpenSourceComponent("MapLibre Native", "BSD-2-Clause", "https://github.com/maplibre/maplibre-native"),
+    OpenSourceComponent("Haze", "Apache-2.0", "https://github.com/chrisbanes/haze"),
+    OpenSourceComponent("Natural Earth (country boundary data)", "Public domain", "https://www.naturalearthdata.com"),
+)

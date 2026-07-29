@@ -7,6 +7,7 @@
     <string name="onboarding_welcome_title">Your travel history, on autopilot</string>
     <string name="onboarding_welcome_body">NomadTrack quietly records which country you are in each day — battery-light and fully offline — so you always have proof of your days for banks and tax authorities.</string>
     <string name="onboarding_welcome_privacy">Your location data stays on this device. Cloud sync is optional and off by default.</string>
+    <string name="onboarding_welcome_disclaimer">Not tax or legal advice — always keep your own supporting evidence.</string>
     <string name="onboarding_welcome_cta">Get started</string>
     <!-- Wizard navigation -->
     <string name="onboarding_continue">Continue</string>

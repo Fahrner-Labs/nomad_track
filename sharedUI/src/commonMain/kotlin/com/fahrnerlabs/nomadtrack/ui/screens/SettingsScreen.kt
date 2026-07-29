@@ -80,6 +80,13 @@ import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.about_open
+import com.fahrnerlabs.nomadtrack.ui.resources.about_open_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_subtitle
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_title
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_body
+import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_cta
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_subtitle
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_about_section
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_version
@@ -111,6 +118,8 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Fingerprint
@@ -140,6 +149,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 
 @Suppress("LongParameterList")
 @Composable
@@ -171,6 +181,8 @@ fun SettingsScreen(
     onAutoBackupFolderClick: () -> Unit,
     onDiagnosticsClick: () -> Unit,
     onShareLogsClick: () -> Unit,
+    onAboutClick: () -> Unit,
+    onDeleteAllData: () -> Unit,
     onExportCsvClick: () -> Unit,
     onExportPdfClick: (PdfExportLanguage) -> Unit,
     onBackupClick: () -> Unit,
@@ -190,6 +202,7 @@ fun SettingsScreen(
     var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
     var showAppLockTimeoutPicker by remember { mutableStateOf(false) }
     var showPdfLanguagePicker by remember { mutableStateOf(false) }
+    var showDeleteAllConfirm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val openLabel = stringResource(Res.string.settings_open)
     LaunchedEffect(exportMessage, onOpenExport) {
@@ -402,6 +415,13 @@ fun SettingsScreen(
             onClick = onCheckBackupClick,
             enabled = !backupInProgress,
         )
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.DeleteForever,
+            title = stringResource(Res.string.settings_delete_all_title),
+            subtitle = stringResource(Res.string.settings_delete_all_subtitle),
+            onClick = { showDeleteAllConfirm = true },
+        )
         SectionSpacer()
 
         SectionLabel(stringResource(Res.string.settings_troubleshoot_section))
@@ -429,6 +449,13 @@ fun SettingsScreen(
 
         SectionLabel(stringResource(Res.string.settings_about_section))
         Spacer(Modifier.height(4.dp))
+        SettingsActionRow(
+            icon = Icons.Outlined.Info,
+            title = stringResource(Res.string.about_open),
+            subtitle = stringResource(Res.string.about_open_subtitle),
+            onClick = onAboutClick,
+        )
+        SectionDivider()
         AboutRow(version = appVersion)
         // Clears the translucent nav bar the screen now draws beneath.
         Spacer(Modifier.height(contentPadding.calculateBottomPadding() + 16.dp))
@@ -462,6 +489,19 @@ fun SettingsScreen(
                 showPdfLanguagePicker = false
                 onExportPdfClick(language)
             },
+        )
+    }
+
+    if (showDeleteAllConfirm) {
+        ConfirmDangerDialog(
+            title = stringResource(Res.string.settings_delete_all_confirm_title),
+            body = stringResource(Res.string.settings_delete_all_confirm_body),
+            confirmLabel = stringResource(Res.string.settings_delete_all_confirm_cta),
+            onConfirm = {
+                showDeleteAllConfirm = false
+                onDeleteAllData()
+            },
+            onDismiss = { showDeleteAllConfirm = false },
         )
     }
 
