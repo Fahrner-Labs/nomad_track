@@ -9,7 +9,7 @@
     <string name="about_disclaimer_body">NomadTrack zeichnet für deine eigenen Unterlagen auf, wo du warst. Es ist keine Steuer- oder Rechtsberatung, und die automatische Erfassung kann Tage übersehen oder falsch zuordnen. Prüfe die Angaben immer anhand deiner eigenen Unterlagen und bewahre Originalnachweise auf (Stempel, Tickets, Belege). Für die Richtigkeit dessen, worauf du dich verlässt, bist du selbst verantwortlich.</string>
     <string name="about_legal_section">Rechtliches</string>
     <string name="about_privacy_policy">Datenschutzerklärung</string>
-    <string name="about_impressum">Impressum</string>
+    <string name="about_legal_notice">Rechtlicher Hinweis</string>
     <string name="about_licenses_section">Open-Source-Lizenzen</string>
     <string name="about_licenses_caption">NomadTrack nutzt diese Open-Source-Komponenten. Tippen, um ein Projekt zu öffnen.</string>
     <!-- Delete all data -->

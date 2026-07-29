@@ -43,7 +43,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.about_disclaimer_title
 import com.fahrnerlabs.nomadtrack.ui.resources.about_disclaimer_body
 import com.fahrnerlabs.nomadtrack.ui.resources.about_legal_section
 import com.fahrnerlabs.nomadtrack.ui.resources.about_privacy_policy
-import com.fahrnerlabs.nomadtrack.ui.resources.about_impressum
+import com.fahrnerlabs.nomadtrack.ui.resources.about_legal_notice
 import com.fahrnerlabs.nomadtrack.ui.resources.about_licenses_section
 import com.fahrnerlabs.nomadtrack.ui.resources.about_licenses_caption
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_back
@@ -104,7 +104,7 @@ fun AboutScreen(
             Spacer(Modifier.height(4.dp))
             LinkRow(stringResource(Res.string.about_privacy_policy)) { openUrl(context, LegalLinks.PRIVACY_POLICY_URL) }
             HorizontalDivider()
-            LinkRow(stringResource(Res.string.about_impressum)) { openUrl(context, LegalLinks.IMPRESSUM_URL) }
+            LinkRow(stringResource(Res.string.about_legal_notice)) { openUrl(context, LegalLinks.LEGAL_NOTICE_URL) }
 
             Spacer(Modifier.height(24.dp))
             SectionLabel(stringResource(Res.string.about_licenses_section))

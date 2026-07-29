@@ -5,13 +5,14 @@ package com.fahrnerlabs.nomadtrack.legal
  * Play Console listing.
  *
  * TODO(release): point these at the real, published pages before submitting to
- * Play. A privacy policy is mandatory for a location/personal-data app, and a
- * German operator generally needs an Impressum (§5 DDG). Placeholders use the
- * example.com domain — confirm or replace.
+ * Play. A privacy policy is mandatory for a location/personal-data app. The
+ * legal-notice page is a provider/contact page (a formal German Impressum is
+ * only required if the operator is established in Germany — see notes).
+ * Placeholders use the example.com domain — confirm or replace.
  */
 object LegalLinks {
     const val PRIVACY_POLICY_URL = "https://example.com/nomadtrack/privacy"
-    const val IMPRESSUM_URL = "https://example.com/nomadtrack/impressum"
+    const val LEGAL_NOTICE_URL = "https://example.com/nomadtrack/legal"
 }
 
 /** One open-source component shown on the About screen. */

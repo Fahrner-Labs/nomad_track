@@ -9,7 +9,7 @@
     <string name="about_disclaimer_body">NomadTrack records where you have been for your own records. It is not tax or legal advice, and automatic tracking can miss or misattribute days. Always check the figures against your own records and keep original evidence (stamps, tickets, receipts). You are responsible for the accuracy of anything you rely on.</string>
     <string name="about_legal_section">Legal</string>
     <string name="about_privacy_policy">Privacy policy</string>
-    <string name="about_impressum">Legal notice (Impressum)</string>
+    <string name="about_legal_notice">Legal notice</string>
     <string name="about_licenses_section">Open-source licenses</string>
     <string name="about_licenses_caption">NomadTrack is built with these open-source components. Tap to open a project.</string>
     <!-- Delete all data -->
