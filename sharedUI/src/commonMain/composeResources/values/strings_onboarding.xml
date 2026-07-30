@@ -19,7 +19,7 @@
     <string name="onboarding_step_foreground_desc">Detects your country when you are using the app.</string>
     <string name="onboarding_step_foreground_cta">Allow location</string>
     <string name="onboarding_step_background_title">Location in the background</string>
-    <string name="onboarding_step_background_desc">Detect border crossings even when the app is closed. Android opens system settings — choose "Allow all the time".</string>
+    <string name="onboarding_step_background_desc">NomadTrack collects location data to detect border crossings and count your days in each country — even when the app is closed or not in use. It is never shared. On the next screen, choose "Allow all the time".</string>
     <string name="onboarding_step_background_cta">Allow in background</string>
     <string name="onboarding_step_notifications_title">Notifications</string>
     <string name="onboarding_step_notifications_desc">Required for the persistent tracking notification.</string>
