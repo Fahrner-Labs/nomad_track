@@ -1,0 +1,9 @@
+# The owner decides the database schema and migrations, ADRs, the license and release signing.
+**/*.sq @fahrnertim
+**/*.sqm @fahrnertim
+/docs/decisions/ @fahrnertim
+/LICENSE @fahrnertim
+/CLA.md @fahrnertim
+/.github/workflows/ @fahrnertim
+/keystore.properties.template @fahrnertim
+/androidApp/build.gradle.kts @fahrnertim

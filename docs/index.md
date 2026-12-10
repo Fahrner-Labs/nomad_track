@@ -1,0 +1,25 @@
+---
+title: Documentation index
+summary: Folder-level map of NomadTrack's durable knowledge.
+status: living
+date: 2026-12-10
+---
+
+# Documentation index
+
+Durable product knowledge lives here; work state (tasks, plans, discussion) lives in Paperclip
+([ADR 0001](decisions/0001-work-runs-through-paperclip.md)). Search a folder instead of reading it through.
+
+- [spec/architecture.md](spec/architecture.md): modules, layers, the tracking pipeline and where the data model lives.
+- [glossary.md](glossary.md): domain language. Tests and interfaces use its terms.
+- [decisions/](decisions/template.md): ADRs, numbered `NNNN-title.md`, copied from `template.md`. Only decisions that
+  are hard to reverse, surprising and a real trade-off.
+- [research/](research/): dated notes (`YYYY-MM-DD-topic.md`) that an ADR or the spec cites.
+  - [2026-07-23-codebase-review.md](research/2026-07-23-codebase-review.md): full codebase review (correctness,
+    platform, performance, duplication, architecture, UX, feature ideas).
+  - [2026-07-24-ui-modernization-brief.md](research/2026-07-24-ui-modernization-brief.md): the visual modernization
+    brief (implemented).
+- [development.md](development.md): setup, the check, hooks, CI.
+- [agents/](agents/): what agent skills read here - [issue-tracker.md](agents/issue-tracker.md) (Paperclip),
+  [domain.md](agents/domain.md) (glossary and ADRs), [review.md](agents/review.md), [qa.md](agents/qa.md),
+  [release.md](agents/release.md).

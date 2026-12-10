@@ -1,0 +1,38 @@
+---
+title: Review
+summary: What a review of a NomadTrack change checks against, on top of the code-review skill's smell baseline, and where the review goes.
+status: living
+date: 2026-12-10
+---
+
+# Review
+
+What a review of a change checks against, on top of the `code-review` skill's smell baseline. A documented rule here
+always wins over the baseline.
+
+## Standards sources
+
+- [AGENTS.md](../../AGENTS.md): tests first, Kotlin conventions, platform constraints (permissions, foreground
+  service, battery, offline geocoding), owner-decided paths.
+- The ADRs the diff touches ([docs/decisions/](../decisions/)).
+- [docs/spec/architecture.md](../spec/architecture.md): module boundaries - domain logic in `sharedLogic`, no
+  Android types in `commonMain`, UI state in `sharedUI` view models.
+
+## What deserves extra scrutiny here
+
+- **Evidentiary correctness:** day attribution, timezone of record, stay derivation, 183-day and Schengen counts.
+  An off-by-one here is a wrong tax answer. Look for the test that pins the boundary.
+- **Data integrity:** migrations (with `MigrationEquivalenceTest`), the ping chain, backup format versions and
+  restore of older formats.
+- **Privacy:** no location or document data leaves the device outside opt-in sync; no personal data in logs.
+- **Battery and background limits:** no new wake-ups, continuous GPS or exact alarms without a reason.
+
+## Checks the reviewer does not repeat
+
+The pre-commit hook and CI (`./gradlew gate`) already enforce Detekt, lint and the tests. A
+review reads the result, it does not rerun or restate them.
+
+## Where the review goes
+
+The full review goes on the Paperclip issue; the pull request gets one short comment with the verdict, the number of
+findings per axis and a link to the issue.
