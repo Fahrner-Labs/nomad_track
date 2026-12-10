@@ -1,7 +1,7 @@
 ---
 title: Glossary
-summary: NomadTrack's domain language. Definitions follow the code; open points are being settled with the owner in Paperclip issue FAH-584.
-status: draft
+summary: NomadTrack's domain language. Definitions follow the code and were settled with the owner in Paperclip issue FAH-584.
+status: living
 date: 2026-12-10
 ---
 
@@ -11,7 +11,7 @@ NomadTrack records which country its user was in on which day, as evidence for t
 officials. These are the words for that record and the rules computed from it. Tests, interfaces, issues and pull
 requests use these terms.
 
-> **Draft.** Settled with the owner in Paperclip issue FAH-584; terms marked _(open)_ are still being decided.
+Settled with the owner in Paperclip issue FAH-584. The decisions behind these terms are in [decisions/](decisions/).
 
 ## Recording presence
 
@@ -21,7 +21,8 @@ time zone the device was in.
 _Avoid_: location, fix, point, sample
 
 **Country**:
-A country or territory identified by its ISO 3166-1 alpha-2 code, resolved offline from bundled boundaries.
+A country or territory identified by its ISO 3166-1 alpha-2 code, resolved offline from bundled boundaries. A
+**Location Ping** at sea or in a disputed area without a code has no Country.
 _Avoid_: jurisdiction, nation, region
 
 **Border Crossing**:
@@ -70,7 +71,8 @@ One link of the **Ping Chain**: a finished day whose **Location Pings** have bee
 
 **Day Attribution**:
 The rule for which **Country** a calendar day counts for: every day from a **Stay**'s arrival day to its departure
-day, both included, counts for that **Stay**'s **Country**. _(open: crossing days)_
+day, both included, counts for that **Stay**'s **Country**. Any presence counts, so a crossing day counts for both
+**Countries**; **Schengen 90/180** counts each day once. **Transit Days** count for no **Country**.
 _Avoid_: day count, presence day
 
 **Timezone of Record**:
@@ -88,7 +90,8 @@ _Avoid_: missing days, hole
 **Evidence**:
 A document or photo the user attaches as proof of presence, anchored either to a **Country** and a date range or to
 one **Border Crossing**. Categories: Lodging, Daily Activity, Communication, Identity, Visual, Other.
-_Avoid_: proof, document, receipt, attachment
+Files on a **Visa** or a **Personal Document** are **Attachments**, not Evidence.
+_Avoid_: proof, document, receipt
 
 **Day Confidence**:
 How defensibly a single day of presence in a **Country** is backed, from **Location Pings** spread over the day and
@@ -96,7 +99,7 @@ the strongest **Evidence** covering it. Banded Verified, High, Medium or Low.
 _Avoid_: day score, evidence score
 
 **Stay Confidence**:
-The band for a whole **Stay**: the average of its days' **Day Confidence**. _(open)_
+The band for a whole **Stay**: the average of its days' **Day Confidence**.
 _Avoid_: stay score
 
 **Weak Day**:
@@ -107,7 +110,8 @@ _Avoid_: bad day, low day
 
 **Tax Year**:
 The twelve months for which residency days are counted, starting on the first day of a month the user chooses
-(January means the calendar year). _(open: exact start days)_
+(January means the calendar year). Month-granular: a tax year starting mid-month, such as the UK's 6 April, is
+approximated by the 1st of that month.
 _Avoid_: fiscal year, calendar year
 
 **183-day Rule**:
@@ -126,7 +130,7 @@ _Avoid_: violation, overstay
 
 **Home Country**:
 The **Country** the user names as their base; it suppresses visa prompts and is the fallback for the 183-day view.
-NomadTrack does not determine tax residence. _(open)_
+NomadTrack does not determine tax residence.
 _Avoid_: tax residence, residence country
 
 **Citizenship**:
@@ -144,6 +148,10 @@ _Avoid_: permit, entry permission
 An identity or travel document the user holds, such as a passport, ID card, driving licence or residence permit,
 with its expiry date.
 _Avoid_: ID, travel document
+
+**Attachment**:
+A file (scan, photo, PDF) stored on a **Visa** or a **Personal Document**. It proves the document, not presence.
+_Avoid_: evidence, scan
 
 ## Planning
 
@@ -164,7 +172,8 @@ _Avoid_: simulation, what-if, forecast
 ## Data
 
 **Backup**:
-A self-contained export of everything NomadTrack stores, which a restore replaces the device's data with.
+A self-contained export of everything NomadTrack stores, which a restore replaces the device's data with. Not
+encrypted today.
 _Avoid_: export, sync, snapshot
 
 **Backup Format Version**:
