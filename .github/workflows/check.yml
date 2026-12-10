@@ -33,7 +33,7 @@ jobs:
           if [ -z "$sdkmanager" ]; then
             sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)"
           fi
-          yes | "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          yes | "$sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
 
       - name: Gate
         run: ./gradlew gate --stacktrace
