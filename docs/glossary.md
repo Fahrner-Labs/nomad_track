@@ -1,15 +1,171 @@
 ---
 title: Glossary
-summary: NomadTrack's domain language. Being built; the terms below are the starting list, not yet agreed definitions.
+summary: NomadTrack's domain language. Definitions follow the code; open points are being settled with the owner in Paperclip issue FAH-584.
 status: draft
 date: 2026-12-10
 ---
 
 # Glossary
 
-> **Draft.** The agreed definitions come out of the Paperclip ticket "Glossary and retroactive ADRs" (a grilling
-> session with the owner). Until then, the code is the reference; the list below names the terms to define.
+NomadTrack records which country its user was in on which day, as evidence for tax authorities, banks and border
+officials. These are the words for that record and the rules computed from it. Tests, interfaces, issues and pull
+requests use these terms.
 
-Terms to define: Location Ping, Ping Chain (integrity chain), Border Crossing, Stay (derived), Pending Stay, Day
-Attribution, Timezone of Record, Day Confidence, Weak Day, Gap, Evidence (and its categories), Visa, Personal
-Document, Planned Trip, Realized Trip, 183-day Rule, Tax Year, Schengen 90/180, Breach, Backup (format version).
+> **Draft.** Settled with the owner in Paperclip issue FAH-584; terms marked _(open)_ are still being decided.
+
+## Recording presence
+
+**Location Ping**:
+One location fix the device recorded: a moment, a position with its accuracy, the **Country** it falls in and the
+time zone the device was in.
+_Avoid_: location, fix, point, sample
+
+**Country**:
+A country or territory identified by its ISO 3166-1 alpha-2 code, resolved offline from bundled boundaries.
+_Avoid_: jurisdiction, nation, region
+
+**Border Crossing**:
+The event of leaving one **Country** and arriving in another, with a departure moment and an arrival moment. The
+recorded truth from which every **Stay** is derived.
+_Avoid_: entry, exit, transition, border event
+
+**Baseline Crossing**:
+The first **Border Crossing**, set during onboarding: it has an arrival **Country** but no departure **Country**.
+_Avoid_: initial stay, seed
+
+**Exit-only Crossing**:
+A **Border Crossing** with no arrival **Country**; it closes a **Stay** without opening the next one.
+
+**Transit Day**:
+A day strictly between the departure and the arrival of a **Border Crossing**; it counts for no **Country**.
+_Avoid_: travel day, in-flight day
+
+**Stay**:
+Continuous presence in one **Country** from the arrival of one **Border Crossing** to the departure of the next. Always
+derived from **Border Crossings**, never recorded on its own.
+_Avoid_: trip, visit, journey, segment
+
+**Open Stay**:
+The current **Stay**: it has no next **Border Crossing** yet. There is at most one.
+_Avoid_: current trip, active stay
+
+**Pending Stay**:
+Recent **Location Pings** in a **Country** other than the **Open Stay**'s that are not yet enough to record a
+**Border Crossing**.
+_Avoid_: pending crossing, candidate stay
+
+**Stay Source**:
+Whether a **Stay** was detected automatically, entered manually, or detected and then edited by the user.
+
+**Ping Chain**:
+The tamper-evident seal over the **Location Pings**: each finished day's pings are hashed and linked to the previous
+day's seal, so a later edit to a sealed day is detectable. It seals the raw pings only, not **Border Crossings**,
+**Stays** or **Evidence**.
+_Avoid_: hash chain, blockchain, integrity log
+
+**Sealed Day**:
+One link of the **Ping Chain**: a finished day whose **Location Pings** have been hashed and chained.
+
+## Counting days
+
+**Day Attribution**:
+The rule for which **Country** a calendar day counts for: every day from a **Stay**'s arrival day to its departure
+day, both included, counts for that **Stay**'s **Country**. _(open: crossing days)_
+_Avoid_: day count, presence day
+
+**Timezone of Record**:
+The time zone in which a **Stay**'s calendar days are counted: the zone the device was in at the arrival for detected
+**Stays**, otherwise the **Country**'s capital-city zone. It makes the same history give the same day counts wherever
+and whenever a report is made.
+_Avoid_: local time, device time zone
+
+**Gap**:
+A run of consecutive days covered by no **Stay** and no **Location Ping**. Shown to the user as "unfilled days".
+_Avoid_: missing days, hole
+
+## Evidence and confidence
+
+**Evidence**:
+A document or photo the user attaches as proof of presence, anchored either to a **Country** and a date range or to
+one **Border Crossing**. Categories: Lodging, Daily Activity, Communication, Identity, Visual, Other.
+_Avoid_: proof, document, receipt, attachment
+
+**Day Confidence**:
+How defensibly a single day of presence in a **Country** is backed, from **Location Pings** spread over the day and
+the strongest **Evidence** covering it. Banded Verified, High, Medium or Low.
+_Avoid_: day score, evidence score
+
+**Stay Confidence**:
+The band for a whole **Stay**: the average of its days' **Day Confidence**. _(open)_
+_Avoid_: stay score
+
+**Weak Day**:
+A day of presence whose **Day Confidence** is Low.
+_Avoid_: bad day, low day
+
+## Rules and limits
+
+**Tax Year**:
+The twelve months for which residency days are counted, starting on the first day of a month the user chooses
+(January means the calendar year). _(open: exact start days)_
+_Avoid_: fiscal year, calendar year
+
+**183-day Rule**:
+The common tax-residency threshold: 183 or more days in one **Country** within a **Tax Year**.
+_Avoid_: residency rule, half-year rule
+
+**Schengen 90/180**:
+The Schengen short-stay limit: at most 90 days of presence in the Schengen area within any rolling 180 days. Does not
+apply to EU, EEA or Swiss citizens.
+_Avoid_: Schengen rule, 90-day rule
+
+**Breach**:
+A projected violation of a limit: more than 90 days under **Schengen 90/180**, or reaching 183 days under the
+**183-day Rule**. Only **Planned Trips** can produce one.
+_Avoid_: violation, overstay
+
+**Home Country**:
+The **Country** the user names as their base; it suppresses visa prompts and is the fallback for the 183-day view.
+NomadTrack does not determine tax residence. _(open)_
+_Avoid_: tax residence, residence country
+
+**Citizenship**:
+A **Country** whose valid passport or ID card the user holds, derived from their **Personal Documents**.
+_Avoid_: nationality
+
+## Documents
+
+**Visa**:
+A permission to enter and stay in a **Country** or the Schengen area for a validity window, optionally with a
+maximum stay and single or multiple entry.
+_Avoid_: permit, entry permission
+
+**Personal Document**:
+An identity or travel document the user holds, such as a passport, ID card, driving licence or residence permit,
+with its expiry date.
+_Avoid_: ID, travel document
+
+## Planning
+
+**Planned Trip**:
+A future stay in a **Country** the user intends, tentative or booked, with start and end dates. It never enters the
+recorded history, day counts or reports; it only feeds projections.
+_Avoid_: plan segment, future stay, itinerary
+
+**Realized Trip**:
+A **Planned Trip** whose dates have started and which overlaps a recorded **Stay** in the same **Country**; its
+booking **Evidence** can then move onto that **Stay**.
+_Avoid_: completed trip, past trip
+
+**Projection**:
+The day counts and **Breaches** that recorded **Stays** plus **Planned Trips** would produce.
+_Avoid_: simulation, what-if, forecast
+
+## Data
+
+**Backup**:
+A self-contained export of everything NomadTrack stores, which a restore replaces the device's data with.
+_Avoid_: export, sync, snapshot
+
+**Backup Format Version**:
+The version number of a **Backup**'s layout; a restore reads every older version and refuses a newer one.
