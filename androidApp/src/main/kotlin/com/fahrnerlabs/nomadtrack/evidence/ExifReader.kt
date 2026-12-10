@@ -7,9 +7,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /**
  * Pulls GPS + timestamp metadata out of a photo's EXIF block. Returns nulls
@@ -43,16 +40,16 @@ class ExifReader(
     }
 
     private fun ExifInterface.readCaptureDate(): LocalDate? {
-        // dateTimeOriginal is the moment the shutter fired (timezone-naive,
-        // wall-clock string like "2026:04:12 14:32:01"). The androidx
-        // ExifInterface exposes a parsed UTC millis fallback via dateTime, but
-        // for our purposes the *local* calendar date is what the user means
-        // when they say "the day I took this photo".
-        val captureMillis = dateTimeOriginal ?: dateTime ?: return null
+        // TAG_DATETIME_ORIGINAL is the moment the shutter fired, a timezone-naive
+        // wall-clock string like "2026:04:12 14:32:01"; TAG_DATETIME is the fallback.
+        // Read the tags directly instead of the @RestrictedApi getters, and take the
+        // date as written: the *local* calendar date is what the user means when they
+        // say "the day I took this photo", so no timezone conversion is involved.
+        val raw = getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL)
+            ?: getAttribute(ExifInterface.TAG_DATETIME)
+            ?: return null
         return runCatching {
-            Instant.fromEpochMilliseconds(captureMillis)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-                .date
+            LocalDate.parse(raw.substringBefore(' ').replace(':', '-'))
         }.getOrNull()
     }
 }

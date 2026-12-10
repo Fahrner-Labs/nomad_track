@@ -38,19 +38,24 @@ subprojects {
         // committed detekt-baseline.xml use one; others run clean.
         baseline = file("detekt-baseline.xml")
     }
+
+    // The detekt plugin defaults to src/main/kotlin, which does not exist in the
+    // KMP modules, so they report NO-SOURCE. Analyse every Kotlin source set
+    // (commonMain, androidMain, iosMain and the tests) instead.
+    plugins.withId("org.jetbrains.kotlin.multiplatform") {
+        tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+            setSource(fileTree("src") { include("**/*.kt") })
+        }
+        tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configureEach {
+            setSource(fileTree("src") { include("**/*.kt") })
+        }
+    }
 }
-// The CI and pre-commit gate. Temporarily narrower than `check`, which is not green yet (Kotlin/Native test names,
-// Detekt not covering the KMP modules, migration verification on Windows). The ticket "Make ./gradlew check green"
-// switches this to `check`; until then everyone runs `./gradlew gate`.
+// The CI and pre-commit gate: the full `check` of every module (Detekt, host and
+// native tests, Android lint) plus the debug build.
 tasks.register("gate") {
     group = "verification"
-    description = "Detekt, host tests, iOS compile, Android lint and the debug build."
-    dependsOn(
-        ":androidApp:detekt",
-        ":sharedLogic:testAndroidHostTest",
-        ":sharedUI:testAndroidHostTest",
-        ":sharedLogic:compileKotlinIosSimulatorArm64",
-        ":androidApp:lintDebug",
-        ":androidApp:assembleDebug",
-    )
+    description = "The full check of every module plus the debug build."
+    dependsOn(subprojects.map { "${it.path}:check" })
+    dependsOn(":androidApp:assembleDebug")
 }

@@ -19,19 +19,16 @@ date: 2026-12-10
 ./gradlew gate
 ```
 
-Detekt (`androidApp`), the host tests (`sharedLogic`, `sharedUI`), the Kotlin/Native compile of `sharedLogic`,
-Android lint (against `androidApp/lint-baseline.xml`) and the debug build. The pre-commit hook
-(`.githooks/pre-commit`) runs it before every commit; CI (`.github/workflows/check.yml`) runs it on every pull request
-and on `main`.
+`gate` runs the full `./gradlew check` of every module plus the debug build: Detekt (`androidApp`, `sharedLogic`,
+`sharedUI`), the host tests, the Kotlin/Native test compile of `sharedLogic`, Android lint and the debug build. The
+pre-commit hook (`.githooks/pre-commit`) runs it before every commit; CI (`.github/workflows/check.yml`) runs it on
+every pull request and on `main`.
 
-`gate` is temporarily narrower than `./gradlew check`, which is not green yet:
-
-- Kotlin/Native test compilation fails on test names containing commas.
-- Detekt does not see the sources of the KMP modules (`sharedLogic`, `sharedUI` report NO-SOURCE).
-- `verifyCommonMainNomadTrackDatabaseMigration` cannot load sqlite's native library on Windows.
-- Six pre-existing lint errors are frozen in the lint baseline.
-
-The Paperclip ticket "Make ./gradlew check green" fixes these, empties the lint baseline and points `gate` at `check`.
+Migration verification (`verifyMigrations`) stays off because SQLDelight's verifier expects a committed v1 schema
+snapshot and models the `DROP TABLE`/`CREATE INDEX` sequence in `9.sqm` and `11.sqm` as duplicate indexes. Both are
+schema decisions for the schema owner. On Windows `verifyCommonMainNomadTrackDatabaseMigration` is skipped: it cannot
+load sqlite's native library there (sqldelight#5312). Migration correctness is covered on every host by
+`MigrationEquivalenceTest` in `sharedLogic/src/androidHostTest`.
 
 On Windows inside some sandboxed shells Gradle fails with "Unable to establish loopback connection": point `TEMP`
 and `TMP` at a short local directory (for example `D:\gtmp`) before running it.
@@ -49,6 +46,11 @@ agent builds debug APKs with the same identity and installs over each other. Rel
 
 ## Migrations
 
-A new `N.sqm` moves the schema from version N to N+1. SQLDelight's `verifyMigrations` is off (Windows tmpdir bug,
-sqldelight#5312); `MigrationEquivalenceTest` in `sharedLogic/src/androidHostTest` checks that migrating equals a
-fresh schema. Migrations and `*.sq` files are owner-decided ([CODEOWNERS](../.github/CODEOWNERS)).
+A new `N.sqm` moves the schema from version N to N+1. `MigrationEquivalenceTest` in `sharedLogic/src/androidHostTest`
+checks that migrating equals a fresh schema. Migrations and `*.sq` files are owner-decided
+([CODEOWNERS](../.github/CODEOWNERS)).
+
+SQLDelight's own `verifyMigrations` stays off: its verifier expects a committed v1 schema snapshot and reports the
+`DROP TABLE`/`CREATE INDEX` sequence in `9.sqm` and `11.sqm` as duplicate indexes. Changing that is a schema decision.
+`verifyCommonMainNomadTrackDatabaseMigration` is skipped on Windows because it cannot load sqlite's native library
+there (sqldelight#5312); it still runs on Linux as part of `check`.
