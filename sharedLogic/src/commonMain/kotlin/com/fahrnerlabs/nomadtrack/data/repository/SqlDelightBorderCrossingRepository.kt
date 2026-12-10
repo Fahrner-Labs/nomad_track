@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
