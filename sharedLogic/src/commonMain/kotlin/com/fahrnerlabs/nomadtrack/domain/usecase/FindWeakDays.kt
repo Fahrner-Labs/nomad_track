@@ -6,11 +6,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.WeakDayEntry
 import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -56,7 +52,7 @@ fun findWeakDays(
         val entryDate = stay.entryAt.toLocalDateTime(zone).date
         val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
         if (exitDate < windowStart || entryDate > windowEnd) continue
-        val stayEvidence = evidence.filter { it.appliesToStay(stay, now, zone) }
+        val stayEvidence = evidence.filter { it.appliesToStay(stay, now) }
         val days = calculateDayConfidence(stay, pings, stayEvidence, now)
         for (day in days) {
             if (day.band != StayConfidence.LOW) continue
@@ -76,26 +72,4 @@ fun findWeakDays(
         }
     }
     return results.sortedByDescending { it.date }
-}
-
-/**
- * Evidence applies to a stay when its country matches AND its date range
- * overlaps the stay's window. Crossing-attached evidence ([Evidence.crossingId]
- * non-null) belongs to a crossing event, not a stay, so it's excluded here.
- * Evidence without a [Evidence.countryCode] (orphaned by some other path)
- * is excluded — the migration backfilled country_code from the legacy
- * stay_id link, so this should be empty in practice.
- */
-private fun Evidence.appliesToStay(stay: CountryStay, now: Instant, zone: TimeZone): Boolean {
-    if (crossingId != null) return false
-    val country = countryCode ?: return false
-    if (country != stay.countryCode) return false
-    val stayEnd = stay.exitAt ?: now
-    if (startDate == null) return true
-    // §1.8 + §1.10: dated evidence covers its WHOLE calendar day in the stay's
-    // attribution zone. Comparing the day's START against an intra-day entry
-    // instant used to drop receipts dated on the entry day.
-    val startInstant = startDate.atStartOfDayIn(zone)
-    val endInstant = (endDate ?: startDate).plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
-    return startInstant <= stayEnd && endInstant > stay.entryAt
 }

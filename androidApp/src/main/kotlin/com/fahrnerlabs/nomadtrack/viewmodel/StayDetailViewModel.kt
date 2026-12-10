@@ -20,8 +20,9 @@ import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.appliesToStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDayConfidence
-import com.fahrnerlabs.nomadtrack.domain.usecase.scoreToBand
+import com.fahrnerlabs.nomadtrack.domain.usecase.calculateStayConfidence
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
@@ -38,8 +39,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -95,10 +94,8 @@ class StayDetailViewModel(
                         ?: pingRepository.observeSince(stay.entryAt),
                     crossingsRepository.observeAll(),
                 ) { allEvidence, visas, allStays, pings, allCrossings ->
-                    val tz = TimeZone.currentSystemDefault()
                     val now = clock.now()
-                    val stayEnd = stay.exitAt ?: now
-                    val stayEvidence = allEvidence.filter { it.matchesStayWindow(stay, stayEnd, tz) }
+                    val stayEvidence = allEvidence.filter { it.appliesToStay(stay, now) }
                     val entryCrossing = allCrossings.firstOrNull { it.id == stay.id }
                     // The stay's exit crossing is the next crossing in chronological
                     // order after the entry crossing. Same convention deriveStays uses.
@@ -114,7 +111,7 @@ class StayDetailViewModel(
                         allEvidence.filter { it.crossingId == exit.id }
                     } ?: emptyList()
                     val days = calculateDayConfidence(stay, pings, stayEvidence, now)
-                    val derived = derivedBandFor(days)
+                    val derived = calculateStayConfidence(days)
                     val sameCountry = allStays.filter {
                         it.countryCode == stay.countryCode && it.id != stay.id
                     }
@@ -160,31 +157,10 @@ class StayDetailViewModel(
             initialValue = null,
         )
 
-    /**
-     * In-memory replica of `selectByCountryAndDateRange` — we read all
-     * evidence in one stream now (so the same list can yield both stay-
-     * window and crossing-attached evidence) and filter at the consumer.
-     */
-    private fun Evidence.matchesStayWindow(stay: CountryStay, stayEnd: Instant, tz: TimeZone): Boolean {
-        if (crossingId != null) return false
-        if (countryCode != stay.countryCode) return false
-        val fromDay = stay.entryAt.toLocalDateTime(tz).date
-        val toDay = stayEnd.toLocalDateTime(tz).date
-        val start = startDate ?: return true
-        val end = endDate ?: start
-        return start <= toDay && end >= fromDay
-    }
-
     private fun Visa.overlapsStay(stay: CountryStay): Boolean {
         if (!covers(stay.countryCode)) return false
         val stayEnd = stay.exitAt ?: clock.now()
         return validFrom <= stayEnd && validUntil >= stay.entryAt
-    }
-
-    private fun derivedBandFor(days: List<DayConfidence>): StayConfidence {
-        if (days.isEmpty()) return StayConfidence.LOW
-        val avg = days.sumOf { it.score } / days.size
-        return scoreToBand(avg)
     }
 
     fun addEvidence(

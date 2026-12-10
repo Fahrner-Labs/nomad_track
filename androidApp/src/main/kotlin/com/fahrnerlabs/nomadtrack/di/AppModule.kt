@@ -16,6 +16,7 @@ import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
 import com.fahrnerlabs.nomadtrack.logging.FileLogWriter
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
+import com.fahrnerlabs.nomadtrack.export.PdfExportDataSources
 import com.fahrnerlabs.nomadtrack.export.StayCsvExportController
 import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
@@ -63,8 +64,9 @@ val appModule = module {
     single { GeofenceManager(androidContext(), get()) }
     single<TrackingController> { AndroidTrackingController(androidContext(), get()) }
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
-    single { StayCsvExportController(get(), androidContext().contentResolver) }
-    single { StayPdfExportController(androidContext(), get(), get(), get(), get(), androidContext().contentResolver, get()) }
+    single { StayCsvExportController(get(), androidContext().contentResolver, get(), get()) }
+    single { PdfExportDataSources(get(), get(), get(), get(), get(), get()) }
+    single { StayPdfExportController(androidContext(), get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
     single { ShareIntakeHolder() }
