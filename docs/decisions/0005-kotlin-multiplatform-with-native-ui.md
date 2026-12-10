@@ -8,7 +8,7 @@ date: 2026-12-10
 # ADR 0005: Kotlin Multiplatform for shared logic, native UI per platform
 
 ## Status
-Accepted – 2026-12-10. Decided by the owner in Paperclip issue FAH-584 (grill round 1).
+Accepted – 2026-12-10. Decided by the owner in Paperclip issue FAH-584 (grill rounds 1 and 2).
 
 ## Context
 NomadTrack ships on Android first and on iOS later. The rules that make its record defensible (stay derivation, day
@@ -27,7 +27,8 @@ that does not look or behave like one.
   ([ADR 0006](0006-sqldelight-local-source-of-truth.md)), repositories and use cases, in `sharedLogic`.
 - **Native UI per platform.** Android uses Jetpack Compose. **iOS will use SwiftUI** against the shared module, not
   Compose Multiplatform.
-- `sharedUI` is the Android app's Compose UI and its string resources. It is not an iOS UI layer.
+- **`sharedUI` is folded back into `androidApp`.** Screens, view models and string resources live in the Android
+  app, so the module layout says what the architecture is: `sharedLogic` is shared, UI is per platform.
 - Dependency injection uses **Koin** (works in common code; Hilt is Android-only) and the map uses **MapLibre**
   (open source, no Google Maps key or lock-in, draws the bundled boundaries without tiles). Both are easy to swap and
   get no ADR of their own.
@@ -35,6 +36,6 @@ that does not look or behave like one.
 ## Consequences
 - Domain rules are written and tested once, in `sharedLogic/src/commonTest`.
 - Every screen is built twice once iOS starts. Keep logic out of screens so the SwiftUI side only binds state.
-- How SwiftUI gets view models and strings (share Kotlin view models, or keep them per platform) is decided when iOS
-  work starts.
+- Android view models live in `androidApp`. Whether some move into `sharedLogic` for SwiftUI to reuse, and how
+  iOS gets its strings, is decided when iOS work starts.
 - A future move to Compose on iOS needs a new ADR.
