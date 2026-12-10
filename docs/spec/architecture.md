@@ -23,7 +23,7 @@ Multiplatform against the same shared modules.
 | Location (Android) | `FusedLocationProviderClient` + Geofencing API |
 | Reverse geocoding | Offline point-in-polygon against bundled Natural Earth 1:50m country boundaries (`androidApp/src/main/assets/ne_50m_admin_0_countries.geojson`) |
 | Logging / lint | Kermit / Detekt |
-| SDK levels | `minSdk 34`, `targetSdk 36`, `compileSdk 36` |
+| SDK levels | `minSdk 34`, `targetSdk 36`, `compileSdk 37` |
 
 The retroactive ADRs for these choices come out of the ticket "Glossary and retroactive ADRs".
 
