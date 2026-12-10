@@ -17,10 +17,14 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
-.claude/
+.claude/settings.local.json
 
 # Release signing — never commit the real upload key or its passwords
 keystore.properties
 *.jks
 *.keystore
 !androidApp/debug.keystore
+
+# Local tool output
+hs_err_pid*.log
+graphify-out/

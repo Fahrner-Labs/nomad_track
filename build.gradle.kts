@@ -27,3 +27,18 @@ subprojects {
         baseline = file("detekt-baseline.xml")
     }
 }
+// The CI and pre-commit gate. Temporarily narrower than `check`, which is not green yet (Kotlin/Native test names,
+// Detekt not covering the KMP modules, migration verification on Windows). The ticket "Make ./gradlew check green"
+// switches this to `check`; until then everyone runs `./gradlew gate`.
+tasks.register("gate") {
+    group = "verification"
+    description = "Detekt, host tests, iOS compile, Android lint and the debug build."
+    dependsOn(
+        ":androidApp:detekt",
+        ":sharedLogic:testAndroidHostTest",
+        ":sharedUI:testAndroidHostTest",
+        ":sharedLogic:compileKotlinIosSimulatorArm64",
+        ":androidApp:lintDebug",
+        ":androidApp:assembleDebug",
+    )
+}

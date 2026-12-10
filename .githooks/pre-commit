@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the gate before every commit (AGENTS.md). Installed per clone with `sh scripts/agent-setup.sh`
+# (sets core.hooksPath to .githooks). A commit that touches only Markdown skips it.
+if git diff --cached --name-only | grep -qvE '\.md$'; then
+  exec ./gradlew gate --quiet
+fi

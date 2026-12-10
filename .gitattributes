@@ -1,0 +1,11 @@
+# Normalise line endings in the repository to LF on all platforms
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.jar binary
+*.keystore binary
+*.geojson text eol=lf -diff linguist-generated=true
+
+# Gradle's Windows launcher needs CRLF
+gradlew.bat text eol=crlf

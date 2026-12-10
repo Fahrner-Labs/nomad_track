@@ -78,6 +78,12 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
     }
+
+    lint {
+        // Freezes the pre-existing lint errors so new ones fail the gate. The ticket
+        // "Make ./gradlew check green" fixes them and shrinks this file to nothing.
+        baseline = file("lint-baseline.xml")
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
