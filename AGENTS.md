@@ -48,9 +48,9 @@ The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` ta
 - **No AI attribution** in commits or pull requests: no `Co-Authored-By` trailers for AI tools, no "Generated with"
   lines.
 - **Checks:** `./gradlew gate` before a commit (the pre-commit hook runs it; `scripts/agent-setup.sh` installs the
-  hook). CI runs the same `./gradlew gate` on every pull request and is the gate. `gate` is temporarily narrower than
-  `./gradlew check`, which is not green yet ([development.md](docs/development.md#the-gate)). Fix what Detekt and
-  lint report; never grow a baseline or raise a threshold. A docs-only commit needs no check.
+  hook). CI runs the same `./gradlew gate` on every pull request and is the gate. `gate` is the full
+  `./gradlew check` of every module plus the debug build ([development.md](docs/development.md#the-gate)). Fix what
+  Detekt and lint report; never grow a baseline or raise a threshold. A docs-only commit needs no check.
 - The owner decides database migrations and schema (`**/*.sqm`, `**/*.sq`), `docs/decisions/**`, `LICENSE` and the
   release signing setup ([CODEOWNERS](.github/CODEOWNERS)); a task needing them without approval stops and hands
   back. Approval is the owner's review comment on the pull request.

@@ -21,7 +21,7 @@ Requires JDK 21 and the Android SDK.
 
 ```sh
 sh scripts/agent-setup.sh     # once per clone: git hooks, local.properties
-./gradlew gate                # Detekt, tests, lint, debug build
+./gradlew gate                # full check of every module + debug build
 ./gradlew :androidApp:assembleDebug
 ```
 

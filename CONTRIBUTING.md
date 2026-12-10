@@ -16,8 +16,9 @@ sign once; it covers later contributions.
 
 - One task is one branch and one pull request. The owner reviews and merges every pull request.
 - Tests first. Run `./gradlew gate` before a commit (the pre-commit hook does this after
-  `sh scripts/agent-setup.sh`); CI runs the same gate on every pull request. Fix what
-  Detekt reports; never grow a baseline or raise a threshold.
+  `sh scripts/agent-setup.sh`); CI runs the same gate on every pull request. `gate` is the full
+  `./gradlew check` of every module plus the debug build. Fix what Detekt reports; never grow a
+  baseline or raise a threshold.
 - Changes to `docs/decisions/**`, `LICENSE`, `CLA.md`, database migrations (`*.sqm`), table definitions (`*.sq`) and
   release signing need the owner's explicit approval ([CODEOWNERS](.github/CODEOWNERS)).
 - New dependencies must be compatible with the AGPL-3.0 and with distribution in app stores.

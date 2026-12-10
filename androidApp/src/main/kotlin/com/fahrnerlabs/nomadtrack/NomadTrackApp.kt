@@ -26,7 +26,7 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.materials.HazeMaterials
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -88,7 +88,7 @@ fun NomadTrackApp() {
         // bottom navigation (dots + Continue), so hide the tab bar there.
         val onOnboarding =
             currentDestination?.hasRoute(NomadTrackRoute.PermissionOnboarding::class) == true
-        val activity = LocalContext.current as? MainActivity
+        val activity = LocalActivity.current as? MainActivity
         LaunchedEffect(activity) {
             activity?.deeplinkIntents?.collect { intent ->
                 navController.handleDeepLink(intent)

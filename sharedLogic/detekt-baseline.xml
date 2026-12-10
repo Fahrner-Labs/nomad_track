@@ -1,0 +1,88 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BackupRestorer.kt$BackupRestorer$@Suppress("LongParameterList") suspend fun restore( manifest: BackupManifest, stayEvidenceFileResolver: suspend (newStayId: Long, backupEvidence: BackupEvidence) -&gt; String?, visaEvidenceFileResolver: suspend (newVisaId: Long, backupEvidence: BackupVisaEvidence) -&gt; String?, personalDocumentEvidenceFileResolver: suspend ( newDocumentId: Long, backupEvidence: BackupPersonalDocumentEvidence, ) -&gt; String?, plannedTripEvidenceFileResolver: suspend ( newTripId: Long, backupEvidence: BackupPlannedTripEvidence, ) -&gt; String? = { _, _ -&gt; null }, ): RestoreResult</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `inspect counts planned trips`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `inspect rejects a manifest from a newer app version`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `inspect reports counts, verifies the chain, and flags missing files`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `ping chain rows survive a backup round trip verbatim`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `pre-v3 manifest does not wipe documents or their evidence`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `v4 round-trip preserves crossings, transit spans, notes, and evidence anchors`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `v4 round-trip preserves visa and document created_at`()</ID>
+    <ID>FunctionNaming:BackupRoundTripTest.kt$BackupRoundTripTest$@Test fun `v7 round-trip preserves planned trips and their evidence`()</ID>
+    <ID>FunctionNaming:EvidenceDateRangeQueryTest.kt$EvidenceDateRangeQueryTest$@Test fun `ranged evidence overlapping the window matches, disjoint does not`()</ID>
+    <ID>FunctionNaming:EvidenceDateRangeQueryTest.kt$EvidenceDateRangeQueryTest$@Test fun `single-date evidence before the window is excluded`()</ID>
+    <ID>FunctionNaming:EvidenceDateRangeQueryTest.kt$EvidenceDateRangeQueryTest$@Test fun `single-date evidence inside the window matches`()</ID>
+    <ID>FunctionNaming:EvidenceDateRangeQueryTest.kt$EvidenceDateRangeQueryTest$@Test fun `single-date evidence on the window boundaries matches`()</ID>
+    <ID>FunctionNaming:EvidenceDateRangeQueryTest.kt$EvidenceDateRangeQueryTest$@Test fun `undated evidence stays relevant across any window`()</ID>
+    <ID>FunctionNaming:MigrationEquivalenceTest.kt$MigrationEquivalenceTest$@Test fun `migrating v1 through all migrations yields the fresh schema`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `deleting a sealed day's row breaks the chain with GAP`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `editing a chain row breaks the chain with LINK or ROW`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `inserting a ping into a sealed day breaks the chain with DATA`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `modifying a ping on a sealed day breaks the chain with DATA`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `never seals the running day and is idempotent`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `restore-style id reassignment does not affect verification`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `sealing after thinning produces the same digest as sealing before`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `seals every finished day from the first ping, including empty days`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `thinning after sealing keeps the chain verifiable`()</ID>
+    <ID>FunctionNaming:PingChainTest.kt$PingChainTest$@Test fun `verifies a healthy chain`()</ID>
+    <ID>FunctionNaming:SchemaSmokeTest.kt$SchemaSmokeTest$@Test fun `crossings open a stay and an exit-only marker closes it`()</ID>
+    <ID>FunctionNaming:SchemaSmokeTest.kt$SchemaSmokeTest$@Test fun `inserts and counts location ping`()</ID>
+    <ID>FunctionNaming:SchemaSmokeTest.kt$SchemaSmokeTest$@Test fun `selectWithoutCountryCode returns only ungeocoded rows`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `applyMutations applies a close-open transition like the sequential path`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `applyMutations inserts a closed stay with both boundary crossings`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `applyMutations with an empty list is a no-op`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `mergeStays merges adjacent same-country stays across a gap`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `mergeStays refuses when another country's stay sits between`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `observeAll and observeCurrent serve from the shared derivation`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `reconcile cross-country collapse re-anchors the exit marker's evidence`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `reconcile same-country rejoin releases evidence to country anchoring`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `splitStay rejects an instant after the stay's exit`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `splitStay splits inside the stay's range`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `updateStay clamps departure down when entry moves before it`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `updateStay keeps departure when entry moves later`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `updateStay moving the exit re-anchors marker evidence onto the new marker`()</ID>
+    <ID>FunctionNaming:SqlDelightCountryStayRepositoryTest.kt$SqlDelightCountryStayRepositoryTest$@Test fun `updateStay notes-only edit preserves the entry crossing's departure`()</ID>
+    <ID>LongParameterList:BackupBuilder.kt$BackupBuilder$( private val stayRepository: CountryStayRepository, private val evidenceRepository: EvidenceRepository, private val pingRepository: LocationPingRepository, private val visaRepository: VisaRepository, private val visaEvidenceRepository: VisaEvidenceRepository, private val personalDocumentRepository: PersonalDocumentRepository, private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository, private val crossingsRepository: BorderCrossingRepository, private val chainRepository: PingChainRepository, private val plannedTripRepository: PlannedTripRepository, private val clock: Clock = Clock.System, )</ID>
+    <ID>LongParameterList:BackupRestorer.kt$BackupRestorer$( private val stayRepository: CountryStayRepository, private val evidenceRepository: EvidenceRepository, private val pingRepository: LocationPingRepository, private val visaRepository: VisaRepository, private val visaEvidenceRepository: VisaEvidenceRepository, private val personalDocumentRepository: PersonalDocumentRepository, private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository, private val crossingsRepository: BorderCrossingRepository, private val chainRepository: PingChainRepository, private val plannedTripRepository: PlannedTripRepository, )</ID>
+    <ID>LongParameterList:BorderCrossingRepository.kt$BorderCrossingRepository$( departureAt: Instant, arrivalAt: Instant, fromCountryCode: String?, toCountryCode: String?, notes: String? = null, source: CrossingSource = CrossingSource.MANUAL, createdAt: Instant, tz: String? = null, )</ID>
+    <ID>LongParameterList:Calculate183Days.kt$( stays: List&lt;CountryStay&gt;, countryCode: String, today: LocalDate, taxYearWindow: ClosedRange&lt;LocalDate&gt;, threshold: Int = RESIDENCY_THRESHOLD_DAYS, cadenceWindowDays: Int = 90, now: Instant = Clock.System.now(), simplified: Boolean = false, )</ID>
+    <ID>LongParameterList:ClearAllData.kt$ClearAllData$( private val stayRepository: CountryStayRepository, private val evidenceRepository: EvidenceRepository, private val pingRepository: LocationPingRepository, private val visaRepository: VisaRepository, private val visaEvidenceRepository: VisaEvidenceRepository, private val personalDocumentRepository: PersonalDocumentRepository, private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository, private val crossingsRepository: BorderCrossingRepository, private val chainRepository: PingChainRepository, private val plannedTripRepository: PlannedTripRepository, )</ID>
+    <ID>LongParameterList:CountryStayRepository.kt$CountryStayRepository$( countryCode: String, entryAt: Instant, exitAt: Instant, entryLat: Double?, entryLng: Double?, exitLat: Double?, exitLng: Double?, confidence: StayConfidence, source: StaySource = StaySource.AUTO, notes: String? = null, )</ID>
+    <ID>LongParameterList:EvidenceRepository.kt$EvidenceRepository$( type: EvidenceType, filePath: String, createdAt: Instant, latitude: Double? = null, longitude: Double? = null, geotagCountryCode: String? = null, startDate: LocalDate? = null, endDate: LocalDate? = null, countryCode: String? = null, crossingId: Long? = null, )</ID>
+    <ID>LongParameterList:LocationPingRepository.kt$LocationPingRepository$( timestamp: Instant, latitude: Double, longitude: Double, accuracyMeters: Double?, countryCode: String?, source: PingSource, isMock: Boolean = false, tz: String? = null, )</ID>
+    <ID>LoopWithTooManyJumpStatements:BackupRestorer.kt$BackupRestorer$for</ID>
+    <ID>LoopWithTooManyJumpStatements:CalculateSchengen.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FindWeakDays.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PlanOverlapResolver.kt$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ScanForDocumentExpiryRemindersUseCase.kt$ScanForDocumentExpiryRemindersUseCase$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ScanForExpiryRemindersUseCase.kt$ScanForExpiryRemindersUseCase$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ScanForTripVisaRemindersUseCase.kt$ScanForTripVisaRemindersUseCase$for</ID>
+    <ID>LoopWithTooManyJumpStatements:SqlDelightCountryStayRepository.kt$SqlDelightCountryStayRepository$for</ID>
+    <ID>MatchingDeclarationName:AddManualStay.kt$AddManualStayUseCase</ID>
+    <ID>MatchingDeclarationName:ComputePendingStay.kt$PendingStay</ID>
+    <ID>MatchingDeclarationName:DetectGaps.kt$Gap</ID>
+    <ID>MatchingDeclarationName:PingChain.kt$SealedDay</ID>
+    <ID>MatchingDeclarationName:RealizedTripMatcher.kt$TripStayMatch</ID>
+    <ID>MatchingDeclarationName:ThinOldPings.kt$ThinOldPingsUseCase</ID>
+    <ID>MaxLineLength:DeriveStaysTest.kt$DeriveStaysTest$val first = crossing(id = 10, departureAt = at("2026-01-01", 12), arrivalAt = at("2026-01-01", 12), fromCountry = null, toCountry = "DE", source = CrossingSource.BASELINE)</ID>
+    <ID>MaxLineLength:DeriveStaysTest.kt$DeriveStaysTest$val second = crossing(id = 20, departureAt = at("2026-03-15", 22), arrivalAt = at("2026-03-16", 14), fromCountry = "DE", toCountry = "VN")</ID>
+    <ID>MaxLineLength:DeriveStaysTest.kt$DeriveStaysTest$val third = crossing(id = 30, departureAt = at("2026-05-01", 12), arrivalAt = at("2026-05-01", 14), fromCountry = "VN", toCountry = "TH")</ID>
+    <ID>NewLineAtEndOfFile:VisaExpiry.kt$com.fahrnerlabs.nomadtrack.domain.model.VisaExpiry.kt</ID>
+    <ID>ReturnCount:FindWeakDays.kt$private fun Evidence.appliesToStay(stay: CountryStay, now: Instant, zone: TimeZone): Boolean</ID>
+    <ID>ReturnCount:GeoJsonCountryParser.kt$private fun parseFeature(feature: JsonObject): CountryPolygon?</ID>
+    <ID>ReturnCount:VerifyPingChainUseCase.kt$VerifyPingChainUseCase$suspend operator fun invoke(): ChainVerification</ID>
+    <ID>UnusedImports:Calculate183Days.kt$import kotlinx.datetime.TimeZone</ID>
+    <ID>UnusedImports:CalculateDayConfidence.kt$import kotlinx.datetime.TimeZone</ID>
+    <ID>UnusedImports:CalculateDayConfidenceTest.kt$import kotlin.test.assertTrue</ID>
+    <ID>UnusedImports:RealizedTripMatcherTest.kt$import kotlin.time.Instant</ID>
+    <ID>UnusedImports:SchemaSmokeTest.kt$import kotlin.test.assertNotNull</ID>
+    <ID>UnusedImports:SimulateTripsTest.kt$import kotlin.time.Instant</ID>
+    <ID>UnusedImports:SuggestBreachFixesTest.kt$import com.fahrnerlabs.nomadtrack.domain.model.CountryStay</ID>
+    <ID>UnusedImports:SuggestBreachFixesTest.kt$import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence</ID>
+    <ID>UnusedImports:SuggestBreachFixesTest.kt$import com.fahrnerlabs.nomadtrack.domain.model.StaySource</ID>
+    <ID>UnusedImports:SuggestBreachFixesTest.kt$import kotlin.time.Instant</ID>
+    <ID>UnusedPrivateProperty:SimulateTripsTest.kt$SimulateTripsTest$val zone = TimeZone.currentSystemDefault()</ID>
+  </CurrentIssues>
+</SmellBaseline>

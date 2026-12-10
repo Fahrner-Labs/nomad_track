@@ -43,7 +43,7 @@ class CitizenshipsTest {
     }
 
     @Test
-    fun `expired documents drop out, no-expiry documents count`() {
+    fun `expired documents drop out and no-expiry documents count`() {
         val docs = listOf(
             doc(PersonalDocumentType.PASSPORT, "DE", validUntil = now - kotlin.time.Duration.parse("1d")),
             doc(PersonalDocumentType.PASSPORT, "US", validUntil = now + kotlin.time.Duration.parse("1d")),
@@ -69,7 +69,7 @@ class CitizenshipsTest {
     // ---- exemption ----
 
     @Test
-    fun `EU EEA and CH citizenships are Schengen-exempt, others are not`() {
+    fun `EU EEA and CH citizenships are Schengen-exempt and others are not`() {
         assertTrue(isSchengenExempt(setOf("DE")))
         assertTrue(isSchengenExempt(setOf("IE"))) // EU but not Schengen — still exempt
         assertTrue(isSchengenExempt(setOf("NO"))) // EEA

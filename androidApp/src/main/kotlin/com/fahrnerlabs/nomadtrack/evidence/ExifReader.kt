@@ -3,13 +3,11 @@ package com.fahrnerlabs.nomadtrack.evidence
 import android.content.Context
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.fahrnerlabs.nomadtrack.domain.model.parseExifCaptureDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 /**
  * Pulls GPS + timestamp metadata out of a photo's EXIF block. Returns nulls
@@ -42,19 +40,13 @@ class ExifReader(
         return if (getLatLong(coords)) coords[0].toDouble() to coords[1].toDouble() else null
     }
 
-    private fun ExifInterface.readCaptureDate(): LocalDate? {
-        // dateTimeOriginal is the moment the shutter fired (timezone-naive,
-        // wall-clock string like "2026:04:12 14:32:01"). The androidx
-        // ExifInterface exposes a parsed UTC millis fallback via dateTime, but
-        // for our purposes the *local* calendar date is what the user means
-        // when they say "the day I took this photo".
-        val captureMillis = dateTimeOriginal ?: dateTime ?: return null
-        return runCatching {
-            Instant.fromEpochMilliseconds(captureMillis)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
-                .date
-        }.getOrNull()
-    }
+    private fun ExifInterface.readCaptureDate(): LocalDate? =
+        // Read the tags directly instead of the @RestrictedApi getters; the
+        // timezone-naive wall-clock date is the day the user took the photo.
+        parseExifCaptureDate(
+            dateTimeOriginal = getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL),
+            dateTime = getAttribute(ExifInterface.TAG_DATETIME),
+        )
 }
 
 data class ExifInfo(

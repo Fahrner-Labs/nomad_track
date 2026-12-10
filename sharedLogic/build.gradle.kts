@@ -72,14 +72,27 @@ sqldelight {
         create("NomadTrackDatabase") {
             packageName.set("com.fahrnerlabs.nomadtrack.data.database")
             generateAsync.set(false)
-            // Intentionally off: the verify task runs sqlite-jdbc in a process-isolated
-            // Gradle worker whose scrubbed environment resolves java.io.tmpdir to the
-            // unwritable C:\WINDOWS, so it can never load its native DLL on Windows
-            // (sqldelight/sqldelight#5312 — no fork options are exposed to fix it).
-            // Migration correctness is covered instead by MigrationEquivalenceTest
-            // (androidHostTest), which replays 1.sqm..N over the shipped v1 schema and
-            // structurally diffs the result against a fresh Schema.create() database.
+            // SQLDelight's own verification stays off: turning it on makes interface
+            // generation validate the .sqm sequence, which reports duplicate evidence
+            // indexes (9.sqm/11.sqm) and expects a committed v1 .db baseline. Both are
+            // schema decisions owned by the schema owner (CODEOWNERS). Migration
+            // correctness is covered by MigrationEquivalenceTest (androidHostTest),
+            // which replays every migration over the shipped v1 schema and diffs the
+            // result against a fresh Schema.create() database.
             verifyMigrations.set(false)
         }
+    }
+}
+
+// sqldelight/sqldelight#5312: even with verification off, the verify task initialises
+// sqlite-jdbc in a process-isolated Gradle worker whose scrubbed environment resolves
+// java.io.tmpdir to the unwritable C:\WINDOWS, so it cannot load sqlite's native DLL on
+// Windows. Skip only this task there so `check` stays usable; on Linux (CI and agent
+// workspaces) it still runs as part of the gate.
+val isWindows = System.getProperty("os.name").lowercase().contains("windows")
+tasks.matching { it.name == "verifyCommonMainNomadTrackDatabaseMigration" }.configureEach {
+    if (isWindows) {
+        enabled = false
+        logger.lifecycle("Skipping $name on Windows (sqldelight/sqldelight#5312)")
     }
 }

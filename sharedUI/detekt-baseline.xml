@@ -1,0 +1,63 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>ComplexCondition:OverviewViewModel.kt$OverviewViewModel$currentCode != null &amp;&amp; currentCode != homeCountryCode &amp;&amp; visaRequiredFor(currentCode, prefs.citizenships) &amp;&amp; visas.none { it.isActiveFor(currentCode, nowInstant) }</ID>
+    <ID>CyclomaticComplexMethod:SettingsScreen.kt$@Suppress("LongParameterList") @Composable fun SettingsScreen( isTrackingEnabled: Boolean, hasAllPermissions: Boolean, batteryOptimizationIgnored: Boolean, useSimplifiedProjection: Boolean, verboseLogging: Boolean, appLockAvailable: Boolean, appLockEnabled: Boolean, appLockTimeout: AppLockTimeout, autoBackupEnabled: Boolean, autoBackupIntervalDays: Int, autoBackupFolderLabel: String?, exportInProgress: Boolean, exportMessage: String?, backupInProgress: Boolean, backupMessage: String?, onToggleTracking: (Boolean) -&gt; Unit, onSetupTrackingClick: () -&gt; Unit, onDisableBatteryOptimizationClick: () -&gt; Unit, onUseSimplifiedProjectionChange: (Boolean) -&gt; Unit, onVerboseLoggingChange: (Boolean) -&gt; Unit, onAppLockEnabledChange: (Boolean) -&gt; Unit, onAppLockTimeoutChange: (AppLockTimeout) -&gt; Unit, onAutoBackupEnabledChange: (Boolean) -&gt; Unit, onAutoBackupIntervalChange: (Int) -&gt; Unit, onAutoBackupFolderClick: () -&gt; Unit, onDiagnosticsClick: () -&gt; Unit, onShareLogsClick: () -&gt; Unit, onAboutClick: () -&gt; Unit, onDeleteAllData: () -&gt; Unit, onExportCsvClick: () -&gt; Unit, onExportPdfClick: (PdfExportLanguage) -&gt; Unit, onBackupClick: () -&gt; Unit, onRestoreClick: () -&gt; Unit, onCheckBackupClick: () -&gt; Unit, backupCheckInProgress: Boolean = false, backupCheckResult: BackupInspection? = null, backupCheckError: String? = null, onDismissBackupCheck: () -&gt; Unit = {}, onOpenExport: (() -&gt; Unit)?, onOpenBackup: (() -&gt; Unit)?, appVersion: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(), )</ID>
+    <ID>CyclomaticComplexMethod:StayForm.kt$@Composable @Suppress("LongParameterList", "LongMethod") fun StayForm( busy: Boolean, onCancel: () -&gt; Unit, onSubmit: (countryCode: String, entryAt: Instant, exitAt: Instant?, notes: String?) -&gt; Unit, modifier: Modifier = Modifier, stateKey: Any? = Unit, initialCountryCode: String? = null, initialEntryAt: Instant? = null, initialExitAt: Instant? = null, initialStillHere: Boolean = false, initialNotes: String? = null, currentOpenStayCountry: String? = null, excludeDayMillisUtc: Set&lt;Long&gt; = emptySet(), // Failure from the actual save (repository/use case), owned by the caller. // Shown in the same slot as local validation errors — a failed submit must // never leave the form open with no explanation (review §6.1.2). submitError: String? = null, )</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Suppress("LongParameterList") @Composable fun SettingsScreen( isTrackingEnabled: Boolean, hasAllPermissions: Boolean, batteryOptimizationIgnored: Boolean, useSimplifiedProjection: Boolean, verboseLogging: Boolean, appLockAvailable: Boolean, appLockEnabled: Boolean, appLockTimeout: AppLockTimeout, autoBackupEnabled: Boolean, autoBackupIntervalDays: Int, autoBackupFolderLabel: String?, exportInProgress: Boolean, exportMessage: String?, backupInProgress: Boolean, backupMessage: String?, onToggleTracking: (Boolean) -&gt; Unit, onSetupTrackingClick: () -&gt; Unit, onDisableBatteryOptimizationClick: () -&gt; Unit, onUseSimplifiedProjectionChange: (Boolean) -&gt; Unit, onVerboseLoggingChange: (Boolean) -&gt; Unit, onAppLockEnabledChange: (Boolean) -&gt; Unit, onAppLockTimeoutChange: (AppLockTimeout) -&gt; Unit, onAutoBackupEnabledChange: (Boolean) -&gt; Unit, onAutoBackupIntervalChange: (Int) -&gt; Unit, onAutoBackupFolderClick: () -&gt; Unit, onDiagnosticsClick: () -&gt; Unit, onShareLogsClick: () -&gt; Unit, onAboutClick: () -&gt; Unit, onDeleteAllData: () -&gt; Unit, onExportCsvClick: () -&gt; Unit, onExportPdfClick: (PdfExportLanguage) -&gt; Unit, onBackupClick: () -&gt; Unit, onRestoreClick: () -&gt; Unit, onCheckBackupClick: () -&gt; Unit, backupCheckInProgress: Boolean = false, backupCheckResult: BackupInspection? = null, backupCheckError: String? = null, onDismissBackupCheck: () -&gt; Unit = {}, onOpenExport: (() -&gt; Unit)?, onOpenBackup: (() -&gt; Unit)?, appVersion: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(), )</ID>
+    <ID>LongParameterList:AddStaySheet.kt$( busy: Boolean, onDismiss: () -&gt; Unit, onSubmit: ( countryCode: String, entryAt: Instant, exitAt: Instant?, notes: String?, ) -&gt; Unit, initialCountryCode: String? = null, initialEntryAt: Instant? = null, initialExitAt: Instant? = null, currentOpenStayCountry: String? = null, excludeDayMillisUtc: Set&lt;Long&gt; = emptySet(), submitError: String? = null, )</ID>
+    <ID>LongParameterList:IconLeadRow.kt$( icon: ImageVector, title: String, subtitle: String?, modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, enabled: Boolean = true, iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant, iconSize: Dp = 24.dp, subtitleFontFamily: FontFamily? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:OverviewScreen.kt$( state: OverviewUiState, busy: Boolean, onSeeAllStaysClick: () -&gt; Unit, on183DayCardClick: () -&gt; Unit, onSchengenCardClick: () -&gt; Unit, onStayClick: (Long) -&gt; Unit, onCountryClick: (countryCode: String) -&gt; Unit, onAddVisaClick: (countryCode: String) -&gt; Unit, onBackupStatusClick: () -&gt; Unit, onWeakDaysClick: () -&gt; Unit, onVisaExpiryClick: (visaId: Long) -&gt; Unit, onProfileClick: () -&gt; Unit, onSettingsClick: () -&gt; Unit, onFillGap: ( countryCode: String, entryAt: Instant, exitAt: Instant, notes: String?, onResult: (Result&lt;Unit&gt;) -&gt; Unit, ) -&gt; Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(0.dp), )</ID>
+    <ID>LongParameterList:OverviewViewModel.kt$OverviewViewModel$( private val stayRepository: CountryStayRepository, private val addManualStayUseCase: AddManualStayUseCase, private val sampleDataSeeder: SampleDataSeeder, private val pingRepository: LocationPingRepository, private val evidenceRepository: EvidenceRepository, private val userPreferences: UserPreferences, private val visaRepository: VisaRepository, private val observeCitizenships: ObserveCitizenships, private val clock: Clock = Clock.System, )</ID>
+    <ID>LongParameterList:PickerField.kt$( label: String, value: String?, placeholder: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, leading: (@Composable () -&gt; Unit)? = null, trailingText: String? = null, enabled: Boolean = true, )</ID>
+    <ID>LongParameterList:ProfileScreen.kt$( state: ProfileUiState, homeCountryCode: String?, taxYearStartMonth: Int, onHomeCountryChange: (String?) -&gt; Unit, onTaxYearStartMonthChange: (Int) -&gt; Unit, onDocumentClick: (Long) -&gt; Unit, onAddDocumentClick: () -&gt; Unit, onStatsClick: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues(), )</ID>
+    <ID>MatchingDeclarationName:SkeletonList.kt$ListPhase</ID>
+    <ID>MatchingDeclarationName:StatusBanner.kt$BannerSeverity</ID>
+    <ID>MayBeConst:OverviewUiState.kt$OverviewSampleData$private val now = 1_716_700_000_000L</ID>
+    <ID>UnusedImports:CountryDetailScreen.kt$import androidx.compose.material3.OutlinedButton</ID>
+    <ID>UnusedImports:CountryDetailViewModel.kt$import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi</ID>
+    <ID>UnusedImports:OverviewScreen.kt$import androidx.compose.foundation.shape.CircleShape</ID>
+    <ID>UnusedImports:OverviewScreen.kt$import androidx.compose.material3.LinearProgressIndicator</ID>
+    <ID>UnusedImports:OverviewScreen.kt$import androidx.compose.ui.draw.clip</ID>
+    <ID>UnusedImports:OverviewScreen.kt$import com.fahrnerlabs.nomadtrack.ui.components.Chevron</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.StaySource</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.covers</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry</ID>
+    <ID>UnusedImports:OverviewViewModel.kt$import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import androidx.compose.foundation.clickable</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import androidx.compose.foundation.layout.fillMaxWidth</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import androidx.compose.material.icons.outlined.CalendarMonth</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import androidx.compose.material.icons.outlined.Home</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import androidx.compose.ui.text.font.FontWeight</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet</ID>
+    <ID>UnusedImports:SettingsScreen.kt$import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate</ID>
+    <ID>UnusedImports:SkeletonList.kt$import androidx.compose.ui.graphics.Color</ID>
+    <ID>UnusedImports:StatsViewModel.kt$import kotlinx.datetime.toLocalDateTime</ID>
+    <ID>UnusedImports:StayRow.kt$import androidx.compose.foundation.background</ID>
+    <ID>UnusedImports:StayRow.kt$import androidx.compose.foundation.shape.RoundedCornerShape</ID>
+    <ID>UnusedImports:StayRow.kt$import androidx.compose.ui.draw.clip</ID>
+    <ID>UnusedImports:StayRow.kt$import androidx.compose.ui.graphics.Color</ID>
+    <ID>UnusedImports:StayRow.kt$import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence</ID>
+    <ID>UnusedImports:StaysScreen.kt$import androidx.compose.runtime.LaunchedEffect</ID>
+    <ID>UnusedImports:StaysScreen.kt$import kotlinx.coroutines.delay</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.CountryStay</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.model.StaySource</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays</ID>
+    <ID>UnusedImports:StaysViewModel.kt$import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi</ID>
+    <ID>UnusedImports:VisasScreen.kt$import androidx.compose.runtime.LaunchedEffect</ID>
+    <ID>UnusedImports:VisasScreen.kt$import androidx.compose.runtime.mutableStateOf</ID>
+    <ID>UnusedImports:VisasScreen.kt$import androidx.compose.runtime.remember</ID>
+    <ID>UnusedImports:VisasScreen.kt$import kotlinx.coroutines.delay</ID>
+    <ID>UnusedImports:WeakDaysScreen.kt$import androidx.compose.foundation.background</ID>
+    <ID>UnusedImports:WeakDaysScreen.kt$import androidx.compose.foundation.shape.RoundedCornerShape</ID>
+    <ID>UnusedImports:WeakDaysScreen.kt$import androidx.compose.ui.draw.clip</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,4 +1,5 @@
 <resources>
+    <string name="app_name">NomadTrack</string>
     <string name="tracking_notification_channel_name">Standortverfolgung</string>
     <string name="tracking_notification_channel_description">Dauerhafte Benachrichtigung, während NomadTrack deinen Standort aufzeichnet.</string>
     <string name="tracking_notification_title">Land wird verfolgt</string>
