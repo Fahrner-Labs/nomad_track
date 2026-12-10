@@ -33,7 +33,7 @@ import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
 import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_on_file
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_add_document
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_residence_section
+import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_section
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_title
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_not_set
 import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_year_start_title
@@ -198,7 +198,7 @@ fun ProfileScreen(
             // the 183-day card; the tax-year start qualifies it.
             item {
                 SectionLabel(
-                    text = stringResource(Res.string.profile_tax_residence_section),
+                    text = stringResource(Res.string.profile_home_country_section),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
@@ -231,7 +231,7 @@ fun ProfileScreen(
                 )
             }
             // Own section header even for a single document — without it the
-            // first document row visually joins the Tax residence group.
+            // first document row visually joins the Home country group.
             item {
                 SectionLabel(
                     text = stringResource(Res.string.profile_id_documents_section),
