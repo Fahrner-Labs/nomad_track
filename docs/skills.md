@@ -1,0 +1,83 @@
+---
+title: Agent skills
+summary: The stack skills installed in the repository, how to vet and install one, and the project rules that win over them.
+status: living
+date: 2026-12-11
+---
+
+# Agent skills
+
+Rule (see [AGENTS.md](../AGENTS.md#agent-skills)): load the skills your task names. Before using one, read its entry
+under [Overrides](#overrides). Role-specific and generic engineering skills live in the Paperclip company library,
+not here (see [Generic engineering skills](#generic-engineering-skills)).
+
+## How to search, vet and install
+
+- Search: `npx skills find <topic>`, or browse [skills.sh](https://skills.sh/).
+- **Source bar:** install only a skill from the platform or library owner - Google's `android/skills`, Gradle, Koin,
+  the Roborazzi author (`takahirom`) - or from `chrisbanes/skills`. Install counts are not a signal; a popular
+  third-party skill is still a third party.
+- Vet: the author and their affiliation, the repository's last activity, every bundled file (`SKILL.md` and
+  `references/`), no scripts and no remote fetches, and the overlap with the skills we already have. A skill that
+  fails is not installed; say why on the Paperclip issue.
+- Install at project level, copied and pinned, telemetry off:
+  `DISABLE_TELEMETRY=1 npx skills add <owner/repo> -s <skill> -a claude-code --copy -y`.
+  Files land in `.claude/skills/<skill>/`, the pin in `skills-lock.json`. Restore them from the lock with
+  `npx skills install --frozen-lockfile -a claude-code`; it leaves `.claude/skills/` unchanged.
+- Never edit installed skill files; project adjustments go under [Overrides](#overrides).
+
+## Installed
+
+| Skill | Source | For | Since |
+|---|---|---|---|
+| koin | insertkoinio/koin-skills | dependency injection, modules and view-model wiring | 2026-12-11 |
+| gradle-best-practices | gradle/gradle-skills | auditing and changing Gradle builds | 2026-12-11 |
+| android-permissions-security | android/skills | permissions and exported-component security | 2026-12-11 |
+| edge-to-edge | android/skills | system bars, insets and the IME | 2026-12-11 |
+| jetpack-compose-performance | android/skills | diagnosing Compose jank and recomposition | 2026-12-11 |
+| compose-state-and-effects | chrisbanes/skills | state ownership, hoisting and effects | 2026-12-11 |
+| kotlin-concurrency-and-flow | chrisbanes/skills | coroutine scopes, Flow state and events | 2026-12-11 |
+| compose-ui-testing-patterns | chrisbanes/skills | Compose UI and screenshot tests | 2026-12-11 |
+
+## Areas without a skill
+
+Don't search again for these without a reason. Their rules are in [AGENTS.md](../AGENTS.md) (platform constraints)
+and [spec/architecture.md](spec/architecture.md).
+
+- Kotlin Multiplatform
+- SQLDelight (schema, queries, migrations)
+- background location, foreground services and geofencing
+- WorkManager
+- MapLibre Android
+- Android accessibility
+- Robolectric
+
+Not installed on purpose: `android/skills` `testing-setup`, which is built around Hilt and Android Studio preview
+screenshots instead of our Koin and Roborazzi setup.
+
+## Generic engineering skills
+
+`domain-modeling`, `codebase-design` and `karpathy-guidelines` live in the Paperclip company library, not in this
+repository. Their path overrides are in [agents/domain.md](agents/domain.md).
+
+## Overrides
+
+Where a skill and this project disagree, these rules win.
+
+- **koin**: Koin 4.1 DSL modules (no Koin Annotations, no Hilt); constructor injection; view models through
+  `koin-compose-viewmodel`. Its setup/migration advice does not apply. It is not a source of versions or runtime
+  tooling here: Koin versions come from the version catalog, not a Maven lookup, and the app adds no Kotzilla
+  instrumentation.
+- **gradle-best-practices**: `./gradlew gate` is the check; never grow a Detekt or lint baseline or raise a
+  threshold. Its build refactors (convention plugins, configuration cache and the like) are not done as a side
+  effect of an unrelated ticket.
+- **android-permissions-security**: `minSdk 34`, no version branching. Background location: foreground permission
+  first, background separately with a rationale screen in between. Photo picker, no storage permission.
+- **edge-to-edge**: applies as written; `enableEdgeToEdge()` is already called.
+- **jetpack-compose-performance**: correctness and readability first; a performance change names the measured
+  problem.
+- **compose-state-and-effects**: UI state comes from view models through the repository pattern; no data access
+  from composables.
+- **kotlin-concurrency-and-flow**: coroutines and Flow only (no RxJava); `Result` for domain errors; tests with
+  `kotlinx-coroutines-test` and Turbine.
+- **compose-ui-testing-patterns**: tests first; test names use the glossary's terms ([glossary.md](glossary.md)).
