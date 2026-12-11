@@ -61,6 +61,7 @@ import kotlin.time.Instant
  */
 @Composable
 @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
+// TODO(FAH-613): remove this suppression
 fun StayForm(
     busy: Boolean,
     onCancel: () -> Unit,

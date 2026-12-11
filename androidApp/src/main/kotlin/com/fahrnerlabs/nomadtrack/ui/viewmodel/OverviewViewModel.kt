@@ -65,6 +65,7 @@ private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
 
 @Suppress("LongParameterList")
+// TODO(FAH-613): remove this suppression
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
     private val addManualStayUseCase: AddManualStayUseCase,

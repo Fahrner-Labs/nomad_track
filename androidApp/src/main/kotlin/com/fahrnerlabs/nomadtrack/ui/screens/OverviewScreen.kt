@@ -118,6 +118,7 @@ import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongParameterList")
+// TODO(FAH-613): remove this suppression
 @Composable
 fun OverviewScreen(
     state: OverviewUiState,
@@ -637,6 +638,7 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
 }
 
 @Suppress("UnusedPrivateMember")
+// TODO(FAH-613): remove this suppression
 @Composable
 private fun OverviewScreenPreviewHelper() {
     OverviewScreen(

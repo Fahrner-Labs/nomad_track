@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
  * [Chevron] for the standard disclosure affordance.
  */
 @Suppress("LongParameterList")
+// TODO(FAH-613): remove this suppression
 @Composable
 fun IconLeadRow(
     icon: ImageVector,

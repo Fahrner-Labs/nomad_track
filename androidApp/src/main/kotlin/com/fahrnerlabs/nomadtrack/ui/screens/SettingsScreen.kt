@@ -143,6 +143,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 
 @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
+// TODO(FAH-613): remove this suppression
 @Composable
 fun SettingsScreen(
     isTrackingEnabled: Boolean,

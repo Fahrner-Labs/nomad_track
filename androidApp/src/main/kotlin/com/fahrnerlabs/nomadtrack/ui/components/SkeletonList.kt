@@ -116,6 +116,7 @@ private fun ShimmerBlock(modifier: Modifier = Modifier) {
 }
 
 @Suppress("UnusedReceiverParameter") // for fluent API symmetry
+// TODO(FAH-613): remove this suppression
 fun Dp.skeletonRow(): Dp = this
 
 private const val SHIMMER_PERIOD_MS = 900
