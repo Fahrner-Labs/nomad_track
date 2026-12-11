@@ -84,9 +84,9 @@ import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_delete_title
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_document_number
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_edit
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_entries
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_evidence_count
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_evidence_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_evidence_kind_title
+import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_count
+import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_empty
+import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_kind_title
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_expired
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_issued
 import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_max_stay
@@ -202,7 +202,7 @@ fun VisaDetailScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.visadetail_evidence_kind_title),
+            title = stringResource(Res.string.visadetail_attachment_kind_title),
             options = VisaEvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -270,7 +270,7 @@ private fun VisaBody(
 
         Spacer(Modifier.height(20.dp))
         Text(
-            text = stringResource(Res.string.visadetail_evidence_count, evidence.size),
+            text = stringResource(Res.string.visadetail_attachment_count, evidence.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -296,7 +296,7 @@ private fun VisaBody(
         if (evidence.isEmpty()) {
             InlineEmptyState(
                 icon = Icons.Outlined.PhotoLibrary,
-                text = stringResource(Res.string.visadetail_evidence_empty),
+                text = stringResource(Res.string.visadetail_attachment_empty),
             )
         } else {
             evidence.forEach { item ->

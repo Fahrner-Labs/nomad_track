@@ -6,7 +6,7 @@
     <string name="profile_stats_section">Reisestatistik</string>
     <string name="profile_on_file">%1$d hinterlegt</string>
     <string name="profile_add_document">Dokument hinzufügen</string>
-    <string name="profile_tax_residence_section">Steuerlicher Wohnsitz</string>
+    <string name="profile_home_country_section">Heimatland</string>
     <string name="profile_home_country_title">Heimatland</string>
     <string name="profile_home_country_not_set">Nicht festgelegt — die 183-Tage-Karte folgt dem aktuellen Land</string>
     <string name="profile_tax_year_start_title">Beginn des Steuerjahres</string>

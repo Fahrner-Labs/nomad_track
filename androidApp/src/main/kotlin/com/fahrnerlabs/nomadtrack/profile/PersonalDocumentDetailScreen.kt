@@ -86,9 +86,9 @@ import com.fahrnerlabs.nomadtrack.ui.resources.documents_delete_title
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number_label
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_count
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_evidence_kind_title
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_attachment_count
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_attachment_empty
+import com.fahrnerlabs.nomadtrack.ui.resources.documents_attachment_kind_title
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_expired
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_expires
 import com.fahrnerlabs.nomadtrack.ui.resources.documents_full_name
@@ -212,7 +212,7 @@ fun PersonalDocumentDetailScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.documents_evidence_kind_title),
+            title = stringResource(Res.string.documents_attachment_kind_title),
             options = PersonalDocumentEvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -271,7 +271,7 @@ private fun DocumentBody(
 
         Spacer(Modifier.height(20.dp))
         Text(
-            text = stringResource(Res.string.documents_evidence_count, evidence.size),
+            text = stringResource(Res.string.documents_attachment_count, evidence.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -297,7 +297,7 @@ private fun DocumentBody(
         if (evidence.isEmpty()) {
             InlineEmptyState(
                 icon = Icons.Outlined.Description,
-                text = stringResource(Res.string.documents_evidence_empty),
+                text = stringResource(Res.string.documents_attachment_empty),
             )
         } else {
             evidence.forEach { item ->

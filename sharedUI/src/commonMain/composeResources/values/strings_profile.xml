@@ -6,7 +6,7 @@
     <string name="profile_stats_section">Travel statistics</string>
     <string name="profile_on_file">%1$d on file</string>
     <string name="profile_add_document">Add document</string>
-    <string name="profile_tax_residence_section">Tax residence</string>
+    <string name="profile_home_country_section">Home country</string>
     <string name="profile_home_country_title">Home country</string>
     <string name="profile_home_country_not_set">Not set — 183-day card follows current country</string>
     <string name="profile_tax_year_start_title">Tax year start</string>

@@ -6,9 +6,9 @@
     <string name="visadetail_edit">Bearbeiten</string>
     <string name="visadetail_delete">Löschen</string>
     <string name="visadetail_delete_title">Visum löschen?</string>
-    <string name="visadetail_delete_body">Dieser Visumseintrag und alle angehängten Nachweise werden entfernt. Fortfahren?</string>
+    <string name="visadetail_delete_body">Dieser Visumseintrag und seine Anhänge werden entfernt. Fortfahren?</string>
     <string name="visadetail_delete_confirm">Löschen</string>
-    <string name="visadetail_evidence_kind_title">Welche Art von Nachweis?</string>
+    <string name="visadetail_attachment_kind_title">Welche Art von Anhang?</string>
     <string name="visadetail_document_number">Dokument-Nr.</string>
     <string name="visadetail_issued">Ausgestellt</string>
     <string name="visadetail_max_stay">Max. Aufenthalt</string>
@@ -20,11 +20,11 @@
     <string name="visadetail_multi_entry">Mehrfache Einreise</string>
     <string name="visadetail_single_entry">Einmalige Einreise</string>
     <string name="visadetail_notes">Notizen</string>
-    <string name="visadetail_evidence_count">Nachweise (%1$d)</string>
+    <string name="visadetail_attachment_count">Anhänge (%1$d)</string>
     <string name="visadetail_adding">Wird hinzugefügt…</string>
     <string name="visadetail_add_photo">Foto hinzufügen</string>
     <string name="visadetail_add_document">Dokument hinzufügen</string>
-    <string name="visadetail_evidence_empty">Noch keine Nachweise. Hänge ein Foto der Visumsseite oder ein PDF an (E-Visum, Aufenthaltstitel).</string>
+    <string name="visadetail_attachment_empty">Noch keine Anhänge. Hänge ein Foto der Visumsseite oder ein PDF an (E-Visum, Aufenthaltstitel).</string>
     <string name="visadetail_expired">Abgelaufen</string>
     <string name="visadetail_days_left">Tage übrig</string>
     <!-- Visa editor screen -->

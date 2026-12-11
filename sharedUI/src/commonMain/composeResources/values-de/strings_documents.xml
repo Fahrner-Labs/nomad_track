@@ -6,9 +6,9 @@
     <string name="documents_edit">Bearbeiten</string>
     <string name="documents_delete">Löschen</string>
     <string name="documents_delete_title">Dokument löschen?</string>
-    <string name="documents_delete_body">Dieses Dokument und alle angehängten Nachweise werden entfernt. Fortfahren?</string>
+    <string name="documents_delete_body">Dieses Dokument und seine Anhänge werden entfernt. Fortfahren?</string>
     <string name="documents_delete_confirm">Löschen</string>
-    <string name="documents_evidence_kind_title">Welche Art von Nachweis?</string>
+    <string name="documents_attachment_kind_title">Welche Art von Anhang?</string>
     <string name="documents_document_number_label">Dokumentnummer</string>
     <string name="documents_copied">%1$s kopiert</string>
     <string name="documents_document_number">Dokument-Nr.</string>
@@ -16,11 +16,11 @@
     <string name="documents_nationality">Staatsangehörigkeit</string>
     <string name="documents_issued">Ausgestellt</string>
     <string name="documents_notes">Notizen</string>
-    <string name="documents_evidence_count">Nachweise (%1$d)</string>
+    <string name="documents_attachment_count">Anhänge (%1$d)</string>
     <string name="documents_adding">Wird hinzugefügt…</string>
     <string name="documents_add_photo">Foto hinzufügen</string>
     <string name="documents_add_pdf">PDF hinzufügen</string>
-    <string name="documents_evidence_empty">Noch keine Scans. Füge ein Foto der Passbildseite oder ein PDF hinzu (E-Pass, Aufenthaltstitel).</string>
+    <string name="documents_attachment_empty">Noch keine Anhänge. Füge ein Foto der Passbildseite oder ein PDF hinzu (E-Pass, Aufenthaltstitel).</string>
     <string name="documents_expires">Gültig bis %1$s</string>
     <string name="documents_no_expiry">Kein Ablaufdatum</string>
     <string name="documents_expired">Abgelaufen</string>

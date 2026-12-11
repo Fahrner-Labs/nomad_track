@@ -6,9 +6,9 @@
     <string name="documents_edit">Edit</string>
     <string name="documents_delete">Delete</string>
     <string name="documents_delete_title">Delete document?</string>
-    <string name="documents_delete_body">This document and any attached evidence will be removed. Continue?</string>
+    <string name="documents_delete_body">This document and its attachments will be removed. Continue?</string>
     <string name="documents_delete_confirm">Delete</string>
-    <string name="documents_evidence_kind_title">What kind of evidence?</string>
+    <string name="documents_attachment_kind_title">What kind of attachment?</string>
     <string name="documents_document_number_label">Document number</string>
     <string name="documents_copied">%1$s copied</string>
     <string name="documents_document_number">Document #</string>
@@ -16,11 +16,11 @@
     <string name="documents_nationality">Nationality</string>
     <string name="documents_issued">Issued</string>
     <string name="documents_notes">Notes</string>
-    <string name="documents_evidence_count">Evidence (%1$d)</string>
+    <string name="documents_attachment_count">Attachments (%1$d)</string>
     <string name="documents_adding">Adding…</string>
     <string name="documents_add_photo">Add photo</string>
     <string name="documents_add_pdf">Add PDF</string>
-    <string name="documents_evidence_empty">No scans yet. Add a photo of the photo page or a PDF (e-passport, permit).</string>
+    <string name="documents_attachment_empty">No attachments yet. Add a photo of the photo page or a PDF (e-passport, permit).</string>
     <string name="documents_expires">Expires %1$s</string>
     <string name="documents_no_expiry">No expiry</string>
     <string name="documents_expired">Expired</string>
