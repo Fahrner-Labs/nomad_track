@@ -38,6 +38,7 @@ not here (see [Generic engineering skills](#generic-engineering-skills)).
 | compose-state-and-effects | chrisbanes/skills | state ownership, hoisting and effects | 2026-12-11 |
 | kotlin-concurrency-and-flow | chrisbanes/skills | coroutine scopes, Flow state and events | 2026-12-11 |
 | compose-ui-testing-patterns | chrisbanes/skills | Compose UI and screenshot tests | 2026-12-11 |
+| roborazzi | takahirom/roborazzi | Roborazzi tasks, capture API, previews and troubleshooting | 2026-12-11 |
 
 ## Areas without a skill
 
@@ -94,3 +95,12 @@ A link inside an installed skill to a sibling skill that is not installed (`comp
   `kotlinx-coroutines-test` and Turbine.
 - **compose-ui-testing-patterns**: tests first; Compose UI tests and their goldens live under
   `androidApp/src/test/` (paths above); test names use the glossary's terms ([glossary.md](glossary.md)).
+- **roborazzi**: the tool reference for our screenshot setup, not a workflow of its own. `androidApp` applies the
+  Roborazzi Gradle plugin and renders the main screens on the JVM with Robolectric. `./gradlew gate` (and CI) verifies
+  them with `:androidApp:verifyRoborazziDebug`. A deliberate UI change re-records with
+  `./gradlew :androidApp:recordRoborazziDebug` on Linux, the platform CI runs on, and commits the PNGs under
+  `androidApp/src/test/screenshots/` in the same pull request; never record on Windows or macOS or commit those
+  images, because the gate would then fail on an unchanged UI. The goldens are committed, not CI artifacts, so the
+  GitHub Actions store/verify workflow does not apply. FAH-587 set up no Compose Multiplatform screenshot target and
+  no AI image assertion, so those sections do not apply either. Test shape and recording evidence stay with
+  **compose-ui-testing-patterns**.
