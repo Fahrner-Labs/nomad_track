@@ -21,6 +21,8 @@ Durable product knowledge lives here; work state (tasks, plans, discussion) live
     brief (implemented).
 - [development.md](development.md): setup, the check, hooks, CI.
 - [releases.md](releases.md): cutting, signing and publishing an Android release.
+- [skills.md](skills.md): the installed agent stack skills, the source bar and the project overrides that win over
+  them.
 - [agents/](agents/): what agent skills read here - [issue-tracker.md](agents/issue-tracker.md) (Paperclip),
   [domain.md](agents/domain.md) (glossary and ADRs), [review.md](agents/review.md),
   [design.md](agents/design.md) (screenshot goldens), [qa.md](agents/qa.md), [release.md](agents/release.md).
