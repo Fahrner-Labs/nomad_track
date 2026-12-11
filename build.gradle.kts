@@ -1,4 +1,4 @@
-import com.fahrnerlabs.nomadtrack.build.AndroidVersion
+import com.fahrnerlabs.nomadtrack.release.AndroidVersion
 
 buildscript {
     repositories {

@@ -1,4 +1,4 @@
-import com.fahrnerlabs.nomadtrack.build.AndroidVersion
+import com.fahrnerlabs.nomadtrack.release.AndroidVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // The version comes from the release tag `android-vX.Y.Z[-rcN]`, passed by the
