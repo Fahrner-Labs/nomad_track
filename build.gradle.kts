@@ -1,3 +1,5 @@
+import com.fahrnerlabs.nomadtrack.release.AndroidVersion
+
 buildscript {
     repositories {
         google()
@@ -52,12 +54,39 @@ subprojects {
         }
     }
 }
+// The release lane's verify job proves the tag grammar and reads the version it denotes from here, so the tag
+// grammar has exactly one implementation (AndroidVersion in buildSrc) shared with androidApp's version fields.
+tasks.register("printAndroidReleaseVersion") {
+    group = "release"
+    description = "Validates -PandroidReleaseTag and prints the version it denotes (tag/versionName/versionCode/prerelease)."
+    val releaseTag = providers.gradleProperty("androidReleaseTag")
+    doLast {
+        val tag = releaseTag.orNull
+            ?: throw GradleException("androidReleaseTag is not set; pass -PandroidReleaseTag=android-vX.Y.Z[-rcN]")
+        val release = AndroidVersion.parseTag(tag)
+        println("tag=${release.tag}")
+        println("versionName=${release.versionName}")
+        println("versionCode=${release.versionCode}")
+        println("prerelease=${release.prerelease}")
+    }
+}
+
 // The CI and pre-commit gate: the full `check` of every module (Detekt, host and
-// native tests, Android lint) plus the debug build.
+// native tests, Android lint) plus the debug build, and the buildSrc unit tests
+// (the Android release tag grammar and versionCode formula).
+tasks.register<GradleBuild>("buildSrcTest") {
+    group = "verification"
+    description = "Runs the buildSrc unit tests."
+    dir = file("buildSrc")
+    buildName = "buildSrcTests"
+    tasks = listOf("test")
+}
+
 tasks.register("gate") {
     group = "verification"
-    description = "The full check of every module plus the debug build."
+    description = "The full check of every module, the buildSrc tests and the debug build."
     dependsOn(subprojects.map { "${it.path}:check" })
+    dependsOn("buildSrcTest")
     dependsOn(":androidApp:assembleDebug")
     // The screenshot tests also run under `check`, but without verification; this
     // makes a pixel change in the committed goldens fail the gate.

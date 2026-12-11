@@ -1,0 +1,217 @@
+# Publishes the Android app: the android-vX.Y.Z or android-vX.Y.Z-rcN tag is the only input (DiveHub ADR 0077 D7)
+# and workflow_dispatch is the only trigger (ADR 0081: a tag pushed with the automation token starts no workflow run,
+# so relying on the push event meant repairing every cut by hand). The tag must point at a commit on main; the release
+# APK and AAB are signed with the release key from GitHub Actions secrets, the APK is checked with apksigner, and both
+# are attached to the GitHub Release as NomadTrack-<versionName>.apk / .aab. An rc publishes a non-latest prerelease;
+# a stable tag publishes a latest release. A tag that fails the checks publishes nothing.
+name: android release
+
+on:
+  # Cut the tag on main, push it, then dispatch this workflow with that tag (docs/releases.md):
+  #   gh workflow run android-release.yml -f version=android-vX.Y.Z
+  # Re-dispatching the same tag is also the repair path: every step is idempotent.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Android release tag to publish (android-vX.Y.Z or android-vX.Y.Z-rcN)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  # One run per tag; never cancel half way through an upload.
+  group: android-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.version }}
+
+jobs:
+  verify:
+    name: verify tag on main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      versionName: ${{ steps.release.outputs.versionName }}
+      versionCode: ${{ steps.release.outputs.versionCode }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history: the ancestor check needs it.
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Android SDK platform and build tools
+        run: |
+          test -n "$ANDROID_HOME"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)"
+          fi
+          yes | "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      - name: Check the tag and its commit
+        id: release
+        run: |
+          set -euo pipefail
+          tag="$RELEASE_TAG"
+          # AndroidVersion in buildSrc is the single implementation of the tag grammar and the versionCode formula.
+          release="$(./gradlew -q :printAndroidReleaseVersion -PandroidReleaseTag="$tag" --console=plain)"
+          version_name="$(printf '%s\n' "$release" | sed -n 's/^versionName=//p')"
+          version_code="$(printf '%s\n' "$release" | sed -n 's/^versionCode=//p')"
+          prerelease="$(printf '%s\n' "$release" | sed -n 's/^prerelease=//p')"
+          if [ -z "$version_name" ] || [ -z "$version_code" ] || [ -z "$prerelease" ]; then
+            echo "::error::could not read the version from the tag; gradle said: $release"
+            exit 1
+          fi
+          base_version="${version_name%-rc*}"
+          git rev-parse --verify "refs/tags/$tag" >/dev/null || {
+            echo "::error::tag $tag does not exist"
+            exit 1
+          }
+          sha="$(git rev-parse "refs/tags/$tag^{commit}")"
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::commit $sha of $tag is not an ancestor of origin/main; tags are cut only on main (ADR 0077 D4)"
+            exit 1
+          fi
+          git fetch --tags origin
+          if [ "$prerelease" = "true" ] && git rev-parse --verify "refs/tags/android-v$base_version" >/dev/null 2>&1; then
+            echo "::error::'$tag' was cut after the final release 'android-v$base_version'"
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "versionName=$version_name"
+            echo "versionCode=$version_code"
+            echo "prerelease=$prerelease"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+          echo "Publishing $tag ($version_name / $version_code) from $sha"
+
+  build:
+    name: build signed APK and AAB
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ env.RELEASE_TAG }}
+
+      # Same toolchain as the check lane.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Android SDK platform and build tools
+        run: |
+          test -n "$ANDROID_HOME"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -1)"
+          fi
+          yes | "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+
+      # The keystore exists only for this run, under $RUNNER_TEMP, and is never committed or printed.
+      - name: Decode the release keystore
+        env:
+          ANDROID_RELEASE_KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_RELEASE_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_RELEASE_KEYSTORE_BASE64 is not set; see docs/releases.md and ADR 0077 D2"
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          (umask 077 && printf '%s' "$ANDROID_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore")
+          echo "ANDROID_RELEASE_KEYSTORE_PATH=$keystore" >> "$GITHUB_ENV"
+
+      # assembleRelease builds the sideloadable APK; bundleRelease builds the Play upload bundle. Both are signed
+      # with the same release key and report the tag's version (AGP fails preReleaseBuild without the four variables).
+      - name: Build the signed APK and AAB
+        env:
+          ANDROID_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASSWORD }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease \
+            -PandroidReleaseTag="$RELEASE_TAG" --no-daemon --stacktrace
+
+      # The build must not fall back to the debug key (ADR 0077 D6): apksigner checks a real v2+ signature.
+      - name: Verify the APK signature
+        run: |
+          set -euo pipefail
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
+          test -f "$apk" || { echo "::error::$apk was not built"; exit 1; }
+          apksigner="$(command -v apksigner || true)"
+          if [ -z "$apksigner" ]; then
+            apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          fi
+          "$apksigner" verify --verbose --print-certs "$apk"
+
+      # The asset names are a CI/distribution concern, so Gradle keeps its default output names (the versionName
+      # grammar is filename-safe).
+      - name: Rename the artefacts for the release assets
+        run: |
+          set -euo pipefail
+          apk_dir=androidApp/build/outputs/apk/release
+          aab_dir=androidApp/build/outputs/bundle/release
+          mv "$apk_dir/androidApp-release.apk" "$apk_dir/NomadTrack-${{ needs.verify.outputs.versionName }}.apk"
+          mv "$aab_dir/androidApp-release.aab" "$aab_dir/NomadTrack-${{ needs.verify.outputs.versionName }}.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-artefacts
+          path: |
+            androidApp/build/outputs/apk/release/NomadTrack-${{ needs.verify.outputs.versionName }}.apk
+            androidApp/build/outputs/bundle/release/NomadTrack-${{ needs.verify.outputs.versionName }}.aab
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: publish
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-artefacts
+          path: dist
+
+      # Idempotent: an existing release is edited and its assets replaced, so a repair re-run is safe.
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag="${{ needs.verify.outputs.tag }}"
+          if [ "${{ needs.verify.outputs.prerelease }}" = "true" ]; then
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release edit "$tag" --title "$tag" --prerelease --latest=false
+            else
+              gh release create "$tag" --verify-tag --generate-notes --title "$tag" --prerelease --latest=false
+            fi
+          elif gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "$tag" --latest --prerelease=false
+          else
+            gh release create "$tag" --verify-tag --generate-notes --title "$tag" --latest
+          fi
+          gh release upload "$tag" dist/*.apk dist/*.aab --clobber
