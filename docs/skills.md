@@ -64,6 +64,9 @@ repository. Their path overrides are in [agents/domain.md](agents/domain.md).
 
 Where a skill and this project disagree, these rules win.
 
+A link inside an installed skill to a sibling skill that is not installed (`compose-performance`,
+`compose-focus-navigation`, `kotlin-control-flow`, `gradle-run`) is not a rule and is not followed.
+
 - **koin**: Koin 4.1 DSL modules (no Koin Annotations, no Hilt); constructor injection; view models through
   `koin-compose-viewmodel`. Its setup/migration advice does not apply. It is not a source of versions or runtime
   tooling here: Koin versions come from the version catalog, not a Maven lookup, and the app adds no Kotzilla
