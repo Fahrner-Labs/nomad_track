@@ -14,6 +14,10 @@ import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.util.Locale
+import java.util.TimeZone
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,18 +33,40 @@ import org.robolectric.annotation.GraphicsMode
  *
  * The real Application is replaced: its onCreate wires MapLibre, whose native
  * library does not exist in a JVM test, and none of these screens need it.
+ *
+ * The goldens depend on the date formatters, which read the default time zone and
+ * locale. Both are pinned for each test and restored afterwards so a run on a
+ * machine with another zone or language still produces the same pixels; the app
+ * itself keeps using the system defaults at runtime.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
     sdk = [36],
-    qualifiers = "w411dp-h891dp-420dpi",
+    qualifiers = "en-rUS-w411dp-h891dp-420dpi",
     application = Application::class,
 )
 class ScreenScreenshotTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    private lateinit var previousTimeZone: TimeZone
+    private lateinit var previousLocale: Locale
+
+    @Before
+    fun pinTimeZoneAndLocale() {
+        previousTimeZone = TimeZone.getDefault()
+        previousLocale = Locale.getDefault()
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+        Locale.setDefault(Locale.US)
+    }
+
+    @After
+    fun restoreTimeZoneAndLocale() {
+        TimeZone.setDefault(previousTimeZone)
+        Locale.setDefault(previousLocale)
+    }
 
     @Test
     fun overviewLight() = capture("overview_light", darkTheme = false) {
