@@ -191,6 +191,27 @@ roborazzi {
     outputDir.set(file("src/test/screenshots"))
 }
 
+// Robolectric renders text with native libraries, so the committed goldens are the Linux render — the platform CI
+// uses. Warn at record time so a Windows or macOS recording is not committed by accident. See
+// docs/agents/design.md#recording-platform.
+tasks.configureEach {
+    if (name == "recordRoborazziDebug") {
+        doFirst {
+            val os = System.getProperty("os.name")
+            logger.lifecycle(
+                "Recording screenshot goldens on $os. The committed goldens are the Linux render (CI); " +
+                    "see docs/agents/design.md.",
+            )
+            if (!os.startsWith("Linux")) {
+                logger.warn(
+                    "Screenshot goldens recorded on $os are not the reference platform and must not be committed. " +
+                        "Re-record on Linux, for example in a Paperclip agent workspace.",
+                )
+            }
+        }
+    }
+}
+
 tasks.register<Zip>("collectScreenshotGoldens") {
     group = "verification"
     description = "Packs the screenshot goldens for review without opening the repository."
