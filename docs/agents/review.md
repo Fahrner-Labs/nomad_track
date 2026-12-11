@@ -26,11 +26,13 @@ always wins over the baseline.
   restore of older formats.
 - **Privacy:** no location or document data leaves the device outside opt-in sync; no personal data in logs.
 - **Battery and background limits:** no new wake-ups, continuous GPS or exact alarms without a reason.
+- **UI changes:** the pull request re-records the screenshots in `androidApp/src/test/screenshots` when what a person
+  sees changes, and the Design Consultant reviews the light and dark pair (see [design.md](design.md)).
 
 ## Checks the reviewer does not repeat
 
-The pre-commit hook and CI (`./gradlew gate`) already enforce Detekt, lint and the tests. A
-review reads the result, it does not rerun or restate them.
+The pre-commit hook and CI (`./gradlew gate`) already enforce Detekt, lint, the tests and the screenshot goldens.
+A review reads the result, it does not rerun or restate them.
 
 ## Where the review goes
 

@@ -24,6 +24,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -74,6 +75,16 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
+
+    // Roborazzi renders the Compose screens on the JVM with Robolectric; the
+    // goldens are committed under src/test/screenshots and reviewed in the PR.
+    testImplementation(libs.junit)
+    testImplementation(libs.androidx.testExt.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.compose.uiTestJunit4)
+    debugImplementation(libs.compose.uiTestManifest)
 }
 
 android {
@@ -100,6 +111,13 @@ android {
     }
     buildFeatures {
         buildConfig = true
+    }
+    testOptions {
+        unitTests {
+            // Robolectric and Compose need the merged resources and manifest of
+            // the debug variant, not the empty local-unit-test stubs.
+            isIncludeAndroidResources = true
+        }
     }
     signingConfigs {
         // Project-pinned debug keystore (committed — carries no secrets; the debug
@@ -146,4 +164,21 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+// Goldens live in the source tree so a UI change and its new screenshots travel
+// in the same pull request. `recordRoborazziDebug` rewrites them in place; do not
+// record by hand into build/outputs.
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
+}
+
+tasks.register<Zip>("collectScreenshotGoldens") {
+    group = "verification"
+    description = "Packs the screenshot goldens for review without opening the repository."
+    from(file("src/test/screenshots")) {
+        include("*.png")
+    }
+    archiveFileName.set("nomadtrack-screenshots.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("screenshots"))
 }

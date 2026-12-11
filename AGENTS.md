@@ -80,6 +80,7 @@ The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` ta
 - Issue tracker: Paperclip (specs as issue documents, tickets as child issues). See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 - Domain docs: single context, glossary `docs/glossary.md`, ADRs `docs/decisions/`. See [docs/agents/domain.md](docs/agents/domain.md).
 - Review: standards and checklists a review checks against. See [docs/agents/review.md](docs/agents/review.md).
+- Design review: how the Design Consultant gets the screenshot goldens. See [docs/agents/design.md](docs/agents/design.md).
 - Roles: QA and the test device ([qa.md](docs/agents/qa.md)), releases and CI ([release.md](docs/agents/release.md)).
 
 ## Working with the owner

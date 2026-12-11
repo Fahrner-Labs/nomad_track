@@ -20,9 +20,24 @@ date: 2026-12-10
 ```
 
 `gate` runs the full `./gradlew check` of every module plus the debug build: Detekt (`androidApp`, `sharedLogic`),
-the host tests, the Kotlin/Native test compile of `sharedLogic`, Android lint and the debug build. The
-pre-commit hook (`.githooks/pre-commit`) runs it before every commit; CI (`.github/workflows/check.yml`) runs it on
-every pull request and on `main`.
+the host tests, the Kotlin/Native test compile of `sharedLogic`, Android lint, the Roborazzi screenshot verification
+(`:androidApp:verifyRoborazziDebug`) and the debug build. The pre-commit hook (`.githooks/pre-commit`) runs it before
+every commit; CI (`.github/workflows/check.yml`) runs it on every pull request and on `main`.
+
+## Screenshot goldens
+
+The main screens are rendered on the JVM with Roborazzi and Robolectric. The goldens live in
+`androidApp/src/test/screenshots/` and are committed, so a UI change and its images travel in one pull request.
+Record after an intentional UI change with:
+
+```sh
+./gradlew :androidApp:recordRoborazziDebug
+```
+
+`./gradlew gate` verifies them and fails on any pixel difference; `./gradlew :androidApp:compareRoborazziDebug`
+writes before/after diff images and an HTML report under `androidApp/build/`. The first run downloads Robolectric's
+Android runtime from Maven Central. How the Design Consultant uses the goldens is in
+[agents/design.md](agents/design.md).
 
 Migration verification (`verifyMigrations`) stays off because SQLDelight's verifier expects a committed v1 schema
 snapshot and models the `DROP TABLE`/`CREATE INDEX` sequence in `9.sqm` and `11.sqm` as duplicate indexes. Both are
@@ -36,6 +51,7 @@ and `TMP` at a short local directory (for example `D:\gtmp`) before running it.
 Useful narrower runs while iterating:
 
 - `./gradlew :sharedLogic:testAndroidHostTest --tests '*Schengen*'`
+- `./gradlew :androidApp:recordRoborazziDebug --tests '*ScreenScreenshotTest*'`
 - `./gradlew detekt`
 - `./gradlew :androidApp:assembleDebug`
 

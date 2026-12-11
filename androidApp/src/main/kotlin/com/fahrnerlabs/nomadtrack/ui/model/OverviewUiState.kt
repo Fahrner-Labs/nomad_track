@@ -5,6 +5,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Immutable
 data class OverviewUiState(
@@ -152,16 +154,23 @@ data class RecentStayUi(
 )
 
 object OverviewSampleData {
-    private const val now = 1_716_700_000_000L
+    private const val NOW_EPOCH_MS = 1_716_700_000_000L
+
+    /** Fixed "today" for the sample, so previews and screenshot goldens never drift. */
+    val now: Instant = Instant.fromEpochMilliseconds(NOW_EPOCH_MS)
+
+    val clock: Clock = object : Clock {
+        override fun now(): Instant = now
+    }
 
     val state = OverviewUiState(
         currentStay = CurrentStayUi(
             countryCode = "DE",
             countryName = "Germany",
             cityLabel = "Berlin",
-            sinceEpochMs = now - 12 * MS_PER_DAY,
+            sinceEpochMs = NOW_EPOCH_MS - 12 * MS_PER_DAY,
             daysInCountry = 12,
-            lastPingEpochMs = now - 3 * 60_000L,
+            lastPingEpochMs = NOW_EPOCH_MS - 3 * 60_000L,
         ),
         rule183 = Rule183Ui(
             countryCode = "DE",
@@ -169,18 +178,18 @@ object OverviewSampleData {
             window = Rule183WindowUi.Country(
                 countryCode = "DE",
                 isHome = false,
-                period = StatsPeriod.CalendarYear(2026),
+                period = StatsPeriod.CalendarYear(2024),
             ),
         ),
         schengen = SchengenUi(
             daysInWindow = 28,
         ),
         recentStays = listOf(
-            RecentStayUi(1, "FR", "France", now - 24 * MS_PER_DAY, now - 12 * MS_PER_DAY, 12, StayConfidence.HIGH),
-            RecentStayUi(2, "IT", "Italy", now - 36 * MS_PER_DAY, now - 24 * MS_PER_DAY, 12, StayConfidence.MEDIUM),
-            RecentStayUi(3, "ES", "Spain", now - 51 * MS_PER_DAY, now - 36 * MS_PER_DAY, 15, StayConfidence.LOW),
-            RecentStayUi(4, "PT", "Portugal", now - 72 * MS_PER_DAY, now - 51 * MS_PER_DAY, 21, StayConfidence.HIGH),
-            RecentStayUi(5, "MA", "Morocco", now - 87 * MS_PER_DAY, now - 72 * MS_PER_DAY, 15, StayConfidence.MEDIUM),
+            RecentStayUi(1, "FR", "France", NOW_EPOCH_MS - 24 * MS_PER_DAY, NOW_EPOCH_MS - 12 * MS_PER_DAY, 12, StayConfidence.HIGH),
+            RecentStayUi(2, "IT", "Italy", NOW_EPOCH_MS - 36 * MS_PER_DAY, NOW_EPOCH_MS - 24 * MS_PER_DAY, 12, StayConfidence.MEDIUM),
+            RecentStayUi(3, "ES", "Spain", NOW_EPOCH_MS - 51 * MS_PER_DAY, NOW_EPOCH_MS - 36 * MS_PER_DAY, 15, StayConfidence.LOW),
+            RecentStayUi(4, "PT", "Portugal", NOW_EPOCH_MS - 72 * MS_PER_DAY, NOW_EPOCH_MS - 51 * MS_PER_DAY, 21, StayConfidence.HIGH),
+            RecentStayUi(5, "MA", "Morocco", NOW_EPOCH_MS - 87 * MS_PER_DAY, NOW_EPOCH_MS - 72 * MS_PER_DAY, 15, StayConfidence.MEDIUM),
         ),
     )
 }
