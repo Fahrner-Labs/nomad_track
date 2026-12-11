@@ -28,6 +28,25 @@ They are rendered with `OverviewSampleData` and `ScreenshotSampleData` — the s
 documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light and dark `NomadTrackTheme`. The sample
 "today" is fixed, so the images never drift between days.
 
+## Recording platform
+
+**The reference platform is Linux**, the platform CI runs on (`ubuntu-latest` in
+`.github/workflows/check.yml`). Robolectric renders text with native libraries, so the same UI can produce slightly
+different pixels on Windows or macOS. The committed PNGs must be the Linux render; a golden recorded on another
+operating system must not be committed, because `verifyRoborazziDebug` will fail in CI (and in `./gradlew gate`)
+even when the UI did not change.
+
+Record and re-record on Linux:
+
+```sh
+./gradlew :androidApp:recordRoborazziDebug
+```
+
+A checkout on the owner's Windows machine cannot record the reference images from PowerShell with a Windows JDK.
+The route verified in FAH-616 is to hand the recording to a Paperclip agent: its workspace is Linux, it runs the
+command above, and the re-recorded PNGs come back to the pull request to commit. The committed goldens verify
+against a fresh Linux render (`verifyRoborazziDebug` passes), so a Linux re-record is safe to commit.
+
 ## Getting them for a review
 
 1. Open the pull request. An intentional UI change includes the re-recorded PNGs in the diff; on GitHub, the
@@ -41,14 +60,16 @@ documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light an
 
    It writes `androidApp/build/screenshots/nomadtrack-screenshots.zip`; attach that archive to the review.
 
-The engineer records with:
+The engineer records on Linux with:
 
 ```sh
 ./gradlew :androidApp:recordRoborazziDebug
 ```
 
 `./gradlew gate` (and CI) runs `:androidApp:verifyRoborazziDebug`, which fails on any pixel change. A deliberate
-change re-records and commits the PNGs in the same pull request; an accidental one turns the gate red.
+change re-records and commits the PNGs in the same pull request; an accidental one turns the gate red. When
+verification fails after a recording, check which platform recorded it ([Recording platform](#recording-platform))
+before changing the UI.
 
 To see what moved on an existing pull request, run `./gradlew :androidApp:compareRoborazziDebug`. The diff images
 (`*_compare.png`) and the HTML report land under `androidApp/build/outputs/roborazzi/` and
@@ -74,4 +95,5 @@ send anything that needs real hardware to the QA Engineer.
 ## Adding a screen
 
 Add its UI state to `ScreenshotSampleData`, a test method for each theme in `ScreenScreenshotTest`, then
-`./gradlew :androidApp:recordRoborazziDebug` and commit the new PNGs. The gate will fail until the goldens exist.
+`./gradlew :androidApp:recordRoborazziDebug` on Linux (see [Recording platform](#recording-platform)) and commit the
+new PNGs. The gate will fail until the goldens exist.

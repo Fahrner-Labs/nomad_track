@@ -34,6 +34,12 @@ Record after an intentional UI change with:
 ./gradlew :androidApp:recordRoborazziDebug
 ```
 
+Record and re-record on **Linux**, the platform CI runs on. Robolectric's native text rendering differs by
+operating system, so a golden recorded on Windows or macOS can fail `verifyRoborazziDebug` even when the UI did not
+change; a golden recorded elsewhere must not be committed. On Windows, hand the re-recording to a Paperclip agent,
+whose workspace is Linux — the route verified in FAH-616. The full rule is in
+[agents/design.md](agents/design.md#recording-platform).
+
 `./gradlew gate` verifies them and fails on any pixel difference; `./gradlew :androidApp:compareRoborazziDebug`
 writes before/after diff images and an HTML report under `androidApp/build/`. The first run downloads Robolectric's
 Android runtime from Maven Central. How the Design Consultant uses the goldens is in
