@@ -42,7 +42,9 @@ Useful narrower runs while iterating:
 ## Debug signing
 
 `androidApp/debug.keystore` is committed on purpose (standard Android debug credentials), so every machine and
-agent builds debug APKs with the same identity and installs over each other. Release signing is never committed.
+agent builds debug APKs with the same identity and installs over each other. Release signing is never committed: a
+release build reads `ANDROID_RELEASE_*` from the environment and fails closed without it. A local release build uses a
+throwaway keystore; see [releases.md](releases.md) for the recipe and the release procedure.
 
 ## Migrations
 

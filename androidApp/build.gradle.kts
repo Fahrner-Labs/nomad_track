@@ -1,22 +1,26 @@
+import com.fahrnerlabs.nomadtrack.build.AndroidVersion
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Properties
 
-// Release signing is driven by a gitignored `keystore.properties` at the repo
-// root (see keystore.properties.template). When it's absent — CI, a fresh
-// clone, everyday dev — the release build falls back to the pinned debug key so
-// nothing breaks; only a machine holding the real upload key produces an
-// uploadable artifact.
-val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
-}
+// The version comes from the release tag `android-vX.Y.Z[-rcN]`, passed by the
+// release lane as -PandroidReleaseTag (DiveHub ADR 0077 D4/D5). A local build
+// that names no tag reports 0.1.0-dev / 1. The tag grammar and the versionCode
+// formula live in buildSrc (AndroidVersion) next to their unit tests.
+val androidReleaseTag = providers.gradleProperty("androidReleaseTag").orNull
+val appVersion = androidReleaseTag?.let(AndroidVersion::parseTag)
+val appVersionName = appVersion?.versionName ?: AndroidVersion.DEV_VERSION_NAME
+val appVersionCode = appVersion?.versionCode ?: AndroidVersion.DEV_VERSION_CODE
 
-// Single source of truth for the app version. Bump this semver on each release;
-// versionCode is derived from it (MAJOR*1_000_000 + MINOR*1_000 + PATCH) so it
-// always increases monotonically and Play never rejects a re-used code.
-val appVersionName = "1.0.0"
-val appVersionCode = appVersionName.split(".").map(String::toInt).let { (major, minor, patch) ->
-    major * 1_000_000 + minor * 1_000 + patch
+// Release signing reads four environment variables and never falls back to the
+// debug key (ADR 0077 D2/D6). When any is missing, preReleaseBuild fails below;
+// a local check uses a throwaway keystore (docs/releases.md).
+val releaseSigningEnv = listOf(
+    "ANDROID_RELEASE_KEYSTORE_PATH",
+    "ANDROID_RELEASE_KEYSTORE_PASSWORD",
+    "ANDROID_RELEASE_KEY_ALIAS",
+    "ANDROID_RELEASE_KEY_PASSWORD",
+)
+val missingReleaseSigningEnv = releaseSigningEnv.filter {
+    providers.environmentVariable(it).orNull.isNullOrBlank()
 }
 
 plugins {
@@ -114,12 +118,12 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        if (keystorePropertiesFile.exists()) {
+        if (missingReleaseSigningEnv.isEmpty()) {
             create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(providers.environmentVariable("ANDROID_RELEASE_KEYSTORE_PATH").get())
+                storePassword = providers.environmentVariable("ANDROID_RELEASE_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ANDROID_RELEASE_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ANDROID_RELEASE_KEY_PASSWORD").get()
             }
         }
     }
@@ -135,15 +139,29 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Real upload key when keystore.properties is present; pinned debug
-            // key otherwise so local `assembleRelease` still works.
-            signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("pinnedDebug")
+            // Only the real upload key signs a release build. The guard below
+            // fails the build when any signing variable is missing.
+            if (missingReleaseSigningEnv.isEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             buildConfigField("boolean", "SEED_SAMPLE_DATA", "false")
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// Fail before packaging a release when signing is not configured, instead of
+// producing an unsigned (or debug-signed) artefact (ADR 0077 D6). The variables
+// are read through Providers so the action stays configuration-cache safe.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val signingEnv = releaseSigningEnv.map { it to providers.environmentVariable(it) }
+    doFirst {
+        val missing = signingEnv.filter { (_, value) -> value.orNull.isNullOrBlank() }.map { it.first }
+        if (missing.isNotEmpty()) {
+            throw GradleException("release signing env vars not set: ${missing.joinToString(", ")}")
+        }
     }
 }
