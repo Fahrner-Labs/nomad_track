@@ -143,6 +143,8 @@ fun OverviewScreen(
     ) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    // Injectable so previews and screenshot tests pin the "last ping" label.
+    clock: Clock = Clock.System,
 ) {
     var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -222,6 +224,7 @@ fun OverviewScreen(
                 CurrentStayCard(
                     currentStay = state.currentStay,
                     onCountryClick = { code -> onCountryClick(code) },
+                    clock = clock,
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -437,7 +440,11 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String) -> Unit) {
+private fun CurrentStayCard(
+    currentStay: CurrentStayUi?,
+    onCountryClick: (String) -> Unit,
+    clock: Clock,
+) {
     if (currentStay == null) {
         HeroCard(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -491,7 +498,7 @@ private fun CurrentStayCard(currentStay: CurrentStayUi?, onCountryClick: (String
                 Text(
                     text = stringResource(
                         Res.string.overview_last_ping,
-                        formatRelativeMinutes(ping, Clock.System.now().toEpochMilliseconds()),
+                        formatRelativeMinutes(ping, clock.now().toEpochMilliseconds()),
                     ),
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -656,5 +663,6 @@ private fun OverviewScreenPreviewHelper() {
         onProfileClick = {},
         onSettingsClick = {},
         onFillGap = { _, _, _, _, _ -> },
+        clock = OverviewSampleData.clock,
     )
 }
