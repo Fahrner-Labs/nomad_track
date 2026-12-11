@@ -2,30 +2,36 @@ package com.fahrnerlabs.nomadtrack.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
-import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
-import com.fahrnerlabs.nomadtrack.domain.model.StaySource
+import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
-import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
-import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
+import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlinx.datetime.TimeZone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StaysViewModel(
     private val stayRepository: CountryStayRepository,
     private val addManualStayUseCase: AddManualStayUseCase,
+    private val pingRepository: LocationPingRepository,
+    private val evidenceRepository: EvidenceRepository,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -33,17 +39,34 @@ class StaysViewModel(
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
     val state: StateFlow<StaysUiState> = stayRepository.observeAll()
-        .map { stays ->
-            StaysUiState(
-                stays = stays.sortedByDescending { it.entryAt }
-                    .map { it.toRecentStayUi(clock.now()) },
-                coveredDayMillisUtc = computeCoveredDays(
-                    stays = stays,
-                    timeZone = TimeZone.currentSystemDefault(),
-                    now = clock.now(),
-                ),
-            )
+        .flatMapLatest { stays ->
+            // The list needs every stay's day scores, which need the pings in
+            // that stay's window. Bound the subscription at the earliest entry
+            // rather than pulling all history; open stays keep streaming.
+            val earliestEntry = stays.minOfOrNull { it.entryAt }
+            val pings = if (earliestEntry == null) {
+                flowOf(emptyList<LocationPing>())
+            } else {
+                pingRepository.observeSince(earliestEntry)
+            }
+            combine(pings, evidenceRepository.observeAll()) { allPings, allEvidence ->
+                val now = clock.now()
+                // Derivation has no pings/evidence and writes LOW on every row,
+                // so recompute here. Cost is O(stays × pings + stay-days ×
+                // evidence); old pings are thinned, which keeps it bounded.
+                val enriched = stays.withCalculatedConfidence(allPings, allEvidence, now)
+                StaysUiState(
+                    stays = enriched.sortedByDescending { it.entryAt }
+                        .map { it.toRecentStayUi(now) },
+                    coveredDayMillisUtc = computeCoveredDays(
+                        stays = enriched,
+                        timeZone = TimeZone.currentSystemDefault(),
+                        now = now,
+                    ),
+                )
+            }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),

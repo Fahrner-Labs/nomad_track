@@ -12,7 +12,7 @@ import org.koin.dsl.module
 
 val viewModelModule = module {
     factory { OverviewViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
-    factory { StaysViewModel(get(), get()) }
+    factory { StaysViewModel(get(), get(), get(), get()) }
     factory { StatsViewModel(get(), get(), get()) }
     factory { VisasViewModel(get()) }
     factory { ProfileViewModel(get(), get(), get()) }
