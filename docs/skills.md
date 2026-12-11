@@ -64,13 +64,21 @@ repository. Their path overrides are in [agents/domain.md](agents/domain.md).
 
 Where a skill and this project disagree, these rules win.
 
+The post-FAH-604 layout ([spec/architecture.md](spec/architecture.md)): Compose screens in
+`androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/screens/`, view models in
+`androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/viewmodel/` and
+`androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/viewmodel/`, Compose UI tests in
+`androidApp/src/test/kotlin/com/fahrnerlabs/nomadtrack/screenshot/` with their goldens in
+`androidApp/src/test/screenshots/`. `sharedLogic/src/commonMain/` is multiplatform: no Android types there; platform
+code goes in `sharedLogic/src/androidMain/` or `iosMain/`.
+
 A link inside an installed skill to a sibling skill that is not installed (`compose-performance`,
 `compose-focus-navigation`, `kotlin-control-flow`, `gradle-run`) is not a rule and is not followed.
 
 - **koin**: Koin 4.1 DSL modules (no Koin Annotations, no Hilt); constructor injection; view models through
-  `koin-compose-viewmodel`. Its setup/migration advice does not apply. It is not a source of versions or runtime
-  tooling here: Koin versions come from the version catalog, not a Maven lookup, and the app adds no Kotzilla
-  instrumentation.
+  `koin-compose-viewmodel` and living in the two `viewmodel/` paths above. Its setup/migration advice does not
+  apply. It is not a source of versions or runtime tooling here: Koin versions come from the version catalog, not a
+  Maven lookup, and the app adds no Kotzilla instrumentation.
 - **gradle-best-practices**: `./gradlew gate` is the check; never grow a Detekt or lint baseline or raise a
   threshold. Its build refactors (convention plugins, configuration cache and the like) are not done as a side
   effect of an unrelated ticket.
@@ -80,7 +88,9 @@ A link inside an installed skill to a sibling skill that is not installed (`comp
 - **jetpack-compose-performance**: correctness and readability first; a performance change names the measured
   problem.
 - **compose-state-and-effects**: UI state comes from view models through the repository pattern; no data access
-  from composables.
+  from composables. A screen lives in `ui/screens/` and takes its state from a view model, never from a repository or
+  database directly.
 - **kotlin-concurrency-and-flow**: coroutines and Flow only (no RxJava); `Result` for domain errors; tests with
   `kotlinx-coroutines-test` and Turbine.
-- **compose-ui-testing-patterns**: tests first; test names use the glossary's terms ([glossary.md](glossary.md)).
+- **compose-ui-testing-patterns**: tests first; Compose UI tests and their goldens live under
+  `androidApp/src/test/` (paths above); test names use the glossary's terms ([glossary.md](glossary.md)).

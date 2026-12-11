@@ -29,6 +29,14 @@ always wins over the baseline.
 - **UI changes:** the pull request re-records the screenshots in `androidApp/src/test/screenshots` when what a person
   sees changes, and the Design Consultant reviews the light and dark pair (see [design.md](design.md)).
 
+## Architecture review
+
+The reviewer runs the read-only checklist in
+[`.claude/agents/architecture-review.md`](../../.claude/agents/architecture-review.md) once per branch, after
+`./gradlew gate` is green and before writing the verdict. It starts from a fresh context, reads the diff against
+`main` and returns findings only; it changes nothing. Its seven checks, in order: module boundaries, evidentiary
+correctness, privacy, battery, owner-only paths, shrinking baselines and the ADRs the diff touches.
+
 ## Checks the reviewer does not repeat
 
 The pre-commit hook and CI (`./gradlew gate`) already enforce Detekt, lint, the tests and the screenshot goldens.
