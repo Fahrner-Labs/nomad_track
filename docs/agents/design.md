@@ -1,0 +1,77 @@
+---
+title: Design review
+summary: How the Design Consultant gets NomadTrack screenshot goldens and reviews UI changes against them.
+status: living
+date: 2026-12-11
+---
+
+# Design review
+
+NomadTrack renders its main screens on the JVM with Roborazzi and Robolectric, so a UI change ships with
+screenshots a reviewer can open without a device. The review gate uses its default stages: Staff Engineer, then the
+Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate configuration is NomadTrack-specific.
+
+## Where the goldens are
+
+`androidApp/src/test/screenshots/` holds one committed PNG per screen and theme:
+
+| File | Screen |
+|---|---|
+| `overview_light.png`, `overview_dark.png` | Today / Overview |
+| `stays_light.png`, `stays_dark.png` | Stays list |
+| `visas_light.png`, `visas_dark.png` | Visas list |
+| `stats_light.png`, `stats_dark.png` | Stats |
+| `profile_light.png`, `profile_dark.png` | Profile and personal documents |
+| `settings_light.png`, `settings_dark.png` | Settings |
+
+They are rendered with `OverviewSampleData` and `ScreenshotSampleData` — the sample countries, dates, visas and
+documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light and dark `NomadTrackTheme`. The sample
+"today" is fixed, so the images never drift between days.
+
+## Getting them for a review
+
+1. Open the pull request. An intentional UI change includes the re-recorded PNGs in the diff; on GitHub, the
+   "Files changed" tab renders the new images. That is the normal path.
+2. If the images are not in the diff, check out the pull request's branch and either open the files in
+   `androidApp/src/test/screenshots/` or run:
+
+   ```sh
+   ./gradlew :androidApp:collectScreenshotGoldens
+   ```
+
+   It writes `androidApp/build/screenshots/nomadtrack-screenshots.zip`; attach that archive to the review.
+
+The engineer records with:
+
+```sh
+./gradlew :androidApp:recordRoborazziDebug
+```
+
+`./gradlew gate` (and CI) runs `:androidApp:verifyRoborazziDebug`, which fails on any pixel change. A deliberate
+change re-records and commits the PNGs in the same pull request; an accidental one turns the gate red.
+
+To see what moved on an existing pull request, run `./gradlew :androidApp:compareRoborazziDebug`. The diff images
+(`*_compare.png`) and the HTML report land under `androidApp/build/outputs/roborazzi/` and
+`androidApp/build/reports/roborazzi/` (the report entry point is `index.html` below that directory).
+
+## What to look at
+
+- Wording: it uses the glossary's terms and matches the German resources (the goldens are English; check
+  `uiResources/src/commonMain/composeResources/values-de` for the German counterpart when the change adds a string).
+- Layout and hierarchy: alignment, spacing, truncation, and that the primary action stays visible at the top of the
+  scroll.
+- Light and dark: contrast and container colours in both files. A change that only reads well in one theme is a
+  finding.
+- State coverage: the goldens show the seeded populated state. Empty, loading and error states are worth naming in
+  the review even when no golden covers them.
+
+## Limits
+
+Roborazzi renders the Compose tree, not a device: map tiles (MapLibre) and camera/photo pickers do not appear, and
+platform chrome (system bars, keyboards) is absent. Treat the goldens as a design review of the app's own UI, and
+send anything that needs real hardware to the QA Engineer.
+
+## Adding a screen
+
+Add its UI state to `ScreenshotSampleData`, a test method for each theme in `ScreenScreenshotTest`, then
+`./gradlew :androidApp:recordRoborazziDebug` and commit the new PNGs. The gate will fail until the goldens exist.

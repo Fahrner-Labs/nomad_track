@@ -22,6 +22,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kotlinSerialization) apply false
     alias(libs.plugins.sqldelight) apply false
+    alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.detekt)
 }
 
@@ -87,4 +88,7 @@ tasks.register("gate") {
     dependsOn(subprojects.map { "${it.path}:check" })
     dependsOn("buildSrcTest")
     dependsOn(":androidApp:assembleDebug")
+    // The screenshot tests also run under `check`, but without verification; this
+    // makes a pixel change in the committed goldens fail the gate.
+    dependsOn(":androidApp:verifyRoborazziDebug")
 }

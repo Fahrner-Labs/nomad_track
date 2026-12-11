@@ -5,6 +5,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 git config core.hooksPath .githooks
+chmod +x .githooks/pre-commit
 
 if [ ! -f local.properties ] && [ -n "${ANDROID_HOME:-}" ]; then
   printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
