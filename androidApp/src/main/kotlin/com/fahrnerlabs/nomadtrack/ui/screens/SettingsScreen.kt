@@ -1,6 +1,5 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -94,8 +92,6 @@ import com.fahrnerlabs.nomadtrack.ui.resources.settings_close
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_title
 import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_running
 import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
-import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
-import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
@@ -120,12 +116,10 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -143,15 +137,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
+// TODO(FAH-613): remove this suppression
 @Composable
 fun SettingsScreen(
     isTrackingEnabled: Boolean,

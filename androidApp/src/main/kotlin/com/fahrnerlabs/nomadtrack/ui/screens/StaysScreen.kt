@@ -33,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +48,6 @@ import com.fahrnerlabs.nomadtrack.ui.components.listPhase
 import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
-import kotlinx.coroutines.delay
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)

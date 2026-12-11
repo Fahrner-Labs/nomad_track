@@ -32,8 +32,8 @@ kotlin {
     }
 }
 dependencies {
-    implementation(projects.sharedUI)
     implementation(projects.sharedLogic)
+    implementation(projects.uiResources)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric)
@@ -47,13 +47,22 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.components.resources)
+    implementation(libs.compose.material.icons.core)
+
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.viewmodelCompose)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
 
     implementation(libs.koin.android)
+    implementation(libs.koin.core)
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)
 
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.coroutines.core)
 
     implementation(libs.playServices.location)
     implementation(libs.kotlinx.coroutines.playServices)

@@ -26,16 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-
-/**
- * The three states a list screen crossfades between: a loading skeleton, an
- * empty state, or real content. Lets screens animate the skeleton→content swap
- * (content fades in on load) instead of snapping.
- */
-enum class ListPhase { LOADING, EMPTY, CONTENT }
 
 /**
  * Resolves the [ListPhase] from whether content exists yet and whether the
@@ -124,6 +116,7 @@ private fun ShimmerBlock(modifier: Modifier = Modifier) {
 }
 
 @Suppress("UnusedReceiverParameter") // for fluent API symmetry
+// TODO(FAH-613): remove this suppression
 fun Dp.skeletonRow(): Dp = this
 
 private const val SHIMMER_PERIOD_MS = 900

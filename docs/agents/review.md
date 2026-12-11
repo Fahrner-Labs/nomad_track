@@ -16,7 +16,7 @@ always wins over the baseline.
   service, battery, offline geocoding), owner-decided paths.
 - The ADRs the diff touches ([docs/decisions/](../decisions/)).
 - [docs/spec/architecture.md](../spec/architecture.md): module boundaries - domain logic in `sharedLogic`, no
-  Android types in `commonMain`, UI state in `sharedUI` view models.
+  Android types in `commonMain`, UI state in `androidApp` view models.
 
 ## What deserves extra scrutiny here
 

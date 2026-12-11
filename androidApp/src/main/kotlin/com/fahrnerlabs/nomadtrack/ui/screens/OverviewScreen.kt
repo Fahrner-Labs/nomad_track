@@ -20,13 +20,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -87,11 +85,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
-import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
@@ -121,6 +117,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList")
+// TODO(FAH-613): remove this suppression
 @Composable
 fun OverviewScreen(
     state: OverviewUiState,
@@ -640,6 +638,7 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
 }
 
 @Suppress("UnusedPrivateMember")
+// TODO(FAH-613): remove this suppression
 @Composable
 private fun OverviewScreenPreviewHelper() {
     OverviewScreen(
