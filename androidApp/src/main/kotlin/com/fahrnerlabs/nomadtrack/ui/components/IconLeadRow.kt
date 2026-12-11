@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
  * [trailing] renders a Switch, action button, chevron, or nothing; use
  * [Chevron] for the standard disclosure affordance.
  */
+@Suppress("LongParameterList")
 @Composable
 fun IconLeadRow(
     icon: ImageVector,

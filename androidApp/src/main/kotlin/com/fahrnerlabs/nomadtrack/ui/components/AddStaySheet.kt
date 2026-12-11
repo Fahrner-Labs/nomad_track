@@ -22,6 +22,7 @@ import kotlin.time.Instant
 
 /** Bottom-sheet wrapper around the shared [StayForm] for creating a stay. */
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList")
 @Composable
 fun AddStaySheet(
     busy: Boolean,

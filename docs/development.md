@@ -19,8 +19,8 @@ date: 2026-12-10
 ./gradlew gate
 ```
 
-`gate` runs the full `./gradlew check` of every module plus the debug build: Detekt (`androidApp`, `sharedLogic`,
-`sharedUI`), the host tests, the Kotlin/Native test compile of `sharedLogic`, Android lint and the debug build. The
+`gate` runs the full `./gradlew check` of every module plus the debug build: Detekt (`androidApp`, `sharedLogic`),
+the host tests, the Kotlin/Native test compile of `sharedLogic`, Android lint and the debug build. The
 pre-commit hook (`.githooks/pre-commit`) runs it before every commit; CI (`.github/workflows/check.yml`) runs it on
 every pull request and on `main`.
 

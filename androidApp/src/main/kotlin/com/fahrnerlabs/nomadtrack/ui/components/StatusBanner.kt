@@ -27,8 +27,6 @@ import androidx.compose.ui.unit.dp
  * amber tertiary channel, CRITICAL is the red reserved for things that are
  * actually broken. No `.copy(alpha)` blends (audit §6.6).
  */
-enum class BannerSeverity { INFO, WARNING, CRITICAL }
-
 @Composable
 fun StatusBanner(
     lead: ImageVector,

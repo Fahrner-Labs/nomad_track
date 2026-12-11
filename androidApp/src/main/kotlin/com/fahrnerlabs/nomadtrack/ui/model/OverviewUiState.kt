@@ -152,7 +152,7 @@ data class RecentStayUi(
 )
 
 object OverviewSampleData {
-    private val now = 1_716_700_000_000L
+    private const val now = 1_716_700_000_000L
 
     val state = OverviewUiState(
         currentStay = CurrentStayUi(

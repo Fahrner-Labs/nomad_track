@@ -30,8 +30,9 @@ Start at [docs/index.md](docs/index.md).
 | `docs/research/` | Dated notes (`YYYY-MM-DD-topic.md`) that an ADR or the spec cites |
 | `docs/agents/` | What agent skills read: issue tracker, domain docs, review, release, QA |
 
-Modules: `sharedLogic` (KMP: domain, SQLDelight, use cases), `sharedUI` (Compose Multiplatform screens and view
-models), `androidApp` (Android platform: tracking service, geofencing, permissions, notifications, Koin wiring).
+Modules: `sharedLogic` (KMP: domain, SQLDelight, use cases), `androidApp` (Android platform: Compose screens and
+view models, tracking service, geofencing, permissions, notifications, Koin wiring), `uiResources` (Compose string
+resources, Android-only).
 The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` tables, `N.sqm` migrations).
 
 ## Conventions

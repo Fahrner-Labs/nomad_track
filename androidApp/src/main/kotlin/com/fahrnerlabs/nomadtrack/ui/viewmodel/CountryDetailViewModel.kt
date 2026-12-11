@@ -20,7 +20,6 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
-import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

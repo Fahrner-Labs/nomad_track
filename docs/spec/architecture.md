@@ -15,7 +15,7 @@ Multiplatform against the same shared modules.
 | Concern | Choice |
 |---|---|
 | Shared logic | Kotlin Multiplatform (`sharedLogic`) |
-| UI | Compose Multiplatform + Material 3 (`sharedUI`), Android host in `androidApp` |
+| UI | Jetpack Compose + Material 3 (`androidApp`); SwiftUI planned for iOS |
 | Database | SQLDelight, local source of truth |
 | DI | Koin |
 | HTTP / sync (planned) | Ktor client, supabase-kt; sync is opt-in |
@@ -33,9 +33,11 @@ The retroactive ADRs for these choices come out of the ticket "Glossary and retr
   confidence, 183-day, Schengen, gaps, reminders, trip simulation), `domain/repository` (interfaces),
   `domain/integrity` (ping chain), `domain/backup`, `domain/export`, `data/database` (SQLDelight driver),
   `data/repository` (implementations), `data/geocoding`, `di`.
-- **`sharedUI`**: `ui/screens`, `ui/components`, `ui/viewmodel`, `ui/theme`.
-- **`androidApp`**: the tracking foreground service and geofence receiver (`tracking`), permissions flow,
-  notifications, evidence capture (photo picker), backup, export, map, share target, Koin wiring.
+- **`androidApp`**: Compose UI (`ui/screens`, `ui/components`, `ui/viewmodel`, `ui/theme`), the tracking
+  foreground service and geofence receiver (`tracking`), permissions flow, notifications, evidence capture (photo
+  picker), backup, export, map, share target, Koin wiring.
+- **`uiResources`**: Compose string resources (en + de), Android-only KMP module so `androidApp` keeps using the
+  generated `Res` class.
 - **`iosApp`**: Xcode project, not a Gradle module; a stub until the iOS port.
 
 ## Data model

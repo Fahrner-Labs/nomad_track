@@ -60,7 +60,7 @@ import kotlin.time.Instant
  * made an untouched form fail "exit before entry" validation (review §6.1.3).
  */
 @Composable
-@Suppress("LongParameterList", "LongMethod")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 fun StayForm(
     busy: Boolean,
     onCancel: () -> Unit,

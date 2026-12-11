@@ -8,10 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
-import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
-import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
-import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import com.fahrnerlabs.nomadtrack.domain.model.visaRequiredFor
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
@@ -23,14 +20,11 @@ import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysInCountries
-import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.nextSafeSchengenEntry
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
@@ -38,7 +32,6 @@ import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
-import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
@@ -71,6 +64,7 @@ private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
 
+@Suppress("LongParameterList")
 class OverviewViewModel(
     private val stayRepository: CountryStayRepository,
     private val addManualStayUseCase: AddManualStayUseCase,
@@ -204,16 +198,15 @@ class OverviewViewModel(
         // A visa prompt only makes sense where a visa is a relevant concept:
         // never for a citizenship country, never inside Schengen for someone
         // with freedom of movement.
-        val visaPrompt = if (currentCode != null && currentCode != homeCountryCode &&
-            visaRequiredFor(currentCode, prefs.citizenships) &&
-            visas.none { it.isActiveFor(currentCode, nowInstant) }
-        ) {
+        val visaPrompt = currentCode?.takeIf { code ->
+            code != homeCountryCode &&
+                visaRequiredFor(code, prefs.citizenships) &&
+                visas.none { it.isActiveFor(code, nowInstant) }
+        }?.let { code ->
             VisaPromptUi(
-                countryCode = currentCode,
-                countryName = CountryCatalog.nameFor(currentCode),
+                countryCode = code,
+                countryName = CountryCatalog.nameFor(code),
             )
-        } else {
-            null
         }
         val pendingStay = computePendingStay(recentPings, current)?.let { pending ->
             PendingStayUi(

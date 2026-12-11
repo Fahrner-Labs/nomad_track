@@ -106,6 +106,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongParameterList")
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
