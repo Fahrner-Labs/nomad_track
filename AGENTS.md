@@ -31,8 +31,7 @@ Start at [docs/index.md](docs/index.md).
 | `docs/agents/` | What agent skills read: issue tracker, domain docs, review, release, QA |
 
 Modules: `sharedLogic` (KMP: domain, SQLDelight, use cases), `androidApp` (Android platform: Compose screens and
-view models, tracking service, geofencing, permissions, notifications, Koin wiring), `uiResources` (Compose string
-resources, Android-only).
+view models, tracking service, geofencing, permissions, notifications, Koin wiring, Android string resources).
 The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` tables, `N.sqm` migrations).
 
 ## Conventions

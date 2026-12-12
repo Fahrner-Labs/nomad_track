@@ -15,7 +15,7 @@ does not show what it does.
 **What to check, in this order:**
 
 1. **Module boundaries** per [docs/spec/architecture.md](../../docs/spec/architecture.md): domain logic in
-   `sharedLogic`, Compose UI and platform code in `androidApp`, string resources in `uiResources`.
+   `sharedLogic`, Compose UI, platform code and string resources in `androidApp`.
    `sharedLogic/src/commonMain/` must not reference Android types; they belong in `sharedLogic/src/androidMain/` or
    `iosMain/`. A screen reads UI state from a view model, not from a repository or database directly.
 2. **Evidentiary correctness**: a test pins every day-attribution, timezone-of-record, 183-day and Schengen boundary

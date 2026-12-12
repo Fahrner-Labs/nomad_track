@@ -69,39 +69,9 @@ import com.fahrnerlabs.nomadtrack.viewmodel.TimelineItem
 import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.WorkingTrip
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_add
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_back
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_country_sheet_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_delete_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_editor_title_add
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_editor_title_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_end
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_dates
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_range
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_pick_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_pick_date
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_save
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_start
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_removed
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_shrunk
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_clash_split
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_commit
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_after
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_conflict_now
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_gap
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove_ev_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_remove_ev_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_title
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 
 private sealed interface EditorTarget {
@@ -142,11 +112,11 @@ fun WhatIfScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.planner_whatif_title)) },
+                title = { Text(stringResource(R.string.planner_whatif_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.planner_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.planner_back))
                     }
                 },
             )
@@ -160,7 +130,7 @@ fun WhatIfScreen(
                 .padding(horizontal = 20.dp, vertical = 16.dp),
         ) {
             Text(
-                text = stringResource(Res.string.planner_whatif_caption),
+                text = stringResource(R.string.planner_whatif_caption),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -177,7 +147,7 @@ fun WhatIfScreen(
 
             if (!state.hasTrips) {
                 Text(
-                    text = stringResource(Res.string.planner_whatif_empty),
+                    text = stringResource(R.string.planner_whatif_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -212,7 +182,7 @@ fun WhatIfScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(Res.string.planner_add))
+                Text(stringResource(R.string.planner_add))
             }
 
             if (state.dirty) {
@@ -221,7 +191,7 @@ fun WhatIfScreen(
                     onClick = viewModel::commit,
                     modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
                 ) {
-                    Text(stringResource(Res.string.planner_whatif_commit), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.planner_whatif_commit), style = MaterialTheme.typography.titleMedium)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -247,17 +217,17 @@ fun WhatIfScreen(
     pendingRemoval?.let { trip ->
         AlertDialog(
             onDismissRequest = { pendingRemoval = null },
-            title = { Text(stringResource(Res.string.planner_whatif_remove_ev_title)) },
-            text = { Text(stringResource(Res.string.planner_whatif_remove_ev_body)) },
+            title = { Text(stringResource(R.string.planner_whatif_remove_ev_title)) },
+            text = { Text(stringResource(R.string.planner_whatif_remove_ev_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.removeTrip(trip.key)
                     pendingRemoval = null
-                }) { Text(stringResource(Res.string.planner_delete_confirm)) }
+                }) { Text(stringResource(R.string.planner_delete_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingRemoval = null }) {
-                    Text(stringResource(Res.string.comp_cancel))
+                    Text(stringResource(R.string.comp_cancel))
                 }
             },
         )
@@ -290,7 +260,7 @@ private fun TripRow(trip: WorkingTrip, onEdit: () -> Unit, onRemove: () -> Unit)
                 )
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(Res.string.planner_whatif_remove))
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.planner_whatif_remove))
             }
         }
     }
@@ -308,7 +278,7 @@ private fun GapDivider(days: Int, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = pluralStringResource(Res.plurals.planner_whatif_gap, days, days),
+            text = pluralStringResource(R.plurals.planner_whatif_gap, days, days),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -330,7 +300,7 @@ private fun ConflictPanel(preview: ConflictPreview) {
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = stringResource(Res.string.planner_whatif_conflict_body),
+                text = stringResource(R.string.planner_whatif_conflict_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -344,14 +314,14 @@ private fun ConflictPanel(preview: ConflictPreview) {
             val total = (maxDay + pad) - windowStart + 1
 
             Text(
-                stringResource(Res.string.planner_whatif_conflict_now),
+                stringResource(R.string.planner_whatif_conflict_now),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             BarRow(preview.before, windowStart, total, colorMap)
             Spacer(Modifier.height(8.dp))
             Text(
-                stringResource(Res.string.planner_whatif_conflict_after),
+                stringResource(R.string.planner_whatif_conflict_after),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -407,14 +377,14 @@ private fun LegendRow(color: Color, trip: WorkingTrip) {
 private fun changeLine(change: ConflictChange): String {
     val name = CountryCatalog.nameFor(change.countryCode)
     return when (change.kind) {
-        ConflictKind.REMOVED -> stringResource(Res.string.planner_whatif_clash_removed, name)
+        ConflictKind.REMOVED -> stringResource(R.string.planner_whatif_clash_removed, name)
         ConflictKind.SHRUNK -> stringResource(
-            Res.string.planner_whatif_clash_shrunk,
+            R.string.planner_whatif_clash_shrunk,
             name,
             change.newStart?.let(::shortDate).orEmpty(),
             change.newEnd?.let(::shortDate).orEmpty(),
         )
-        ConflictKind.SPLIT -> stringResource(Res.string.planner_whatif_clash_split, name)
+        ConflictKind.SPLIT -> stringResource(R.string.planner_whatif_clash_split, name)
     }
 }
 
@@ -491,9 +461,9 @@ private fun TripEditorSheet(
     var dateField by remember { mutableStateOf<Int?>(null) } // 0 = start, 1 = end
     var error by remember { mutableStateOf<String?>(null) }
 
-    val invalidCountry = stringResource(Res.string.planner_invalid_country)
-    val invalidDates = stringResource(Res.string.planner_invalid_dates)
-    val invalidRange = stringResource(Res.string.planner_invalid_range)
+    val invalidCountry = stringResource(R.string.planner_invalid_country)
+    val invalidDates = stringResource(R.string.planner_invalid_dates)
+    val invalidRange = stringResource(R.string.planner_invalid_range)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val startLd = startMs?.let(::pickerMillisToLocalDate)
@@ -514,18 +484,18 @@ private fun TripEditorSheet(
         ) {
             Text(
                 text = if (editing != null) {
-                    stringResource(Res.string.planner_editor_title_edit)
+                    stringResource(R.string.planner_editor_title_edit)
                 } else {
-                    stringResource(Res.string.planner_editor_title_add)
+                    stringResource(R.string.planner_editor_title_add)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(16.dp))
             PickerField(
-                label = stringResource(Res.string.planner_country),
+                label = stringResource(R.string.planner_country),
                 value = countryCode.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) },
-                placeholder = stringResource(Res.string.planner_pick_country),
+                placeholder = stringResource(R.string.planner_pick_country),
                 onClick = { showCountryPicker = true },
                 leading = if (countryCode.isNotBlank()) {
                     { Text(countryCodeToFlag(countryCode), style = MaterialTheme.typography.titleLarge) }
@@ -536,16 +506,16 @@ private fun TripEditorSheet(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PickerField(
-                    label = stringResource(Res.string.planner_start),
+                    label = stringResource(R.string.planner_start),
                     value = startMs?.let { formatFullDate(it) },
-                    placeholder = stringResource(Res.string.planner_pick_date),
+                    placeholder = stringResource(R.string.planner_pick_date),
                     onClick = { dateField = 0 },
                     modifier = Modifier.weight(1f),
                 )
                 PickerField(
-                    label = stringResource(Res.string.planner_end),
+                    label = stringResource(R.string.planner_end),
                     value = endMs?.let { formatFullDate(it) },
-                    placeholder = stringResource(Res.string.planner_pick_date),
+                    placeholder = stringResource(R.string.planner_pick_date),
                     onClick = { dateField = 1 },
                     modifier = Modifier.weight(1f),
                 )
@@ -563,7 +533,7 @@ private fun TripEditorSheet(
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.comp_cancel))
+                    Text(stringResource(R.string.comp_cancel))
                 }
                 Button(
                     onClick = {
@@ -576,7 +546,7 @@ private fun TripEditorSheet(
                         if (error == null) onSave(countryCode, startLd!!, endLd!!)
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text(stringResource(Res.string.planner_save)) }
+                ) { Text(stringResource(R.string.planner_save)) }
             }
         }
     }
@@ -584,7 +554,7 @@ private fun TripEditorSheet(
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
-            title = stringResource(Res.string.planner_country_sheet_title),
+            title = stringResource(R.string.planner_country_sheet_title),
             onDismiss = { showCountryPicker = false },
             onSelect = { picked -> picked?.let { countryCode = it } },
         )

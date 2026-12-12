@@ -31,44 +31,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_in_country
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_unfilled_days_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_recent_stays_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_see_all_stays
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_save_failed
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_today
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_tomorrow
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_expires_in_days
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_more_expiring
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_visa_check_options
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_weak_days_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_weak_days_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_gap_unfilled_days
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_gap_fill
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_waiting_first_fix
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_waiting_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_since
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_last_ping
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_days_label
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_detected_in
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_confirming_stay
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_home
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_rule183_set_home
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_never
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_today
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_yesterday
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_days_ago
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_backup_days_ago_stale
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_title
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_schengen_next_full
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_on_file
-import com.fahrnerlabs.nomadtrack.ui.resources.overview_no_visa_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_schengen_rolling_window
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -160,12 +125,12 @@ fun OverviewScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.overview_title))
+                        Text(stringResource(R.string.overview_title))
                         val headlineCountry = state.pendingStay?.countryName
                             ?: state.currentStay?.countryName
                         headlineCountry?.let { name ->
                             Text(
-                                text = stringResource(Res.string.overview_in_country, name),
+                                text = stringResource(R.string.overview_in_country, name),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -263,7 +228,7 @@ fun OverviewScreen(
                 if (state.gaps.isNotEmpty()) {
                     Spacer(Modifier.height(20.dp))
                     Text(
-                        text = stringResource(Res.string.overview_unfilled_days_title),
+                        text = stringResource(R.string.overview_unfilled_days_title),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
@@ -276,7 +241,7 @@ fun OverviewScreen(
                 }
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = stringResource(Res.string.overview_recent_stays_title),
+                    text = stringResource(R.string.overview_recent_stays_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -303,7 +268,7 @@ fun OverviewScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 OutlinedButton(onClick = onSeeAllStaysClick) {
-                    Text(stringResource(Res.string.overview_see_all_stays))
+                    Text(stringResource(R.string.overview_see_all_stays))
                 }
             }
         }
@@ -313,7 +278,7 @@ fun OverviewScreen(
 
     fillPrefill?.let { gap ->
         var fillError by remember(gap) { mutableStateOf<String?>(null) }
-        val saveFailed = stringResource(Res.string.overview_save_failed)
+        val saveFailed = stringResource(R.string.overview_save_failed)
         AddStaySheet(
             busy = busy,
             onDismiss = { fillPrefill = null },
@@ -350,17 +315,17 @@ fun OverviewScreen(
 @Composable
 private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
     val headline = when (visa.daysRemaining) {
-        0 -> stringResource(Res.string.overview_visa_expires_today, visa.countryName)
-        1 -> stringResource(Res.string.overview_visa_expires_tomorrow, visa.countryName)
-        else -> stringResource(Res.string.overview_visa_expires_in_days, visa.countryName, visa.daysRemaining)
+        0 -> stringResource(R.string.overview_visa_expires_today, visa.countryName)
+        1 -> stringResource(R.string.overview_visa_expires_tomorrow, visa.countryName)
+        else -> stringResource(R.string.overview_visa_expires_in_days, visa.countryName, visa.daysRemaining)
     }
     StatusBanner(
         lead = Icons.Outlined.Badge,
         title = headline,
         subtitle = if (visa.moreCount > 0) {
-            stringResource(Res.string.overview_visa_more_expiring, visa.moreCount)
+            stringResource(R.string.overview_visa_more_expiring, visa.moreCount)
         } else {
-            stringResource(Res.string.overview_visa_check_options)
+            stringResource(R.string.overview_visa_check_options)
         },
         severity = BannerSeverity.WARNING,
         onClick = onClick,
@@ -371,8 +336,8 @@ private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
     StatusBanner(
         lead = Icons.Outlined.WarningAmber,
-        title = pluralStringResource(Res.plurals.overview_weak_days_title, count, count, lookbackDays),
-        subtitle = stringResource(Res.string.overview_weak_days_subtitle),
+        title = pluralStringResource(R.plurals.overview_weak_days_title, count, count, lookbackDays),
+        subtitle = stringResource(R.string.overview_weak_days_subtitle),
         severity = BannerSeverity.WARNING,
         onClick = onClick,
     )
@@ -389,11 +354,11 @@ private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
     }
     val ageDays = status.ageDays
     val title = when {
-        ageDays == null -> stringResource(Res.string.overview_backup_never)
-        ageDays == 0 -> stringResource(Res.string.overview_backup_today)
-        ageDays == 1 -> stringResource(Res.string.overview_backup_yesterday)
-        ageDays < 30 -> pluralStringResource(Res.plurals.overview_backup_days_ago, ageDays, ageDays)
-        else -> stringResource(Res.string.overview_backup_days_ago_stale, ageDays)
+        ageDays == null -> stringResource(R.string.overview_backup_never)
+        ageDays == 0 -> stringResource(R.string.overview_backup_today)
+        ageDays == 1 -> stringResource(R.string.overview_backup_yesterday)
+        ageDays < 30 -> pluralStringResource(R.plurals.overview_backup_days_ago, ageDays, ageDays)
+        else -> stringResource(R.string.overview_backup_days_ago_stale, ageDays)
     }
     StatusBanner(
         lead = if (severity == BannerSeverity.INFO) Icons.Outlined.Archive else Icons.Outlined.WarningAmber,
@@ -418,7 +383,7 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = pluralStringResource(Res.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
+                    text = pluralStringResource(R.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -431,7 +396,7 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
                 Text(text = label, style = MaterialTheme.typography.bodySmall)
             }
             Text(
-                text = stringResource(Res.string.overview_gap_fill),
+                text = stringResource(R.string.overview_gap_fill),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -459,13 +424,13 @@ private fun CurrentStayCard(
             },
             center = {
                 Text(
-                    text = stringResource(Res.string.overview_waiting_first_fix),
+                    text = stringResource(R.string.overview_waiting_first_fix),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(Res.string.overview_waiting_caption),
+                    text = stringResource(R.string.overview_waiting_caption),
                     style = MaterialTheme.typography.bodySmall,
                 )
             },
@@ -487,7 +452,7 @@ private fun CurrentStayCard(
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(4.dp))
-            val since = stringResource(Res.string.overview_since, formatDayMonth(currentStay.sinceEpochMs))
+            val since = stringResource(R.string.overview_since, formatDayMonth(currentStay.sinceEpochMs))
             val sinceLabel = buildString {
                 currentStay.cityLabel?.let { append(it).append(" · ") }
                 append(since)
@@ -497,14 +462,14 @@ private fun CurrentStayCard(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = stringResource(
-                        Res.string.overview_last_ping,
+                        R.string.overview_last_ping,
                         formatRelativeMinutes(ping, clock.now().toEpochMilliseconds()),
                     ),
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
         },
-        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = stringResource(Res.string.overview_days_label)) },
+        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = stringResource(R.string.overview_days_label)) },
     )
 }
 
@@ -528,7 +493,7 @@ private fun PendingStayBanner(pending: PendingStayUi) {
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.overview_detected_in, pending.countryName),
+                    text = stringResource(R.string.overview_detected_in, pending.countryName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -547,7 +512,7 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
     val elapsedH = (pending.elapsedMs / 3_600_000L).coerceAtLeast(0)
     val minH = pending.minDurationMs / 3_600_000L
     return stringResource(
-        Res.string.overview_confirming_stay,
+        R.string.overview_confirming_stay,
         pending.pingCount,
         pending.minPings,
         elapsedH,
@@ -561,12 +526,12 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
         is Rule183WindowUi.Country -> {
             val period = periodLabel(w.period)
             if (w.isHome) {
-                "${w.countryCode} · ${stringResource(Res.string.overview_rule183_home)} · $period"
+                "${w.countryCode} · ${stringResource(R.string.overview_rule183_home)} · $period"
             } else {
                 "${w.countryCode} · $period"
             }
         }
-        Rule183WindowUi.NoHomeCountry -> stringResource(Res.string.overview_rule183_set_home)
+        Rule183WindowUi.NoHomeCountry -> stringResource(R.string.overview_rule183_set_home)
         Rule183WindowUi.Empty -> "—"
     }
     val projection = projectionLabel(
@@ -580,7 +545,7 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
         append(projection.orEmpty())
     }
     StatCard(
-        title = stringResource(Res.string.overview_rule183_title),
+        title = stringResource(R.string.overview_rule183_title),
         valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
         ratio = rule.ratio,
         caption = caption,
@@ -591,9 +556,9 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val windowLabel = stringResource(Res.string.comp_schengen_rolling_window)
+    val windowLabel = stringResource(R.string.comp_schengen_rolling_window)
     val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-        stringResource(Res.string.overview_schengen_next_full, formatDayMonth(epochMs))
+        stringResource(R.string.overview_schengen_next_full, formatDayMonth(epochMs))
     }
     val caption = buildString {
         append(windowLabel)
@@ -601,7 +566,7 @@ private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Mo
         append(nextFullLabel.orEmpty())
     }
     StatCard(
-        title = stringResource(Res.string.overview_schengen_title),
+        title = stringResource(R.string.overview_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
         caption = caption,
@@ -630,13 +595,13 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
             Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.overview_no_visa_on_file, prompt.countryName),
+                    text = stringResource(R.string.overview_no_visa_on_file, prompt.countryName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(Res.string.overview_no_visa_caption),
+                    text = stringResource(R.string.overview_no_visa_caption),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

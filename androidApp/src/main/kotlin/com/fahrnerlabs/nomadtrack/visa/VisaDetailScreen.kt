@@ -68,32 +68,9 @@ import kotlin.time.Clock
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.labelRes
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_add_document
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_add_photo
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_adding
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_back
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_days_left
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_days_per_entry
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_delete_body
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_delete_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_delete_title
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_document_number
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_entries
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_count
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_attachment_kind_title
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_expired
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_issued
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_max_stay
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_multi_entry
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_notes
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_single_entry
-import com.fahrnerlabs.nomadtrack.ui.resources.visadetail_title
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
@@ -135,24 +112,24 @@ fun VisaDetailScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.visadetail_title)) },
+                title = { Text(stringResource(R.string.visadetail_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.visadetail_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.visadetail_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { onEdit(visaId) }) {
                         Icon(
                             Icons.Filled.Edit,
-                            contentDescription = stringResource(Res.string.visadetail_edit),
+                            contentDescription = stringResource(R.string.visadetail_edit),
                         )
                     }
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(
                             Icons.Filled.Delete,
-                            contentDescription = stringResource(Res.string.visadetail_delete),
+                            contentDescription = stringResource(R.string.visadetail_delete),
                         )
                     }
                 },
@@ -188,9 +165,9 @@ fun VisaDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDangerDialog(
-            title = stringResource(Res.string.visadetail_delete_title),
-            body = stringResource(Res.string.visadetail_delete_body),
-            confirmLabel = stringResource(Res.string.visadetail_delete_confirm),
+            title = stringResource(R.string.visadetail_delete_title),
+            body = stringResource(R.string.visadetail_delete_body),
+            confirmLabel = stringResource(R.string.visadetail_delete_confirm),
             onConfirm = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 showDeleteConfirm = false
@@ -202,7 +179,7 @@ fun VisaDetailScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.visadetail_attachment_kind_title),
+            title = stringResource(R.string.visadetail_attachment_kind_title),
             options = VisaEvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -238,29 +215,29 @@ private fun VisaBody(
         HeaderCard(visa)
         Spacer(Modifier.height(12.dp))
         visa.documentNumber?.let {
-            DetailRow(stringResource(Res.string.visadetail_document_number), it)
+            DetailRow(stringResource(R.string.visadetail_document_number), it)
         }
         visa.issuedAt?.let {
-            DetailRow(stringResource(Res.string.visadetail_issued), formatFullDate(it.toEpochMilliseconds()))
+            DetailRow(stringResource(R.string.visadetail_issued), formatFullDate(it.toEpochMilliseconds()))
         }
         visa.maxStayDays?.let {
             DetailRow(
-                stringResource(Res.string.visadetail_max_stay),
-                pluralStringResource(Res.plurals.visadetail_days_per_entry, it, it),
+                stringResource(R.string.visadetail_max_stay),
+                pluralStringResource(R.plurals.visadetail_days_per_entry, it, it),
             )
         }
         DetailRow(
-            stringResource(Res.string.visadetail_entries),
+            stringResource(R.string.visadetail_entries),
             if (visa.multiEntry) {
-                stringResource(Res.string.visadetail_multi_entry)
+                stringResource(R.string.visadetail_multi_entry)
             } else {
-                stringResource(Res.string.visadetail_single_entry)
+                stringResource(R.string.visadetail_single_entry)
             },
         )
         visa.notes?.let {
             Spacer(Modifier.height(12.dp))
             Text(
-                stringResource(Res.string.visadetail_notes),
+                stringResource(R.string.visadetail_notes),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -270,7 +247,7 @@ private fun VisaBody(
 
         Spacer(Modifier.height(20.dp))
         Text(
-            text = stringResource(Res.string.visadetail_attachment_count, evidence.size),
+            text = stringResource(R.string.visadetail_attachment_count, evidence.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -282,21 +259,21 @@ private fun VisaBody(
             Button(enabled = !busy, onClick = onAddPhotoClick, modifier = Modifier.weight(1f)) {
                 Text(
                     if (busy) {
-                        stringResource(Res.string.visadetail_adding)
+                        stringResource(R.string.visadetail_adding)
                     } else {
-                        stringResource(Res.string.visadetail_add_photo)
+                        stringResource(R.string.visadetail_add_photo)
                     },
                 )
             }
             Button(enabled = !busy, onClick = onAddDocumentClick, modifier = Modifier.weight(1f)) {
-                Text(stringResource(Res.string.visadetail_add_document))
+                Text(stringResource(R.string.visadetail_add_document))
             }
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             InlineEmptyState(
                 icon = Icons.Outlined.PhotoLibrary,
-                text = stringResource(Res.string.visadetail_attachment_empty),
+                text = stringResource(R.string.visadetail_attachment_empty),
             )
         } else {
             evidence.forEach { item ->
@@ -364,14 +341,14 @@ private fun HeaderCard(visa: Visa) {
         trailing = {
             if (isExpired) {
                 Text(
-                    text = stringResource(Res.string.visadetail_expired),
+                    text = stringResource(R.string.visadetail_expired),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
             } else {
                 HeroStat(
                     value = daysRemaining.toString(),
-                    label = stringResource(Res.string.visadetail_days_left),
+                    label = stringResource(R.string.visadetail_days_left),
                 )
             }
         },

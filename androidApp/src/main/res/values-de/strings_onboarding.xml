@@ -19,7 +19,7 @@
     <string name="onboarding_step_foreground_desc">Erkennt dein Land, während du die App verwendest.</string>
     <string name="onboarding_step_foreground_cta">Standort erlauben</string>
     <string name="onboarding_step_background_title">Standort im Hintergrund</string>
-    <string name="onboarding_step_background_desc">NomadTrack erfasst Standortdaten, um Grenzübertritte zu erkennen und deine Tage pro Land zu zählen – auch wenn die App geschlossen ist oder nicht verwendet wird. Die Daten werden nie geteilt. Wähle im nächsten Schritt "Immer zulassen".</string>
+    <string name="onboarding_step_background_desc">NomadTrack erfasst Standortdaten, um Grenzübertritte zu erkennen und deine Tage pro Land zu zählen – auch wenn die App geschlossen ist oder nicht verwendet wird. Die Daten werden nie geteilt. Wähle im nächsten Schritt \"Immer zulassen\".</string>
     <string name="onboarding_step_background_cta">Im Hintergrund erlauben</string>
     <string name="onboarding_step_notifications_title">Benachrichtigungen</string>
     <string name="onboarding_step_notifications_desc">Erforderlich für die dauerhafte Tracking-Benachrichtigung.</string>
@@ -38,7 +38,7 @@
     <string name="onboarding_retry">Erneut versuchen</string>
     <string name="onboarding_try_again">Erneut versuchen</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_escape_hatch_question">Möchtest du eine "Nicht mehr fragen"-Entscheidung ändern?</string>
+    <string name="onboarding_escape_hatch_question">Möchtest du eine \"Nicht mehr fragen\"-Entscheidung ändern?</string>
     <string name="onboarding_open_app_settings">App-Einstellungen öffnen</string>
     <string name="onboarding_all_set">Alles bereit</string>
     <string name="onboarding_finish_setup">Einrichtung abschließen</string>

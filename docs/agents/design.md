@@ -78,7 +78,7 @@ To see what moved on an existing pull request, run `./gradlew :androidApp:compar
 ## What to look at
 
 - Wording: it uses the glossary's terms and matches the German resources (the goldens are English; check
-  `uiResources/src/commonMain/composeResources/values-de` for the German counterpart when the change adds a string).
+  `androidApp/src/main/res/values-de` for the German counterpart when the change adds a string).
 - Layout and hierarchy: alignment, spacing, truncation, and that the primary action stays visible at the top of the
   scroll.
 - Light and dark: contrast and container colours in both files. A change that only reads well in one theme is a

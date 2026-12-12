@@ -18,7 +18,7 @@
     <string name="comp_stayform_exit_before_entry">Exit must be on or after entry</string>
     <string name="comp_country_none_label">None — use current country</string>
     <string name="comp_country_search_placeholder">Search by name or code</string>
-    <string name="comp_country_no_matches">No matches for "%1$s"</string>
+    <string name="comp_country_no_matches">No matches for \"%1$s\"</string>
     <string name="comp_selected">Selected</string>
     <string name="comp_now">now</string>
     <string name="comp_just_now">just now</string>

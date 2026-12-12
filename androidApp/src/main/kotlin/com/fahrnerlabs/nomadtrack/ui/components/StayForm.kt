@@ -19,22 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_save
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_saving
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_country
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_country_locked
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_select_country
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_entry
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_exit
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_pick_date
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_still_here
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_still_here_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_notes
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_notes_placeholder
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_stayform_exit_before_entry
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import kotlinx.datetime.LocalDateTime
@@ -119,7 +105,7 @@ fun StayForm(
     }
 
     // Resolved at composition — the Save onClick below is a plain lambda.
-    val exitBeforeEntryError = stringResource(Res.string.comp_stayform_exit_before_entry)
+    val exitBeforeEntryError = stringResource(R.string.comp_stayform_exit_before_entry)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -127,20 +113,20 @@ fun StayForm(
     ) {
         PickerField(
             label = if (countryLocked) {
-                stringResource(Res.string.comp_stayform_country_locked)
+                stringResource(R.string.comp_stayform_country_locked)
             } else {
-                stringResource(Res.string.comp_stayform_country)
+                stringResource(R.string.comp_stayform_country)
             },
             value = country.takeIf { it.isNotBlank() }
                 ?.let { "${countryCodeToFlag(it)}  ${CountryCatalog.nameFor(it)}" },
-            placeholder = stringResource(Res.string.comp_stayform_select_country),
+            placeholder = stringResource(R.string.comp_stayform_select_country),
             onClick = { showCountryPicker = true },
             enabled = !countryLocked,
         )
         PickerField(
-            label = stringResource(Res.string.comp_stayform_entry),
+            label = stringResource(R.string.comp_stayform_entry),
             value = entryAt.toLocalDateTime(tz).date.toString(),
-            placeholder = stringResource(Res.string.comp_stayform_pick_date),
+            placeholder = stringResource(R.string.comp_stayform_pick_date),
             onClick = { showEntryPicker = true },
         )
         Row(
@@ -149,11 +135,11 @@ fun StayForm(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.comp_stayform_still_here),
+                    text = stringResource(R.string.comp_stayform_still_here),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    text = stringResource(Res.string.comp_stayform_still_here_caption),
+                    text = stringResource(R.string.comp_stayform_still_here_caption),
                     style = MaterialTheme.typography.labelSmall,
                 )
             }
@@ -161,17 +147,17 @@ fun StayForm(
         }
         if (!stillHere) {
             PickerField(
-                label = stringResource(Res.string.comp_stayform_exit),
+                label = stringResource(R.string.comp_stayform_exit),
                 value = exitAt?.toLocalDateTime(tz)?.date?.toString(),
-                placeholder = stringResource(Res.string.comp_stayform_pick_date),
+                placeholder = stringResource(R.string.comp_stayform_pick_date),
                 onClick = { showExitPicker = true },
             )
         }
         OutlinedTextField(
             value = notes,
             onValueChange = { notes = it },
-            label = { Text(stringResource(Res.string.comp_stayform_notes)) },
-            placeholder = { Text(stringResource(Res.string.comp_stayform_notes_placeholder)) },
+            label = { Text(stringResource(R.string.comp_stayform_notes)) },
+            placeholder = { Text(stringResource(R.string.comp_stayform_notes_placeholder)) },
             modifier = Modifier.fillMaxWidth(),
             minLines = 2,
         )
@@ -186,7 +172,7 @@ fun StayForm(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            OutlinedButton(onClick = onCancel, enabled = !busy) { Text(stringResource(Res.string.comp_cancel)) }
+            OutlinedButton(onClick = onCancel, enabled = !busy) { Text(stringResource(R.string.comp_cancel)) }
             Button(
                 enabled = !busy && country.isNotBlank(),
                 onClick = {
@@ -206,9 +192,9 @@ fun StayForm(
             ) {
                 Text(
                     if (busy) {
-                        stringResource(Res.string.comp_saving)
+                        stringResource(R.string.comp_saving)
                     } else {
-                        stringResource(Res.string.comp_save)
+                        stringResource(R.string.comp_save)
                     },
                 )
             }
@@ -218,7 +204,7 @@ fun StayForm(
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = country.ifBlank { null },
-            title = stringResource(Res.string.comp_stayform_country),
+            title = stringResource(R.string.comp_stayform_country),
             onDismiss = { showCountryPicker = false },
             onSelect = { picked -> picked?.let { country = it } },
         )

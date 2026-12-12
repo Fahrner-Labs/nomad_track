@@ -19,11 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.lock_locked_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.lock_locked_title
-import com.fahrnerlabs.nomadtrack.ui.resources.lock_unlock_button
-import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.R
+import androidx.compose.ui.res.stringResource
 
 /**
  * Shown in place of the app content while [AppLockManager.locked]. The prompt
@@ -47,19 +44,19 @@ fun LockScreen(onUnlockClick: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(Res.string.lock_locked_title),
+                text = stringResource(R.string.lock_locked_title),
                 style = MaterialTheme.typography.headlineSmall,
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(Res.string.lock_locked_subtitle),
+                text = stringResource(R.string.lock_locked_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(24.dp))
             Button(onClick = onUnlockClick) {
-                Text(stringResource(Res.string.lock_unlock_button))
+                Text(stringResource(R.string.lock_unlock_button))
             }
         }
     }

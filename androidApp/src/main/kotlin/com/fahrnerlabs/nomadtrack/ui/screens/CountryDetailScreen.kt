@@ -24,24 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.country_back
-import com.fahrnerlabs.nomadtrack.ui.resources.country_rule183_title
-import com.fahrnerlabs.nomadtrack.ui.resources.country_days_count
-import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_title
-import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_window
-import com.fahrnerlabs.nomadtrack.ui.resources.country_schengen_next
-import com.fahrnerlabs.nomadtrack.ui.resources.country_visas_section
-import com.fahrnerlabs.nomadtrack.ui.resources.country_no_visa_on_file
-import com.fahrnerlabs.nomadtrack.ui.resources.country_stays_section
-import com.fahrnerlabs.nomadtrack.ui.resources.country_no_stays
-import com.fahrnerlabs.nomadtrack.ui.resources.country_evidence_across_stays
-import com.fahrnerlabs.nomadtrack.ui.resources.country_days_this_tax_year
-import com.fahrnerlabs.nomadtrack.ui.resources.country_days_this_year
-import com.fahrnerlabs.nomadtrack.ui.resources.country_days_lifetime
-import com.fahrnerlabs.nomadtrack.ui.resources.country_visa_days_left
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
@@ -90,7 +75,7 @@ fun CountryDetailScreen(
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.country_back),
+                            contentDescription = stringResource(R.string.country_back),
                         )
                     }
                 },
@@ -108,14 +93,14 @@ fun CountryDetailScreen(
                 if (projLabel != null) {
                     Spacer(Modifier.height(8.dp))
                     val daysLabel = pluralStringResource(
-                        Res.plurals.country_days_count,
+                        R.plurals.country_days_count,
                         state.daysThisPeriod,
                         state.daysThisPeriod,
                     )
                     val periodText = state.period?.let { periodLabel(it) }.orEmpty()
                     InfoCard(
                         leadIcon = Icons.Outlined.EventNote,
-                        title = stringResource(Res.string.country_rule183_title, periodText),
+                        title = stringResource(R.string.country_rule183_title, periodText),
                         body = "$daysLabel · $projLabel",
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
@@ -125,16 +110,16 @@ fun CountryDetailScreen(
                 item {
                     Spacer(Modifier.height(8.dp))
                     val windowLine = stringResource(
-                        Res.string.country_schengen_window,
+                        R.string.country_schengen_window,
                         state.schengenDaysInWindow ?: 0,
                     )
                     val nextLine = state.schengenNextFullAllowanceEpochMs?.let { ms ->
-                        stringResource(Res.string.country_schengen_next, formatDayMonth(ms))
+                        stringResource(R.string.country_schengen_next, formatDayMonth(ms))
                     }
                     val schengenBody = if (nextLine != null) "$windowLine\n$nextLine" else windowLine
                     InfoCard(
                         leadText = "🇪🇺", // EU flag — flags are data, not decoration
-                        title = stringResource(Res.string.country_schengen_title),
+                        title = stringResource(R.string.country_schengen_title),
                         body = schengenBody,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
@@ -143,7 +128,7 @@ fun CountryDetailScreen(
             item {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    text = stringResource(Res.string.country_visas_section),
+                    text = stringResource(R.string.country_visas_section),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -173,7 +158,7 @@ fun CountryDetailScreen(
                         )
                     } else {
                         NoVisaCard(
-                            message = stringResource(Res.string.country_no_visa_on_file, state.countryName),
+                            message = stringResource(R.string.country_no_visa_on_file, state.countryName),
                             onAddVisa = { onAddVisaClick(state.countryCode) },
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
@@ -183,7 +168,7 @@ fun CountryDetailScreen(
             item {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    text = stringResource(Res.string.country_stays_section, state.stays.size),
+                    text = stringResource(R.string.country_stays_section, state.stays.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -193,7 +178,7 @@ fun CountryDetailScreen(
             if (state.stays.isEmpty()) {
                 item {
                     Text(
-                        text = stringResource(Res.string.country_no_stays),
+                        text = stringResource(R.string.country_no_stays),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -214,7 +199,7 @@ fun CountryDetailScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(
                     text = pluralStringResource(
-                        Res.plurals.country_evidence_across_stays,
+                        R.plurals.country_evidence_across_stays,
                         state.evidenceCount,
                         state.evidenceCount,
                     ),
@@ -256,14 +241,14 @@ private fun CountryHero(state: CountryDetailUiState) {
                 value = state.daysThisPeriod.toString(),
                 label = when (state.period) {
                     is StatsPeriod.TaxYear ->
-                        stringResource(Res.string.country_days_this_tax_year)
-                    else -> stringResource(Res.string.country_days_this_year)
+                        stringResource(R.string.country_days_this_tax_year)
+                    else -> stringResource(R.string.country_days_this_year)
                 },
             )
             if (state.daysLifetime != state.daysThisPeriod) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(Res.string.country_days_lifetime, state.daysLifetime),
+                    text = stringResource(R.string.country_days_lifetime, state.daysLifetime),
                     style = MaterialTheme.typography.labelSmall,
                 )
             }
@@ -340,7 +325,7 @@ private fun VisaRow(visa: CountryVisaSummaryUi, onClick: () -> Unit) {
         }
         if (visa.isActiveNow) {
             Text(
-                text = stringResource(Res.string.country_visa_days_left, visa.daysRemaining),
+                text = stringResource(R.string.country_visa_days_left, visa.daysRemaining),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )

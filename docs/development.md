@@ -13,6 +13,13 @@ date: 2026-12-10
 - Run `sh scripts/agent-setup.sh` once per clone: it installs the git hooks and writes `local.properties` from
   `ANDROID_HOME` when it is missing. Paperclip agents run the same script when their workspace is created.
 
+## UI strings
+
+UI text lives in `androidApp/src/main/res/values` (English) and `androidApp/src/main/res/values-de` (German) as
+plain Android string resources, read in Compose with `stringResource`/`pluralStringResource` from
+`androidx.compose.ui.res`. A new string goes into both locale files; the device's app language selects the locale,
+which is how the German wording is checked on a device.
+
 ## The gate
 
 ```sh

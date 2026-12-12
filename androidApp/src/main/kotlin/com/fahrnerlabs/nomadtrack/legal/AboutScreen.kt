@@ -35,18 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.about_title
-import com.fahrnerlabs.nomadtrack.ui.resources.about_version
-import com.fahrnerlabs.nomadtrack.ui.resources.about_disclaimer_title
-import com.fahrnerlabs.nomadtrack.ui.resources.about_disclaimer_body
-import com.fahrnerlabs.nomadtrack.ui.resources.about_legal_section
-import com.fahrnerlabs.nomadtrack.ui.resources.about_privacy_policy
-import com.fahrnerlabs.nomadtrack.ui.resources.about_legal_notice
-import com.fahrnerlabs.nomadtrack.ui.resources.about_licenses_section
-import com.fahrnerlabs.nomadtrack.ui.resources.about_licenses_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_back
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,11 +52,11 @@ fun AboutScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.about_title)) },
+                title = { Text(stringResource(R.string.about_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.settings_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.settings_back))
                     }
                 },
             )
@@ -81,36 +71,36 @@ fun AboutScreen(
         ) {
             Text("NomadTrack", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Text(
-                text = stringResource(Res.string.about_version, appVersion),
+                text = stringResource(R.string.about_version, appVersion),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(24.dp))
             Text(
-                text = stringResource(Res.string.about_disclaimer_title),
+                text = stringResource(R.string.about_disclaimer_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = stringResource(Res.string.about_disclaimer_body),
+                text = stringResource(R.string.about_disclaimer_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Spacer(Modifier.height(24.dp))
-            SectionLabel(stringResource(Res.string.about_legal_section))
+            SectionLabel(stringResource(R.string.about_legal_section))
             Spacer(Modifier.height(4.dp))
-            LinkRow(stringResource(Res.string.about_privacy_policy)) { openUrl(context, LegalLinks.PRIVACY_POLICY_URL) }
+            LinkRow(stringResource(R.string.about_privacy_policy)) { openUrl(context, LegalLinks.PRIVACY_POLICY_URL) }
             HorizontalDivider()
-            LinkRow(stringResource(Res.string.about_legal_notice)) { openUrl(context, LegalLinks.LEGAL_NOTICE_URL) }
+            LinkRow(stringResource(R.string.about_legal_notice)) { openUrl(context, LegalLinks.LEGAL_NOTICE_URL) }
 
             Spacer(Modifier.height(24.dp))
-            SectionLabel(stringResource(Res.string.about_licenses_section))
+            SectionLabel(stringResource(R.string.about_licenses_section))
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(Res.string.about_licenses_caption),
+                text = stringResource(R.string.about_licenses_caption),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

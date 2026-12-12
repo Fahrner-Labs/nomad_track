@@ -43,5 +43,5 @@
     <string name="overview_schengen_title">Schengen</string>
     <string name="overview_schengen_next_full">Nächste 90 T: %1$s</string>
     <string name="overview_no_visa_on_file">Kein Visum für %1$s hinterlegt</string>
-    <string name="overview_no_visa_caption">Tippen, um Visumsdetails hinzuzufügen, oder "kein Visum nötig" markieren, um diesen Hinweis auszublenden.</string>
+    <string name="overview_no_visa_caption">Tippen, um Visumsdetails hinzuzufügen, oder \"kein Visum nötig\" markieren, um diesen Hinweis auszublenden.</string>
 </resources>

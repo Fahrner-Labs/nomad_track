@@ -25,22 +25,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_stats_entry
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.material.icons.outlined.Luggage
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_title
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_back
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_country_map
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_period_label
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_schengen_title
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_next_full
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_days_by_country
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_empty_countries
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_schengen_rolling_window
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Place
@@ -84,7 +72,7 @@ fun StatsScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.stats_title))
+                        Text(stringResource(R.string.stats_title))
                         Text(
                             text = periodText,
                             style = MaterialTheme.typography.bodyMedium,
@@ -96,7 +84,7 @@ fun StatsScreen(
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.stats_back),
+                            contentDescription = stringResource(R.string.stats_back),
                         )
                     }
                 },
@@ -104,7 +92,7 @@ fun StatsScreen(
                     androidx.compose.material3.IconButton(onClick = onMapClick) {
                         Icon(
                             imageVector = Icons.Filled.Place,
-                            contentDescription = stringResource(Res.string.stats_country_map),
+                            contentDescription = stringResource(R.string.stats_country_map),
                         )
                     }
                 },
@@ -136,7 +124,7 @@ fun StatsScreen(
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Text(stringResource(Res.string.planner_stats_entry))
+                Text(stringResource(R.string.planner_stats_entry))
             }
         }
         if (state.schengenApplies) {
@@ -144,7 +132,7 @@ fun StatsScreen(
         }
         item {
             Text(
-                text = stringResource(Res.string.stats_days_by_country, periodText),
+                text = stringResource(R.string.stats_days_by_country, periodText),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -183,9 +171,9 @@ private fun SummaryCard(totalDays: Int, countriesVisited: Int, periodLabel: Stri
             modifier = Modifier.fillMaxWidth().padding(20.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            StatBlock(value = totalDays.toString(), label = stringResource(Res.string.stats_tracked_days_label))
-            StatBlock(value = countriesVisited.toString(), label = stringResource(Res.string.stats_countries_label))
-            StatBlock(value = periodLabel, label = stringResource(Res.string.stats_period_label))
+            StatBlock(value = totalDays.toString(), label = stringResource(R.string.stats_tracked_days_label))
+            StatBlock(value = countriesVisited.toString(), label = stringResource(R.string.stats_countries_label))
+            StatBlock(value = periodLabel, label = stringResource(R.string.stats_period_label))
         }
     }
 }
@@ -208,9 +196,9 @@ private fun StatBlock(value: String, label: String) {
 
 @Composable
 private fun SchengenCard(schengen: SchengenUi) {
-    val windowLabel = stringResource(Res.string.comp_schengen_rolling_window)
+    val windowLabel = stringResource(R.string.comp_schengen_rolling_window)
     val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-        stringResource(Res.string.stats_next_full, formatDayMonth(epochMs))
+        stringResource(R.string.stats_next_full, formatDayMonth(epochMs))
     }
     val caption = if (nextFullLabel != null) {
         "$windowLabel · $nextFullLabel"
@@ -218,7 +206,7 @@ private fun SchengenCard(schengen: SchengenUi) {
         windowLabel
     }
     StatCard(
-        title = stringResource(Res.string.stats_schengen_title),
+        title = stringResource(R.string.stats_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
         caption = caption,
@@ -279,6 +267,6 @@ private fun CountryStatRow(country: CountryStatUi, period: StatsPeriod?) {
 private fun EmptyCountries() {
     InlineEmptyState(
         icon = Icons.Outlined.Insights,
-        text = stringResource(Res.string.stats_empty_countries),
+        text = stringResource(R.string.stats_empty_countries),
     )
 }

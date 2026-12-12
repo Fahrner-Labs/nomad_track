@@ -73,47 +73,9 @@ import com.fahrnerlabs.nomadtrack.viewmodel.GraduationInfo
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripInitial
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_ok
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_confirm_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_button
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_graduate_title
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_saving
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_add_document
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_add_photo
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_adding
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_back
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_country_sheet_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_delete_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_delete_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_delete_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_editor_title_add
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_editor_title_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_end
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_evidence_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_evidence_hint_new
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_evidence_kind_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_evidence_section
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_dates
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_invalid_range
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_notes
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_notes_placeholder
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_pick_country
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_pick_date
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_save
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_section_dates
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_section_status
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_start
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_booked
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_tentative
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_wall_note
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
@@ -158,22 +120,22 @@ fun PlannedTripEditorScreen(
                 title = {
                     Text(
                         if (viewModel.isEditing) {
-                            stringResource(Res.string.planner_editor_title_edit)
+                            stringResource(R.string.planner_editor_title_edit)
                         } else {
-                            stringResource(Res.string.planner_editor_title_add)
+                            stringResource(R.string.planner_editor_title_add)
                         },
                     )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.planner_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.planner_back))
                     }
                 },
                 actions = {
                     if (viewModel.isEditing) {
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, stringResource(Res.string.planner_delete))
+                            Icon(Icons.Filled.Delete, stringResource(R.string.planner_delete))
                         }
                     }
                 },
@@ -212,9 +174,9 @@ fun PlannedTripEditorScreen(
 
     if (showDeleteConfirm) {
         ConfirmDangerDialog(
-            title = stringResource(Res.string.planner_delete_title),
-            body = stringResource(Res.string.planner_delete_body),
-            confirmLabel = stringResource(Res.string.planner_delete_confirm),
+            title = stringResource(R.string.planner_delete_title),
+            body = stringResource(R.string.planner_delete_body),
+            confirmLabel = stringResource(R.string.planner_delete_confirm),
             onConfirm = {
                 showDeleteConfirm = false
                 viewModel.delete()
@@ -225,9 +187,9 @@ fun PlannedTripEditorScreen(
 
     if (showGraduateConfirm) {
         ConfirmDangerDialog(
-            title = stringResource(Res.string.planner_graduate_confirm_title),
-            body = stringResource(Res.string.planner_graduate_confirm_body),
-            confirmLabel = stringResource(Res.string.planner_graduate_confirm_ok),
+            title = stringResource(R.string.planner_graduate_confirm_title),
+            body = stringResource(R.string.planner_graduate_confirm_body),
+            confirmLabel = stringResource(R.string.planner_graduate_confirm_ok),
             onConfirm = {
                 showGraduateConfirm = false
                 viewModel.graduateEvidence()
@@ -238,7 +200,7 @@ fun PlannedTripEditorScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.planner_evidence_kind_title),
+            title = stringResource(R.string.planner_evidence_kind_title),
             options = EvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -281,9 +243,9 @@ private fun EditorForm(
     var error by remember { mutableStateOf<String?>(null) }
     val haptic = LocalHapticFeedback.current
 
-    val invalidCountry = stringResource(Res.string.planner_invalid_country)
-    val invalidDates = stringResource(Res.string.planner_invalid_dates)
-    val invalidRange = stringResource(Res.string.planner_invalid_range)
+    val invalidCountry = stringResource(R.string.planner_invalid_country)
+    val invalidDates = stringResource(R.string.planner_invalid_dates)
+    val invalidRange = stringResource(R.string.planner_invalid_range)
 
     Column(
         modifier = Modifier
@@ -293,9 +255,9 @@ private fun EditorForm(
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         PickerField(
-            label = stringResource(Res.string.planner_country),
+            label = stringResource(R.string.planner_country),
             value = countryCode.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) },
-            placeholder = stringResource(Res.string.planner_pick_country),
+            placeholder = stringResource(R.string.planner_pick_country),
             onClick = { showCountryPicker = true },
             leading = if (countryCode.isNotBlank()) {
                 {
@@ -310,54 +272,54 @@ private fun EditorForm(
         )
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(Res.string.planner_section_dates))
+        SectionLabel(stringResource(R.string.planner_section_dates))
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PickerField(
-                label = stringResource(Res.string.planner_start),
+                label = stringResource(R.string.planner_start),
                 value = startMs?.let { formatFullDate(it) },
-                placeholder = stringResource(Res.string.planner_pick_date),
+                placeholder = stringResource(R.string.planner_pick_date),
                 onClick = { dateField = DateField.START },
                 modifier = Modifier.weight(1f),
             )
             PickerField(
-                label = stringResource(Res.string.planner_end),
+                label = stringResource(R.string.planner_end),
                 value = endMs?.let { formatFullDate(it) },
-                placeholder = stringResource(Res.string.planner_pick_date),
+                placeholder = stringResource(R.string.planner_pick_date),
                 onClick = { dateField = DateField.END },
                 modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(Res.string.planner_section_status))
+        SectionLabel(stringResource(R.string.planner_section_status))
         Spacer(Modifier.height(8.dp))
         SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             SegmentedButton(
                 selected = status == PlannedTripStatus.TENTATIVE,
                 onClick = { status = PlannedTripStatus.TENTATIVE },
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-            ) { Text(stringResource(Res.string.planner_status_tentative)) }
+            ) { Text(stringResource(R.string.planner_status_tentative)) }
             SegmentedButton(
                 selected = status == PlannedTripStatus.BOOKED,
                 onClick = { status = PlannedTripStatus.BOOKED },
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-            ) { Text(stringResource(Res.string.planner_status_booked)) }
+            ) { Text(stringResource(R.string.planner_status_booked)) }
         }
         Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(Res.string.planner_notes))
+        SectionLabel(stringResource(R.string.planner_notes))
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = notes,
             onValueChange = { notes = it },
-            placeholder = { Text(stringResource(Res.string.planner_notes_placeholder)) },
+            placeholder = { Text(stringResource(R.string.planner_notes_placeholder)) },
             modifier = Modifier.fillMaxWidth().height(112.dp),
             minLines = 3,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(Res.string.planner_wall_note),
+            text = stringResource(R.string.planner_wall_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -392,9 +354,9 @@ private fun EditorForm(
         ) {
             Text(
                 text = if (saving) {
-                    stringResource(Res.string.comp_saving)
+                    stringResource(R.string.comp_saving)
                 } else {
-                    stringResource(Res.string.planner_save)
+                    stringResource(R.string.planner_save)
                 },
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -410,11 +372,11 @@ private fun EditorForm(
 
         // Evidence: booking confirmations. Attach only makes sense once the
         // trip has an id, so it appears only when editing an existing trip.
-        SectionLabel(stringResource(Res.string.planner_evidence_section))
+        SectionLabel(stringResource(R.string.planner_evidence_section))
         Spacer(Modifier.height(8.dp))
         if (!isEditing) {
             Text(
-                text = stringResource(Res.string.planner_evidence_hint_new),
+                text = stringResource(R.string.planner_evidence_hint_new),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -430,9 +392,9 @@ private fun EditorForm(
                 ) {
                     Text(
                         if (evidenceBusy) {
-                            stringResource(Res.string.planner_adding)
+                            stringResource(R.string.planner_adding)
                         } else {
-                            stringResource(Res.string.planner_add_photo)
+                            stringResource(R.string.planner_add_photo)
                         },
                     )
                 }
@@ -440,12 +402,12 @@ private fun EditorForm(
                     enabled = !evidenceBusy,
                     onClick = onAddDocument,
                     modifier = Modifier.weight(1f),
-                ) { Text(stringResource(Res.string.planner_add_document)) }
+                ) { Text(stringResource(R.string.planner_add_document)) }
             }
             Spacer(Modifier.height(8.dp))
             if (evidence.isEmpty()) {
                 Text(
-                    text = stringResource(Res.string.planner_evidence_empty),
+                    text = stringResource(R.string.planner_evidence_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -469,7 +431,7 @@ private fun EditorForm(
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
-            title = stringResource(Res.string.planner_country_sheet_title),
+            title = stringResource(R.string.planner_country_sheet_title),
             onDismiss = { showCountryPicker = false },
             onSelect = { picked -> picked?.let { countryCode = it } },
         )
@@ -513,20 +475,20 @@ private fun GraduationCard(evidenceCount: Int, busy: Boolean, onGraduate: () -> 
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(Res.string.planner_graduate_title),
+                text = stringResource(R.string.planner_graduate_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = pluralStringResource(Res.plurals.planner_graduate_body, evidenceCount, evidenceCount),
+                text = pluralStringResource(R.plurals.planner_graduate_body, evidenceCount, evidenceCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = onGraduate, enabled = !busy) {
-                Text(stringResource(Res.string.planner_graduate_button))
+                Text(stringResource(R.string.planner_graduate_button))
             }
         }
     }

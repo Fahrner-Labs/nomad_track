@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.rememberPagerState
@@ -38,18 +39,13 @@ import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.navigation.VISAS_PAGE
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_today
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_trips
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_visas
+import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlinx.coroutines.launch
 
 private data class BottomTab(
-    val label: StringResource,
+    @StringRes val label: Int,
     val icon: ImageVector,
 )
 
@@ -57,9 +53,9 @@ private data class BottomTab(
 // Profile and Settings live in the account avatar (see AccountAvatarAction), so
 // the bar stays at three swipeable destinations.
 private val bottomTabs = listOf(
-    BottomTab(Res.string.shell_tab_today, Icons.Filled.Home),
-    BottomTab(Res.string.shell_tab_trips, Icons.Filled.Luggage),
-    BottomTab(Res.string.shell_tab_visas, Icons.Filled.CardMembership),
+    BottomTab(R.string.shell_tab_today, Icons.Filled.Home),
+    BottomTab(R.string.shell_tab_trips, Icons.Filled.Luggage),
+    BottomTab(R.string.shell_tab_visas, Icons.Filled.CardMembership),
 )
 
 @Composable

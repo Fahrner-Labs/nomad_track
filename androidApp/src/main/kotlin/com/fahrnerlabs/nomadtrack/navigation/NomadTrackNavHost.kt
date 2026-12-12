@@ -46,11 +46,8 @@ import androidx.fragment.app.FragmentActivity
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.applock.AppLockAuthenticator
 import com.fahrnerlabs.nomadtrack.applock.AppLockManager
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_logs
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_done
-import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_confirm_title
-import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.R
+import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
@@ -519,8 +516,8 @@ private fun SettingsRoute(
     val context = LocalContext.current
     val settingsVm: SettingsViewModel = koinViewModel()
     val fileLogWriter = koinInject<com.fahrnerlabs.nomadtrack.logging.FileLogWriter>()
-    val noLogsMessage = stringResource(Res.string.diag_no_logs)
-    val deletedMessage = stringResource(Res.string.settings_delete_all_done)
+    val noLogsMessage = stringResource(R.string.diag_no_logs)
+    val deletedMessage = stringResource(R.string.settings_delete_all_done)
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
     val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
     val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
@@ -535,7 +532,7 @@ private fun SettingsRoute(
     // proves the unlock path works before it can lock the user out; disabling
     // stops anyone who finds the app open from quietly switching the lock off.
     val appLockManager: AppLockManager = koinInject()
-    val lockConfirmTitle = stringResource(Res.string.lock_prompt_confirm_title)
+    val lockConfirmTitle = stringResource(R.string.lock_prompt_confirm_title)
     val onAppLockEnabledChange: (Boolean) -> Unit = { desired ->
         val activity = context.findFragmentActivity()
         if (activity != null) {

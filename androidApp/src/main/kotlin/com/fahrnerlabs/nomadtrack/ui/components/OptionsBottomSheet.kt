@@ -14,9 +14,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_selected
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -87,7 +86,7 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
         if (selected) {
             Icon(
                 imageVector = Icons.Filled.Check,
-                contentDescription = stringResource(Res.string.comp_selected),
+                contentDescription = stringResource(R.string.comp_selected),
                 tint = MaterialTheme.colorScheme.primary,
             )
         }

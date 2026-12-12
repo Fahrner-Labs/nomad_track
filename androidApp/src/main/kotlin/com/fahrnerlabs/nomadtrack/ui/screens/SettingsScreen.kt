@@ -19,78 +19,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_pdf_language_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_security_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_unavailable
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_relock_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_relock_picker_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_on
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_app_lock_off
-import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_immediate
-import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_cold_start
-import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_5min
-import com.fahrnerlabs.nomadtrack.ui.resources.applock_timeout_30s
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_back
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_open
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_location_tracking_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_on
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_off_permissions
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_off
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_setup_tracking_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_setup_tracking_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_battery_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_battery_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_personalization_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_on
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_simplified_projection_off
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_enabled_pick_folder
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_schedule
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_autobackup_off
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_daily
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_weekly
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_monthly
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_every_days
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_interval_picker_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_folder_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_folder_pick
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_data_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_export_csv_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_working
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_export_pdf_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_zip_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_zip_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_restore_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_restore_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_check_backup_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_troubleshoot_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_verbose_logging_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_share_logs_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.about_open
-import com.fahrnerlabs.nomadtrack.ui.resources.about_open_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_body
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_delete_all_confirm_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_tracking_health_subtitle
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_about_section
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_version
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_close
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_title
-import com.fahrnerlabs.nomadtrack.ui.resources.settings_backup_check_running
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
@@ -196,7 +126,7 @@ fun SettingsScreen(
     var showPdfLanguagePicker by remember { mutableStateOf(false) }
     var showDeleteAllConfirm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val openLabel = stringResource(Res.string.settings_open)
+    val openLabel = stringResource(R.string.settings_open)
     LaunchedEffect(exportMessage, onOpenExport) {
         val message = exportMessage ?: return@LaunchedEffect
         val action = onOpenExport
@@ -231,12 +161,12 @@ fun SettingsScreen(
         topBar = {
             // The one tab without a LargeTopAppBar until now (audit 6.5.4).
             LargeTopAppBar(
-                title = { Text(stringResource(Res.string.settings_title)) },
+                title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.settings_back),
+                            contentDescription = stringResource(R.string.settings_back),
                         )
                     }
                 },
@@ -261,7 +191,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        SectionLabel(stringResource(Res.string.settings_tracking_section))
+        SectionLabel(stringResource(R.string.settings_tracking_section))
         Spacer(Modifier.height(4.dp))
         TrackingToggleRow(
             enabled = isTrackingEnabled,
@@ -272,16 +202,16 @@ fun SettingsScreen(
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.Lock,
-                title = stringResource(Res.string.settings_setup_tracking_title),
-                subtitle = stringResource(Res.string.settings_setup_tracking_subtitle),
+                title = stringResource(R.string.settings_setup_tracking_title),
+                subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
                 onClick = onSetupTrackingClick,
             )
         } else if (!batteryOptimizationIgnored) {
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.BatteryAlert,
-                title = stringResource(Res.string.settings_battery_title),
-                subtitle = stringResource(Res.string.settings_battery_subtitle),
+                title = stringResource(R.string.settings_battery_title),
+                subtitle = stringResource(R.string.settings_battery_subtitle),
                 onClick = onDisableBatteryOptimizationClick,
             )
         }
@@ -290,22 +220,22 @@ fun SettingsScreen(
         // Home country + tax year start moved to Profile: they are facts
         // about the person (Profile = who you are), not app behaviour
         // (Settings = how the app behaves).
-        SectionLabel(stringResource(Res.string.settings_personalization_section))
+        SectionLabel(stringResource(R.string.settings_personalization_section))
         Spacer(Modifier.height(4.dp))
         SettingsToggleRow(
             icon = Icons.Outlined.Calculate,
-            title = stringResource(Res.string.settings_simplified_projection_title),
+            title = stringResource(R.string.settings_simplified_projection_title),
             subtitle = if (useSimplifiedProjection) {
-                stringResource(Res.string.settings_simplified_projection_on)
+                stringResource(R.string.settings_simplified_projection_on)
             } else {
-                stringResource(Res.string.settings_simplified_projection_off)
+                stringResource(R.string.settings_simplified_projection_off)
             },
             checked = useSimplifiedProjection,
             onCheckedChange = onUseSimplifiedProjectionChange,
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(Res.string.settings_security_section))
+        SectionLabel(stringResource(R.string.settings_security_section))
         Spacer(Modifier.height(4.dp))
         AppLockToggleRow(
             available = appLockAvailable,
@@ -316,30 +246,30 @@ fun SettingsScreen(
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.Timer,
-                title = stringResource(Res.string.settings_app_lock_relock_title),
+                title = stringResource(R.string.settings_app_lock_relock_title),
                 subtitle = appLockTimeoutLabel(appLockTimeout),
                 onClick = { showAppLockTimeoutPicker = true },
             )
         }
         SectionSpacer()
 
-        SectionLabel(stringResource(Res.string.settings_autobackup_section))
+        SectionLabel(stringResource(R.string.settings_autobackup_section))
         Spacer(Modifier.height(4.dp))
         SettingsToggleRow(
             icon = Icons.Outlined.Autorenew,
-            title = stringResource(Res.string.settings_autobackup_title),
+            title = stringResource(R.string.settings_autobackup_title),
             subtitle = if (autoBackupEnabled) {
                 if (autoBackupFolderLabel == null) {
-                    stringResource(Res.string.settings_autobackup_enabled_pick_folder)
+                    stringResource(R.string.settings_autobackup_enabled_pick_folder)
                 } else {
                     stringResource(
-                        Res.string.settings_autobackup_schedule,
+                        R.string.settings_autobackup_schedule,
                         autoBackupIntervalLabel(autoBackupIntervalDays),
                         autoBackupFolderLabel,
                     )
                 }
             } else {
-                stringResource(Res.string.settings_autobackup_off)
+                stringResource(R.string.settings_autobackup_off)
             },
             checked = autoBackupEnabled,
             onCheckedChange = onAutoBackupEnabledChange,
@@ -348,33 +278,33 @@ fun SettingsScreen(
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.Schedule,
-                title = stringResource(Res.string.settings_interval_title),
+                title = stringResource(R.string.settings_interval_title),
                 subtitle = autoBackupIntervalLabel(autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
                 onClick = { showAutoBackupIntervalPicker = true },
             )
             SectionDivider()
             SettingsActionRow(
                 icon = Icons.Outlined.FolderOpen,
-                title = stringResource(Res.string.settings_backup_folder_title),
-                subtitle = autoBackupFolderLabel ?: stringResource(Res.string.settings_backup_folder_pick),
+                title = stringResource(R.string.settings_backup_folder_title),
+                subtitle = autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
                 onClick = onAutoBackupFolderClick,
             )
         }
         SectionSpacer()
 
-        SectionLabel(stringResource(Res.string.settings_data_section))
+        SectionLabel(stringResource(R.string.settings_data_section))
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
             icon = Icons.Outlined.Description,
-            title = stringResource(Res.string.settings_export_csv_title),
-            subtitle = if (exportInProgress) stringResource(Res.string.settings_working) else null,
+            title = stringResource(R.string.settings_export_csv_title),
+            subtitle = if (exportInProgress) stringResource(R.string.settings_working) else null,
             onClick = onExportCsvClick,
             enabled = !exportInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.PictureAsPdf,
-            title = stringResource(Res.string.settings_export_pdf_title),
+            title = stringResource(R.string.settings_export_pdf_title),
             subtitle = null,
             onClick = { showPdfLanguagePicker = true },
             enabled = !exportInProgress,
@@ -382,11 +312,11 @@ fun SettingsScreen(
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Archive,
-            title = stringResource(Res.string.settings_backup_zip_title),
+            title = stringResource(R.string.settings_backup_zip_title),
             subtitle = if (backupInProgress) {
-                stringResource(Res.string.settings_working)
+                stringResource(R.string.settings_working)
             } else {
-                stringResource(Res.string.settings_backup_zip_subtitle)
+                stringResource(R.string.settings_backup_zip_subtitle)
             },
             onClick = onBackupClick,
             enabled = !backupInProgress,
@@ -394,57 +324,57 @@ fun SettingsScreen(
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.Restore,
-            title = stringResource(Res.string.settings_restore_title),
-            subtitle = stringResource(Res.string.settings_restore_subtitle),
+            title = stringResource(R.string.settings_restore_title),
+            subtitle = stringResource(R.string.settings_restore_subtitle),
             onClick = onRestoreClick,
             enabled = !backupInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.FactCheck,
-            title = stringResource(Res.string.settings_check_backup_title),
-            subtitle = stringResource(Res.string.settings_check_backup_subtitle),
+            title = stringResource(R.string.settings_check_backup_title),
+            subtitle = stringResource(R.string.settings_check_backup_subtitle),
             onClick = onCheckBackupClick,
             enabled = !backupInProgress,
         )
         SectionDivider()
         SettingsActionRow(
             icon = Icons.Outlined.DeleteForever,
-            title = stringResource(Res.string.settings_delete_all_title),
-            subtitle = stringResource(Res.string.settings_delete_all_subtitle),
+            title = stringResource(R.string.settings_delete_all_title),
+            subtitle = stringResource(R.string.settings_delete_all_subtitle),
             onClick = { showDeleteAllConfirm = true },
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(Res.string.settings_troubleshoot_section))
+        SectionLabel(stringResource(R.string.settings_troubleshoot_section))
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
             icon = Icons.Outlined.MonitorHeart,
-            title = stringResource(Res.string.settings_tracking_health_title),
-            subtitle = stringResource(Res.string.settings_tracking_health_subtitle),
+            title = stringResource(R.string.settings_tracking_health_title),
+            subtitle = stringResource(R.string.settings_tracking_health_subtitle),
             onClick = onDiagnosticsClick,
         )
         SettingsToggleRow(
             icon = Icons.Outlined.BugReport,
-            title = stringResource(Res.string.settings_verbose_logging_title),
-            subtitle = stringResource(Res.string.settings_verbose_logging_subtitle),
+            title = stringResource(R.string.settings_verbose_logging_title),
+            subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
             checked = verboseLogging,
             onCheckedChange = onVerboseLoggingChange,
         )
         SettingsActionRow(
             icon = Icons.Outlined.Description,
-            title = stringResource(Res.string.settings_share_logs_title),
-            subtitle = stringResource(Res.string.settings_share_logs_subtitle),
+            title = stringResource(R.string.settings_share_logs_title),
+            subtitle = stringResource(R.string.settings_share_logs_subtitle),
             onClick = onShareLogsClick,
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(Res.string.settings_about_section))
+        SectionLabel(stringResource(R.string.settings_about_section))
         Spacer(Modifier.height(4.dp))
         SettingsActionRow(
             icon = Icons.Outlined.Info,
-            title = stringResource(Res.string.about_open),
-            subtitle = stringResource(Res.string.about_open_subtitle),
+            title = stringResource(R.string.about_open),
+            subtitle = stringResource(R.string.about_open_subtitle),
             onClick = onAboutClick,
         )
         SectionDivider()
@@ -467,7 +397,7 @@ fun SettingsScreen(
     if (showPdfLanguagePicker) {
         // Endonyms — identical in every UI locale, so they are not translated.
         OptionsBottomSheet(
-            title = stringResource(Res.string.settings_pdf_language_title),
+            title = stringResource(R.string.settings_pdf_language_title),
             options = PdfExportLanguage.entries.toList(),
             selected = PdfExportLanguage.ENGLISH,
             labelOf = {
@@ -486,9 +416,9 @@ fun SettingsScreen(
 
     if (showDeleteAllConfirm) {
         ConfirmDangerDialog(
-            title = stringResource(Res.string.settings_delete_all_confirm_title),
-            body = stringResource(Res.string.settings_delete_all_confirm_body),
-            confirmLabel = stringResource(Res.string.settings_delete_all_confirm_cta),
+            title = stringResource(R.string.settings_delete_all_confirm_title),
+            body = stringResource(R.string.settings_delete_all_confirm_body),
+            confirmLabel = stringResource(R.string.settings_delete_all_confirm_cta),
             onConfirm = {
                 showDeleteAllConfirm = false
                 onDeleteAllData()
@@ -499,7 +429,7 @@ fun SettingsScreen(
 
     if (showAppLockTimeoutPicker) {
         OptionsBottomSheet(
-            title = stringResource(Res.string.settings_app_lock_relock_picker_title),
+            title = stringResource(R.string.settings_app_lock_relock_picker_title),
             options = AppLockTimeout.entries.toList(),
             selected = appLockTimeout,
             labelOf = { appLockTimeoutLabel(it) },
@@ -518,7 +448,7 @@ fun SettingsScreen(
             30 to autoBackupIntervalLabel(30),
         )
         OptionsBottomSheet(
-            title = stringResource(Res.string.settings_interval_picker_title),
+            title = stringResource(R.string.settings_interval_picker_title),
             options = intervalOptions,
             selected = autoBackupIntervalDays.coerceAtLeast(1),
             labelOf = { intervalLabels.getValue(it) },
@@ -530,19 +460,19 @@ fun SettingsScreen(
 
 @Composable
 private fun autoBackupIntervalLabel(days: Int): String = when (days) {
-    1 -> stringResource(Res.string.settings_interval_daily)
-    7 -> stringResource(Res.string.settings_interval_weekly)
-    30 -> stringResource(Res.string.settings_interval_monthly)
-    else -> stringResource(Res.string.settings_interval_every_days, days)
+    1 -> stringResource(R.string.settings_interval_daily)
+    7 -> stringResource(R.string.settings_interval_weekly)
+    30 -> stringResource(R.string.settings_interval_monthly)
+    else -> stringResource(R.string.settings_interval_every_days, days)
 }
 
 
 @Composable
 private fun appLockTimeoutLabel(timeout: AppLockTimeout): String = when (timeout) {
-    AppLockTimeout.IMMEDIATE -> stringResource(Res.string.applock_timeout_immediate)
-    AppLockTimeout.AFTER_30_SECONDS -> stringResource(Res.string.applock_timeout_30s)
-    AppLockTimeout.AFTER_5_MINUTES -> stringResource(Res.string.applock_timeout_5min)
-    AppLockTimeout.COLD_START_ONLY -> stringResource(Res.string.applock_timeout_cold_start)
+    AppLockTimeout.IMMEDIATE -> stringResource(R.string.applock_timeout_immediate)
+    AppLockTimeout.AFTER_30_SECONDS -> stringResource(R.string.applock_timeout_30s)
+    AppLockTimeout.AFTER_5_MINUTES -> stringResource(R.string.applock_timeout_5min)
+    AppLockTimeout.COLD_START_ONLY -> stringResource(R.string.applock_timeout_cold_start)
 }
 
 @Composable
@@ -553,11 +483,11 @@ private fun AppLockToggleRow(
 ) {
     IconLeadRow(
         icon = Icons.Outlined.Fingerprint,
-        title = stringResource(Res.string.settings_app_lock_title),
+        title = stringResource(R.string.settings_app_lock_title),
         subtitle = when {
-            !available -> stringResource(Res.string.settings_app_lock_unavailable)
-            enabled -> stringResource(Res.string.settings_app_lock_on)
-            else -> stringResource(Res.string.settings_app_lock_off)
+            !available -> stringResource(R.string.settings_app_lock_unavailable)
+            enabled -> stringResource(R.string.settings_app_lock_on)
+            else -> stringResource(R.string.settings_app_lock_off)
         },
         trailing = {
             Switch(checked = enabled, onCheckedChange = onToggle, enabled = available)
@@ -574,13 +504,13 @@ private fun TrackingToggleRow(
     val haptic = LocalHapticFeedback.current
     IconLeadRow(
         icon = Icons.Outlined.MyLocation,
-        title = stringResource(Res.string.settings_location_tracking_title),
+        title = stringResource(R.string.settings_location_tracking_title),
         subtitle = if (enabled) {
-            stringResource(Res.string.settings_tracking_on)
+            stringResource(R.string.settings_tracking_on)
         } else if (!hasAllPermissions) {
-            stringResource(Res.string.settings_tracking_off_permissions)
+            stringResource(R.string.settings_tracking_off_permissions)
         } else {
-            stringResource(Res.string.settings_tracking_off)
+            stringResource(R.string.settings_tracking_off)
         },
         trailing = {
             Switch(
@@ -634,7 +564,7 @@ private fun AboutRow(version: String) {
     IconLeadRow(
         icon = Icons.Outlined.Info,
         title = "NomadTrack",
-        subtitle = stringResource(Res.string.settings_version, version),
+        subtitle = stringResource(R.string.settings_version, version),
     )
 }
 
@@ -665,8 +595,8 @@ private fun BackupCheckDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_close)) } },
-        title = { Text(stringResource(Res.string.settings_backup_check_title)) },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
+        title = { Text(stringResource(R.string.settings_backup_check_title)) },
         text = {
             when {
                 inProgress -> Row(
@@ -674,7 +604,7 @@ private fun BackupCheckDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text(stringResource(Res.string.settings_backup_check_running))
+                    Text(stringResource(R.string.settings_backup_check_running))
                 }
                 error != null -> Text(error)
                 inspection != null -> BackupInspectionSummary(

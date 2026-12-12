@@ -37,16 +37,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_accuracy_meters
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_empty_pings
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_pings_recorded
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_recent_pings_title
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_share_logs
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_logs
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_back
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 
 
@@ -61,20 +54,20 @@ fun DiagnosticsScreen(
     val pings by viewModel.pings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val fileLogWriter = koinInject<FileLogWriter>()
-    val noLogsMessage = stringResource(Res.string.diag_no_logs)
+    val noLogsMessage = stringResource(R.string.diag_no_logs)
 
     Scaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.diag_recent_pings_title)) },
+                title = { Text(stringResource(R.string.diag_recent_pings_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.staydetail_back),
+                            contentDescription = stringResource(R.string.staydetail_back),
                         )
                     }
                 },
@@ -82,7 +75,7 @@ fun DiagnosticsScreen(
                     IconButton(onClick = { shareDiagnosticLog(context, fileLogWriter.currentLogFile(), noLogsMessage) }) {
                         Icon(
                             imageVector = Icons.Filled.IosShare,
-                            contentDescription = stringResource(Res.string.diag_share_logs),
+                            contentDescription = stringResource(R.string.diag_share_logs),
                         )
                     }
                 },
@@ -92,7 +85,7 @@ fun DiagnosticsScreen(
         LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             item {
                 Text(
-                    text = pluralStringResource(Res.plurals.diag_pings_recorded, pings.size, pings.size),
+                    text = pluralStringResource(R.plurals.diag_pings_recorded, pings.size, pings.size),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -114,7 +107,7 @@ fun DiagnosticsScreen(
 private fun EmptyState() {
     InlineEmptyState(
         icon = Icons.Outlined.Radar,
-        text = stringResource(Res.string.diag_empty_pings),
+        text = stringResource(R.string.diag_empty_pings),
     )
 }
 
@@ -145,7 +138,7 @@ private fun PingRow(ping: LocationPing) {
             )
             Text(
                 text = ping.accuracyMeters?.let {
-                    stringResource(Res.string.diag_accuracy_meters, it.toInt())
+                    stringResource(R.string.diag_accuracy_meters, it.toInt())
                 } ?: "—",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

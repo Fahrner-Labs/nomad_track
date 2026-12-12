@@ -21,11 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_account_menu
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_profile
-import com.fahrnerlabs.nomadtrack.ui.resources.shell_tab_settings
-import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.R
+import androidx.compose.ui.res.stringResource
 
 /**
  * The account affordance for every tab-root top bar: a circular avatar button
@@ -57,7 +54,7 @@ fun AccountAvatarAction(
                 // the circle (40dp - 2*8dp = 24dp, the standard icon size).
                 Icon(
                     imageVector = Icons.Filled.Person,
-                    contentDescription = stringResource(Res.string.shell_account_menu),
+                    contentDescription = stringResource(R.string.shell_account_menu),
                     modifier = Modifier.padding(8.dp),
                 )
             }
@@ -67,7 +64,7 @@ fun AccountAvatarAction(
             onDismissRequest = { menuOpen = false },
         ) {
             DropdownMenuItem(
-                text = { Text(stringResource(Res.string.shell_tab_profile)) },
+                text = { Text(stringResource(R.string.shell_tab_profile)) },
                 leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
                 onClick = {
                     menuOpen = false
@@ -75,7 +72,7 @@ fun AccountAvatarAction(
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(Res.string.shell_tab_settings)) },
+                text = { Text(stringResource(R.string.shell_tab_settings)) },
                 leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                 onClick = {
                     menuOpen = false

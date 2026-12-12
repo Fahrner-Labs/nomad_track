@@ -48,30 +48,9 @@ import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_remove
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_shorten
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_fix_section
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_covered
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_visa_needs
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_visas
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_residency_ok
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_residency_crosses
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_residency
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_schengen_breach
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_schengen_ok
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_schengen
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_projection_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_add
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_empty_body
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_empty_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_booked
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_status_tentative
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_title
-import com.fahrnerlabs.nomadtrack.ui.resources.planner_whatif_entry
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -98,13 +77,13 @@ fun PlannerScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(Res.string.planner_title)) },
+                title = { Text(stringResource(R.string.planner_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 actions = {
                     androidx.compose.material3.IconButton(onClick = onWhatIfClick) {
                         androidx.compose.material3.Icon(
                             Icons.Outlined.Calculate,
-                            contentDescription = stringResource(Res.string.planner_whatif_entry),
+                            contentDescription = stringResource(R.string.planner_whatif_entry),
                         )
                     }
                     AccountAvatarAction(
@@ -119,7 +98,7 @@ fun PlannerScreen(
             Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
                 ExtendedFloatingActionButton(
                     onClick = onAddTrip,
-                    text = { Text(stringResource(Res.string.planner_add)) },
+                    text = { Text(stringResource(R.string.planner_add)) },
                     icon = { Text("＋") },
                 )
             }
@@ -128,10 +107,10 @@ fun PlannerScreen(
         if (trips.isEmpty()) {
             EmptyState(
                 icon = Icons.Outlined.Luggage,
-                title = stringResource(Res.string.planner_empty_title),
-                caption = stringResource(Res.string.planner_empty_body),
+                title = stringResource(R.string.planner_empty_title),
+                caption = stringResource(R.string.planner_empty_body),
                 contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
-                actionLabel = stringResource(Res.string.planner_add),
+                actionLabel = stringResource(R.string.planner_add),
                 onAction = onAddTrip,
             )
         } else {
@@ -215,9 +194,9 @@ private fun StatusPill(status: PlannedTripStatus) {
     Surface(color = container, shape = RoundedCornerShape(8.dp)) {
         Text(
             text = if (booked) {
-                stringResource(Res.string.planner_status_booked)
+                stringResource(R.string.planner_status_booked)
             } else {
-                stringResource(Res.string.planner_status_tentative)
+                stringResource(R.string.planner_status_tentative)
             },
             style = MaterialTheme.typography.labelMedium,
             color = content,
@@ -252,23 +231,23 @@ internal fun ProjectionCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(Res.string.planner_projection_title),
+                text = stringResource(R.string.planner_projection_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = stringResource(Res.string.planner_projection_caption),
+                text = stringResource(R.string.planner_projection_caption),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             simulation.schengen?.let { s ->
                 Spacer(Modifier.height(12.dp))
-                ProjectionSectionLabel(stringResource(Res.string.planner_projection_schengen))
+                ProjectionSectionLabel(stringResource(R.string.planner_projection_schengen))
                 if (s.breaches) {
                     ProjectionLine(
                         text = stringResource(
-                            Res.string.planner_schengen_breach,
+                            R.string.planner_schengen_breach,
                             s.projectedPeak,
                             s.limit,
                             shortDate(s.firstBreachDate!!),
@@ -277,7 +256,7 @@ internal fun ProjectionCard(
                     )
                 } else {
                     ProjectionLine(
-                        text = stringResource(Res.string.planner_schengen_ok, s.projectedPeak, s.limit),
+                        text = stringResource(R.string.planner_schengen_ok, s.projectedPeak, s.limit),
                         tone = ProjectionTone.OK,
                     )
                 }
@@ -285,13 +264,13 @@ internal fun ProjectionCard(
 
             if (simulation.residency.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                ProjectionSectionLabel(stringResource(Res.string.planner_projection_residency))
+                ProjectionSectionLabel(stringResource(R.string.planner_projection_residency))
                 simulation.residency.forEach { r ->
                     val name = CountryCatalog.nameFor(r.countryCode)
                     if (r.crosses) {
                         ProjectionLine(
                             text = stringResource(
-                                Res.string.planner_residency_crosses,
+                                R.string.planner_residency_crosses,
                                 name,
                                 r.projectedDays,
                                 r.threshold,
@@ -301,7 +280,7 @@ internal fun ProjectionCard(
                     } else {
                         ProjectionLine(
                             text = stringResource(
-                                Res.string.planner_residency_ok,
+                                R.string.planner_residency_ok,
                                 name,
                                 r.projectedDays,
                                 r.threshold,
@@ -318,16 +297,16 @@ internal fun ProjectionCard(
             val visaChecks = simulation.visas.filter { it.status != TripVisaStatus.NO_VISA_NEEDED }
             if (visaChecks.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
-                ProjectionSectionLabel(stringResource(Res.string.planner_projection_visas))
+                ProjectionSectionLabel(stringResource(R.string.planner_projection_visas))
                 visaChecks.forEach { v ->
                     val name = CountryCatalog.nameFor(v.countryCode)
                     when (v.status) {
                         TripVisaStatus.NEEDS_VISA -> ProjectionLine(
-                            text = stringResource(Res.string.planner_visa_needs, name),
+                            text = stringResource(R.string.planner_visa_needs, name),
                             tone = ProjectionTone.WARNING,
                         )
                         TripVisaStatus.COVERED -> ProjectionLine(
-                            text = stringResource(Res.string.planner_visa_covered, name),
+                            text = stringResource(R.string.planner_visa_covered, name),
                             tone = ProjectionTone.OK,
                         )
                         TripVisaStatus.NO_VISA_NEEDED -> Unit // filtered out above
@@ -337,7 +316,7 @@ internal fun ProjectionCard(
 
             if (fixes.isNotEmpty() && onApplyFix != null) {
                 Spacer(Modifier.height(12.dp))
-                ProjectionSectionLabel(stringResource(Res.string.planner_fix_section))
+                ProjectionSectionLabel(stringResource(R.string.planner_fix_section))
                 fixes.forEach { fix ->
                     FixRow(fix = fix, onApply = { onApplyFix(fix) })
                     Spacer(Modifier.height(6.dp))
@@ -351,8 +330,8 @@ internal fun ProjectionCard(
 private fun FixRow(fix: BreachFix, onApply: () -> Unit) {
     val name = CountryCatalog.nameFor(fix.countryCode)
     val label = when (fix) {
-        is BreachFix.Shorten -> pluralStringResource(Res.plurals.planner_fix_shorten, fix.days, name, fix.days)
-        is BreachFix.Remove -> stringResource(Res.string.planner_fix_remove, name)
+        is BreachFix.Shorten -> pluralStringResource(R.plurals.planner_fix_shorten, fix.days, name, fix.days)
+        is BreachFix.Remove -> stringResource(R.string.planner_fix_remove, name)
     }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,

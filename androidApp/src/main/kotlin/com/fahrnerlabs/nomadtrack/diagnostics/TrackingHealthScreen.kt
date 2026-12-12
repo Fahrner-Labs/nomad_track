@@ -60,43 +60,8 @@ import com.fahrnerlabs.nomadtrack.permission.LocationPermissionsState
 import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthState
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_battery_exempt
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_battery_not_exempt
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_battery_optimization
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_evidence_integrity
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_fix
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_health_title
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_integrity_broken
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_integrity_none_sealed
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_integrity_sealed_through
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_integrity_verified
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_integrity_verifying
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_last_ping
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_location_permissions
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_geocode
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_no_pings_yet
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_permission_background_missing
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_permission_foreground_missing
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_permission_notifications_missing
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_permissions_all_granted
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_pings_counts
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_pings_recorded_title
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_recent_pings_card_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_recent_pings_card_title
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_section_data
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_section_system
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_service_running
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_service_stopped
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_status_healthy
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_status_last_ping_ago
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_status_setup_incomplete
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_status_tracking_off
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_status_waiting_first_fix
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_tracking_service
-import com.fahrnerlabs.nomadtrack.ui.resources.diag_verify
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_back
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -120,11 +85,11 @@ fun TrackingHealthScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.diag_health_title)) },
+                title = { Text(stringResource(R.string.diag_health_title)) },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.staydetail_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.staydetail_back))
                     }
                 },
             )
@@ -141,7 +106,7 @@ fun TrackingHealthScreen(
             StatusCard(state = state, permissions = permissions)
             Spacer(Modifier.height(4.dp))
 
-            SectionLabel(stringResource(Res.string.diag_section_system))
+            SectionLabel(stringResource(R.string.diag_section_system))
             HealthRow(
                 icon = Icons.Filled.Circle,
                 iconTint = if (state.isTracking) {
@@ -150,11 +115,11 @@ fun TrackingHealthScreen(
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 iconSize = 12.dp,
-                title = stringResource(Res.string.diag_tracking_service),
+                title = stringResource(R.string.diag_tracking_service),
                 detail = if (state.isTracking) {
-                    stringResource(Res.string.diag_service_running)
+                    stringResource(R.string.diag_service_running)
                 } else {
-                    stringResource(Res.string.diag_service_stopped)
+                    stringResource(R.string.diag_service_stopped)
                 },
             )
             HealthRow(
@@ -164,17 +129,17 @@ fun TrackingHealthScreen(
                 } else {
                     MaterialTheme.colorScheme.tertiary
                 },
-                title = stringResource(Res.string.diag_location_permissions),
+                title = stringResource(R.string.diag_location_permissions),
                 detail = when {
-                    permissions.isFullyGranted -> stringResource(Res.string.diag_permissions_all_granted)
-                    !permissions.foregroundGranted -> stringResource(Res.string.diag_permission_foreground_missing)
-                    !permissions.backgroundGranted -> stringResource(Res.string.diag_permission_background_missing)
+                    permissions.isFullyGranted -> stringResource(R.string.diag_permissions_all_granted)
+                    !permissions.foregroundGranted -> stringResource(R.string.diag_permission_foreground_missing)
+                    !permissions.backgroundGranted -> stringResource(R.string.diag_permission_background_missing)
                     !permissions.notificationsGranted ->
-                        stringResource(Res.string.diag_permission_notifications_missing)
+                        stringResource(R.string.diag_permission_notifications_missing)
                     else -> "—"
                 },
                 action = if (!permissions.isFullyGranted) {
-                    stringResource(Res.string.diag_fix) to onFixPermissions
+                    stringResource(R.string.diag_fix) to onFixPermissions
                 } else {
                     null
                 },
@@ -190,36 +155,36 @@ fun TrackingHealthScreen(
                 } else {
                     MaterialTheme.colorScheme.tertiary
                 },
-                title = stringResource(Res.string.diag_battery_optimization),
+                title = stringResource(R.string.diag_battery_optimization),
                 detail = if (permissions.batteryOptimizationIgnored) {
-                    stringResource(Res.string.diag_battery_exempt)
+                    stringResource(R.string.diag_battery_exempt)
                 } else {
-                    stringResource(Res.string.diag_battery_not_exempt)
+                    stringResource(R.string.diag_battery_not_exempt)
                 },
                 action = if (!permissions.batteryOptimizationIgnored) {
-                    stringResource(Res.string.diag_fix) to onFixBatteryOptimization
+                    stringResource(R.string.diag_fix) to onFixBatteryOptimization
                 } else {
                     null
                 },
             )
 
-            SectionLabel(stringResource(Res.string.diag_section_data))
+            SectionLabel(stringResource(R.string.diag_section_data))
             HealthRow(
                 icon = Icons.Outlined.MyLocation,
-                title = stringResource(Res.string.diag_last_ping),
+                title = stringResource(R.string.diag_last_ping),
                 detail = state.lastPing?.let { ping ->
                     val time = formatDayMonthTime(ping.timestamp.toEpochMilliseconds())
                     val country = ping.countryCode?.let { "${CountryCatalog.nameFor(it)} ($it)" }
-                        ?: stringResource(Res.string.diag_no_geocode)
+                        ?: stringResource(R.string.diag_no_geocode)
                     "$time · $country"
-                } ?: stringResource(Res.string.diag_no_pings_yet),
+                } ?: stringResource(R.string.diag_no_pings_yet),
                 mono = true,
             )
             HealthRow(
                 icon = Icons.Outlined.Insights,
-                title = stringResource(Res.string.diag_pings_recorded_title),
+                title = stringResource(R.string.diag_pings_recorded_title),
                 detail = stringResource(
-                    Res.string.diag_pings_counts,
+                    R.string.diag_pings_counts,
                     state.pings24h,
                     state.pings7d,
                     state.pingsTotal,
@@ -241,27 +206,27 @@ fun TrackingHealthScreen(
                     is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                title = stringResource(Res.string.diag_evidence_integrity),
+                title = stringResource(R.string.diag_evidence_integrity),
                 detail = when {
-                    integrity.verifying -> stringResource(Res.string.diag_integrity_verifying)
+                    integrity.verifying -> stringResource(R.string.diag_integrity_verifying)
                     result is ChainVerification.Broken ->
-                        stringResource(Res.string.diag_integrity_broken, result.atDay, result.reason)
+                        stringResource(R.string.diag_integrity_broken, result.atDay, result.reason)
                     result is ChainVerification.Verified ->
                         stringResource(
-                            Res.string.diag_integrity_verified,
+                            R.string.diag_integrity_verified,
                             result.sealedDays,
                             result.headHash.take(12),
                         )
-                    result is ChainVerification.Empty -> stringResource(Res.string.diag_integrity_none_sealed)
+                    result is ChainVerification.Empty -> stringResource(R.string.diag_integrity_none_sealed)
                     sealedThrough != null ->
                         stringResource(
-                            Res.string.diag_integrity_sealed_through,
+                            R.string.diag_integrity_sealed_through,
                             sealedThrough,
                             integrity.sealedDays,
                         )
-                    else -> stringResource(Res.string.diag_integrity_none_sealed)
+                    else -> stringResource(R.string.diag_integrity_none_sealed)
                 },
-                action = stringResource(Res.string.diag_verify) to { viewModel.verifyChain() },
+                action = stringResource(R.string.diag_verify) to { viewModel.verifyChain() },
             )
 
             Spacer(Modifier.height(8.dp))
@@ -278,13 +243,13 @@ fun TrackingHealthScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(Res.string.diag_recent_pings_card_title),
+                            text = stringResource(R.string.diag_recent_pings_card_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = stringResource(Res.string.diag_recent_pings_card_caption),
+                            text = stringResource(R.string.diag_recent_pings_card_caption),
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -302,22 +267,22 @@ private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissi
         !permissions.isFullyConfigured -> StatusFacet(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            Icons.Outlined.WarningAmber, stringResource(Res.string.diag_status_setup_incomplete),
+            Icons.Outlined.WarningAmber, stringResource(R.string.diag_status_setup_incomplete),
         )
         !state.isTracking -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            Icons.Outlined.PauseCircle, stringResource(Res.string.diag_status_tracking_off),
+            Icons.Outlined.PauseCircle, stringResource(R.string.diag_status_tracking_off),
         )
         lastPingAgo == null -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            Icons.Outlined.Radar, stringResource(Res.string.diag_status_waiting_first_fix),
+            Icons.Outlined.Radar, stringResource(R.string.diag_status_waiting_first_fix),
         )
         else -> StatusFacet(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
-            Icons.Outlined.CheckCircle, stringResource(Res.string.diag_status_healthy),
+            Icons.Outlined.CheckCircle, stringResource(R.string.diag_status_healthy),
         )
     }
     Card(
@@ -342,7 +307,7 @@ private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissi
                 lastPingAgo?.let { ago ->
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = stringResource(Res.string.diag_status_last_ping_ago, ago),
+                        text = stringResource(R.string.diag_status_last_ping_ago, ago),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

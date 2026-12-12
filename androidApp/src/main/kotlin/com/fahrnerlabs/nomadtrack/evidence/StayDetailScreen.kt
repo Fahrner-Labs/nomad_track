@@ -80,41 +80,8 @@ import com.fahrnerlabs.nomadtrack.viewmodel.MergeCandidates
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_now
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_action_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_action_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_action_split
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_add_document
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_add_photo
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_adding
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_applicable_visas
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_back
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_days
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_days_here
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_body
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_doc_number
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_evidence_count
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_evidence_date_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_evidence_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_evidence_kind_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_evidence_range_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_dialog_body
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_dialog_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_next
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_previous
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_merge_section
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_no_visa_on_file
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_save_failed
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_set_date
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_set_range
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_title_edit
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Clock
@@ -152,7 +119,7 @@ fun StayDetailScreen(
     var showSplitPicker by remember { mutableStateOf(false) }
 
     // Resolved at composition — consumed inside the non-composable save callback.
-    val saveFailedMessage = stringResource(Res.string.staydetail_save_failed)
+    val saveFailedMessage = stringResource(R.string.staydetail_save_failed)
 
     val photoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -182,16 +149,16 @@ fun StayDetailScreen(
                 title = {
                     Text(
                         if (isEditing) {
-                            stringResource(Res.string.staydetail_title_edit)
+                            stringResource(R.string.staydetail_title_edit)
                         } else {
-                            stringResource(Res.string.staydetail_title)
+                            stringResource(R.string.staydetail_title)
                         },
                     )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.staydetail_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.staydetail_back))
                     }
                 },
                 actions = {
@@ -199,19 +166,19 @@ fun StayDetailScreen(
                         IconButton(onClick = { isEditing = true }) {
                             Icon(
                                 Icons.Filled.Edit,
-                                contentDescription = stringResource(Res.string.staydetail_action_edit),
+                                contentDescription = stringResource(R.string.staydetail_action_edit),
                             )
                         }
                         IconButton(onClick = { showSplitPicker = true }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.CallSplit,
-                                contentDescription = stringResource(Res.string.staydetail_action_split),
+                                contentDescription = stringResource(R.string.staydetail_action_split),
                             )
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
                             Icon(
                                 Icons.Filled.Delete,
-                                contentDescription = stringResource(Res.string.staydetail_action_delete),
+                                contentDescription = stringResource(R.string.staydetail_action_delete),
                             )
                         }
                     }
@@ -339,7 +306,7 @@ fun StayDetailScreen(
             item {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(Res.string.staydetail_evidence_count, current.evidence.size),
+                    text = stringResource(R.string.staydetail_evidence_count, current.evidence.size),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -359,9 +326,9 @@ fun StayDetailScreen(
                     ) {
                         Text(
                             if (busy) {
-                                stringResource(Res.string.staydetail_adding)
+                                stringResource(R.string.staydetail_adding)
                             } else {
-                                stringResource(Res.string.staydetail_add_photo)
+                                stringResource(R.string.staydetail_add_photo)
                             },
                         )
                     }
@@ -370,7 +337,7 @@ fun StayDetailScreen(
                         onClick = { documentLauncher.launch(arrayOf("application/pdf")) },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(stringResource(Res.string.staydetail_add_document))
+                        Text(stringResource(R.string.staydetail_add_document))
                     }
                 }
             }
@@ -394,7 +361,7 @@ fun StayDetailScreen(
 
     pendingEvidence?.let { (uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.staydetail_evidence_kind_title),
+            title = stringResource(R.string.staydetail_evidence_kind_title),
             options = EvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -410,7 +377,7 @@ fun StayDetailScreen(
     // the crossing already carries its own date.
     pendingCrossingAttach?.let { (crossingId, uri, defaultType) ->
         RadioOptionPickerDialog(
-            title = stringResource(Res.string.staydetail_evidence_kind_title),
+            title = stringResource(R.string.staydetail_evidence_kind_title),
             options = EvidenceType.entries,
             initialSelection = defaultType,
             labelOf = { stringResource(it.labelRes()) },
@@ -431,8 +398,8 @@ fun StayDetailScreen(
             AppDateRangePickerDialog(
                 initialStart = null,
                 initialEnd = null,
-                title = stringResource(Res.string.staydetail_evidence_range_title),
-                confirmLabel = stringResource(Res.string.staydetail_set_range),
+                title = stringResource(R.string.staydetail_evidence_range_title),
+                confirmLabel = stringResource(R.string.staydetail_set_range),
                 onDismiss = { pendingDateForAttach = null },
                 onSkip = {
                     viewModel.addEvidence(uri, type, startDate = null, endDate = null)
@@ -446,8 +413,8 @@ fun StayDetailScreen(
         } else {
             AppDatePickerDialog(
                 initialDate = today,
-                title = stringResource(Res.string.staydetail_evidence_date_title),
-                confirmLabel = stringResource(Res.string.staydetail_set_date),
+                title = stringResource(R.string.staydetail_evidence_date_title),
+                confirmLabel = stringResource(R.string.staydetail_set_date),
                 onDismiss = { pendingDateForAttach = null },
                 onSkip = {
                     viewModel.addEvidence(uri, type, startDate = null, endDate = null)
@@ -486,9 +453,9 @@ fun StayDetailScreen(
 
     if (showDeleteConfirm) {
         ConfirmDangerDialog(
-            title = stringResource(Res.string.staydetail_delete_title),
-            body = stringResource(Res.string.staydetail_delete_body),
-            confirmLabel = stringResource(Res.string.staydetail_delete),
+            title = stringResource(R.string.staydetail_delete_title),
+            body = stringResource(R.string.staydetail_delete_body),
+            confirmLabel = stringResource(R.string.staydetail_delete),
             confirmEnabled = !busy,
             onConfirm = {
                 viewModel.deleteStay { result ->
@@ -537,7 +504,7 @@ private fun StayHeader(
                 text = formatDateRange(
                     startEpochMs = stay.entryAt.toEpochMilliseconds(),
                     endEpochMs = stay.exitAt?.toEpochMilliseconds(),
-                    nowLabel = stringResource(Res.string.comp_now),
+                    nowLabel = stringResource(R.string.comp_now),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -548,9 +515,9 @@ private fun StayHeader(
             HeroStat(
                 value = days.toString(),
                 label = if (isOpen) {
-                    stringResource(Res.string.staydetail_days_here)
+                    stringResource(R.string.staydetail_days_here)
                 } else {
-                    stringResource(Res.string.staydetail_days)
+                    stringResource(R.string.staydetail_days)
                 },
             )
         },
@@ -566,7 +533,7 @@ private fun VisaSection(
     noVisaNeeded: String? = null,
 ) {
     Text(
-        text = stringResource(Res.string.staydetail_applicable_visas),
+        text = stringResource(R.string.staydetail_applicable_visas),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
     )
@@ -580,7 +547,7 @@ private fun VisaSection(
             )
         } else {
             NoVisaCard(
-                message = stringResource(Res.string.staydetail_no_visa_on_file),
+                message = stringResource(R.string.staydetail_no_visa_on_file),
                 onAddVisa = { onAddVisaClick(stayCountryCode) },
             )
         }
@@ -621,7 +588,7 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
             visa.documentNumber?.takeIf { it.isNotBlank() }?.let { doc ->
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(Res.string.staydetail_doc_number, doc),
+                    text = stringResource(R.string.staydetail_doc_number, doc),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -633,7 +600,7 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
 private fun EvidenceEmptyState() {
     InlineEmptyState(
         icon = Icons.Outlined.PhotoLibrary,
-        text = stringResource(Res.string.staydetail_evidence_empty),
+        text = stringResource(R.string.staydetail_evidence_empty),
     )
 }
 
@@ -646,7 +613,7 @@ private fun MergeSection(
     val tz = TimeZone.currentSystemDefault()
     var pendingMerge by remember { mutableStateOf<CountryStay?>(null) }
     Text(
-        text = stringResource(Res.string.staydetail_merge_section),
+        text = stringResource(R.string.staydetail_merge_section),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold,
     )
@@ -654,7 +621,7 @@ private fun MergeSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         candidates.previous?.let { prev ->
             MergeCandidateRow(
-                label = stringResource(Res.string.staydetail_merge_previous),
+                label = stringResource(R.string.staydetail_merge_previous),
                 stay = prev,
                 tz = tz,
                 onClick = { pendingMerge = prev },
@@ -662,7 +629,7 @@ private fun MergeSection(
         }
         candidates.next?.let { next ->
             MergeCandidateRow(
-                label = stringResource(Res.string.staydetail_merge_next),
+                label = stringResource(R.string.staydetail_merge_next),
                 stay = next,
                 tz = tz,
                 onClick = { pendingMerge = next },
@@ -672,14 +639,14 @@ private fun MergeSection(
     pendingMerge?.let { other ->
         val entry = other.entryAt.toLocalDateTime(tz).date
         val exit = other.exitAt?.toLocalDateTime(tz)?.date?.toString()
-            ?: stringResource(Res.string.comp_now)
+            ?: stringResource(R.string.comp_now)
         AlertDialog(
             onDismissRequest = { pendingMerge = null },
-            title = { Text(stringResource(Res.string.staydetail_merge_dialog_title)) },
+            title = { Text(stringResource(R.string.staydetail_merge_dialog_title)) },
             text = {
                 Text(
                     stringResource(
-                        Res.string.staydetail_merge_dialog_body,
+                        R.string.staydetail_merge_dialog_body,
                         CountryCatalog.nameFor(other.countryCode),
                         entry.toString(),
                         exit,
@@ -693,11 +660,11 @@ private fun MergeSection(
                         onConfirmMerge(other.id)
                         pendingMerge = null
                     },
-                ) { Text(stringResource(Res.string.staydetail_merge_confirm)) }
+                ) { Text(stringResource(R.string.staydetail_merge_confirm)) }
             },
             dismissButton = {
                 TextButton(onClick = { pendingMerge = null }) {
-                    Text(stringResource(Res.string.comp_cancel))
+                    Text(stringResource(R.string.comp_cancel))
                 }
             },
         )
@@ -713,7 +680,7 @@ private fun MergeCandidateRow(
 ) {
     val entry = stay.entryAt.toLocalDateTime(tz).date
     val exit = stay.exitAt?.toLocalDateTime(tz)?.date?.toString()
-        ?: stringResource(Res.string.comp_now)
+        ?: stringResource(R.string.comp_now)
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(
