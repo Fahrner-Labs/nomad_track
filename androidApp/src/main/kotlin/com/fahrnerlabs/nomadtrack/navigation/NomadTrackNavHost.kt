@@ -56,9 +56,13 @@ import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import com.fahrnerlabs.nomadtrack.ui.components.LocalAnimatedContentScope
 import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreenActions
+import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
@@ -221,16 +225,18 @@ fun NomadTrackNavHost(
                 state = state,
                 homeCountryCode = homeCountry,
                 taxYearStartMonth = taxYearStart,
-                onHomeCountryChange = profilePrefs::setHomeCountryCode,
-                onTaxYearStartMonthChange = profilePrefs::setTaxYearStartMonth,
-                onDocumentClick = { id ->
-                    navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
-                },
-                onAddDocumentClick = {
-                    navController.navigate(NomadTrackRoute.PersonalDocumentEditor())
-                },
-                onStatsClick = { navController.navigate(NomadTrackRoute.Stats) },
-                onBack = { navController.popBackStack() },
+                actions = ProfileScreenActions(
+                    onHomeCountryChange = profilePrefs::setHomeCountryCode,
+                    onTaxYearStartMonthChange = profilePrefs::setTaxYearStartMonth,
+                    onDocumentClick = { id ->
+                        navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
+                    },
+                    onAddDocumentClick = {
+                        navController.navigate(NomadTrackRoute.PersonalDocumentEditor())
+                    },
+                    onStatsClick = { navController.navigate(NomadTrackRoute.Stats) },
+                    onBack = { navController.popBackStack() },
+                ),
                 contentPadding = contentPadding,
             )
         }
@@ -465,22 +471,24 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
     OverviewScreen(
         state = state,
         busy = busy,
-        onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
-        on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-        onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
-        onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-        onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
-        onAddVisaClick = { countryCode ->
-            navController.navigate(NomadTrackRoute.VisaEditor(initialCountryCode = countryCode))
-        },
-        onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
-        onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
-        onVisaExpiryClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-        onFillGap = { country, entry, exit, notes, onResult ->
-            viewModel.addManualStay(country, entry, exit, notes, onResult)
-        },
-        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        actions = OverviewScreenActions(
+            onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
+            on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+            onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
+            onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+            onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
+            onAddVisaClick = { countryCode ->
+                navController.navigate(NomadTrackRoute.VisaEditor(initialCountryCode = countryCode))
+            },
+            onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
+            onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
+            onVisaExpiryClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+            onFillGap = { country, entry, exit, notes, onResult ->
+                viewModel.addManualStay(country, entry, exit, notes, onResult)
+            },
+            onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+            onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        ),
         contentPadding = contentPadding,
     )
 }
@@ -592,67 +600,71 @@ private fun SettingsRoute(
     val backupUri = (backupStatus as? BackupStatus.ExportSuccess)?.savedUri
 
     SettingsScreen(
-        isTrackingEnabled = isTracking,
-        hasAllPermissions = permissions.isFullyGranted,
-        batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
-        useSimplifiedProjection = useSimplifiedProjection,
-        verboseLogging = verboseLogging,
-        onVerboseLoggingChange = settingsVm::setVerboseLogging,
-        appLockAvailable = appLockAvailable,
-        appLockEnabled = appLockEnabled,
-        appLockTimeout = appLockTimeout,
-        autoBackupEnabled = autoBackupEnabled,
-        autoBackupIntervalDays = autoBackupIntervalDays,
-        autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
-        exportInProgress = exportStatus is ExportStatus.InProgress,
-        exportMessage = exportStatus.toMessage(),
-        backupInProgress = backupStatus is BackupStatus.Exporting ||
-            backupStatus is BackupStatus.Importing,
-        backupMessage = backupStatus.toMessage(),
-        onToggleTracking = settingsVm::setTrackingEnabled,
-        onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
-        onDisableBatteryOptimizationClick = {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(intent)
-        },
-        onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
-        onAppLockEnabledChange = onAppLockEnabledChange,
-        onAppLockTimeoutChange = settingsVm::setAppLockTimeout,
-        onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
-        onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
-        onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
-        onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
-        onShareLogsClick = {
-            com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
-                context, fileLogWriter.currentLogFile(), noLogsMessage,
-            )
-        },
-        onAboutClick = { navController.navigate(NomadTrackRoute.About) },
-        onDeleteAllData = {
-            settingsVm.deleteAllData {
-                android.widget.Toast.makeText(
-                    context, deletedMessage, android.widget.Toast.LENGTH_SHORT,
-                ).show()
-            }
-        },
-        onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
-        onExportPdfClick = { language ->
-            pendingPdfLanguage = language
-            pdfLauncher.launch(defaultFilename("pdf"))
-        },
-        onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
-        onRestoreClick = { restoreLauncher.launch(arrayOf("application/zip")) },
-        onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },
-        backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
-        backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
-        backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.message,
-        onDismissBackupCheck = settingsVm::dismissBackupCheck,
-        onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
-        onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
-        appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
-        onBack = { navController.popBackStack() },
+        ui = SettingsUi(
+            isTrackingEnabled = isTracking,
+            hasAllPermissions = permissions.isFullyGranted,
+            batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
+            useSimplifiedProjection = useSimplifiedProjection,
+            verboseLogging = verboseLogging,
+            appLockAvailable = appLockAvailable,
+            appLockEnabled = appLockEnabled,
+            appLockTimeout = appLockTimeout,
+            autoBackupEnabled = autoBackupEnabled,
+            autoBackupIntervalDays = autoBackupIntervalDays,
+            autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
+            exportInProgress = exportStatus is ExportStatus.InProgress,
+            exportMessage = exportStatus.toMessage(),
+            backupInProgress = backupStatus is BackupStatus.Exporting ||
+                backupStatus is BackupStatus.Importing,
+            backupMessage = backupStatus.toMessage(),
+            backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
+            backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
+            backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.message,
+            appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
+        ),
+        actions = SettingsActions(
+            onToggleTracking = settingsVm::setTrackingEnabled,
+            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+            onDisableBatteryOptimizationClick = {
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(intent)
+            },
+            onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
+            onVerboseLoggingChange = settingsVm::setVerboseLogging,
+            onAppLockEnabledChange = onAppLockEnabledChange,
+            onAppLockTimeoutChange = settingsVm::setAppLockTimeout,
+            onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
+            onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
+            onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
+            onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
+            onShareLogsClick = {
+                com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
+                    context, fileLogWriter.currentLogFile(), noLogsMessage,
+                )
+            },
+            onAboutClick = { navController.navigate(NomadTrackRoute.About) },
+            onDeleteAllData = {
+                settingsVm.deleteAllData {
+                    android.widget.Toast.makeText(
+                        context, deletedMessage, android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+            onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
+            onExportPdfClick = { language ->
+                pendingPdfLanguage = language
+                pdfLauncher.launch(defaultFilename("pdf"))
+            },
+            onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
+            onRestoreClick = { restoreLauncher.launch(arrayOf("application/zip")) },
+            onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },
+            onDismissBackupCheck = settingsVm::dismissBackupCheck,
+            onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
+            onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
+            onBack = { navController.popBackStack() },
+        ),
         contentPadding = contentPadding,
     )
 

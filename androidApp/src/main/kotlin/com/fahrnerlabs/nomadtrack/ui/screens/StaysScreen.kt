@@ -41,6 +41,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
 import com.fahrnerlabs.nomadtrack.ui.components.ListPhase
@@ -139,21 +141,25 @@ fun StaysScreen(
         var addError by remember { mutableStateOf<String?>(null) }
         val saveFailed = stringResource(Res.string.stays_save_failed)
         AddStaySheet(
-            busy = busy,
-            onDismiss = { showAddSheet = false },
-            onSubmit = { country, entry, exit, notes ->
-                addError = null
-                onAddStay(country, entry, exit, notes) { result ->
-                    if (result.isSuccess) {
-                        showAddSheet = false
-                    } else {
-                        addError = result.exceptionOrNull()?.message ?: saveFailed
+            state = StayFormState(
+                busy = busy,
+                currentOpenStayCountry = currentOpenCountry,
+                excludeDayMillisUtc = state.coveredDayMillisUtc,
+                submitError = addError,
+            ),
+            actions = StayFormActions(
+                onCancel = { showAddSheet = false },
+                onSubmit = { country, entry, exit, notes ->
+                    addError = null
+                    onAddStay(country, entry, exit, notes) { result ->
+                        if (result.isSuccess) {
+                            showAddSheet = false
+                        } else {
+                            addError = result.exceptionOrNull()?.message ?: saveFailed
+                        }
                     }
-                }
-            },
-            currentOpenStayCountry = currentOpenCountry,
-            excludeDayMillisUtc = state.coveredDayMillisUtc,
-            submitError = addError,
+                },
+            ),
         )
     }
 }
