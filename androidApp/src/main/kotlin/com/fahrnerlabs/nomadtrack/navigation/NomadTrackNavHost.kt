@@ -691,49 +691,37 @@ private fun BackupStatus.toMessage(): String? = when (this) {
     BackupStatus.Importing -> "Restoring from backup…"
     is BackupStatus.ExportSuccess -> backupCountsLine(
         verb = "Saved",
-        stays = stays,
-        stayPhotos = evidence,
-        visas = visas,
-        visaPhotos = visaEvidence,
-        documents = personalDocuments,
-        documentScans = personalDocumentEvidence,
-        pings = pings,
+        counts = BackupCounts(stays, evidence, visas, visaEvidence, personalDocuments, personalDocumentEvidence, pings),
     )
     is BackupStatus.ImportSuccess -> backupCountsLine(
         verb = "Restored",
-        stays = stays,
-        stayPhotos = evidence,
-        visas = visas,
-        visaPhotos = visaEvidence,
-        documents = personalDocuments,
-        documentScans = personalDocumentEvidence,
-        pings = pings,
+        counts = BackupCounts(stays, evidence, visas, visaEvidence, personalDocuments, personalDocumentEvidence, pings),
     )
     is BackupStatus.Failed -> "Failed: $message"
 }
 
-@Suppress("LongParameterList")
-private fun backupCountsLine(
-    verb: String,
-    stays: Int,
-    stayPhotos: Int,
-    visas: Int,
-    visaPhotos: Int,
-    documents: Int,
-    documentScans: Int,
-    pings: Int,
-): String {
+private data class BackupCounts(
+    val stays: Int,
+    val stayPhotos: Int,
+    val visas: Int,
+    val visaPhotos: Int,
+    val documents: Int,
+    val documentScans: Int,
+    val pings: Int,
+)
+
+private fun backupCountsLine(verb: String, counts: BackupCounts): String {
     // Keep zero-count sections out of the line so it doesn't read like
     // "Saved 0 stays, 0 stay photos, 1 visa…". Drop nothing-counts in the
     // middle of the list when the user only stores some categories.
     val parts = buildList {
-        add(stays to "stays")
-        add(stayPhotos to "stay photos")
-        add(visas to "visas")
-        add(visaPhotos to "visa photos")
-        add(documents to "documents")
-        add(documentScans to "doc scans")
-        add(pings to "pings")
+        add(counts.stays to "stays")
+        add(counts.stayPhotos to "stay photos")
+        add(counts.visas to "visas")
+        add(counts.visaPhotos to "visa photos")
+        add(counts.documents to "documents")
+        add(counts.documentScans to "doc scans")
+        add(counts.pings to "pings")
     }.filter { (count, _) -> count > 0 }
         .joinToString(separator = ", ") { (count, label) -> "$count $label" }
     return if (parts.isEmpty()) "$verb backup ✓" else "$verb $parts ✓"

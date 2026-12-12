@@ -56,6 +56,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripEvidence
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
+import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
@@ -73,6 +74,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.GraduationInfo
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripInitial
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.fahrnerlabs.nomadtrack.ui.resources.Res
@@ -189,23 +191,27 @@ fun PlannedTripEditorScreen(
             return@Scaffold
         }
         EditorForm(
-            initial = ready,
-            isEditing = viewModel.isEditing,
-            saving = result is SaveResult.Saving,
-            evidence = evidence,
-            evidenceBusy = busy,
-            graduation = graduation,
-            onGraduate = { showGraduateConfirm = true },
-            fileStore = viewModel.fileStore(),
-            onSave = viewModel::save,
-            onAddPhoto = {
-                photoLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onAddDocument = { documentLauncher.launch(arrayOf("application/pdf")) },
-            onOpenEvidence = { file -> openEvidence(context, file) },
-            onDeleteEvidence = viewModel::removeEvidence,
+            state = PlannedTripEditorState(
+                initial = ready,
+                isEditing = viewModel.isEditing,
+                saving = result is SaveResult.Saving,
+                evidence = evidence,
+                evidenceBusy = busy,
+                graduation = graduation,
+                fileStore = viewModel.fileStore(),
+            ),
+            actions = PlannedTripEditorActions(
+                onGraduate = { showGraduateConfirm = true },
+                onSave = viewModel::save,
+                onAddPhoto = {
+                    photoLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                onAddDocument = { documentLauncher.launch(arrayOf("application/pdf")) },
+                onOpenEvidence = { file -> openEvidence(context, file) },
+                onDeleteEvidence = viewModel::removeEvidence,
+            ),
             innerPadding = innerPadding,
         )
     }
@@ -251,25 +257,45 @@ fun PlannedTripEditorScreen(
     }
 }
 
+private data class PlannedTripEditorState(
+    val initial: PlannedTripInitial,
+    val isEditing: Boolean,
+    val saving: Boolean,
+    val evidence: List<PlannedTripEvidence>,
+    val evidenceBusy: Boolean,
+    val graduation: GraduationInfo?,
+    val fileStore: EvidenceFileStore,
+)
+
+private data class PlannedTripEditorActions(
+    val onGraduate: () -> Unit,
+    val onSave: (String, LocalDate, LocalDate, PlannedTripStatus, String) -> Unit,
+    val onAddPhoto: () -> Unit,
+    val onAddDocument: () -> Unit,
+    val onOpenEvidence: (File) -> Unit,
+    val onDeleteEvidence: (PlannedTripEvidence) -> Unit,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Suppress("LongMethod", "LongParameterList", "CyclomaticComplexMethod")
 private fun EditorForm(
-    initial: PlannedTripInitial,
-    isEditing: Boolean,
-    saving: Boolean,
-    evidence: List<PlannedTripEvidence>,
-    evidenceBusy: Boolean,
-    graduation: GraduationInfo?,
-    onGraduate: () -> Unit,
-    fileStore: com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore,
-    onSave: (String, kotlinx.datetime.LocalDate, kotlinx.datetime.LocalDate, PlannedTripStatus, String) -> Unit,
-    onAddPhoto: () -> Unit,
-    onAddDocument: () -> Unit,
-    onOpenEvidence: (File) -> Unit,
-    onDeleteEvidence: (PlannedTripEvidence) -> Unit,
+    state: PlannedTripEditorState,
+    actions: PlannedTripEditorActions,
     innerPadding: PaddingValues,
 ) {
+    val initial = state.initial
+    val isEditing = state.isEditing
+    val saving = state.saving
+    val evidence = state.evidence
+    val evidenceBusy = state.evidenceBusy
+    val graduation = state.graduation
+    val fileStore = state.fileStore
+    val onGraduate = actions.onGraduate
+    val onSave = actions.onSave
+    val onAddPhoto = actions.onAddPhoto
+    val onAddDocument = actions.onAddDocument
+    val onOpenEvidence = actions.onOpenEvidence
+    val onDeleteEvidence = actions.onDeleteEvidence
     var countryCode by remember { mutableStateOf(initial.countryCode) }
     var startMs by remember { mutableStateOf(initial.startDate?.toPickerUtcMillis()) }
     var endMs by remember { mutableStateOf(initial.endDate?.toPickerUtcMillis()) }
@@ -292,76 +318,17 @@ private fun EditorForm(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        PickerField(
-            label = stringResource(Res.string.planner_country),
-            value = countryCode.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) },
-            placeholder = stringResource(Res.string.planner_pick_country),
-            onClick = { showCountryPicker = true },
-            leading = if (countryCode.isNotBlank()) {
-                {
-                    Text(
-                        text = countryCodeToFlag(countryCode),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                }
-            } else {
-                null
-            },
+        PlannedTripDetailsSection(
+            countryCode = countryCode,
+            startMs = startMs,
+            endMs = endMs,
+            onOpenCountry = { showCountryPicker = true },
+            onOpenDate = { dateField = it },
         )
-        Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(Res.string.planner_section_dates))
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PickerField(
-                label = stringResource(Res.string.planner_start),
-                value = startMs?.let { formatFullDate(it) },
-                placeholder = stringResource(Res.string.planner_pick_date),
-                onClick = { dateField = DateField.START },
-                modifier = Modifier.weight(1f),
-            )
-            PickerField(
-                label = stringResource(Res.string.planner_end),
-                value = endMs?.let { formatFullDate(it) },
-                placeholder = stringResource(Res.string.planner_pick_date),
-                onClick = { dateField = DateField.END },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(20.dp))
+        PlannedTripStatusSection(status = status, onStatusChange = { status = it })
 
-        SectionLabel(stringResource(Res.string.planner_section_status))
-        Spacer(Modifier.height(8.dp))
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            SegmentedButton(
-                selected = status == PlannedTripStatus.TENTATIVE,
-                onClick = { status = PlannedTripStatus.TENTATIVE },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-            ) { Text(stringResource(Res.string.planner_status_tentative)) }
-            SegmentedButton(
-                selected = status == PlannedTripStatus.BOOKED,
-                onClick = { status = PlannedTripStatus.BOOKED },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-            ) { Text(stringResource(Res.string.planner_status_booked)) }
-        }
-        Spacer(Modifier.height(20.dp))
-
-        SectionLabel(stringResource(Res.string.planner_notes))
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = notes,
-            onValueChange = { notes = it },
-            placeholder = { Text(stringResource(Res.string.planner_notes_placeholder)) },
-            modifier = Modifier.fillMaxWidth().height(112.dp),
-            minLines = 3,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(Res.string.planner_wall_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(20.dp))
+        PlannedTripNotesSection(notes = notes, onNotesChange = { notes = it })
 
         error?.let {
             Text(
@@ -372,106 +339,307 @@ private fun EditorForm(
             Spacer(Modifier.height(12.dp))
         }
 
-        Button(
+        PlannedTripSaveButton(
+            saving = saving,
             onClick = {
                 val start = startMs?.let(::pickerMillisToLocalDate)
                 val end = endMs?.let(::pickerMillisToLocalDate)
-                error = when {
-                    countryCode.isBlank() -> invalidCountry
-                    start == null || end == null -> invalidDates
-                    end < start -> invalidRange
-                    else -> null
-                }
+                error = validatePlannedTrip(
+                    countryCode = countryCode,
+                    startMs = startMs,
+                    endMs = endMs,
+                    invalidCountry = invalidCountry,
+                    invalidDates = invalidDates,
+                    invalidRange = invalidRange,
+                )
                 if (error == null) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onSave(countryCode, start!!, end!!, status, notes)
                 }
             },
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-        ) {
-            Text(
-                text = if (saving) {
-                    stringResource(Res.string.comp_saving)
-                } else {
-                    stringResource(Res.string.planner_save)
-                },
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        )
         Spacer(Modifier.height(24.dp))
 
-        // Graduation: once the trip is realized (recorded presence overlaps),
-        // offer to move its booking confirmations onto the stay records.
-        graduation?.let { info ->
-            GraduationCard(evidenceCount = info.evidenceCount, busy = evidenceBusy, onGraduate = onGraduate)
-            Spacer(Modifier.height(20.dp))
-        }
+        PlannedTripEvidenceSection(
+            isEditing = isEditing,
+            evidence = evidence,
+            evidenceBusy = evidenceBusy,
+            graduation = graduation,
+            fileStore = fileStore,
+            actions = PlannedTripEvidenceActions(
+                onGraduate = onGraduate,
+                onAddPhoto = onAddPhoto,
+                onAddDocument = onAddDocument,
+                onOpenEvidence = onOpenEvidence,
+                onDeleteEvidence = onDeleteEvidence,
+            ),
+        )
+        Spacer(Modifier.height(24.dp))
+    }
 
-        // Evidence: booking confirmations. Attach only makes sense once the
-        // trip has an id, so it appears only when editing an existing trip.
-        SectionLabel(stringResource(Res.string.planner_evidence_section))
+    PlannedTripDialogs(
+        state = PlannedTripDialogState(
+            countryCode = countryCode,
+            showCountryPicker = showCountryPicker,
+            dateField = dateField,
+            startMs = startMs,
+            endMs = endMs,
+        ),
+        actions = PlannedTripDialogActions(
+            onCountryPicked = { picked -> picked?.let { countryCode = it } },
+            onCountryPickerDismiss = { showCountryPicker = false },
+            onDateFieldDismiss = { dateField = null },
+            onStartPicked = { ms ->
+                startMs = ms
+                if (endMs == null || endMs!! < ms) endMs = ms
+            },
+            onEndPicked = { endMs = it },
+        ),
+    )
+}
+
+private enum class DateField { START, END }
+
+@Composable
+private fun PlannedTripDetailsSection(
+    countryCode: String,
+    startMs: Long?,
+    endMs: Long?,
+    onOpenCountry: () -> Unit,
+    onOpenDate: (DateField) -> Unit,
+) {
+    PickerField(
+        label = stringResource(Res.string.planner_country),
+        value = countryCode.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) },
+        placeholder = stringResource(Res.string.planner_pick_country),
+        onClick = onOpenCountry,
+        leading = if (countryCode.isNotBlank()) {
+            {
+                Text(
+                    text = countryCodeToFlag(countryCode),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        } else {
+            null
+        },
+    )
+    Spacer(Modifier.height(20.dp))
+
+    SectionLabel(stringResource(Res.string.planner_section_dates))
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        PickerField(
+            label = stringResource(Res.string.planner_start),
+            value = startMs?.let { formatFullDate(it) },
+            placeholder = stringResource(Res.string.planner_pick_date),
+            onClick = { onOpenDate(DateField.START) },
+            modifier = Modifier.weight(1f),
+        )
+        PickerField(
+            label = stringResource(Res.string.planner_end),
+            value = endMs?.let { formatFullDate(it) },
+            placeholder = stringResource(Res.string.planner_pick_date),
+            onClick = { onOpenDate(DateField.END) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PlannedTripStatusSection(
+    status: PlannedTripStatus,
+    onStatusChange: (PlannedTripStatus) -> Unit,
+) {
+    SectionLabel(stringResource(Res.string.planner_section_status))
+    Spacer(Modifier.height(8.dp))
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        SegmentedButton(
+            selected = status == PlannedTripStatus.TENTATIVE,
+            onClick = { onStatusChange(PlannedTripStatus.TENTATIVE) },
+            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+        ) { Text(stringResource(Res.string.planner_status_tentative)) }
+        SegmentedButton(
+            selected = status == PlannedTripStatus.BOOKED,
+            onClick = { onStatusChange(PlannedTripStatus.BOOKED) },
+            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+        ) { Text(stringResource(Res.string.planner_status_booked)) }
+    }
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PlannedTripNotesSection(notes: String, onNotesChange: (String) -> Unit) {
+    SectionLabel(stringResource(Res.string.planner_notes))
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(
+        value = notes,
+        onValueChange = onNotesChange,
+        placeholder = { Text(stringResource(Res.string.planner_notes_placeholder)) },
+        modifier = Modifier.fillMaxWidth().height(112.dp),
+        minLines = 3,
+    )
+    Spacer(Modifier.height(8.dp))
+    Text(
+        text = stringResource(Res.string.planner_wall_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PlannedTripSaveButton(saving: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !saving,
+        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
+    ) {
+        Text(
+            text = if (saving) {
+                stringResource(Res.string.comp_saving)
+            } else {
+                stringResource(Res.string.planner_save)
+            },
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+private fun validatePlannedTrip(
+    countryCode: String,
+    startMs: Long?,
+    endMs: Long?,
+    invalidCountry: String,
+    invalidDates: String,
+    invalidRange: String,
+): String? {
+    val start = startMs?.let(::pickerMillisToLocalDate)
+    val end = endMs?.let(::pickerMillisToLocalDate)
+    return when {
+        countryCode.isBlank() -> invalidCountry
+        start == null || end == null -> invalidDates
+        end < start -> invalidRange
+        else -> null
+    }
+}
+
+private data class PlannedTripEvidenceActions(
+    val onGraduate: () -> Unit,
+    val onAddPhoto: () -> Unit,
+    val onAddDocument: () -> Unit,
+    val onOpenEvidence: (File) -> Unit,
+    val onDeleteEvidence: (PlannedTripEvidence) -> Unit,
+)
+
+@Composable
+private fun PlannedTripEvidenceSection(
+    isEditing: Boolean,
+    evidence: List<PlannedTripEvidence>,
+    evidenceBusy: Boolean,
+    graduation: GraduationInfo?,
+    fileStore: EvidenceFileStore,
+    actions: PlannedTripEvidenceActions,
+) {
+    val onGraduate = actions.onGraduate
+    val onAddPhoto = actions.onAddPhoto
+    val onAddDocument = actions.onAddDocument
+    val onOpenEvidence = actions.onOpenEvidence
+    val onDeleteEvidence = actions.onDeleteEvidence
+    // Graduation: once the trip is realized (recorded presence overlaps),
+    // offer to move its booking confirmations onto the stay records.
+    graduation?.let { info ->
+        GraduationCard(evidenceCount = info.evidenceCount, busy = evidenceBusy, onGraduate = onGraduate)
+        Spacer(Modifier.height(20.dp))
+    }
+
+    // Evidence: booking confirmations. Attach only makes sense once the
+    // trip has an id, so it appears only when editing an existing trip.
+    SectionLabel(stringResource(Res.string.planner_evidence_section))
+    Spacer(Modifier.height(8.dp))
+    if (!isEditing) {
+        Text(
+            text = stringResource(Res.string.planner_evidence_hint_new),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(
+                enabled = !evidenceBusy,
+                onClick = onAddPhoto,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    if (evidenceBusy) {
+                        stringResource(Res.string.planner_adding)
+                    } else {
+                        stringResource(Res.string.planner_add_photo)
+                    },
+                )
+            }
+            OutlinedButton(
+                enabled = !evidenceBusy,
+                onClick = onAddDocument,
+                modifier = Modifier.weight(1f),
+            ) { Text(stringResource(Res.string.planner_add_document)) }
+        }
         Spacer(Modifier.height(8.dp))
-        if (!isEditing) {
+        if (evidence.isEmpty()) {
             Text(
-                text = stringResource(Res.string.planner_evidence_hint_new),
+                text = stringResource(Res.string.planner_evidence_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    enabled = !evidenceBusy,
-                    onClick = onAddPhoto,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(
-                        if (evidenceBusy) {
-                            stringResource(Res.string.planner_adding)
-                        } else {
-                            stringResource(Res.string.planner_add_photo)
-                        },
-                    )
-                }
-                OutlinedButton(
-                    enabled = !evidenceBusy,
-                    onClick = onAddDocument,
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(Res.string.planner_add_document)) }
-            }
-            Spacer(Modifier.height(8.dp))
-            if (evidence.isEmpty()) {
-                Text(
-                    text = stringResource(Res.string.planner_evidence_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            evidence.forEach { item ->
+                val file = fileStore.fileFor(item.filePath)
+                EvidenceRow(
+                    typeLabel = stringResource(item.type.labelRes()),
+                    createdAt = item.createdAt,
+                    file = file,
+                    onClick = { onOpenEvidence(file) },
+                    onDelete = { onDeleteEvidence(item) },
                 )
-            } else {
-                evidence.forEach { item ->
-                    val file = fileStore.fileFor(item.filePath)
-                    EvidenceRow(
-                        typeLabel = stringResource(item.type.labelRes()),
-                        createdAt = item.createdAt,
-                        file = file,
-                        onClick = { onOpenEvidence(file) },
-                        onDelete = { onDeleteEvidence(item) },
-                    )
-                    HorizontalDivider()
-                }
+                HorizontalDivider()
             }
         }
-        Spacer(Modifier.height(24.dp))
     }
+}
 
+private data class PlannedTripDialogState(
+    val countryCode: String,
+    val showCountryPicker: Boolean,
+    val dateField: DateField?,
+    val startMs: Long?,
+    val endMs: Long?,
+)
+
+private data class PlannedTripDialogActions(
+    val onCountryPicked: (String?) -> Unit,
+    val onCountryPickerDismiss: () -> Unit,
+    val onDateFieldDismiss: () -> Unit,
+    val onStartPicked: (Long) -> Unit,
+    val onEndPicked: (Long) -> Unit,
+)
+
+@Composable
+private fun PlannedTripDialogs(state: PlannedTripDialogState, actions: PlannedTripDialogActions) {
+    val countryCode = state.countryCode
+    val showCountryPicker = state.showCountryPicker
+    val dateField = state.dateField
+    val startMs = state.startMs
+    val endMs = state.endMs
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
             title = stringResource(Res.string.planner_country_sheet_title),
-            onDismiss = { showCountryPicker = false },
-            onSelect = { picked -> picked?.let { countryCode = it } },
+            onDismiss = actions.onCountryPickerDismiss,
+            onSelect = actions.onCountryPicked,
         )
     }
 
@@ -484,25 +652,18 @@ private fun EditorForm(
         }
         AppDatePickerDialog(
             initialDate = current?.let(::pickerMillisToLocalDate),
-            onDismiss = { dateField = null },
+            onDismiss = actions.onDateFieldDismiss,
             onPicked = { picked ->
                 val ms = picked.toPickerUtcMillis()
                 when (field) {
-                    DateField.START -> {
-                        startMs = ms
-                        // Keep the end on or after the new start: carry an empty
-                        // end forward, and pull back an end that's now before it.
-                        if (endMs == null || endMs!! < ms) endMs = ms
-                    }
-                    DateField.END -> endMs = ms
+                    DateField.START -> actions.onStartPicked(ms)
+                    DateField.END -> actions.onEndPicked(ms)
                 }
-                dateField = null
+                actions.onDateFieldDismiss()
             },
         )
     }
 }
-
-private enum class DateField { START, END }
 
 @Composable
 private fun GraduationCard(evidenceCount: Int, busy: Boolean, onGraduate: () -> Unit) {
