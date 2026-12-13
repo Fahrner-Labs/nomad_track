@@ -88,6 +88,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
@@ -97,7 +99,6 @@ import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
-import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
@@ -117,30 +118,11 @@ import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
 @Composable
 fun OverviewScreen(
     state: OverviewUiState,
     busy: Boolean,
-    onSeeAllStaysClick: () -> Unit,
-    on183DayCardClick: () -> Unit,
-    onSchengenCardClick: () -> Unit,
-    onStayClick: (Long) -> Unit,
-    onCountryClick: (countryCode: String) -> Unit,
-    onAddVisaClick: (countryCode: String) -> Unit,
-    onBackupStatusClick: () -> Unit,
-    onWeakDaysClick: () -> Unit,
-    onVisaExpiryClick: (visaId: Long) -> Unit,
-    onProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit,
-    onFillGap: (
-        countryCode: String,
-        entryAt: Instant,
-        exitAt: Instant,
-        notes: String?,
-        onResult: (Result<Unit>) -> Unit,
-    ) -> Unit,
+    actions: OverviewScreenActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     // Injectable so previews and screenshot tests pin the "last ping" label.
@@ -174,8 +156,8 @@ fun OverviewScreen(
                 },
                 actions = {
                     AccountAvatarAction(
-                        onProfileClick = onProfileClick,
-                        onSettingsClick = onSettingsClick,
+                        onProfileClick = actions.onProfileClick,
+                        onSettingsClick = actions.onSettingsClick,
                     )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
@@ -203,7 +185,7 @@ fun OverviewScreen(
                         Column {
                             VisaPromptCard(
                                 prompt = prompt,
-                                onClick = { onAddVisaClick(prompt.countryCode) },
+                                onClick = { actions.onAddVisaClick(prompt.countryCode) },
                             )
                             Spacer(Modifier.height(12.dp))
                         }
@@ -223,33 +205,33 @@ fun OverviewScreen(
                 }
                 CurrentStayCard(
                     currentStay = state.currentStay,
-                    onCountryClick = { code -> onCountryClick(code) },
+                    onCountryClick = { code -> actions.onCountryClick(code) },
                     clock = clock,
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Rule183Card(
                         rule = state.rule183,
-                        onClick = on183DayCardClick,
+                        onClick = actions.on183DayCardClick,
                         modifier = Modifier.weight(1f),
                     )
                     if (state.schengenApplies) {
                         SchengenCard(
                             schengen = state.schengen,
-                            onClick = onSchengenCardClick,
+                            onClick = actions.onSchengenCardClick,
                             modifier = Modifier.weight(1f),
                         )
                     }
                 }
                 state.backupStatus?.let { status ->
                     Spacer(Modifier.height(12.dp))
-                    BackupStatusRow(status = status, onClick = onBackupStatusClick)
+                    BackupStatusRow(status = status, onClick = actions.onBackupStatusClick)
                 }
                 state.expiringVisa?.let { visa ->
                     Spacer(Modifier.height(12.dp))
                     ExpiringVisaRow(
                         visa = visa,
-                        onClick = { onVisaExpiryClick(visa.visaId) },
+                        onClick = { actions.onVisaExpiryClick(visa.visaId) },
                     )
                 }
                 if (state.weakDaysCount > 0) {
@@ -257,7 +239,7 @@ fun OverviewScreen(
                     WeakDaysRow(
                         count = state.weakDaysCount,
                         lookbackDays = state.weakDaysLookbackDays,
-                        onClick = onWeakDaysClick,
+                        onClick = actions.onWeakDaysClick,
                     )
                 }
                 if (state.gaps.isNotEmpty()) {
@@ -291,7 +273,7 @@ fun OverviewScreen(
                 StayRow(
                     stay = stay,
                     modifier = Modifier
-                        .clickable { onStayClick(stay.id) }
+                        .clickable { actions.onStayClick(stay.id) }
                         .padding(horizontal = 16.dp),
                 )
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -302,7 +284,7 @@ fun OverviewScreen(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                OutlinedButton(onClick = onSeeAllStaysClick) {
+                OutlinedButton(onClick = actions.onSeeAllStaysClick) {
                     Text(stringResource(Res.string.overview_see_all_stays))
                 }
             }
@@ -315,29 +297,33 @@ fun OverviewScreen(
         var fillError by remember(gap) { mutableStateOf<String?>(null) }
         val saveFailed = stringResource(Res.string.overview_save_failed)
         AddStaySheet(
-            busy = busy,
-            onDismiss = { fillPrefill = null },
-            onSubmit = { country, entry, exit, notes ->
-                // Gap-fill always has an explicit exit date — the UI never produces
-                // a stillHere gap. Reject the open-stay case defensively.
-                if (exit == null) {
-                    fillPrefill = null
-                } else {
-                    fillError = null
-                    onFillGap(country, entry, exit, notes) { result ->
-                        if (result.isSuccess) {
-                            fillPrefill = null
-                        } else {
-                            fillError = result.exceptionOrNull()?.message ?: saveFailed
+            state = StayFormState(
+                busy = busy,
+                initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
+                initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
+                currentOpenStayCountry = state.currentStay?.countryCode,
+                excludeDayMillisUtc = state.coveredDayMillisUtc,
+                submitError = fillError,
+            ),
+            actions = StayFormActions(
+                onCancel = { fillPrefill = null },
+                onSubmit = { country, entry, exit, notes ->
+                    // Gap-fill always has an explicit exit date — the UI never produces
+                    // a stillHere gap. Reject the open-stay case defensively.
+                    if (exit == null) {
+                        fillPrefill = null
+                    } else {
+                        fillError = null
+                        actions.onFillGap(country, entry, exit, notes) { result ->
+                            if (result.isSuccess) {
+                                fillPrefill = null
+                            } else {
+                                fillError = result.exceptionOrNull()?.message ?: saveFailed
+                            }
                         }
                     }
-                }
-            },
-            submitError = fillError,
-            initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
-            initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
-            currentOpenStayCountry = state.currentStay?.countryCode,
-            excludeDayMillisUtc = state.coveredDayMillisUtc,
+                },
+            ),
         )
     }
 }
@@ -642,27 +628,4 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
             }
         }
     }
-}
-
-@Suppress("UnusedPrivateMember")
-// TODO(FAH-613): remove this suppression
-@Composable
-private fun OverviewScreenPreviewHelper() {
-    OverviewScreen(
-        state = OverviewSampleData.state,
-        busy = false,
-        onSeeAllStaysClick = {},
-        on183DayCardClick = {},
-        onSchengenCardClick = {},
-        onStayClick = {},
-        onCountryClick = {},
-        onAddVisaClick = {},
-        onBackupStatusClick = {},
-        onWeakDaysClick = {},
-        onVisaExpiryClick = {},
-        onProfileClick = {},
-        onSettingsClick = {},
-        onFillGap = { _, _, _, _, _ -> },
-        clock = OverviewSampleData.clock,
-    )
 }

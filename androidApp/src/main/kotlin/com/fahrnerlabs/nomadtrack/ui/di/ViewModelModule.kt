@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack.ui.di
 
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewSources
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.ProfileViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
@@ -11,7 +12,7 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    factory { OverviewViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { OverviewViewModel(OverviewSources(get(), get(), get(), get()), get(), get(), get(), get()) }
     factory { StaysViewModel(get(), get(), get(), get()) }
     factory { StatsViewModel(get(), get(), get()) }
     factory { VisasViewModel(get()) }

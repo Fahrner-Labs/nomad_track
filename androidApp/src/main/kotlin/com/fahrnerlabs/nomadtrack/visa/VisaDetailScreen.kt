@@ -168,20 +168,24 @@ fun VisaDetailScreen(
             return@Scaffold
         }
         VisaBody(
-            visa = current,
-            evidence = evidence,
-            busy = busy,
-            fileStore = viewModel.fileStore(),
-            onAddPhotoClick = {
-                photoLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onAddDocumentClick = {
-                documentLauncher.launch(arrayOf("application/pdf"))
-            },
-            onOpenEvidence = { file -> openEvidence(context, file) },
-            onDeleteEvidence = viewModel::removeEvidence,
+            state = VisaBodyState(
+                visa = current,
+                evidence = evidence,
+                busy = busy,
+                fileStore = viewModel.fileStore(),
+            ),
+            actions = VisaBodyActions(
+                onAddPhotoClick = {
+                    photoLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                onAddDocumentClick = {
+                    documentLauncher.launch(arrayOf("application/pdf"))
+                },
+                onOpenEvidence = { file -> openEvidence(context, file) },
+                onDeleteEvidence = viewModel::removeEvidence,
+            ),
             padding = innerPadding,
         )
     }
@@ -215,19 +219,34 @@ fun VisaDetailScreen(
     }
 }
 
-@Suppress("LongParameterList")
+private data class VisaBodyState(
+    val visa: Visa,
+    val evidence: List<VisaEvidence>,
+    val busy: Boolean,
+    val fileStore: EvidenceFileStore,
+)
+
+private data class VisaBodyActions(
+    val onAddPhotoClick: () -> Unit,
+    val onAddDocumentClick: () -> Unit,
+    val onOpenEvidence: (File) -> Unit,
+    val onDeleteEvidence: (VisaEvidence) -> Unit,
+)
+
 @Composable
 private fun VisaBody(
-    visa: Visa,
-    evidence: List<VisaEvidence>,
-    busy: Boolean,
-    fileStore: EvidenceFileStore,
-    onAddPhotoClick: () -> Unit,
-    onAddDocumentClick: () -> Unit,
-    onOpenEvidence: (File) -> Unit,
-    onDeleteEvidence: (VisaEvidence) -> Unit,
+    state: VisaBodyState,
+    actions: VisaBodyActions,
     padding: PaddingValues,
 ) {
+    val visa = state.visa
+    val evidence = state.evidence
+    val busy = state.busy
+    val fileStore = state.fileStore
+    val onAddPhotoClick = actions.onAddPhotoClick
+    val onAddDocumentClick = actions.onAddDocumentClick
+    val onOpenEvidence = actions.onOpenEvidence
+    val onDeleteEvidence = actions.onDeleteEvidence
     Column(
         modifier = Modifier
             .fillMaxSize()

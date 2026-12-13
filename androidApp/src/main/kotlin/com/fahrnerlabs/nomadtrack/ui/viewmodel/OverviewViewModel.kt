@@ -64,16 +64,19 @@ private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
 
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
+/** The four repositories that feed the overview's combined state flow. */
+data class OverviewSources(
+    val stays: CountryStayRepository,
+    val pings: LocationPingRepository,
+    val evidence: EvidenceRepository,
+    val visas: VisaRepository,
+)
+
 class OverviewViewModel(
-    private val stayRepository: CountryStayRepository,
+    private val sources: OverviewSources,
     private val addManualStayUseCase: AddManualStayUseCase,
     private val sampleDataSeeder: SampleDataSeeder,
-    private val pingRepository: LocationPingRepository,
-    private val evidenceRepository: EvidenceRepository,
     private val userPreferences: UserPreferences,
-    private val visaRepository: VisaRepository,
     private val observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -127,11 +130,11 @@ class OverviewViewModel(
     }
 
     val state: StateFlow<OverviewUiState> = combine(
-        stayRepository.observeAll(),
-        pingRepository.observeSince(recentPingsWindowStart),
+        sources.stays.observeAll(),
+        sources.pings.observeSince(recentPingsWindowStart),
         prefsFlow,
-        visaRepository.observeAll(),
-        evidenceRepository.observeAll(),
+        sources.visas.observeAll(),
+        sources.evidence.observeAll(),
     ) { all, recentPings, prefs, visas, evidence ->
         buildUiState(all, recentPings, prefs, visas, evidence)
     }.flowOn(Dispatchers.Default).stateIn(

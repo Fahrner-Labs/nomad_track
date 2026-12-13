@@ -18,11 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -34,8 +31,6 @@ import androidx.compose.ui.unit.dp
  * [trailing] renders a Switch, action button, chevron, or nothing; use
  * [Chevron] for the standard disclosure affordance.
  */
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
 @Composable
 fun IconLeadRow(
     icon: ImageVector,
@@ -43,16 +38,13 @@ fun IconLeadRow(
     subtitle: String?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    enabled: Boolean = true,
-    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    iconSize: Dp = 24.dp,
-    subtitleFontFamily: FontFamily? = null,
+    style: IconLeadRowStyle = IconLeadRowStyle(),
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .let { if (onClick != null) it.clickable(enabled = enabled, onClick = onClick) else it }
+            .let { if (onClick != null) it.clickable(enabled = style.enabled, onClick = onClick) else it }
             .padding(vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -63,8 +55,8 @@ fun IconLeadRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(iconSize),
+                tint = style.iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(style.iconSize),
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -72,7 +64,7 @@ fun IconLeadRow(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = if (enabled) {
+                color = if (style.enabled) {
                     MaterialTheme.colorScheme.onSurface
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -84,7 +76,7 @@ fun IconLeadRow(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontFamily = subtitleFontFamily,
+                    fontFamily = style.subtitleFontFamily,
                 )
             }
         }
