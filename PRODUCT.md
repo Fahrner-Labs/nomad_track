@@ -38,7 +38,7 @@ Local-first, no account, no server ([ADR 0008](docs/decisions/0008-local-first-n
 - Reverse geocoding is offline (bundled Natural Earth boundaries); no network on the tracking path.
 - Everything stored is sensitive personal data. One-time purchase ([ADR 0003](docs/decisions/0003-one-time-purchase.md)).
 - Planned Trips feed projections only, never day counts, exports or reports.
-- Dynamic colour (Material You) is deliberately not offered; see DESIGN.md, Decisions.
+- Dynamic colour (Material You) is not offered today; see DESIGN.md, Decisions.
 - Light and dark follow the system setting and are equal. The owner uses dark.
 - Open product facts: iOS timing; whether and how opt-in sync ships (needs its own ADR).
 

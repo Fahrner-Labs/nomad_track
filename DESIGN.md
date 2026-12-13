@@ -115,7 +115,7 @@ Operate mode: the user is completing a task, so scanability and consistency outr
 
 ## Colors
 
-Cool slate neutrals with an indigo accent. All values are hex in `Color.kt`; light and dark are separate hand-tuned schemes (not derived), and **dynamic colour is deliberately not offered**.
+Cool slate neutrals with an indigo accent. All values are hex in `Color.kt`; light and dark are separate hand-tuned schemes (not derived), and dynamic colour is not offered today (not an ADR; open in Decisions).
 
 ### Primary
 - **Ledger Indigo** (`#4653C7` light, `#A9B4FF` dark): interactive and identity: buttons, selected states, links, the navigation indicator. Container `#E0E2FF` / `#333FA6`.
@@ -188,7 +188,6 @@ One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThi
 - Don't use red for warnings, or amber for destructive actions.
 - Don't add shadows, gradients or glass to content cards.
 - Don't use emoji as iconography.
-- Don't offer dynamic colour.
 
 ## Direction
 
@@ -251,4 +250,4 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Local-first, no server: no screen implies an account or a cloud | **fixed** | [ADR 0008](docs/decisions/0008-local-first-no-server.md) | none |
 | Day attribution in the timezone of record | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
 | Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
-| No dynamic colour (Material You) | **fixed** | Colors above; `NomadTrackTheme.kt`; codebase review §6.6.1 closed as rejected | none |
+| No dynamic colour (Material You) | **open** | No ADR rejects it. The only record is the codebase review (§6.6.1, 'closed as rejected' in the 2026-07-24 brief), which is not a decision document. Incumbent: not offered. The brief's reason: wallpaper recolouring undermines the document-like consistency of an evidence app | Owner decides; compare in mockups if wanted |
