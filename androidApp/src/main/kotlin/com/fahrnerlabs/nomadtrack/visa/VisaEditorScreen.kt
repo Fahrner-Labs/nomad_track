@@ -67,6 +67,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaFormFields
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
@@ -138,7 +139,7 @@ fun VisaEditorScreen(
 private fun EditorForm(
     initial: VisaFormFields,
     saving: Boolean,
-    errorMessage: String?,
+    @StringRes errorMessage: Int?,
     onSave: (VisaFormFields) -> Unit,
     innerPadding: PaddingValues,
 ) {
@@ -250,7 +251,7 @@ private fun EditorForm(
 
         errorMessage?.let {
             Text(
-                text = it,
+                text = stringResource(it),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )

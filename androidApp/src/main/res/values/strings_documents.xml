@@ -46,4 +46,5 @@
     <string name="documents_notes_placeholder">e.g. issued at consulate, replacement for stolen passport</string>
     <string name="documents_save">Save document</string>
     <string name="documents_type_sheet_title">Document type</string>
+    <string name="documents_issuing_country_required">Issuing country is required</string>
 </resources>

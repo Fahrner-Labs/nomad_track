@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -7,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
+import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,11 +60,11 @@ class VisaEditorViewModel(
         val validFrom = fields.validFromEpochMs
         val validUntil = fields.validUntilEpochMs
         if (countryCode == null || validFrom == null || validUntil == null) {
-            _result.value = SaveResult.InvalidInput("Country and validity dates are required")
+            _result.value = SaveResult.InvalidInput(R.string.visadetail_country_dates_required)
             return
         }
         if (validUntil < validFrom) {
-            _result.value = SaveResult.InvalidInput("'Valid until' must be on or after 'valid from'")
+            _result.value = SaveResult.InvalidInput(R.string.visadetail_valid_until_before_valid_from)
             return
         }
         viewModelScope.launch {
@@ -104,7 +106,7 @@ class VisaEditorViewModel(
                 },
                 onFailure = { error ->
                     log.e(error) { "Save visa failed" }
-                    _result.value = SaveResult.InvalidInput(error.message ?: "Save failed")
+                    _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
                 },
             )
         }
@@ -147,5 +149,5 @@ sealed interface SaveResult {
     data object Idle : SaveResult
     data object Saving : SaveResult
     data object Saved : SaveResult
-    data class InvalidInput(val message: String) : SaveResult
+    data class InvalidInput(@StringRes val message: Int) : SaveResult
 }

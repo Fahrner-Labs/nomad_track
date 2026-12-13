@@ -4,6 +4,7 @@
     <string name="comp_cancel">Cancel</string>
     <string name="comp_save">Save</string>
     <string name="comp_saving">Saving…</string>
+    <string name="comp_save_failed">Could not save. Please try again.</string>
     <string name="comp_add_stay_title">Add stay</string>
     <string name="comp_stayform_country">Country</string>
     <string name="comp_stayform_country_locked">Country (matches current open stay)</string>

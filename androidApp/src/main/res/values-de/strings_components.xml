@@ -4,6 +4,7 @@
     <string name="comp_cancel">Abbrechen</string>
     <string name="comp_save">Speichern</string>
     <string name="comp_saving">Speichern…</string>
+    <string name="comp_save_failed">Speichern fehlgeschlagen. Bitte versuche es erneut.</string>
     <string name="comp_add_stay_title">Aufenthalt hinzufügen</string>
     <string name="comp_stayform_country">Land</string>
     <string name="comp_stayform_country_locked">Land (entspricht dem aktuell offenen Aufenthalt)</string>

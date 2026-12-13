@@ -1,0 +1,224 @@
+package com.fahrnerlabs.nomadtrack.viewmodel
+
+import android.app.Application
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
+import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
+import com.fahrnerlabs.nomadtrack.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], application = Application::class)
+class EditorValidationMessagesTest {
+
+    private val dispatcher = UnconfinedTestDispatcher()
+    private val context = RuntimeEnvironment.getApplication()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `personal document missing country reports the localized resource`() = runTest(dispatcher) {
+        val viewModel = PersonalDocumentEditorViewModel(
+            documentId = null,
+            repository = FailingPersonalDocumentRepository(),
+            reminderTriggers = DocumentReminderTriggers(context, NoopDocumentReminderStore),
+        )
+
+        viewModel.save(PersonalDocumentFormFields.empty())
+
+        assertEquals(
+            R.string.documents_issuing_country_required,
+            (viewModel.result.value as SaveResult.InvalidInput).message,
+        )
+    }
+
+    @Test
+    fun `personal document save failure reports the localized generic resource`() = runTest(dispatcher) {
+        val viewModel = PersonalDocumentEditorViewModel(
+            documentId = null,
+            repository = FailingPersonalDocumentRepository(),
+            reminderTriggers = DocumentReminderTriggers(context, NoopDocumentReminderStore),
+        )
+
+        viewModel.save(PersonalDocumentFormFields.empty().copy(countryCode = "DE"))
+
+        assertEquals(
+            R.string.comp_save_failed,
+            (viewModel.result.value as SaveResult.InvalidInput).message,
+        )
+    }
+
+    @Test
+    fun `visa missing country and dates reports the localized resource`() = runTest(dispatcher) {
+        val viewModel = VisaEditorViewModel(
+            visaId = null,
+            initialCountryCode = null,
+            visaRepository = FailingVisaRepository(),
+            reminderTriggers = VisaReminderTriggers(context, NoopVisaReminderStore),
+        )
+
+        viewModel.save(VisaFormFields.empty())
+
+        assertEquals(
+            R.string.visadetail_country_dates_required,
+            (viewModel.result.value as SaveResult.InvalidInput).message,
+        )
+    }
+
+    @Test
+    fun `visa valid until before valid from reports the localized resource`() = runTest(dispatcher) {
+        val viewModel = VisaEditorViewModel(
+            visaId = null,
+            initialCountryCode = null,
+            visaRepository = FailingVisaRepository(),
+            reminderTriggers = VisaReminderTriggers(context, NoopVisaReminderStore),
+        )
+
+        viewModel.save(
+            VisaFormFields.empty().copy(
+                countryCode = "DE",
+                validFromEpochMs = 2_000L,
+                validUntilEpochMs = 1_000L,
+            ),
+        )
+
+        assertEquals(
+            R.string.visadetail_valid_until_before_valid_from,
+            (viewModel.result.value as SaveResult.InvalidInput).message,
+        )
+    }
+}
+
+private class FailingPersonalDocumentRepository : PersonalDocumentRepository {
+    override fun observeAll(): Flow<List<PersonalDocument>> = notUsed()
+
+    override suspend fun getAll(): List<PersonalDocument> = notUsed()
+
+    override suspend fun getById(id: Long): PersonalDocument? = notUsed()
+
+    override suspend fun getByType(type: PersonalDocumentType): List<PersonalDocument> = notUsed()
+
+    override suspend fun insert(
+        type: PersonalDocumentType,
+        countryCode: String,
+        documentNumber: String?,
+        fullName: String?,
+        nationality: String?,
+        issuedAt: Instant?,
+        validUntil: Instant?,
+        notes: String?,
+        createdAt: Instant?,
+    ): Long = error("boom")
+
+    override suspend fun update(
+        id: Long,
+        type: PersonalDocumentType,
+        countryCode: String,
+        documentNumber: String?,
+        fullName: String?,
+        nationality: String?,
+        issuedAt: Instant?,
+        validUntil: Instant?,
+        notes: String?,
+    ): Unit = notUsed()
+
+    override suspend fun deleteById(id: Long): Unit = notUsed()
+
+    override suspend fun deleteAll(): Unit = notUsed()
+
+    override suspend fun count(): Long = notUsed()
+}
+
+private class FailingVisaRepository : VisaRepository {
+    override fun observeAll(): Flow<List<Visa>> = notUsed()
+
+    override suspend fun getAll(): List<Visa> = notUsed()
+
+    override suspend fun getById(id: Long): Visa? = notUsed()
+
+    override suspend fun getByCountry(countryCode: String): List<Visa> = notUsed()
+
+    override suspend fun getActiveAt(instant: Instant): List<Visa> = notUsed()
+
+    override suspend fun insert(
+        countryCode: String,
+        type: VisaType,
+        scope: VisaScope,
+        documentNumber: String?,
+        issuedAt: Instant?,
+        validFrom: Instant,
+        validUntil: Instant,
+        maxStayDays: Int?,
+        multiEntry: Boolean,
+        notes: String?,
+        createdAt: Instant?,
+    ): Long = notUsed()
+
+    override suspend fun update(
+        id: Long,
+        countryCode: String,
+        type: VisaType,
+        scope: VisaScope,
+        documentNumber: String?,
+        issuedAt: Instant?,
+        validFrom: Instant,
+        validUntil: Instant,
+        maxStayDays: Int?,
+        multiEntry: Boolean,
+        notes: String?,
+    ): Unit = notUsed()
+
+    override suspend fun deleteById(id: Long): Unit = notUsed()
+
+    override suspend fun deleteAll(): Unit = notUsed()
+
+    override suspend fun count(): Long = notUsed()
+}
+
+private object NoopDocumentReminderStore : DocumentReminderStore {
+    override suspend fun lastFiredBucket(documentId: Long): Int? = null
+    override suspend fun setLastFiredBucket(documentId: Long, bucket: Int): Unit = Unit
+    override suspend fun clearForDocument(documentId: Long): Unit = Unit
+    override suspend fun clearAll(): Unit = Unit
+}
+
+private object NoopVisaReminderStore : VisaReminderStore {
+    override suspend fun lastFiredBucket(visaId: Long): Int? = null
+    override suspend fun setLastFiredBucket(visaId: Long, bucket: Int): Unit = Unit
+    override suspend fun clearForVisa(visaId: Long): Unit = Unit
+    override suspend fun clearAll(): Unit = Unit
+}
+
+private fun <T> notUsed(): T = throw UnsupportedOperationException("not used in this test")
