@@ -33,14 +33,17 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Clock
 
-@Suppress("LongParameterList")
+data class ShareReceiverSources(
+    val shareIntake: ShareIntakeHolder,
+    val stayRepository: CountryStayRepository,
+    val evidenceRepository: EvidenceRepository,
+    val crossingsRepository: BorderCrossingRepository,
+    val personalDocumentRepository: PersonalDocumentRepository,
+    val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
+)
+
 class ShareReceiverViewModel(
-    private val shareIntake: ShareIntakeHolder,
-    private val stayRepository: CountryStayRepository,
-    private val evidenceRepository: EvidenceRepository,
-    private val crossingsRepository: BorderCrossingRepository,
-    private val personalDocumentRepository: PersonalDocumentRepository,
-    private val personalDocumentEvidenceRepository: PersonalDocumentEvidenceRepository,
+    private val sources: ShareReceiverSources,
     private val evidenceFileStore: EvidenceFileStore,
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
@@ -57,7 +60,7 @@ class ShareReceiverViewModel(
     }
 
     private suspend fun initialise() {
-        val incoming = shareIntake.consume()
+        val incoming = sources.shareIntake.consume()
         if (incoming == null) {
             _state.value = ShareReceiverState.Empty
             return
@@ -93,8 +96,8 @@ class ShareReceiverViewModel(
             exifCountryCode = exifCountry,
         )
 
-        val allStays = stayRepository.getAll()
-        val allCrossings = crossingsRepository.getAll().sortedBy { it.departureAt }
+        val allStays = sources.stayRepository.getAll()
+        val allCrossings = sources.crossingsRepository.getAll().sortedBy { it.departureAt }
         // Precompute exit-crossing id per stay so the UI can dim the "Border
         // crossing out" option for open stays (no exit yet).
         val exitCrossingIdByStay: Map<Long, Long> = allStays.associate { stay ->
@@ -107,7 +110,7 @@ class ShareReceiverViewModel(
         val pickedStayId = suggestions.firstOrNull()?.stayId
         val defaultType = defaultEvidenceTypeFor(incoming.mimeType)
 
-        val personalDocuments = personalDocumentRepository.getAll().map { doc ->
+        val personalDocuments = sources.personalDocumentRepository.getAll().map { doc ->
             PersonalDocumentShareUi(
                 documentId = doc.id,
                 type = doc.type,
@@ -232,8 +235,8 @@ class ShareReceiverViewModel(
         val relPath = evidenceFileStore.copyFromUri(ready.uri, EvidenceOwner.Stay(stayId))
         when (ready.selectedAnchor) {
             ShareAnchor.Stay -> {
-                val stay = stayRepository.getById(stayId)
-                evidenceRepository.insert(
+                val stay = sources.stayRepository.getById(stayId)
+                sources.evidenceRepository.insert(
                     type = ready.selectedType,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -246,7 +249,7 @@ class ShareReceiverViewModel(
                 )
             }
             ShareAnchor.EntryCrossing -> {
-                evidenceRepository.insert(
+                sources.evidenceRepository.insert(
                     type = ready.selectedType,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -259,7 +262,7 @@ class ShareReceiverViewModel(
             ShareAnchor.ExitCrossing -> {
                 val exitId = pickedSuggestion?.exitCrossingId
                     ?: error("Selected stay has no exit crossing")
-                evidenceRepository.insert(
+                sources.evidenceRepository.insert(
                     type = ready.selectedType,
                     filePath = relPath,
                     createdAt = clock.now(),
@@ -281,7 +284,7 @@ class ShareReceiverViewModel(
             ready.uri,
             EvidenceOwner.PersonalDocument(documentId),
         )
-        personalDocumentEvidenceRepository.insert(
+        sources.personalDocumentEvidenceRepository.insert(
             documentId = documentId,
             type = ready.selectedDocumentEvidenceType,
             filePath = relPath,

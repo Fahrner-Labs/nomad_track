@@ -67,16 +67,19 @@ private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
 
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
+/** The four repositories that feed the overview's combined state flow. */
+data class OverviewSources(
+    val stays: CountryStayRepository,
+    val pings: LocationPingRepository,
+    val evidence: EvidenceRepository,
+    val visas: VisaRepository,
+)
+
 class OverviewViewModel(
-    private val stayRepository: CountryStayRepository,
+    private val sources: OverviewSources,
     private val addManualStayUseCase: AddManualStayUseCase,
     private val sampleDataSeeder: SampleDataSeeder,
-    private val pingRepository: LocationPingRepository,
-    private val evidenceRepository: EvidenceRepository,
     private val userPreferences: UserPreferences,
-    private val visaRepository: VisaRepository,
     private val observeCitizenships: ObserveCitizenships,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -130,7 +133,7 @@ class OverviewViewModel(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<OverviewUiState> = stayRepository.observeAll()
+    val state: StateFlow<OverviewUiState> = sources.stays.observeAll()
         .flatMapLatest { all ->
             // Recent-stay confidence needs the pings in each shown stay's window,
             // which can predate the gaps/weak-day lookback. Bound the subscription
@@ -144,10 +147,10 @@ class OverviewViewModel(
                 ?.let { minOf(it, recentPingsWindowStart) }
                 ?: recentPingsWindowStart
             combine(
-                pingRepository.observeSince(pingsStart),
+                sources.pings.observeSince(pingsStart),
                 prefsFlow,
-                visaRepository.observeAll(),
-                evidenceRepository.observeAll(),
+                sources.visas.observeAll(),
+                sources.evidence.observeAll(),
             ) { recentPings, prefs, visas, evidence ->
                 buildUiState(all, recentPings, prefs, visas, evidence)
             }

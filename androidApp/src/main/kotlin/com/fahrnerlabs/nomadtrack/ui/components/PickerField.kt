@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
  * text; pass [placeholder] for the empty state. A subtle right-edge chevron tells
  * the user the row opens a picker.
  */
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
 @Composable
 fun PickerField(
     label: String,
@@ -36,7 +34,6 @@ fun PickerField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
-    trailingText: String? = null,
     enabled: Boolean = true,
 ) {
     Column(modifier = modifier) {
@@ -72,7 +69,7 @@ fun PickerField(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = trailingText ?: "›",
+                    text = "›",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
