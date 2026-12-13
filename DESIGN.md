@@ -235,7 +235,7 @@ Calm, clear, modern, trustworthy.
 
 ## Decisions
 
-Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and her direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.
+Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
