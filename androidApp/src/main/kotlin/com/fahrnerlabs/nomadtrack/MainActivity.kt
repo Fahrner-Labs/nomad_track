@@ -21,13 +21,11 @@ import com.fahrnerlabs.nomadtrack.share.IncomingShare
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.lock_prompt_title
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.res.stringResource
 import org.koin.android.ext.android.inject
 
 // FragmentActivity (not ComponentActivity) because BiometricPrompt hosts its
@@ -69,7 +67,7 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(lockEnabled) { setRecentsScreenshotEnabled(!lockEnabled) }
             if (locked) {
                 NomadTrackTheme {
-                    val promptTitle = stringResource(Res.string.lock_prompt_title)
+                    val promptTitle = stringResource(R.string.lock_prompt_title)
                     val requestUnlock = {
                         appLockManager.noteAuthStarted()
                         AppLockAuthenticator.authenticate(this, promptTitle) { ok ->

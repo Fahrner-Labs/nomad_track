@@ -43,5 +43,5 @@
     <string name="overview_schengen_title">Schengen</string>
     <string name="overview_schengen_next_full">Next 90 d: %1$s</string>
     <string name="overview_no_visa_on_file">No visa on file for %1$s</string>
-    <string name="overview_no_visa_caption">Tap to add visa details, or mark "no visa needed" to silence this.</string>
+    <string name="overview_no_visa_caption">Tap to add visa details, or mark \"no visa needed\" to silence this.</string>
 </resources>

@@ -22,18 +22,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_title
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_on_file
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_add
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_empty_title
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_empty_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_section_active
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_section_expired
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_expired_pill
-import com.fahrnerlabs.nomadtrack.ui.resources.visas_days_left
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -81,10 +72,10 @@ fun VisasScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.visas_title))
+                        Text(stringResource(R.string.visas_title))
                         if (state.visas.isNotEmpty()) {
                             Text(
-                                text = pluralStringResource(Res.plurals.visas_on_file, state.visas.size, state.visas.size),
+                                text = pluralStringResource(R.plurals.visas_on_file, state.visas.size, state.visas.size),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -105,7 +96,7 @@ fun VisasScreen(
             Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = onAddVisaClick,
-                text = { Text(stringResource(Res.string.visas_add)) },
+                text = { Text(stringResource(R.string.visas_add)) },
                 icon = { Text("＋") },
             )
             }
@@ -123,10 +114,10 @@ fun VisasScreen(
                 ListPhase.LOADING -> SkeletonList(contentPadding = innerPadding)
                 ListPhase.EMPTY -> EmptyState(
                     icon = Icons.Outlined.Badge,
-                    title = stringResource(Res.string.visas_empty_title),
-                    caption = stringResource(Res.string.visas_empty_caption),
+                    title = stringResource(R.string.visas_empty_title),
+                    caption = stringResource(R.string.visas_empty_caption),
                     contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
-                    actionLabel = stringResource(Res.string.visas_add),
+                    actionLabel = stringResource(R.string.visas_add),
                     onAction = onAddVisaClick,
                 )
                 ListPhase.CONTENT -> {
@@ -140,7 +131,7 @@ fun VisasScreen(
                             if (hasBothSections) {
                                 item {
                                     SectionLabel(
-                                        text = stringResource(Res.string.visas_section_active),
+                                        text = stringResource(R.string.visas_section_active),
                                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                                     )
                                 }
@@ -160,7 +151,7 @@ fun VisasScreen(
                         if (expired.isNotEmpty()) {
                             item {
                                 SectionLabel(
-                                    text = stringResource(Res.string.visas_section_expired),
+                                    text = stringResource(R.string.visas_section_expired),
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                                 )
                             }
@@ -235,9 +226,9 @@ private fun DaysRemainingPill(visa: VisaUi) {
     ) {
         Text(
             text = if (visa.isExpired) {
-                stringResource(Res.string.visas_expired_pill)
+                stringResource(R.string.visas_expired_pill)
             } else {
-                stringResource(Res.string.visas_days_left, visa.daysRemaining)
+                stringResource(R.string.visas_days_left, visa.daysRemaining)
             },
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,

@@ -24,47 +24,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_title
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_back
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_stats_section
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_tracked_days_label
-import com.fahrnerlabs.nomadtrack.ui.resources.stats_countries_label
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_on_file
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_add_document
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_section
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_title
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_not_set
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_year_start_title
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_calendar_year
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_cross_year
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_id_documents_section
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_no_documents_title
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_no_documents_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_expired_section
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_none
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_home_country_none_description
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_tax_year_starts_in
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_doc_expires
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_no_expiry
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_expired_pill
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_days_left
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_citizenships_title
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_citizenships_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.profile_schengen_exempt
-import com.fahrnerlabs.nomadtrack.ui.resources.month_january
-import com.fahrnerlabs.nomadtrack.ui.resources.month_february
-import com.fahrnerlabs.nomadtrack.ui.resources.month_march
-import com.fahrnerlabs.nomadtrack.ui.resources.month_april
-import com.fahrnerlabs.nomadtrack.ui.resources.month_may
-import com.fahrnerlabs.nomadtrack.ui.resources.month_june
-import com.fahrnerlabs.nomadtrack.ui.resources.month_july
-import com.fahrnerlabs.nomadtrack.ui.resources.month_august
-import com.fahrnerlabs.nomadtrack.ui.resources.month_september
-import com.fahrnerlabs.nomadtrack.ui.resources.month_october
-import com.fahrnerlabs.nomadtrack.ui.resources.month_november
-import com.fahrnerlabs.nomadtrack.ui.resources.month_december
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
@@ -132,10 +93,10 @@ fun ProfileScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.profile_title))
+                        Text(stringResource(R.string.profile_title))
                         if (state.documents.isNotEmpty()) {
                             Text(
-                                text = stringResource(Res.string.profile_on_file, state.documents.size),
+                                text = stringResource(R.string.profile_on_file, state.documents.size),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -146,7 +107,7 @@ fun ProfileScreen(
                     IconButton(onClick = actions.onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.profile_back),
+                            contentDescription = stringResource(R.string.profile_back),
                         )
                     }
                 },
@@ -158,7 +119,7 @@ fun ProfileScreen(
             Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = actions.onAddDocumentClick,
-                text = { Text(stringResource(Res.string.profile_add_document)) },
+                text = { Text(stringResource(R.string.profile_add_document)) },
                 icon = { Text("＋") },
             )
             }
@@ -193,17 +154,17 @@ fun ProfileScreen(
             // the 183-day card; the tax-year start qualifies it.
             item {
                 SectionLabel(
-                    text = stringResource(Res.string.profile_home_country_section),
+                    text = stringResource(R.string.profile_home_country_section),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
             item {
                 IconLeadRow(
                     icon = Icons.Outlined.Home,
-                    title = stringResource(Res.string.profile_home_country_title),
+                    title = stringResource(R.string.profile_home_country_title),
                     subtitle = homeCountryCode
                         ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
-                        ?: stringResource(Res.string.profile_home_country_not_set),
+                        ?: stringResource(R.string.profile_home_country_not_set),
                     onClick = { showHomeCountryPicker = true },
                     trailing = { Chevron() },
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -213,12 +174,12 @@ fun ProfileScreen(
             item {
                 IconLeadRow(
                     icon = Icons.Outlined.CalendarMonth,
-                    title = stringResource(Res.string.profile_tax_year_start_title),
+                    title = stringResource(R.string.profile_tax_year_start_title),
                     subtitle = "${monthLabel(monthNames, taxYearStartMonth)} · " +
                         if (taxYearStartMonth == 1) {
-                            stringResource(Res.string.profile_calendar_year)
+                            stringResource(R.string.profile_calendar_year)
                         } else {
-                            stringResource(Res.string.profile_cross_year)
+                            stringResource(R.string.profile_cross_year)
                         },
                     onClick = { showTaxYearStartPicker = true },
                     trailing = { Chevron() },
@@ -229,7 +190,7 @@ fun ProfileScreen(
             // first document row visually joins the Home country group.
             item {
                 SectionLabel(
-                    text = stringResource(Res.string.profile_id_documents_section),
+                    text = stringResource(R.string.profile_id_documents_section),
                     modifier = Modifier.padding(
                         start = 16.dp,
                         end = 16.dp,
@@ -245,9 +206,9 @@ fun ProfileScreen(
                     } else {
                         EmptyState(
                             icon = Icons.Outlined.ContactPage,
-                            title = stringResource(Res.string.profile_no_documents_title),
-                            caption = stringResource(Res.string.profile_no_documents_caption),
-                            actionLabel = stringResource(Res.string.profile_add_document),
+                            title = stringResource(R.string.profile_no_documents_title),
+                            caption = stringResource(R.string.profile_no_documents_caption),
+                            actionLabel = stringResource(R.string.profile_add_document),
                             onAction = actions.onAddDocumentClick,
                         )
                     }
@@ -269,7 +230,7 @@ fun ProfileScreen(
             if (expired.isNotEmpty()) {
                 item {
                     SectionLabel(
-                        text = stringResource(Res.string.profile_expired_section),
+                        text = stringResource(R.string.profile_expired_section),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }
@@ -291,18 +252,18 @@ fun ProfileScreen(
     if (showHomeCountryPicker) {
         CountrySearchSheet(
             currentSelection = homeCountryCode,
-            title = stringResource(Res.string.profile_home_country_title),
+            title = stringResource(R.string.profile_home_country_title),
             onDismiss = { showHomeCountryPicker = false },
             onSelect = actions.onHomeCountryChange,
             allowNone = true,
-            noneLabel = stringResource(Res.string.profile_home_country_none),
-            noneDescription = stringResource(Res.string.profile_home_country_none_description),
+            noneLabel = stringResource(R.string.profile_home_country_none),
+            noneDescription = stringResource(R.string.profile_home_country_none_description),
         )
     }
 
     if (showTaxYearStartPicker) {
         OptionsBottomSheet(
-            title = stringResource(Res.string.profile_tax_year_starts_in),
+            title = stringResource(R.string.profile_tax_year_starts_in),
             options = (1..12).toList(),
             selected = taxYearStartMonth,
             labelOf = { monthLabel(monthNames, it) },
@@ -341,7 +302,7 @@ private fun TravelStatsCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(Res.string.profile_stats_section),
+                    text = stringResource(R.string.profile_stats_section),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -357,11 +318,11 @@ private fun TravelStatsCard(
             ) {
                 TravelStatBlock(
                     value = totalDays.toString(),
-                    label = stringResource(Res.string.stats_tracked_days_label),
+                    label = stringResource(R.string.stats_tracked_days_label),
                 )
                 TravelStatBlock(
                     value = countriesVisited.toString(),
-                    label = stringResource(Res.string.stats_countries_label),
+                    label = stringResource(R.string.stats_countries_label),
                 )
             }
             period?.let {
@@ -414,7 +375,7 @@ private fun DocumentRow(doc: PersonalDocumentUi, modifier: Modifier = Modifier) 
                 doc.documentNumber?.let { append(it) }
                 if (doc.documentNumber != null && doc.validUntilEpochMs != null) append(" · ")
                 doc.validUntilEpochMs?.let {
-                    append(stringResource(Res.string.profile_doc_expires, formatDayMonth(it)))
+                    append(stringResource(R.string.profile_doc_expires, formatDayMonth(it)))
                 }
             }
             if (subtitle.isNotEmpty()) {
@@ -436,22 +397,22 @@ private fun ExpiryPill(doc: PersonalDocumentUi) {
         days == null -> Triple(
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
-            stringResource(Res.string.profile_no_expiry),
+            stringResource(R.string.profile_no_expiry),
         )
         doc.isExpired -> Triple(
             MaterialTheme.colorScheme.surfaceVariant,
             MaterialTheme.colorScheme.onSurfaceVariant,
-            stringResource(Res.string.profile_expired_pill),
+            stringResource(R.string.profile_expired_pill),
         )
         days <= URGENT_THRESHOLD -> Triple(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
-            stringResource(Res.string.profile_days_left, days),
+            stringResource(R.string.profile_days_left, days),
         )
         else -> Triple(
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
-            stringResource(Res.string.profile_days_left, days),
+            stringResource(R.string.profile_days_left, days),
         )
     }
     Surface(
@@ -486,7 +447,7 @@ private fun CitizenshipCard(codes: List<String>, modifier: Modifier = Modifier) 
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(Res.string.profile_citizenships_title),
+                text = stringResource(R.string.profile_citizenships_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -499,14 +460,14 @@ private fun CitizenshipCard(codes: List<String>, modifier: Modifier = Modifier) 
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(Res.string.profile_citizenships_caption),
+                text = stringResource(R.string.profile_citizenships_caption),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (isSchengenExempt(codes.toSet())) {
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(Res.string.profile_schengen_exempt),
+                    text = stringResource(R.string.profile_schengen_exempt),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -517,18 +478,18 @@ private fun CitizenshipCard(codes: List<String>, modifier: Modifier = Modifier) 
 
 @Composable
 private fun monthNames(): List<String> = listOf(
-    stringResource(Res.string.month_january),
-    stringResource(Res.string.month_february),
-    stringResource(Res.string.month_march),
-    stringResource(Res.string.month_april),
-    stringResource(Res.string.month_may),
-    stringResource(Res.string.month_june),
-    stringResource(Res.string.month_july),
-    stringResource(Res.string.month_august),
-    stringResource(Res.string.month_september),
-    stringResource(Res.string.month_october),
-    stringResource(Res.string.month_november),
-    stringResource(Res.string.month_december),
+    stringResource(R.string.month_january),
+    stringResource(R.string.month_february),
+    stringResource(R.string.month_march),
+    stringResource(R.string.month_april),
+    stringResource(R.string.month_may),
+    stringResource(R.string.month_june),
+    stringResource(R.string.month_july),
+    stringResource(R.string.month_august),
+    stringResource(R.string.month_september),
+    stringResource(R.string.month_october),
+    stringResource(R.string.month_november),
+    stringResource(R.string.month_december),
 )
 
 private fun monthLabel(monthNames: List<String>, month: Int): String =

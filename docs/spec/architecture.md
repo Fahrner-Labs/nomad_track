@@ -35,9 +35,8 @@ The retroactive ADRs for these choices come out of the ticket "Glossary and retr
   `data/repository` (implementations), `data/geocoding`, `di`.
 - **`androidApp`**: Compose UI (`ui/screens`, `ui/components`, `ui/viewmodel`, `ui/theme`), the tracking
   foreground service and geofence receiver (`tracking`), permissions flow, notifications, evidence capture (photo
-  picker), backup, export, map, share target, Koin wiring.
-- **`uiResources`**: Compose string resources (en + de), Android-only KMP module so `androidApp` keeps using the
-  generated `Res` class.
+  picker), backup, export, map, share target, Koin wiring, UI strings as Android resources (`res/values`,
+  `res/values-de`).
 - **`iosApp`**: Xcode project, not a Gradle module; a stub until the iOS port.
 
 ## Data model

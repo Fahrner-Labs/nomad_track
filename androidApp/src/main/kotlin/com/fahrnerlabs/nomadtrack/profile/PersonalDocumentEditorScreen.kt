@@ -55,31 +55,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentFormFields
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_saving
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_back
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_document_number_optional
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_editor_title_add
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_editor_title_edit
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_full_name_optional
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_issued_optional
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_issuing_country
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality_optional
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_nationality_placeholder
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_notes
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_notes_placeholder
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_country_placeholder
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_date
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_pick_type
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_save
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_document
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_holder
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_section_validity
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_type
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_type_sheet_title
-import com.fahrnerlabs.nomadtrack.ui.resources.documents_valid_until_optional
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -109,16 +86,16 @@ fun PersonalDocumentEditorScreen(
                 title = {
                     Text(
                         if (viewModel.isEditing) {
-                            stringResource(Res.string.documents_editor_title_edit)
+                            stringResource(R.string.documents_editor_title_edit)
                         } else {
-                            stringResource(Res.string.documents_editor_title_add)
+                            stringResource(R.string.documents_editor_title_add)
                         },
                     )
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.documents_back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.documents_back))
                     }
                 },
             )
@@ -230,7 +207,7 @@ private fun EditorForm(
 
     if (typeDropdownOpen) {
         OptionsBottomSheet(
-            title = stringResource(Res.string.documents_type_sheet_title),
+            title = stringResource(R.string.documents_type_sheet_title),
             options = PersonalDocumentType.entries,
             selected = type,
             labelOf = { stringResource(it.labelRes()) },
@@ -242,7 +219,7 @@ private fun EditorForm(
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
-            title = stringResource(Res.string.documents_issuing_country),
+            title = stringResource(R.string.documents_issuing_country),
             onDismiss = { showCountryPicker = false },
             onSelect = { picked -> picked?.let { countryCode = it } },
         )
@@ -251,7 +228,7 @@ private fun EditorForm(
     if (showNationalityPicker) {
         CountrySearchSheet(
             currentSelection = nationalityCode.takeIf { it.isNotBlank() },
-            title = stringResource(Res.string.documents_nationality),
+            title = stringResource(R.string.documents_nationality),
             onDismiss = { showNationalityPicker = false },
             onSelect = { picked -> picked?.let { nationalityCode = it } },
         )
@@ -288,20 +265,20 @@ private fun PersonalDocumentDetailsSection(
     onOpenCountry: () -> Unit,
     onDocumentNumberChange: (String) -> Unit,
 ) {
-    SectionLabel(stringResource(Res.string.documents_section_document))
+    SectionLabel(stringResource(R.string.documents_section_document))
     Spacer(Modifier.height(8.dp))
     PickerField(
-        label = stringResource(Res.string.documents_type),
+        label = stringResource(R.string.documents_type),
         value = type.displayLabel(),
-        placeholder = stringResource(Res.string.documents_pick_type),
+        placeholder = stringResource(R.string.documents_pick_type),
         onClick = onOpenType,
     )
     Spacer(Modifier.height(12.dp))
     PickerField(
-        label = stringResource(Res.string.documents_issuing_country),
+        label = stringResource(R.string.documents_issuing_country),
         value = countryCode.takeIf { it.isNotBlank() }
             ?.let { CountryCatalog.nameFor(it) },
-        placeholder = stringResource(Res.string.documents_pick_country_placeholder),
+        placeholder = stringResource(R.string.documents_pick_country_placeholder),
         onClick = onOpenCountry,
         leading = if (countryCode.isNotBlank()) {
             { Text(text = countryCodeToFlag(countryCode), style = MaterialTheme.typography.titleLarge) }
@@ -313,7 +290,7 @@ private fun PersonalDocumentDetailsSection(
     OutlinedTextField(
         value = documentNumber,
         onValueChange = onDocumentNumberChange,
-        label = { Text(stringResource(Res.string.documents_document_number_optional)) },
+        label = { Text(stringResource(R.string.documents_document_number_optional)) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
     )
@@ -327,21 +304,21 @@ private fun PersonalDocumentHolderSection(
     onFullNameChange: (String) -> Unit,
     onOpenNationality: () -> Unit,
 ) {
-    SectionLabel(stringResource(Res.string.documents_section_holder))
+    SectionLabel(stringResource(R.string.documents_section_holder))
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(
         value = fullName,
         onValueChange = onFullNameChange,
-        label = { Text(stringResource(Res.string.documents_full_name_optional)) },
+        label = { Text(stringResource(R.string.documents_full_name_optional)) },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
     )
     Spacer(Modifier.height(12.dp))
     PickerField(
-        label = stringResource(Res.string.documents_nationality_optional),
+        label = stringResource(R.string.documents_nationality_optional),
         value = nationalityCode.takeIf { it.isNotBlank() }
             ?.let { CountryCatalog.nameFor(it) },
-        placeholder = stringResource(Res.string.documents_nationality_placeholder),
+        placeholder = stringResource(R.string.documents_nationality_placeholder),
         onClick = onOpenNationality,
         leading = if (nationalityCode.isNotBlank()) {
             { Text(text = countryCodeToFlag(nationalityCode), style = MaterialTheme.typography.titleLarge) }
@@ -358,20 +335,20 @@ private fun PersonalDocumentValiditySection(
     validUntil: Long?,
     onOpenDate: (DateField) -> Unit,
 ) {
-    SectionLabel(stringResource(Res.string.documents_section_validity))
+    SectionLabel(stringResource(R.string.documents_section_validity))
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PickerField(
-            label = stringResource(Res.string.documents_issued_optional),
+            label = stringResource(R.string.documents_issued_optional),
             value = issuedAt?.let { formatFullDate(it) },
-            placeholder = stringResource(Res.string.documents_pick_date),
+            placeholder = stringResource(R.string.documents_pick_date),
             onClick = { onOpenDate(DateField.ISSUED_AT) },
             modifier = Modifier.weight(1f),
         )
         PickerField(
-            label = stringResource(Res.string.documents_valid_until_optional),
+            label = stringResource(R.string.documents_valid_until_optional),
             value = validUntil?.let { formatFullDate(it) },
-            placeholder = stringResource(Res.string.documents_pick_date),
+            placeholder = stringResource(R.string.documents_pick_date),
             onClick = { onOpenDate(DateField.VALID_UNTIL) },
             modifier = Modifier.weight(1f),
         )
@@ -381,12 +358,12 @@ private fun PersonalDocumentValiditySection(
 
 @Composable
 private fun PersonalDocumentNotesSection(notes: String, onNotesChange: (String) -> Unit) {
-    SectionLabel(stringResource(Res.string.documents_notes))
+    SectionLabel(stringResource(R.string.documents_notes))
     Spacer(Modifier.height(8.dp))
     OutlinedTextField(
         value = notes,
         onValueChange = onNotesChange,
-        placeholder = { Text(stringResource(Res.string.documents_notes_placeholder)) },
+        placeholder = { Text(stringResource(R.string.documents_notes_placeholder)) },
         modifier = Modifier.fillMaxWidth().height(128.dp),
         minLines = 4,
     )
@@ -402,9 +379,9 @@ private fun PersonalDocumentSaveButton(saving: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = if (saving) {
-                stringResource(Res.string.comp_saving)
+                stringResource(R.string.comp_saving)
             } else {
-                stringResource(Res.string.documents_save)
+                stringResource(R.string.documents_save)
             },
             style = MaterialTheme.typography.titleMedium,
         )

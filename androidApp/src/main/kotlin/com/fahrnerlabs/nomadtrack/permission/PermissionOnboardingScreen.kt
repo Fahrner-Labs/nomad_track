@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,46 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_all_set
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_back
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_confirmed
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolved
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolved_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_resolving
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_skipped
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_baseline_waiting
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_continue
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_escape_hatch_question
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_finish_setup
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_granted
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_open_app_settings
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_retry
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_baseline
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_recommended
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_section_required
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_skip
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_desc
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_background_title
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_desc
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_battery_title
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_desc
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_foreground_title
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_desc
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_step_notifications_title
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_try_again
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_body
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_cta
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_privacy
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_disclaimer
-import com.fahrnerlabs.nomadtrack.ui.resources.onboarding_welcome_title
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -143,11 +106,11 @@ fun PermissionOnboardingScreen(
 
     val foreground = Step(
         icon = Icons.Outlined.LocationOn,
-        title = stringResource(Res.string.onboarding_step_foreground_title),
-        description = stringResource(Res.string.onboarding_step_foreground_desc),
+        title = stringResource(R.string.onboarding_step_foreground_title),
+        description = stringResource(R.string.onboarding_step_foreground_desc),
         granted = state.foregroundGranted,
         active = state.nextNeeded == PermissionStep.Foreground,
-        cta = stringResource(Res.string.onboarding_step_foreground_cta),
+        cta = stringResource(R.string.onboarding_step_foreground_cta),
         onCta = {
             foregroundLauncher.launch(
                 arrayOf(
@@ -159,29 +122,29 @@ fun PermissionOnboardingScreen(
     )
     val background = Step(
         icon = Icons.Outlined.Public,
-        title = stringResource(Res.string.onboarding_step_background_title),
-        description = stringResource(Res.string.onboarding_step_background_desc),
+        title = stringResource(R.string.onboarding_step_background_title),
+        description = stringResource(R.string.onboarding_step_background_desc),
         granted = state.backgroundGranted,
         active = state.nextNeeded == PermissionStep.Background,
-        cta = stringResource(Res.string.onboarding_step_background_cta),
+        cta = stringResource(R.string.onboarding_step_background_cta),
         onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
     )
     val notifications = Step(
         icon = Icons.Outlined.NotificationsActive,
-        title = stringResource(Res.string.onboarding_step_notifications_title),
-        description = stringResource(Res.string.onboarding_step_notifications_desc),
+        title = stringResource(R.string.onboarding_step_notifications_title),
+        description = stringResource(R.string.onboarding_step_notifications_desc),
         granted = state.notificationsGranted,
         active = state.nextNeeded == PermissionStep.Notifications,
-        cta = stringResource(Res.string.onboarding_step_notifications_cta),
+        cta = stringResource(R.string.onboarding_step_notifications_cta),
         onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
     )
     val battery = Step(
         icon = Icons.Outlined.BatteryAlert,
-        title = stringResource(Res.string.onboarding_step_battery_title),
-        description = stringResource(Res.string.onboarding_step_battery_desc),
+        title = stringResource(R.string.onboarding_step_battery_title),
+        description = stringResource(R.string.onboarding_step_battery_desc),
         granted = state.batteryOptimizationIgnored,
         active = state.nextNeeded == PermissionStep.BatteryOptimization,
-        cta = stringResource(Res.string.onboarding_step_battery_cta),
+        cta = stringResource(R.string.onboarding_step_battery_cta),
         onCta = { launchBatteryOptimizationRequest(context) },
     )
 
@@ -209,13 +172,13 @@ fun PermissionOnboardingScreen(
                 when (page) {
                     PAGE_WELCOME -> WelcomePage()
                     PAGE_FOREGROUND ->
-                        PermissionPage(foreground, Res.string.onboarding_section_required, escapeHatch = true)
+                        PermissionPage(foreground, R.string.onboarding_section_required, escapeHatch = true)
                     PAGE_BACKGROUND ->
-                        PermissionPage(background, Res.string.onboarding_section_required, escapeHatch = true)
+                        PermissionPage(background, R.string.onboarding_section_required, escapeHatch = true)
                     PAGE_NOTIFICATIONS ->
-                        PermissionPage(notifications, Res.string.onboarding_section_required, escapeHatch = true)
+                        PermissionPage(notifications, R.string.onboarding_section_required, escapeHatch = true)
                     PAGE_BATTERY ->
-                        PermissionPage(battery, Res.string.onboarding_section_recommended, escapeHatch = false)
+                        PermissionPage(battery, R.string.onboarding_section_recommended, escapeHatch = false)
                     PAGE_BASELINE -> BaselinePage(
                         state = baselineState,
                         onConfirm = onboardingVm::confirmBaseline,
@@ -251,28 +214,28 @@ private fun WelcomePage() {
     IconBadge(Icons.Outlined.Public)
     Spacer(Modifier.height(28.dp))
     Text(
-        text = stringResource(Res.string.onboarding_welcome_title),
+        text = stringResource(R.string.onboarding_welcome_title),
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(14.dp))
     Text(
-        text = stringResource(Res.string.onboarding_welcome_body),
+        text = stringResource(R.string.onboarding_welcome_body),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(18.dp))
     Text(
-        text = stringResource(Res.string.onboarding_welcome_privacy),
+        text = stringResource(R.string.onboarding_welcome_privacy),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(14.dp))
     Text(
-        text = stringResource(Res.string.onboarding_welcome_disclaimer),
+        text = stringResource(R.string.onboarding_welcome_disclaimer),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -282,7 +245,7 @@ private fun WelcomePage() {
 @Composable
 private fun PermissionPage(
     step: Step,
-    sectionLabel: StringResource,
+    @StringRes sectionLabel: Int,
     escapeHatch: Boolean,
 ) {
     Spacer(Modifier.height(16.dp))
@@ -318,7 +281,7 @@ private fun PermissionPage(
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(Res.string.onboarding_granted),
+                text = stringResource(R.string.onboarding_granted),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
@@ -348,7 +311,7 @@ private fun BaselinePage(
 ) {
     Spacer(Modifier.height(16.dp))
     Text(
-        text = stringResource(Res.string.onboarding_section_baseline),
+        text = stringResource(R.string.onboarding_section_baseline),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center,
@@ -358,13 +321,13 @@ private fun BaselinePage(
     Spacer(Modifier.height(24.dp))
     when (state) {
         BaselineResolveState.Idle ->
-            CenterText(stringResource(Res.string.onboarding_baseline_waiting))
+            CenterText(stringResource(R.string.onboarding_baseline_waiting))
         BaselineResolveState.Resolving -> {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = stringResource(Res.string.onboarding_baseline_resolving),
+                    text = stringResource(R.string.onboarding_baseline_resolving),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -372,7 +335,7 @@ private fun BaselinePage(
         is BaselineResolveState.Resolved -> {
             Text(
                 text = stringResource(
-                    Res.string.onboarding_baseline_resolved,
+                    R.string.onboarding_baseline_resolved,
                     countryCodeToFlag(state.countryCode),
                     state.countryName,
                 ),
@@ -381,24 +344,24 @@ private fun BaselinePage(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(4.dp))
-            CenterText(stringResource(Res.string.onboarding_baseline_resolved_caption))
+            CenterText(stringResource(R.string.onboarding_baseline_resolved_caption))
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = onConfirm) {
-                    Text(stringResource(Res.string.onboarding_confirm))
+                    Text(stringResource(R.string.onboarding_confirm))
                 }
                 OutlinedButton(onClick = onRetry) {
-                    Text(stringResource(Res.string.onboarding_retry))
+                    Text(stringResource(R.string.onboarding_retry))
                 }
                 TextButton(onClick = onSkip) {
-                    Text(stringResource(Res.string.onboarding_skip))
+                    Text(stringResource(R.string.onboarding_skip))
                 }
             }
         }
         is BaselineResolveState.Confirmed ->
             Text(
                 text = stringResource(
-                    Res.string.onboarding_baseline_confirmed,
+                    R.string.onboarding_baseline_confirmed,
                     countryCodeToFlag(state.countryCode),
                     state.countryName,
                 ),
@@ -411,15 +374,15 @@ private fun BaselinePage(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = onRetry) {
-                    Text(stringResource(Res.string.onboarding_try_again))
+                    Text(stringResource(R.string.onboarding_try_again))
                 }
                 TextButton(onClick = onSkip) {
-                    Text(stringResource(Res.string.onboarding_skip))
+                    Text(stringResource(R.string.onboarding_skip))
                 }
             }
         }
         BaselineResolveState.Skipped ->
-            CenterText(stringResource(Res.string.onboarding_baseline_skipped))
+            CenterText(stringResource(R.string.onboarding_baseline_skipped))
     }
 }
 
@@ -490,7 +453,7 @@ private fun OnboardingNav(
         ) {
             if (current > 0) {
                 TextButton(onClick = onBack) {
-                    Text(stringResource(Res.string.onboarding_back))
+                    Text(stringResource(R.string.onboarding_back))
                 }
             } else {
                 Spacer(Modifier.width(1.dp))
@@ -502,10 +465,10 @@ private fun OnboardingNav(
             ) {
                 Text(
                     text = when {
-                        current == PAGE_WELCOME -> stringResource(Res.string.onboarding_welcome_cta)
-                        isLast && allSet -> stringResource(Res.string.onboarding_all_set)
-                        isLast -> stringResource(Res.string.onboarding_finish_setup)
-                        else -> stringResource(Res.string.onboarding_continue)
+                        current == PAGE_WELCOME -> stringResource(R.string.onboarding_welcome_cta)
+                        isLast && allSet -> stringResource(R.string.onboarding_all_set)
+                        isLast -> stringResource(R.string.onboarding_finish_setup)
+                        else -> stringResource(R.string.onboarding_continue)
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -518,7 +481,7 @@ private fun OnboardingNav(
 private fun EscapeHatch() {
     val context = LocalContext.current
     Text(
-        text = stringResource(Res.string.onboarding_escape_hatch_question),
+        text = stringResource(R.string.onboarding_escape_hatch_question),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
@@ -531,7 +494,7 @@ private fun EscapeHatch() {
             context.startActivity(intent)
         },
     ) {
-        Text(stringResource(Res.string.onboarding_open_app_settings))
+        Text(stringResource(R.string.onboarding_open_app_settings))
     }
 }
 

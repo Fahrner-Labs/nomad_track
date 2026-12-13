@@ -1,32 +1,23 @@
 package com.fahrnerlabs.nomadtrack.ui.util
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.model.visaRequiredFor
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.novisa_citizenship
-import com.fahrnerlabs.nomadtrack.ui.resources.novisa_freedom_of_movement
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_business
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_no_visa_required
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_other
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_residence
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_student
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_tourist
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_transit
-import com.fahrnerlabs.nomadtrack.ui.resources.type_visa_work
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import com.fahrnerlabs.nomadtrack.R
+import androidx.compose.ui.res.stringResource
 
 /** Pure enum→resource mapping — usable from any context. */
-fun VisaType.labelRes(): StringResource = when (this) {
-    VisaType.TOURIST -> Res.string.type_visa_tourist
-    VisaType.BUSINESS -> Res.string.type_visa_business
-    VisaType.STUDENT -> Res.string.type_visa_student
-    VisaType.WORK -> Res.string.type_visa_work
-    VisaType.RESIDENCE -> Res.string.type_visa_residence
-    VisaType.TRANSIT -> Res.string.type_visa_transit
-    VisaType.NO_VISA_REQUIRED -> Res.string.type_visa_no_visa_required
-    VisaType.OTHER -> Res.string.type_visa_other
+@StringRes
+fun VisaType.labelRes(): Int = when (this) {
+    VisaType.TOURIST -> R.string.type_visa_tourist
+    VisaType.BUSINESS -> R.string.type_visa_business
+    VisaType.STUDENT -> R.string.type_visa_student
+    VisaType.WORK -> R.string.type_visa_work
+    VisaType.RESIDENCE -> R.string.type_visa_residence
+    VisaType.TRANSIT -> R.string.type_visa_transit
+    VisaType.NO_VISA_REQUIRED -> R.string.type_visa_no_visa_required
+    VisaType.OTHER -> R.string.type_visa_other
 }
 
 @Composable
@@ -43,8 +34,8 @@ fun visaTitleLabel(typeLabel: String, isSchengenScope: Boolean): String =
  */
 @Composable
 fun noVisaNeededLabel(countryCode: String, citizenships: Set<String>): String? = when {
-    countryCode in citizenships -> stringResource(Res.string.novisa_citizenship)
+    countryCode in citizenships -> stringResource(R.string.novisa_citizenship)
     !visaRequiredFor(countryCode, citizenships) ->
-        stringResource(Res.string.novisa_freedom_of_movement)
+        stringResource(R.string.novisa_freedom_of_movement)
     else -> null
 }

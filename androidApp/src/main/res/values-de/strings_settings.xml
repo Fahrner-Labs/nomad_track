@@ -15,7 +15,7 @@
     <string name="settings_battery_subtitle">Der Doze-Modus kann das Tracking nach einigen Stunden unterbrechen</string>
     <string name="settings_personalization_section">Personalisierung</string>
     <string name="settings_simplified_projection_title">Vereinfachte 183-Tage-Schätzung</string>
-    <string name="settings_simplified_projection_on">Nimmt 100% künftige Anwesenheit in jedem Land an — leichter zu lesen, solange du noch ein Gefühl dafür entwickelst.</string>
+    <string name="settings_simplified_projection_on" formatted="false">Nimmt 100% künftige Anwesenheit in jedem Land an — leichter zu lesen, solange du noch ein Gefühl dafür entwickelst.</string>
     <string name="settings_simplified_projection_off">Nutzt die Kadenz der letzten 90 Tage (1,0 nur für Länder, in denen du dich gerade aufhältst).</string>
     <string name="settings_autobackup_section">Auto-Backup</string>
     <string name="settings_autobackup_title">Auto-Backup (ZIP)</string>

@@ -212,17 +212,6 @@
 
     <issue
         id="NewerVersionAvailable"
-        message="A newer version of org.jetbrains.compose.components:components-resources than 1.11.0 is available: 1.13.0"
-        errorLine1="composeMultiplatform = &quot;1.11.0&quot;"
-        errorLine2="                       ~~~~~~~~">
-        <location
-            file="../gradle/libs.versions.toml"
-            line="10"
-            column="24"/>
-    </issue>
-
-    <issue
-        id="NewerVersionAvailable"
         message="A newer version of org.jetbrains.compose.foundation:foundation than 1.11.0 is available: 1.13.0"
         errorLine1="composeMultiplatform = &quot;1.11.0&quot;"
         errorLine2="                       ~~~~~~~~">

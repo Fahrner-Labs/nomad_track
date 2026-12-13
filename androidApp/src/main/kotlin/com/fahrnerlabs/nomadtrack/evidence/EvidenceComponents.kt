@@ -37,13 +37,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_evidence
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_evidence_body
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_evidence_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_pdf_thumbnail
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -88,15 +83,15 @@ fun EvidenceRow(
         IconButton(onClick = { confirmDelete = true }) {
             Icon(
                 imageVector = Icons.Filled.Delete,
-                contentDescription = stringResource(Res.string.staydetail_delete_evidence),
+                contentDescription = stringResource(R.string.staydetail_delete_evidence),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (confirmDelete) {
             ConfirmDangerDialog(
-                title = stringResource(Res.string.staydetail_delete_evidence_title),
-                body = stringResource(Res.string.staydetail_delete_evidence_body),
-                confirmLabel = stringResource(Res.string.staydetail_delete),
+                title = stringResource(R.string.staydetail_delete_evidence_title),
+                body = stringResource(R.string.staydetail_delete_evidence_body),
+                confirmLabel = stringResource(R.string.staydetail_delete),
                 onConfirm = { confirmDelete = false; onDelete() },
                 onDismiss = { confirmDelete = false },
             )
@@ -115,7 +110,7 @@ fun EvidenceThumbnail(file: File, modifier: Modifier = Modifier) {
         Box(modifier = box, contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = Icons.Filled.PictureAsPdf,
-                contentDescription = stringResource(Res.string.staydetail_pdf_thumbnail),
+                contentDescription = stringResource(R.string.staydetail_pdf_thumbnail),
                 modifier = Modifier.size(28.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

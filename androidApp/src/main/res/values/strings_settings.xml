@@ -15,7 +15,7 @@
     <string name="settings_battery_subtitle">Doze mode can pause tracking after a few hours</string>
     <string name="settings_personalization_section">Personalization</string>
     <string name="settings_simplified_projection_title">Simplified 183-day estimate</string>
-    <string name="settings_simplified_projection_on">Assumes 100% future presence in each country — easier to read while you build intuition.</string>
+    <string name="settings_simplified_projection_on" formatted="false">Assumes 100% future presence in each country — easier to read while you build intuition.</string>
     <string name="settings_simplified_projection_off">Uses last-90-day cadence (1.0 only for countries you’re currently in).</string>
     <string name="settings_autobackup_section">Auto-backup</string>
     <string name="settings_autobackup_title">Auto-backup ZIP</string>

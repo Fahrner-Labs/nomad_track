@@ -24,15 +24,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_title
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_count_in_lookback
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_back
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_intro
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_empty_title
-import com.fahrnerlabs.nomadtrack.ui.resources.weakdays_empty_caption
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.outlined.TaskAlt
@@ -64,10 +58,10 @@ fun WeakDaysScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.weakdays_title))
+                        Text(stringResource(R.string.weakdays_title))
                         Text(
                             text = pluralStringResource(
-                                Res.plurals.weakdays_count_in_lookback,
+                                R.plurals.weakdays_count_in_lookback,
                                 state.entries.size,
                                 state.entries.size,
                                 state.lookbackDays,
@@ -81,7 +75,7 @@ fun WeakDaysScreen(
                     androidx.compose.material3.IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.weakdays_back),
+                            contentDescription = stringResource(R.string.weakdays_back),
                         )
                     }
                 },
@@ -99,7 +93,7 @@ fun WeakDaysScreen(
                 item {
                     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                         Text(
-                            text = stringResource(Res.string.weakdays_intro),
+                            text = stringResource(R.string.weakdays_intro),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -173,12 +167,12 @@ private fun EmptyWeakDays(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(48.dp),
                 )
                 Text(
-                    text = stringResource(Res.string.weakdays_empty_title),
+                    text = stringResource(R.string.weakdays_empty_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(Res.string.weakdays_empty_caption),
+                    text = stringResource(R.string.weakdays_empty_caption),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

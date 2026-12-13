@@ -17,15 +17,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_title
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_save_failed
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_recorded
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_empty_title
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_empty_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.stays_add
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.outlined.Map
@@ -81,10 +75,10 @@ fun StaysScreen(
             LargeTopAppBar(
                 title = {
                     Column {
-                        Text(stringResource(Res.string.stays_title))
+                        Text(stringResource(R.string.stays_title))
                         if (state.stays.isNotEmpty()) {
                             Text(
-                                text = pluralStringResource(Res.plurals.stays_recorded, state.stays.size, state.stays.size),
+                                text = pluralStringResource(R.plurals.stays_recorded, state.stays.size, state.stays.size),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -98,7 +92,7 @@ fun StaysScreen(
         floatingActionButton = {
             Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             FloatingActionButton(onClick = { showAddSheet = true }) {
-                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(Res.string.stays_add))
+                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.stays_add))
             }
             }
         },
@@ -112,8 +106,8 @@ fun StaysScreen(
                 ListPhase.LOADING -> SkeletonList(contentPadding = innerPadding)
                 ListPhase.EMPTY -> EmptyState(
                     icon = Icons.Outlined.Map,
-                    title = stringResource(Res.string.stays_empty_title),
-                    caption = stringResource(Res.string.stays_empty_caption),
+                    title = stringResource(R.string.stays_empty_title),
+                    caption = stringResource(R.string.stays_empty_caption),
                     contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
                 )
                 ListPhase.CONTENT -> LazyColumn(
@@ -139,7 +133,7 @@ fun StaysScreen(
     if (showAddSheet) {
         val currentOpenCountry = state.stays.firstOrNull { it.exitEpochMs == null }?.countryCode
         var addError by remember { mutableStateOf<String?>(null) }
-        val saveFailed = stringResource(Res.string.stays_save_failed)
+        val saveFailed = stringResource(R.string.stays_save_failed)
         AddStaySheet(
             state = StayFormState(
                 busy = busy,

@@ -48,31 +48,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_save
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_arrival_before_departure
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_arrived
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_arrived_in
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_arrived_in_next
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_attach_photo
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_border_events
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_border_events_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_chip_document
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_chip_photo
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_crossing_dates_caption
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_crossing_dates_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_crossing_entry
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_crossing_exit
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_evidence_body
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_delete_evidence_title
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_departed
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_departed_from
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_departed_from_previous
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_destination_unknown
-import com.fahrnerlabs.nomadtrack.ui.resources.staydetail_remove_evidence
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -109,17 +86,17 @@ fun CrossingsSection(
     var editing by remember { mutableStateOf<BorderCrossing?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = stringResource(Res.string.staydetail_border_events),
+            text = stringResource(R.string.staydetail_border_events),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
         Text(
-            text = stringResource(Res.string.staydetail_border_events_caption),
+            text = stringResource(R.string.staydetail_border_events_caption),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         CrossingRow(
-            label = stringResource(Res.string.staydetail_crossing_entry),
+            label = stringResource(R.string.staydetail_crossing_entry),
             crossing = entryCrossing,
             evidence = entryEvidence,
             onPickPhoto = onPickPhotoForEntry,
@@ -130,7 +107,7 @@ fun CrossingsSection(
         )
         exitCrossing?.let {
             CrossingRow(
-                label = stringResource(Res.string.staydetail_crossing_exit),
+                label = stringResource(R.string.staydetail_crossing_exit),
                 crossing = it,
                 evidence = exitEvidence,
                 onPickPhoto = onPickPhotoForExit,
@@ -183,7 +160,7 @@ private fun CrossingRow(
                 IconButton(onClick = onPickPhoto) {
                     Icon(
                         Icons.Filled.Add,
-                        contentDescription = stringResource(Res.string.staydetail_attach_photo),
+                        contentDescription = stringResource(R.string.staydetail_attach_photo),
                     )
                 }
             }
@@ -205,7 +182,7 @@ private fun CrossingRow(
                     )
                 } else {
                     Text(
-                        text = stringResource(Res.string.staydetail_destination_unknown),
+                        text = stringResource(R.string.staydetail_destination_unknown),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -227,12 +204,12 @@ private fun CrossingRow(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AttachChip(
-                    text = stringResource(Res.string.staydetail_chip_photo),
+                    text = stringResource(R.string.staydetail_chip_photo),
                     icon = Icons.Outlined.PhotoCamera,
                     onClick = onPickPhoto,
                 )
                 AttachChip(
-                    text = stringResource(Res.string.staydetail_chip_document),
+                    text = stringResource(R.string.staydetail_chip_document),
                     icon = Icons.Outlined.Description,
                     onClick = onPickDoc,
                 )
@@ -300,15 +277,15 @@ private fun CrossingEvidenceRow(
         IconButton(onClick = { confirmDelete = true }) {
             Icon(
                 imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(Res.string.staydetail_remove_evidence),
+                contentDescription = stringResource(R.string.staydetail_remove_evidence),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (confirmDelete) {
             ConfirmDangerDialog(
-                title = stringResource(Res.string.staydetail_delete_evidence_title),
-                body = stringResource(Res.string.staydetail_delete_evidence_body),
-                confirmLabel = stringResource(Res.string.staydetail_delete),
+                title = stringResource(R.string.staydetail_delete_evidence_title),
+                body = stringResource(R.string.staydetail_delete_evidence_body),
+                confirmLabel = stringResource(R.string.staydetail_delete),
                 onConfirm = { confirmDelete = false; onRemove() },
                 onDismiss = { confirmDelete = false },
             )
@@ -340,39 +317,39 @@ private fun EditCrossingDatesDialog(
 
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.staydetail_crossing_dates_title)) },
+        title = { Text(stringResource(R.string.staydetail_crossing_dates_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = stringResource(Res.string.staydetail_crossing_dates_caption),
+                    text = stringResource(R.string.staydetail_crossing_dates_caption),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 DateFieldRow(
-                    label = stringResource(Res.string.staydetail_departed),
+                    label = stringResource(R.string.staydetail_departed),
                     sublabel = crossing.fromCountryCode?.let {
                         stringResource(
-                            Res.string.staydetail_departed_from,
+                            R.string.staydetail_departed_from,
                             "${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}",
                         )
-                    } ?: stringResource(Res.string.staydetail_departed_from_previous),
+                    } ?: stringResource(R.string.staydetail_departed_from_previous),
                     date = depDate,
                     onClick = { showDeparturePicker = true },
                 )
                 DateFieldRow(
-                    label = stringResource(Res.string.staydetail_arrived),
+                    label = stringResource(R.string.staydetail_arrived),
                     sublabel = crossing.toCountryCode?.let {
                         stringResource(
-                            Res.string.staydetail_arrived_in,
+                            R.string.staydetail_arrived_in,
                             "${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}",
                         )
-                    } ?: stringResource(Res.string.staydetail_arrived_in_next),
+                    } ?: stringResource(R.string.staydetail_arrived_in_next),
                     date = arrDate,
                     onClick = { showArrivalPicker = true },
                 )
                 if (arrDate < depDate) {
                     Text(
-                        text = stringResource(Res.string.staydetail_arrival_before_departure),
+                        text = stringResource(R.string.staydetail_arrival_before_departure),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -387,10 +364,10 @@ private fun EditCrossingDatesDialog(
                     val arrInstant = LocalDateTime(arrDate, LocalTime(12, 0)).toInstant(tz)
                     onConfirm(depInstant, arrInstant)
                 },
-            ) { Text(stringResource(Res.string.comp_save)) }
+            ) { Text(stringResource(R.string.comp_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.comp_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
         },
     )
 

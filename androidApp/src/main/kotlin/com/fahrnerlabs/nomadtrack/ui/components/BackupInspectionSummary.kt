@@ -13,25 +13,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.stringResource
-import com.fahrnerlabs.nomadtrack.ui.resources.Res
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_restorable
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_not_restorable
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_format_exported
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_covers
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_counts
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_visas_docs
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_evidence_ok
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_evidence_missing
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_chain_none
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_chain_empty
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_chain_verified
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_backup_chain_broken
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_restore_title
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_restore_checking
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_restore_warning
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_restore_confirm
-import com.fahrnerlabs.nomadtrack.ui.resources.comp_cancel
+import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -52,9 +35,9 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
     ) {
         Text(
             text = if (inspection.restorable) {
-                stringResource(Res.string.comp_backup_restorable)
+                stringResource(R.string.comp_backup_restorable)
             } else {
-                inspection.error ?: stringResource(Res.string.comp_backup_not_restorable)
+                inspection.error ?: stringResource(R.string.comp_backup_not_restorable)
             },
             fontWeight = FontWeight.SemiBold,
             color = if (inspection.restorable) {
@@ -65,7 +48,7 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         )
         Text(
             stringResource(
-                Res.string.comp_backup_format_exported,
+                R.string.comp_backup_format_exported,
                 inspection.formatVersion,
                 formatFullDate(inspection.exportedAt.toEpochMilliseconds()),
             ),
@@ -75,7 +58,7 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         if (first != null && last != null) {
             Text(
                 stringResource(
-                    Res.string.comp_backup_covers,
+                    R.string.comp_backup_covers,
                     formatFullDate(first.toEpochMilliseconds()),
                     formatFullDate(last.toEpochMilliseconds()),
                 ),
@@ -83,7 +66,7 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         }
         Text(
             stringResource(
-                Res.string.comp_backup_counts,
+                R.string.comp_backup_counts,
                 inspection.crossings,
                 inspection.staysDerived,
                 inspection.pings,
@@ -91,7 +74,7 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         )
         Text(
             stringResource(
-                Res.string.comp_backup_visas_docs,
+                R.string.comp_backup_visas_docs,
                 inspection.visas,
                 inspection.personalDocuments,
             ),
@@ -99,14 +82,14 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         Text(
             text = if (inspection.evidenceFilesMissing > 0) {
                 stringResource(
-                    Res.string.comp_backup_evidence_missing,
+                    R.string.comp_backup_evidence_missing,
                     inspection.evidenceFilesPresent,
                     inspection.evidenceRows,
                     inspection.evidenceFilesMissing,
                 )
             } else {
                 stringResource(
-                    Res.string.comp_backup_evidence_ok,
+                    R.string.comp_backup_evidence_ok,
                     inspection.evidenceFilesPresent,
                     inspection.evidenceRows,
                 )
@@ -120,17 +103,17 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         val chain = inspection.chain
         Text(
             text = when (chain) {
-                null -> stringResource(Res.string.comp_backup_chain_none)
-                is ChainVerification.Empty -> stringResource(Res.string.comp_backup_chain_empty)
+                null -> stringResource(R.string.comp_backup_chain_none)
+                is ChainVerification.Empty -> stringResource(R.string.comp_backup_chain_empty)
                 is ChainVerification.Verified -> stringResource(
-                    Res.string.comp_backup_chain_verified,
+                    R.string.comp_backup_chain_verified,
                     chain.sealedDays,
                     chain.throughDay.toString(),
                     chain.headHash.take(12),
                 )
                 // Reason enum names (GAP/LINK/DATA/ROW) are diagnostic data — not translated.
                 is ChainVerification.Broken -> stringResource(
-                    Res.string.comp_backup_chain_broken,
+                    R.string.comp_backup_chain_broken,
                     chain.atDay.toString(),
                     chain.reason.toString(),
                 )
@@ -161,7 +144,7 @@ fun RestoreConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(Res.string.comp_restore_title)) },
+        title = { Text(stringResource(R.string.comp_restore_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -173,12 +156,12 @@ fun RestoreConfirmDialog(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        Text(stringResource(Res.string.comp_restore_checking))
+                        Text(stringResource(R.string.comp_restore_checking))
                     }
                     error != null -> Text(error)
                     inspection != null -> {
                         Text(
-                            text = stringResource(Res.string.comp_restore_warning),
+                            text = stringResource(R.string.comp_restore_warning),
                             fontWeight = FontWeight.SemiBold,
                         )
                         BackupInspectionSummary(inspection)
@@ -193,11 +176,11 @@ fun RestoreConfirmDialog(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text(stringResource(Res.string.comp_restore_confirm)) }
+                ) { Text(stringResource(R.string.comp_restore_confirm)) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) { Text(stringResource(Res.string.comp_cancel)) }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.comp_cancel)) }
         },
     )
 }
