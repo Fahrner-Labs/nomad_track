@@ -26,6 +26,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
+import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
@@ -41,10 +42,12 @@ import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -129,15 +132,29 @@ class OverviewViewModel(
         PrefsSnapshot(home, month, simplified, lastBackup, citizenships)
     }
 
-    val state: StateFlow<OverviewUiState> = combine(
-        sources.stays.observeAll(),
-        sources.pings.observeSince(recentPingsWindowStart),
-        prefsFlow,
-        sources.visas.observeAll(),
-        sources.evidence.observeAll(),
-    ) { all, recentPings, prefs, visas, evidence ->
-        buildUiState(all, recentPings, prefs, visas, evidence)
-    }.flowOn(Dispatchers.Default).stateIn(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val state: StateFlow<OverviewUiState> = sources.stays.observeAll()
+        .flatMapLatest { all ->
+            // Recent-stay confidence needs the pings in each shown stay's window,
+            // which can predate the gaps/weak-day lookback. Bound the subscription
+            // at the earlier of the two rather than pulling all history; old pings
+            // are thinned, keeping it bounded.
+            val recentStays = all
+                .filter { it.exitAt != null }
+                .sortedByDescending { it.entryAt }
+                .take(RECENT_STAYS_LIMIT)
+            val pingsStart = recentStays.minOfOrNull { it.entryAt }
+                ?.let { minOf(it, recentPingsWindowStart) }
+                ?: recentPingsWindowStart
+            combine(
+                sources.pings.observeSince(pingsStart),
+                prefsFlow,
+                sources.visas.observeAll(),
+                sources.evidence.observeAll(),
+            ) { recentPings, prefs, visas, evidence ->
+                buildUiState(all, recentPings, prefs, visas, evidence)
+            }
+        }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         // WhileSubscribed, not Lazily: this VM lives as long as the bottom-nav
         // session, so Lazily kept the whole pipeline hot forever — every ping
@@ -261,6 +278,9 @@ class OverviewViewModel(
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }
                 .take(RECENT_STAYS_LIMIT)
+                // Derivation writes a LOW placeholder; recompute the band from
+                // the same day scores the Stays list and exports use.
+                .withCalculatedConfidence(recentPings, evidence, nowInstant)
                 .map { it.toRecentStayUi(nowInstant) },
             visaPrompt = visaPrompt,
             schengenApplies = !isSchengenExempt(prefs.citizenships),

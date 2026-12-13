@@ -84,6 +84,33 @@ class CalculateStayConfidenceTest {
     }
 
     @Test
+    fun eachStayBandsFromItsOwnWindowNotTheWholeList() {
+        // Overview's recent stays and Country Detail enrich a *list*; each stay
+        // must score only from its own country and dates. A list-wide average or
+        // a shared ping window would wrongly lift the evidence-free stay.
+        val verified = stay("DE", "2026-05-01", "2026-05-02", id = 1)
+        val empty = stay("DE", "2026-06-01", "2026-06-02", id = 2)
+        val other = stay("FR", "2026-05-01", "2026-05-02", id = 3)
+        val pings =
+            listOf("2026-05-01", "2026-05-02").flatMap { date ->
+                listOf(2, 8, 14, 20).map { hour -> ping(date, hour, country = "DE") }
+            } +
+                listOf("2026-05-01", "2026-05-02").flatMap { date ->
+                    listOf(2, 8, 14, 20).map { hour -> ping(date, hour, country = "FR") }
+                }
+
+        val enriched = listOf(verified, empty, other).withCalculatedConfidence(
+            pings = pings,
+            evidence = emptyList(),
+            now = at("2026-06-02", 23, 59),
+        )
+
+        assertEquals(StayConfidence.VERIFIED, enriched[0].confidence)
+        assertEquals(StayConfidence.LOW, enriched[1].confidence)
+        assertEquals(StayConfidence.VERIFIED, enriched[2].confidence)
+    }
+
+    @Test
     fun listAndExportEnrichmentReplacesTheLowPlaceholder() {
         // Derivation writes LOW on every stay. The list/PDF/CSV enrichment
         // must overwrite it with the day-score average.
@@ -126,8 +153,8 @@ class CalculateStayConfidenceTest {
     private fun at(date: String, hour: Int, minute: Int = 0): kotlin.time.Instant =
         LocalDateTime(LocalDate.parse(date), LocalTime(hour, minute)).toInstant(tz)
 
-    private fun stay(country: String, entry: String, exit: String?): CountryStay = CountryStay(
-        id = 1,
+    private fun stay(country: String, entry: String, exit: String?, id: Long = 1): CountryStay = CountryStay(
+        id = id,
         countryCode = country,
         entryAt = at(entry, 0),
         exitAt = exit?.let { at(it, 23, 59) },
@@ -141,13 +168,13 @@ class CalculateStayConfidenceTest {
         tz = "UTC",
     )
 
-    private fun ping(date: String, hour: Int): LocationPing = LocationPing(
+    private fun ping(date: String, hour: Int, country: String = "DE"): LocationPing = LocationPing(
         id = 0,
         timestamp = at(date, hour),
         latitude = 0.0,
         longitude = 0.0,
         accuracyMeters = 10.0,
-        countryCode = "DE",
+        countryCode = country,
         source = PingSource.GPS,
         isMock = false,
         tz = "UTC",

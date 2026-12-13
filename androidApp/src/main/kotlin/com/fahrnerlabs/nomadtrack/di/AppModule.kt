@@ -49,6 +49,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
+import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailDataSources
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaEditorViewModel
@@ -67,6 +68,7 @@ val appModule = module {
     single<CountryBoundaryLoader> { AssetCountryBoundaryLoader(androidContext()) }
     single { StayCsvExportController(get(), androidContext().contentResolver, get(), get()) }
     single { PdfExportDataSources(get(), get(), get(), get(), get(), get()) }
+    single { CountryDetailDataSources(get(), get(), get()) }
     single { StayPdfExportController(androidContext(), get(), androidContext().contentResolver, get()) }
     single { EvidenceFileStore(androidContext()) }
     single { ExifReader(androidContext()) }
