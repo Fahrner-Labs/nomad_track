@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>NomadTrack mockups (FAH-658)</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Throwaway comparison mockups, sample data only. Use: mockup.html?sheet=signature|nav|bar|stats|country|settings -->
+<!-- Throwaway comparison mockups, sample data only, self-contained (no external files). Open the file: the controls at the top switch screen, light/dark, signature A/B, navigation, bottom bar and scroll. ?sheet=signature|nav|bar|stats|country|settings shows a fixed comparison sheet. -->
 <style>
 :root{--r:20px}
 .dark{--bg:#0F1115;--card:#181B21;--track:#2A2F38;--text:#ECEEF2;--muted:#98A0AD;--line:#262A32;--accent:#8FA8FF;--onaccent:#0B1226;--warn:#EDB84F;--warnbg:#2B2414;--danger:#F2766B;--good:#5DB892;--bar:#12151ACC;--barsolid:#14171C}
@@ -48,6 +48,7 @@ svg{display:block;flex:none}.ic{width:22px;height:22px;fill:none;stroke:currentC
 .seg{display:flex;gap:6px}.seg span{padding:7px 14px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--muted)}.seg .on{border-color:var(--accent);color:var(--accent)}
 .chev{width:18px;height:18px;color:var(--muted)}
 .tx{font-size:11px;fill:var(--muted)}
+#ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:18px;color:#fff;font:14px system-ui,sans-serif}#ctl select{font:14px system-ui;padding:4px 6px}#ctl a{color:#cfe}.pre{opacity:.9}
 </style></head><body><div id="root"></div>
 <script>
 const P=new URLSearchParams(location.search);
@@ -114,5 +115,19 @@ const S={
  stats:[['Statistics · dark',{theme:'dark'}],['Statistics · light',{theme:'light'}]].map(x=>[x[0],{screen:'stats',bar:'solid',...x[1]}]),
  country:[['Country detail (Germany) · dark',{theme:'dark'}],['Country detail · light',{theme:'light'}]].map(x=>[x[0],{screen:'country',nav:3,bar:'solid',...x[1]}]),
  settings:[['Settings, grouped · dark',{theme:'dark'}],['Settings, grouped · light',{theme:'light'}]].map(x=>[x[0],{screen:'settings',nav:3,bar:'solid',...x[1]}])};
-document.getElementById('root').innerHTML=`<div class="sheet">${(S[P.get('sheet')||'signature']).map(x=>col(x[0],x[1])).join('')}</div>`;
+const root=document.getElementById('root');
+function sheetView(name){root.innerHTML=`<div class="sheet">${S[name].map(x=>col(x[0],x[1])).join('')}</div>`}
+const st={screen:'today',theme:'both',sig:'a',nav:'3',bar:'solid',scroll:'0'};
+function ctl(label,key,opts){return `<label>${label} <select data-k="${key}">${opts.map(o=>`<option value="${o[0]}" ${st[key]==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
+function live(){const ths=st.theme=='both'?['dark','light']:[st.theme];
+ root.innerHTML=`<div id="ctl">${ctl('Screen','screen',[['today','Today'],['stats','Statistics'],['country','Country detail'],['settings','Settings']])}
+ ${ctl('Theme','theme',[['both','Dark + light'],['dark','Dark'],['light','Light']])}
+ ${ctl('Signature move','sig',[['a','A · one loud figure'],['b','B · summary first']])}
+ ${ctl('Navigation','nav',[['3','3 tabs + Stats section on Today'],['4','Stats as 4th tab']])}
+ ${ctl('Bottom bar','bar',[['solid','Solid'],['frost','Frosted']])}
+ ${ctl('Scroll','scroll',[['0','Top'],['150','150 px'],['430','430 px (Stats section)']])}
+ <span class="pre">Presets: ${Object.keys(S).map(k=>`<a href="?sheet=${k}">${k}</a>`).join(' · ')}</span></div>
+ <div class="sheet">${ths.map(t=>col(t,{screen:st.screen,theme:t,sig:st.sig,nav:+st.nav,bar:st.bar,scroll:+st.scroll,stats:st.nav=='3'&&st.screen=='today'})).join('')}</div>`;
+ root.querySelectorAll('select').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.value;live()})}
+if(P.get('sheet'))sheetView(P.get('sheet'));else live();
 </script></body></html>
