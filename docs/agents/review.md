@@ -17,6 +17,8 @@ always wins over the baseline.
 - The ADRs the diff touches ([docs/decisions/](../decisions/)).
 - [docs/spec/architecture.md](../spec/architecture.md): module boundaries - domain logic in `sharedLogic`, no
   Android types in `commonMain`, UI state in `androidApp` view models.
+- [docs/glossary.md](../glossary.md): names, test names and visible text use the glossary's terms (rules in
+  [domain.md](domain.md)); a drifted or invented term is a finding.
 
 ## What deserves extra scrutiny here
 

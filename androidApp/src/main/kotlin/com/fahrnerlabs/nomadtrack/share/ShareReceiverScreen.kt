@@ -116,26 +116,28 @@ fun ShareReceiverScreen(
             is ShareReceiverState.Ready -> ReadyContent(
                 modifier = Modifier.fillMaxSize().padding(inner),
                 state = current,
-                onPickTarget = viewModel::selectTarget,
-                onPickStay = viewModel::selectStay,
-                onPickType = viewModel::selectType,
-                onPickAnchor = viewModel::selectAnchor,
-                onPickStartDate = viewModel::selectStartDate,
-                onPickDateRange = viewModel::selectDateRange,
-                onPickDocument = viewModel::selectDocument,
-                onPickDocumentEvidenceType = viewModel::selectDocumentEvidenceType,
-                onConfirm = {
-                    viewModel.attach { result ->
-                        result.onSuccess { attached ->
-                            when (attached) {
-                                is ShareAttachmentResult.Stay -> onAttachedToStay(attached.stayId)
-                                is ShareAttachmentResult.PersonalDocument ->
-                                    onAttachedToDocument(attached.documentId)
+                actions = ShareReceiverActions(
+                    onPickTarget = viewModel::selectTarget,
+                    onPickStay = viewModel::selectStay,
+                    onPickType = viewModel::selectType,
+                    onPickAnchor = viewModel::selectAnchor,
+                    onPickStartDate = viewModel::selectStartDate,
+                    onPickDateRange = viewModel::selectDateRange,
+                    onPickDocument = viewModel::selectDocument,
+                    onPickDocumentEvidenceType = viewModel::selectDocumentEvidenceType,
+                    onConfirm = {
+                        viewModel.attach { result ->
+                            result.onSuccess { attached ->
+                                when (attached) {
+                                    is ShareAttachmentResult.Stay -> onAttachedToStay(attached.stayId)
+                                    is ShareAttachmentResult.PersonalDocument ->
+                                        onAttachedToDocument(attached.documentId)
+                                }
                             }
                         }
-                    }
-                },
-                onCancel = onClose,
+                    },
+                    onCancel = onClose,
+                ),
             )
         }
     }
@@ -190,22 +192,35 @@ private fun FailureState(modifier: Modifier, message: String, onClose: () -> Uni
     }
 }
 
+private data class ShareReceiverActions(
+    val onPickTarget: (ShareTarget) -> Unit,
+    val onPickStay: (Long) -> Unit,
+    val onPickType: (EvidenceType) -> Unit,
+    val onPickAnchor: (ShareAnchor) -> Unit,
+    val onPickStartDate: (LocalDate?) -> Unit,
+    val onPickDateRange: (LocalDate?, LocalDate?) -> Unit,
+    val onPickDocument: (Long) -> Unit,
+    val onPickDocumentEvidenceType: (PersonalDocumentEvidenceType) -> Unit,
+    val onConfirm: () -> Unit,
+    val onCancel: () -> Unit,
+)
+
 @Composable
-@Suppress("LongParameterList", "LongMethod")
 private fun ReadyContent(
     modifier: Modifier,
     state: ShareReceiverState.Ready,
-    onPickTarget: (ShareTarget) -> Unit,
-    onPickStay: (Long) -> Unit,
-    onPickType: (EvidenceType) -> Unit,
-    onPickAnchor: (ShareAnchor) -> Unit,
-    onPickStartDate: (LocalDate?) -> Unit,
-    onPickDateRange: (LocalDate?, LocalDate?) -> Unit,
-    onPickDocument: (Long) -> Unit,
-    onPickDocumentEvidenceType: (PersonalDocumentEvidenceType) -> Unit,
-    onConfirm: () -> Unit,
-    onCancel: () -> Unit,
+    actions: ShareReceiverActions,
 ) {
+    val onPickTarget = actions.onPickTarget
+    val onPickStay = actions.onPickStay
+    val onPickType = actions.onPickType
+    val onPickAnchor = actions.onPickAnchor
+    val onPickStartDate = actions.onPickStartDate
+    val onPickDateRange = actions.onPickDateRange
+    val onPickDocument = actions.onPickDocument
+    val onPickDocumentEvidenceType = actions.onPickDocumentEvidenceType
+    val onConfirm = actions.onConfirm
+    val onCancel = actions.onCancel
     val scroll = rememberScrollState()
     val pickedSuggestion = state.suggestions.firstOrNull { it.stayId == state.selectedStayId }
     val hasExitCrossing = pickedSuggestion?.exitCrossingId != null

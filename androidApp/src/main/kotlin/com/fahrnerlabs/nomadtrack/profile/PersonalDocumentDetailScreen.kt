@@ -152,21 +152,25 @@ fun PersonalDocumentDetailScreen(
         val documentNumberLabel = stringResource(R.string.documents_document_number_label)
         val copiedToast = stringResource(R.string.documents_copied, documentNumberLabel)
         DocumentBody(
-            doc = current,
-            evidence = evidence,
-            busy = busy,
-            fileStore = viewModel.fileStore(),
-            onCopyDocumentNumber = { value ->
-                copyToClipboard(context, value, documentNumberLabel, copiedToast)
-            },
-            onAddPhotoClick = {
-                photoLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                )
-            },
-            onAddDocumentClick = { documentLauncher.launch(arrayOf("application/pdf")) },
-            onOpenEvidence = { file -> openEvidence(context, file) },
-            onDeleteEvidence = viewModel::removeEvidence,
+            state = PersonalDocumentBodyState(
+                doc = current,
+                evidence = evidence,
+                busy = busy,
+                fileStore = viewModel.fileStore(),
+            ),
+            actions = PersonalDocumentBodyActions(
+                onCopyDocumentNumber = { value ->
+                    copyToClipboard(context, value, documentNumberLabel, copiedToast)
+                },
+                onAddPhotoClick = {
+                    photoLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                    )
+                },
+                onAddDocumentClick = { documentLauncher.launch(arrayOf("application/pdf")) },
+                onOpenEvidence = { file -> openEvidence(context, file) },
+                onDeleteEvidence = viewModel::removeEvidence,
+            ),
             padding = innerPadding,
         )
     }
@@ -200,20 +204,36 @@ fun PersonalDocumentDetailScreen(
     }
 }
 
-@Suppress("LongParameterList")
+private data class PersonalDocumentBodyState(
+    val doc: PersonalDocument,
+    val evidence: List<PersonalDocumentEvidence>,
+    val busy: Boolean,
+    val fileStore: EvidenceFileStore,
+)
+
+private data class PersonalDocumentBodyActions(
+    val onCopyDocumentNumber: (String) -> Unit,
+    val onAddPhotoClick: () -> Unit,
+    val onAddDocumentClick: () -> Unit,
+    val onOpenEvidence: (File) -> Unit,
+    val onDeleteEvidence: (PersonalDocumentEvidence) -> Unit,
+)
+
 @Composable
 private fun DocumentBody(
-    doc: PersonalDocument,
-    evidence: List<PersonalDocumentEvidence>,
-    busy: Boolean,
-    fileStore: EvidenceFileStore,
-    onCopyDocumentNumber: (String) -> Unit,
-    onAddPhotoClick: () -> Unit,
-    onAddDocumentClick: () -> Unit,
-    onOpenEvidence: (File) -> Unit,
-    onDeleteEvidence: (PersonalDocumentEvidence) -> Unit,
+    state: PersonalDocumentBodyState,
+    actions: PersonalDocumentBodyActions,
     padding: PaddingValues,
 ) {
+    val doc = state.doc
+    val evidence = state.evidence
+    val busy = state.busy
+    val fileStore = state.fileStore
+    val onCopyDocumentNumber = actions.onCopyDocumentNumber
+    val onAddPhotoClick = actions.onAddPhotoClick
+    val onAddDocumentClick = actions.onAddDocumentClick
+    val onOpenEvidence = actions.onOpenEvidence
+    val onDeleteEvidence = actions.onDeleteEvidence
     Column(
         modifier = Modifier
             .fillMaxSize()

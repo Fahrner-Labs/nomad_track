@@ -17,32 +17,17 @@ import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.time.Instant
 
 /** Bottom-sheet wrapper around the shared [StayForm] for creating a stay. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
 @Composable
 fun AddStaySheet(
-    busy: Boolean,
-    onDismiss: () -> Unit,
-    onSubmit: (
-        countryCode: String,
-        entryAt: Instant,
-        exitAt: Instant?,
-        notes: String?,
-    ) -> Unit,
-    initialCountryCode: String? = null,
-    initialEntryAt: Instant? = null,
-    initialExitAt: Instant? = null,
-    currentOpenStayCountry: String? = null,
-    excludeDayMillisUtc: Set<Long> = emptySet(),
-    submitError: String? = null,
+    state: StayFormState,
+    actions: StayFormActions,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = actions.onCancel,
         sheetState = sheetState,
     ) {
         Column(
@@ -58,15 +43,8 @@ fun AddStaySheet(
                 modifier = Modifier.padding(bottom = 12.dp),
             )
             StayForm(
-                busy = busy,
-                onCancel = onDismiss,
-                onSubmit = onSubmit,
-                initialCountryCode = initialCountryCode,
-                initialEntryAt = initialEntryAt,
-                initialExitAt = initialExitAt,
-                currentOpenStayCountry = currentOpenStayCountry,
-                excludeDayMillisUtc = excludeDayMillisUtc,
-                submitError = submitError,
+                state = state,
+                actions = actions,
             )
             Spacer(Modifier.height(8.dp))
         }

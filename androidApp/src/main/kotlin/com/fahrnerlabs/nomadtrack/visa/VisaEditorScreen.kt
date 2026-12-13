@@ -135,7 +135,6 @@ fun VisaEditorScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Suppress("LongMethod", "CyclomaticComplexMethod")
 private fun EditorForm(
     initial: VisaFormFields,
     saving: Boolean,
@@ -204,33 +203,7 @@ private fun EditorForm(
         )
         Spacer(Modifier.height(12.dp))
 
-        AnimatedVisibility(
-            visible = countryIsSchengen,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.visadetail_coverage),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(4.dp))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = effectiveScope == VisaScope.SINGLE,
-                        onClick = { scope = VisaScope.SINGLE },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    ) { Text(stringResource(R.string.visadetail_coverage_single)) }
-                    SegmentedButton(
-                        selected = effectiveScope == VisaScope.SCHENGEN,
-                        onClick = { scope = VisaScope.SCHENGEN },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    ) { Text(stringResource(R.string.visadetail_coverage_schengen)) }
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-        }
+        VisaCoverageSelector(visible = countryIsSchengen, selected = scope, onSelect = { scope = it })
 
         OutlinedTextField(
             value = documentNumber,
@@ -243,28 +216,11 @@ private fun EditorForm(
 
         SectionLabel(stringResource(R.string.visadetail_section_validity))
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PickerField(
-                label = stringResource(R.string.visadetail_valid_from),
-                value = validFrom?.let { formatFullDate(it) },
-                placeholder = stringResource(R.string.visadetail_pick_date),
-                onClick = { dateField = DateField.VALID_FROM },
-                modifier = Modifier.weight(1f),
-            )
-            PickerField(
-                label = stringResource(R.string.visadetail_valid_until),
-                value = validUntil?.let { formatFullDate(it) },
-                placeholder = stringResource(R.string.visadetail_pick_date),
-                onClick = { dateField = DateField.VALID_UNTIL },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        PickerField(
-            label = stringResource(R.string.visadetail_issued_optional),
-            value = issuedAt?.let { formatFullDate(it) },
-            placeholder = stringResource(R.string.visadetail_pick_date),
-            onClick = { dateField = DateField.ISSUED_AT },
+        VisaValidityFields(
+            validFrom = validFrom,
+            validUntil = validUntil,
+            issuedAt = issuedAt,
+            onOpenDate = { dateField = it },
         )
         Spacer(Modifier.height(20.dp))
 
@@ -278,25 +234,7 @@ private fun EditorForm(
             singleLine = true,
         )
         Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.visadetail_multi_entry),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    text = stringResource(R.string.visadetail_multi_entry_caption),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = multiEntry, onCheckedChange = { multiEntry = it })
-        }
+        VisaMultiEntryRow(multiEntry = multiEntry, onMultiEntryChange = { multiEntry = it })
         Spacer(Modifier.height(20.dp))
 
         SectionLabel(stringResource(R.string.visadetail_notes))
@@ -319,7 +257,8 @@ private fun EditorForm(
             Spacer(Modifier.height(12.dp))
         }
 
-        Button(
+        VisaSaveButton(
+            saving = saving,
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onSave(
@@ -337,41 +276,197 @@ private fun EditorForm(
                     ),
                 )
             },
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-        ) {
-            Text(
-                text = if (saving) {
-                    stringResource(R.string.comp_saving)
-                } else {
-                    stringResource(R.string.visadetail_save)
-                },
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        )
         Spacer(Modifier.height(24.dp))
     }
 
+    VisaEditorOverlays(
+        state = VisaEditorOverlayState(
+            countryCode = countryCode,
+            type = type,
+            showCountryPicker = showCountryPicker,
+            typeDropdownOpen = typeDropdownOpen,
+            dateField = dateField,
+            validFrom = validFrom,
+            validUntil = validUntil,
+            issuedAt = issuedAt,
+        ),
+        actions = VisaEditorOverlayActions(
+            onCountryPicked = { picked -> picked?.let { countryCode = it } },
+            onCountryPickerDismiss = { showCountryPicker = false },
+            onTypePicked = { type = it },
+            onTypeDropdownDismiss = { typeDropdownOpen = false },
+            onDateFieldDismiss = { dateField = null },
+            onDatePicked = { field, picked ->
+                when (field) {
+                    DateField.VALID_FROM -> validFrom = picked
+                    DateField.VALID_UNTIL -> validUntil = picked
+                    DateField.ISSUED_AT -> issuedAt = picked
+                }
+                dateField = null
+            },
+        ),
+    )
+}
+
+private enum class DateField { VALID_FROM, VALID_UNTIL, ISSUED_AT }
+
+@Composable
+private fun VisaCoverageSelector(
+    visible: Boolean,
+    selected: VisaScope,
+    onSelect: (VisaScope) -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.visadetail_coverage),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = selected == VisaScope.SINGLE,
+                    onClick = { onSelect(VisaScope.SINGLE) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                ) { Text(stringResource(R.string.visadetail_coverage_single)) }
+                SegmentedButton(
+                    selected = selected == VisaScope.SCHENGEN,
+                    onClick = { onSelect(VisaScope.SCHENGEN) },
+                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                ) { Text(stringResource(R.string.visadetail_coverage_schengen)) }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun VisaValidityFields(
+    validFrom: Long?,
+    validUntil: Long?,
+    issuedAt: Long?,
+    onOpenDate: (DateField) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        PickerField(
+            label = stringResource(R.string.visadetail_valid_from),
+            value = validFrom?.let { formatFullDate(it) },
+            placeholder = stringResource(R.string.visadetail_pick_date),
+            onClick = { onOpenDate(DateField.VALID_FROM) },
+            modifier = Modifier.weight(1f),
+        )
+        PickerField(
+            label = stringResource(R.string.visadetail_valid_until),
+            value = validUntil?.let { formatFullDate(it) },
+            placeholder = stringResource(R.string.visadetail_pick_date),
+            onClick = { onOpenDate(DateField.VALID_UNTIL) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    PickerField(
+        label = stringResource(R.string.visadetail_issued_optional),
+        value = issuedAt?.let { formatFullDate(it) },
+        placeholder = stringResource(R.string.visadetail_pick_date),
+        onClick = { onOpenDate(DateField.ISSUED_AT) },
+    )
+}
+
+@Composable
+private fun VisaMultiEntryRow(multiEntry: Boolean, onMultiEntryChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.visadetail_multi_entry),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+            )
+            Text(
+                text = stringResource(R.string.visadetail_multi_entry_caption),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = multiEntry, onCheckedChange = onMultiEntryChange)
+    }
+}
+
+@Composable
+private fun VisaSaveButton(saving: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !saving,
+        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
+    ) {
+        Text(
+            text = if (saving) {
+                stringResource(R.string.comp_saving)
+            } else {
+                stringResource(R.string.visadetail_save)
+            },
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+private data class VisaEditorOverlayState(
+    val countryCode: String,
+    val type: VisaType,
+    val showCountryPicker: Boolean,
+    val typeDropdownOpen: Boolean,
+    val dateField: DateField?,
+    val validFrom: Long?,
+    val validUntil: Long?,
+    val issuedAt: Long?,
+)
+
+private data class VisaEditorOverlayActions(
+    val onCountryPicked: (String?) -> Unit,
+    val onCountryPickerDismiss: () -> Unit,
+    val onTypePicked: (VisaType) -> Unit,
+    val onTypeDropdownDismiss: () -> Unit,
+    val onDateFieldDismiss: () -> Unit,
+    val onDatePicked: (DateField, Long) -> Unit,
+)
+
+@Composable
+private fun VisaEditorOverlays(state: VisaEditorOverlayState, actions: VisaEditorOverlayActions) {
+    val countryCode = state.countryCode
+    val type = state.type
+    val showCountryPicker = state.showCountryPicker
+    val typeDropdownOpen = state.typeDropdownOpen
+    val dateField = state.dateField
+    val validFrom = state.validFrom
+    val validUntil = state.validUntil
+    val issuedAt = state.issuedAt
     if (typeDropdownOpen) {
         OptionsBottomSheet(
             title = stringResource(R.string.visadetail_type_sheet_title),
             options = VisaType.entries,
             selected = type,
             labelOf = { stringResource(it.labelRes()) },
-            onDismiss = { typeDropdownOpen = false },
-            onSelect = { type = it },
+            onDismiss = actions.onTypeDropdownDismiss,
+            onSelect = actions.onTypePicked,
         )
     }
-
     if (showCountryPicker) {
         CountrySearchSheet(
             currentSelection = countryCode.takeIf { it.isNotBlank() },
             title = stringResource(R.string.visadetail_country_sheet_title),
-            onDismiss = { showCountryPicker = false },
-            onSelect = { picked -> picked?.let { countryCode = it } },
+            onDismiss = actions.onCountryPickerDismiss,
+            onSelect = actions.onCountryPicked,
         )
     }
-
     dateField?.let { field ->
         val current = when (field) {
             DateField.VALID_FROM -> validFrom
@@ -380,18 +475,8 @@ private fun EditorForm(
         }
         AppDatePickerDialog(
             initialDate = current?.let(::pickerMillisToLocalDate),
-            onDismiss = { dateField = null },
-            onPicked = { pickedDate ->
-                val picked = pickedDate.toPickerUtcMillis()
-                when (field) {
-                    DateField.VALID_FROM -> validFrom = picked
-                    DateField.VALID_UNTIL -> validUntil = picked
-                    DateField.ISSUED_AT -> issuedAt = picked
-                }
-                dateField = null
-            },
+            onDismiss = actions.onDateFieldDismiss,
+            onPicked = { pickedDate -> actions.onDatePicked(field, pickedDate.toPickerUtcMillis()) },
         )
     }
 }
-
-private enum class DateField { VALID_FROM, VALID_UNTIL, ISSUED_AT }

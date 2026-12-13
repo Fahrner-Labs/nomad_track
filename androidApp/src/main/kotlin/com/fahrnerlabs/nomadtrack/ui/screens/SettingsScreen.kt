@@ -38,6 +38,7 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Autorenew
@@ -72,52 +73,60 @@ import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 
-@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
-// TODO(FAH-613): remove this suppression
+/** The values the settings screen renders. */
+data class SettingsUi(
+    val isTrackingEnabled: Boolean,
+    val hasAllPermissions: Boolean,
+    val batteryOptimizationIgnored: Boolean,
+    val useSimplifiedProjection: Boolean,
+    val verboseLogging: Boolean,
+    val appLockAvailable: Boolean,
+    val appLockEnabled: Boolean,
+    val appLockTimeout: AppLockTimeout,
+    val autoBackupEnabled: Boolean,
+    val autoBackupIntervalDays: Int,
+    val autoBackupFolderLabel: String?,
+    val exportInProgress: Boolean,
+    val exportMessage: String?,
+    val backupInProgress: Boolean,
+    val backupMessage: String?,
+    val backupCheckInProgress: Boolean = false,
+    val backupCheckResult: BackupInspection? = null,
+    val backupCheckError: String? = null,
+    val appVersion: String,
+)
+
+/** The callbacks the settings screen raises. */
+data class SettingsActions(
+    val onToggleTracking: (Boolean) -> Unit,
+    val onSetupTrackingClick: () -> Unit,
+    val onDisableBatteryOptimizationClick: () -> Unit,
+    val onUseSimplifiedProjectionChange: (Boolean) -> Unit,
+    val onVerboseLoggingChange: (Boolean) -> Unit,
+    val onAppLockEnabledChange: (Boolean) -> Unit,
+    val onAppLockTimeoutChange: (AppLockTimeout) -> Unit,
+    val onAutoBackupEnabledChange: (Boolean) -> Unit,
+    val onAutoBackupIntervalChange: (Int) -> Unit,
+    val onAutoBackupFolderClick: () -> Unit,
+    val onDiagnosticsClick: () -> Unit,
+    val onShareLogsClick: () -> Unit,
+    val onAboutClick: () -> Unit,
+    val onDeleteAllData: () -> Unit,
+    val onExportCsvClick: () -> Unit,
+    val onExportPdfClick: (PdfExportLanguage) -> Unit,
+    val onBackupClick: () -> Unit,
+    val onRestoreClick: () -> Unit,
+    val onCheckBackupClick: () -> Unit,
+    val onDismissBackupCheck: () -> Unit = {},
+    val onOpenExport: (() -> Unit)? = null,
+    val onOpenBackup: (() -> Unit)? = null,
+    val onBack: () -> Unit,
+)
+
 @Composable
 fun SettingsScreen(
-    isTrackingEnabled: Boolean,
-    hasAllPermissions: Boolean,
-    batteryOptimizationIgnored: Boolean,
-    useSimplifiedProjection: Boolean,
-    verboseLogging: Boolean,
-    appLockAvailable: Boolean,
-    appLockEnabled: Boolean,
-    appLockTimeout: AppLockTimeout,
-    autoBackupEnabled: Boolean,
-    autoBackupIntervalDays: Int,
-    autoBackupFolderLabel: String?,
-    exportInProgress: Boolean,
-    exportMessage: String?,
-    backupInProgress: Boolean,
-    backupMessage: String?,
-    onToggleTracking: (Boolean) -> Unit,
-    onSetupTrackingClick: () -> Unit,
-    onDisableBatteryOptimizationClick: () -> Unit,
-    onUseSimplifiedProjectionChange: (Boolean) -> Unit,
-    onVerboseLoggingChange: (Boolean) -> Unit,
-    onAppLockEnabledChange: (Boolean) -> Unit,
-    onAppLockTimeoutChange: (AppLockTimeout) -> Unit,
-    onAutoBackupEnabledChange: (Boolean) -> Unit,
-    onAutoBackupIntervalChange: (Int) -> Unit,
-    onAutoBackupFolderClick: () -> Unit,
-    onDiagnosticsClick: () -> Unit,
-    onShareLogsClick: () -> Unit,
-    onAboutClick: () -> Unit,
-    onDeleteAllData: () -> Unit,
-    onExportCsvClick: () -> Unit,
-    onExportPdfClick: (PdfExportLanguage) -> Unit,
-    onBackupClick: () -> Unit,
-    onRestoreClick: () -> Unit,
-    onCheckBackupClick: () -> Unit,
-    backupCheckInProgress: Boolean = false,
-    backupCheckResult: BackupInspection? = null,
-    backupCheckError: String? = null,
-    onDismissBackupCheck: () -> Unit = {},
-    onOpenExport: (() -> Unit)?,
-    onOpenBackup: (() -> Unit)?,
-    appVersion: String,
-    onBack: () -> Unit,
+    ui: SettingsUi,
+    actions: SettingsActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -127,9 +136,9 @@ fun SettingsScreen(
     var showDeleteAllConfirm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val openLabel = stringResource(R.string.settings_open)
-    LaunchedEffect(exportMessage, onOpenExport) {
-        val message = exportMessage ?: return@LaunchedEffect
-        val action = onOpenExport
+    LaunchedEffect(ui.exportMessage, actions.onOpenExport) {
+        val message = ui.exportMessage ?: return@LaunchedEffect
+        val action = actions.onOpenExport
         val result = snackbarHostState.showSnackbar(
             message = message,
             actionLabel = if (action != null) openLabel else null,
@@ -138,9 +147,9 @@ fun SettingsScreen(
             action()
         }
     }
-    LaunchedEffect(backupMessage, onOpenBackup) {
-        val message = backupMessage ?: return@LaunchedEffect
-        val action = onOpenBackup
+    LaunchedEffect(ui.backupMessage, actions.onOpenBackup) {
+        val message = ui.backupMessage ?: return@LaunchedEffect
+        val action = actions.onOpenBackup
         val result = snackbarHostState.showSnackbar(
             message = message,
             actionLabel = if (action != null) openLabel else null,
@@ -163,7 +172,7 @@ fun SettingsScreen(
             LargeTopAppBar(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = actions.onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.settings_back),
@@ -191,206 +200,54 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
-        SectionLabel(stringResource(R.string.settings_tracking_section))
-        Spacer(Modifier.height(4.dp))
-        TrackingToggleRow(
-            enabled = isTrackingEnabled,
-            hasAllPermissions = hasAllPermissions,
-            onToggle = onToggleTracking,
-        )
-        if (!hasAllPermissions) {
-            SectionDivider()
-            SettingsActionRow(
-                icon = Icons.Outlined.Lock,
-                title = stringResource(R.string.settings_setup_tracking_title),
-                subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
-                onClick = onSetupTrackingClick,
-            )
-        } else if (!batteryOptimizationIgnored) {
-            SectionDivider()
-            SettingsActionRow(
-                icon = Icons.Outlined.BatteryAlert,
-                title = stringResource(R.string.settings_battery_title),
-                subtitle = stringResource(R.string.settings_battery_subtitle),
-                onClick = onDisableBatteryOptimizationClick,
-            )
-        }
+        TrackingSection(ui, actions)
         SectionSpacer()
 
         // Home country + tax year start moved to Profile: they are facts
         // about the person (Profile = who you are), not app behaviour
         // (Settings = how the app behaves).
-        SectionLabel(stringResource(R.string.settings_personalization_section))
-        Spacer(Modifier.height(4.dp))
-        SettingsToggleRow(
-            icon = Icons.Outlined.Calculate,
-            title = stringResource(R.string.settings_simplified_projection_title),
-            subtitle = if (useSimplifiedProjection) {
-                stringResource(R.string.settings_simplified_projection_on)
-            } else {
-                stringResource(R.string.settings_simplified_projection_off)
-            },
-            checked = useSimplifiedProjection,
-            onCheckedChange = onUseSimplifiedProjectionChange,
+        PersonalizationSection(ui, actions.onUseSimplifiedProjectionChange)
+        SectionSpacer()
+
+        SecuritySection(
+            ui = ui,
+            onAppLockEnabledChange = actions.onAppLockEnabledChange,
+            onAppLockTimeoutClick = { showAppLockTimeoutPicker = true },
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(R.string.settings_security_section))
-        Spacer(Modifier.height(4.dp))
-        AppLockToggleRow(
-            available = appLockAvailable,
-            enabled = appLockEnabled,
-            onToggle = onAppLockEnabledChange,
-        )
-        if (appLockEnabled) {
-            SectionDivider()
-            SettingsActionRow(
-                icon = Icons.Outlined.Timer,
-                title = stringResource(R.string.settings_app_lock_relock_title),
-                subtitle = appLockTimeoutLabel(appLockTimeout),
-                onClick = { showAppLockTimeoutPicker = true },
-            )
-        }
-        SectionSpacer()
-
-        SectionLabel(stringResource(R.string.settings_autobackup_section))
-        Spacer(Modifier.height(4.dp))
-        SettingsToggleRow(
-            icon = Icons.Outlined.Autorenew,
-            title = stringResource(R.string.settings_autobackup_title),
-            subtitle = if (autoBackupEnabled) {
-                if (autoBackupFolderLabel == null) {
-                    stringResource(R.string.settings_autobackup_enabled_pick_folder)
-                } else {
-                    stringResource(
-                        R.string.settings_autobackup_schedule,
-                        autoBackupIntervalLabel(autoBackupIntervalDays),
-                        autoBackupFolderLabel,
-                    )
-                }
-            } else {
-                stringResource(R.string.settings_autobackup_off)
-            },
-            checked = autoBackupEnabled,
-            onCheckedChange = onAutoBackupEnabledChange,
-        )
-        if (autoBackupEnabled) {
-            SectionDivider()
-            SettingsActionRow(
-                icon = Icons.Outlined.Schedule,
-                title = stringResource(R.string.settings_interval_title),
-                subtitle = autoBackupIntervalLabel(autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
-                onClick = { showAutoBackupIntervalPicker = true },
-            )
-            SectionDivider()
-            SettingsActionRow(
-                icon = Icons.Outlined.FolderOpen,
-                title = stringResource(R.string.settings_backup_folder_title),
-                subtitle = autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
-                onClick = onAutoBackupFolderClick,
-            )
-        }
-        SectionSpacer()
-
-        SectionLabel(stringResource(R.string.settings_data_section))
-        Spacer(Modifier.height(4.dp))
-        SettingsActionRow(
-            icon = Icons.Outlined.Description,
-            title = stringResource(R.string.settings_export_csv_title),
-            subtitle = if (exportInProgress) stringResource(R.string.settings_working) else null,
-            onClick = onExportCsvClick,
-            enabled = !exportInProgress,
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.PictureAsPdf,
-            title = stringResource(R.string.settings_export_pdf_title),
-            subtitle = null,
-            onClick = { showPdfLanguagePicker = true },
-            enabled = !exportInProgress,
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.Archive,
-            title = stringResource(R.string.settings_backup_zip_title),
-            subtitle = if (backupInProgress) {
-                stringResource(R.string.settings_working)
-            } else {
-                stringResource(R.string.settings_backup_zip_subtitle)
-            },
-            onClick = onBackupClick,
-            enabled = !backupInProgress,
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.Restore,
-            title = stringResource(R.string.settings_restore_title),
-            subtitle = stringResource(R.string.settings_restore_subtitle),
-            onClick = onRestoreClick,
-            enabled = !backupInProgress,
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.FactCheck,
-            title = stringResource(R.string.settings_check_backup_title),
-            subtitle = stringResource(R.string.settings_check_backup_subtitle),
-            onClick = onCheckBackupClick,
-            enabled = !backupInProgress,
-        )
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.DeleteForever,
-            title = stringResource(R.string.settings_delete_all_title),
-            subtitle = stringResource(R.string.settings_delete_all_subtitle),
-            onClick = { showDeleteAllConfirm = true },
+        AutoBackupSection(
+            ui = ui,
+            onAutoBackupEnabledChange = actions.onAutoBackupEnabledChange,
+            onAutoBackupIntervalClick = { showAutoBackupIntervalPicker = true },
+            onAutoBackupFolderClick = actions.onAutoBackupFolderClick,
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(R.string.settings_troubleshoot_section))
-        Spacer(Modifier.height(4.dp))
-        SettingsActionRow(
-            icon = Icons.Outlined.MonitorHeart,
-            title = stringResource(R.string.settings_tracking_health_title),
-            subtitle = stringResource(R.string.settings_tracking_health_subtitle),
-            onClick = onDiagnosticsClick,
-        )
-        SettingsToggleRow(
-            icon = Icons.Outlined.BugReport,
-            title = stringResource(R.string.settings_verbose_logging_title),
-            subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
-            checked = verboseLogging,
-            onCheckedChange = onVerboseLoggingChange,
-        )
-        SettingsActionRow(
-            icon = Icons.Outlined.Description,
-            title = stringResource(R.string.settings_share_logs_title),
-            subtitle = stringResource(R.string.settings_share_logs_subtitle),
-            onClick = onShareLogsClick,
+        DataSection(
+            ui = ui,
+            actions = actions,
+            onPdfLanguageClick = { showPdfLanguagePicker = true },
+            onDeleteAllClick = { showDeleteAllConfirm = true },
         )
         SectionSpacer()
 
-        SectionLabel(stringResource(R.string.settings_about_section))
-        Spacer(Modifier.height(4.dp))
-        SettingsActionRow(
-            icon = Icons.Outlined.Info,
-            title = stringResource(R.string.about_open),
-            subtitle = stringResource(R.string.about_open_subtitle),
-            onClick = onAboutClick,
-        )
-        SectionDivider()
-        AboutRow(version = appVersion)
+        TroubleshootSection(ui, actions)
+        SectionSpacer()
+
+        AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
         // Clears the translucent nav bar the screen now draws beneath.
         Spacer(Modifier.height(contentPadding.calculateBottomPadding() + 16.dp))
         Spacer(Modifier.height(24.dp))
     }
     }
 
-    if (backupCheckInProgress || backupCheckResult != null || backupCheckError != null) {
+    if (ui.backupCheckInProgress || ui.backupCheckResult != null || ui.backupCheckError != null) {
         BackupCheckDialog(
-            inProgress = backupCheckInProgress,
-            inspection = backupCheckResult,
-            error = backupCheckError,
-            onDismiss = onDismissBackupCheck,
+            inProgress = ui.backupCheckInProgress,
+            inspection = ui.backupCheckResult,
+            error = ui.backupCheckError,
+            onDismiss = actions.onDismissBackupCheck,
         )
     }
 
@@ -409,7 +266,7 @@ fun SettingsScreen(
             onDismiss = { showPdfLanguagePicker = false },
             onSelect = { language ->
                 showPdfLanguagePicker = false
-                onExportPdfClick(language)
+                actions.onExportPdfClick(language)
             },
         )
     }
@@ -421,7 +278,7 @@ fun SettingsScreen(
             confirmLabel = stringResource(R.string.settings_delete_all_confirm_cta),
             onConfirm = {
                 showDeleteAllConfirm = false
-                onDeleteAllData()
+                actions.onDeleteAllData()
             },
             onDismiss = { showDeleteAllConfirm = false },
         )
@@ -431,10 +288,10 @@ fun SettingsScreen(
         OptionsBottomSheet(
             title = stringResource(R.string.settings_app_lock_relock_picker_title),
             options = AppLockTimeout.entries.toList(),
-            selected = appLockTimeout,
+            selected = ui.appLockTimeout,
             labelOf = { appLockTimeoutLabel(it) },
             onDismiss = { showAppLockTimeoutPicker = false },
-            onSelect = onAppLockTimeoutChange,
+            onSelect = actions.onAppLockTimeoutChange,
         )
     }
 
@@ -450,12 +307,230 @@ fun SettingsScreen(
         OptionsBottomSheet(
             title = stringResource(R.string.settings_interval_picker_title),
             options = intervalOptions,
-            selected = autoBackupIntervalDays.coerceAtLeast(1),
+            selected = ui.autoBackupIntervalDays.coerceAtLeast(1),
             labelOf = { intervalLabels.getValue(it) },
             onDismiss = { showAutoBackupIntervalPicker = false },
-            onSelect = onAutoBackupIntervalChange,
+            onSelect = actions.onAutoBackupIntervalChange,
         )
     }
+}
+
+@Composable
+private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
+    SectionLabel(stringResource(R.string.settings_tracking_section))
+    Spacer(Modifier.height(4.dp))
+    TrackingToggleRow(
+        enabled = ui.isTrackingEnabled,
+        hasAllPermissions = ui.hasAllPermissions,
+        onToggle = actions.onToggleTracking,
+    )
+    if (!ui.hasAllPermissions) {
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Lock,
+            title = stringResource(R.string.settings_setup_tracking_title),
+            subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
+            onClick = actions.onSetupTrackingClick,
+        )
+    } else if (!ui.batteryOptimizationIgnored) {
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.BatteryAlert,
+            title = stringResource(R.string.settings_battery_title),
+            subtitle = stringResource(R.string.settings_battery_subtitle),
+            onClick = actions.onDisableBatteryOptimizationClick,
+        )
+    }
+}
+
+@Composable
+private fun PersonalizationSection(
+    ui: SettingsUi,
+    onUseSimplifiedProjectionChange: (Boolean) -> Unit,
+) {
+    SectionLabel(stringResource(R.string.settings_personalization_section))
+    Spacer(Modifier.height(4.dp))
+    SettingsToggleRow(
+        icon = Icons.Outlined.Calculate,
+        title = stringResource(R.string.settings_simplified_projection_title),
+        subtitle = if (ui.useSimplifiedProjection) {
+            stringResource(R.string.settings_simplified_projection_on)
+        } else {
+            stringResource(R.string.settings_simplified_projection_off)
+        },
+        checked = ui.useSimplifiedProjection,
+        onCheckedChange = onUseSimplifiedProjectionChange,
+    )
+}
+
+@Composable
+private fun SecuritySection(
+    ui: SettingsUi,
+    onAppLockEnabledChange: (Boolean) -> Unit,
+    onAppLockTimeoutClick: () -> Unit,
+) {
+    SectionLabel(stringResource(R.string.settings_security_section))
+    Spacer(Modifier.height(4.dp))
+    AppLockToggleRow(
+        available = ui.appLockAvailable,
+        enabled = ui.appLockEnabled,
+        onToggle = onAppLockEnabledChange,
+    )
+    if (ui.appLockEnabled) {
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Timer,
+            title = stringResource(R.string.settings_app_lock_relock_title),
+            subtitle = appLockTimeoutLabel(ui.appLockTimeout),
+            onClick = onAppLockTimeoutClick,
+        )
+    }
+}
+
+@Composable
+private fun AutoBackupSection(
+    ui: SettingsUi,
+    onAutoBackupEnabledChange: (Boolean) -> Unit,
+    onAutoBackupIntervalClick: () -> Unit,
+    onAutoBackupFolderClick: () -> Unit,
+) {
+    SectionLabel(stringResource(R.string.settings_autobackup_section))
+    Spacer(Modifier.height(4.dp))
+    SettingsToggleRow(
+        icon = Icons.Outlined.Autorenew,
+        title = stringResource(R.string.settings_autobackup_title),
+        subtitle = if (ui.autoBackupEnabled) {
+            if (ui.autoBackupFolderLabel == null) {
+                stringResource(R.string.settings_autobackup_enabled_pick_folder)
+            } else {
+                stringResource(
+                    R.string.settings_autobackup_schedule,
+                    autoBackupIntervalLabel(ui.autoBackupIntervalDays),
+                    ui.autoBackupFolderLabel,
+                )
+            }
+        } else {
+            stringResource(R.string.settings_autobackup_off)
+        },
+        checked = ui.autoBackupEnabled,
+        onCheckedChange = onAutoBackupEnabledChange,
+    )
+    if (ui.autoBackupEnabled) {
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Schedule,
+            title = stringResource(R.string.settings_interval_title),
+            subtitle = autoBackupIntervalLabel(ui.autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
+            onClick = onAutoBackupIntervalClick,
+        )
+        SectionDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.FolderOpen,
+            title = stringResource(R.string.settings_backup_folder_title),
+            subtitle = ui.autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
+            onClick = onAutoBackupFolderClick,
+        )
+    }
+}
+
+@Composable
+private fun DataSection(
+    ui: SettingsUi,
+    actions: SettingsActions,
+    onPdfLanguageClick: () -> Unit,
+    onDeleteAllClick: () -> Unit,
+) {
+    SectionLabel(stringResource(R.string.settings_data_section))
+    Spacer(Modifier.height(4.dp))
+    SettingsActionRow(
+        icon = Icons.Outlined.Description,
+        title = stringResource(R.string.settings_export_csv_title),
+        subtitle = if (ui.exportInProgress) stringResource(R.string.settings_working) else null,
+        onClick = actions.onExportCsvClick,
+        enabled = !ui.exportInProgress,
+    )
+    SectionDivider()
+    SettingsActionRow(
+        icon = Icons.Outlined.PictureAsPdf,
+        title = stringResource(R.string.settings_export_pdf_title),
+        subtitle = null,
+        onClick = onPdfLanguageClick,
+        enabled = !ui.exportInProgress,
+    )
+    SectionDivider()
+    SettingsActionRow(
+        icon = Icons.Outlined.Archive,
+        title = stringResource(R.string.settings_backup_zip_title),
+        subtitle = if (ui.backupInProgress) {
+            stringResource(R.string.settings_working)
+        } else {
+            stringResource(R.string.settings_backup_zip_subtitle)
+        },
+        onClick = actions.onBackupClick,
+        enabled = !ui.backupInProgress,
+    )
+    SectionDivider()
+    SettingsActionRow(
+        icon = Icons.Outlined.Restore,
+        title = stringResource(R.string.settings_restore_title),
+        subtitle = stringResource(R.string.settings_restore_subtitle),
+        onClick = actions.onRestoreClick,
+        enabled = !ui.backupInProgress,
+    )
+    SectionDivider()
+    SettingsActionRow(
+        icon = Icons.Outlined.FactCheck,
+        title = stringResource(R.string.settings_check_backup_title),
+        subtitle = stringResource(R.string.settings_check_backup_subtitle),
+        onClick = actions.onCheckBackupClick,
+        enabled = !ui.backupInProgress,
+    )
+    SectionDivider()
+    SettingsActionRow(
+        icon = Icons.Outlined.DeleteForever,
+        title = stringResource(R.string.settings_delete_all_title),
+        subtitle = stringResource(R.string.settings_delete_all_subtitle),
+        onClick = onDeleteAllClick,
+    )
+}
+
+@Composable
+private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
+    SectionLabel(stringResource(R.string.settings_troubleshoot_section))
+    Spacer(Modifier.height(4.dp))
+    SettingsActionRow(
+        icon = Icons.Outlined.MonitorHeart,
+        title = stringResource(R.string.settings_tracking_health_title),
+        subtitle = stringResource(R.string.settings_tracking_health_subtitle),
+        onClick = actions.onDiagnosticsClick,
+    )
+    SettingsToggleRow(
+        icon = Icons.Outlined.BugReport,
+        title = stringResource(R.string.settings_verbose_logging_title),
+        subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
+        checked = ui.verboseLogging,
+        onCheckedChange = actions.onVerboseLoggingChange,
+    )
+    SettingsActionRow(
+        icon = Icons.Outlined.Description,
+        title = stringResource(R.string.settings_share_logs_title),
+        subtitle = stringResource(R.string.settings_share_logs_subtitle),
+        onClick = actions.onShareLogsClick,
+    )
+}
+
+@Composable
+private fun AboutSection(ui: SettingsUi, onAboutClick: () -> Unit) {
+    SectionLabel(stringResource(R.string.settings_about_section))
+    Spacer(Modifier.height(4.dp))
+    SettingsActionRow(
+        icon = Icons.Outlined.Info,
+        title = stringResource(R.string.about_open),
+        subtitle = stringResource(R.string.about_open_subtitle),
+        onClick = onAboutClick,
+    )
+    SectionDivider()
+    AboutRow(version = ui.appVersion)
 }
 
 @Composable
@@ -538,7 +613,7 @@ private fun SettingsActionRow(
         title = title,
         subtitle = subtitle,
         onClick = onClick,
-        enabled = enabled,
+        style = IconLeadRowStyle(enabled = enabled),
         trailing = { Chevron() },
     )
 }

@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -114,9 +113,5 @@ private fun ShimmerBlock(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = alpha)),
     )
 }
-
-@Suppress("UnusedReceiverParameter") // for fluent API symmetry
-// TODO(FAH-613): remove this suppression
-fun Dp.skeletonRow(): Dp = this
 
 private const val SHIMMER_PERIOD_MS = 900

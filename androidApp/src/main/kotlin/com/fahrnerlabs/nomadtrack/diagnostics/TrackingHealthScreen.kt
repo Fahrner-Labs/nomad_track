@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.GppBad
@@ -336,11 +337,13 @@ private fun HealthRow(
     Column(modifier = Modifier.fillMaxWidth()) {
         IconLeadRow(
             icon = icon,
-            iconTint = iconTint,
-            iconSize = iconSize,
             title = title,
             subtitle = detail,
-            subtitleFontFamily = if (mono) FontFamily.Monospace else null,
+            style = IconLeadRowStyle(
+                iconTint = iconTint,
+                iconSize = iconSize,
+                subtitleFontFamily = if (mono) FontFamily.Monospace else null,
+            ),
             trailing = action?.let { (label, onClick) ->
                 {
                     // TextButton, not clickable Text: 48 dp touch target (review 6.4.3).

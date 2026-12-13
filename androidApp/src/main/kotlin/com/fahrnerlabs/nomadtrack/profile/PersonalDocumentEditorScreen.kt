@@ -121,7 +121,6 @@ fun PersonalDocumentEditorScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-@Suppress("LongMethod")
 private fun EditorForm(
     initial: PersonalDocumentFormFields,
     saving: Boolean,
@@ -152,91 +151,29 @@ private fun EditorForm(
             .padding(horizontal = 20.dp, vertical = 16.dp)
             .animateContentSize(),
     ) {
-        SectionLabel(stringResource(R.string.documents_section_document))
-        Spacer(Modifier.height(8.dp))
-        PickerField(
-            label = stringResource(R.string.documents_type),
-            value = type.displayLabel(),
-            placeholder = stringResource(R.string.documents_pick_type),
-            onClick = { typeDropdownOpen = true },
+        PersonalDocumentDetailsSection(
+            type = type,
+            countryCode = countryCode,
+            documentNumber = documentNumber,
+            onOpenType = { typeDropdownOpen = true },
+            onOpenCountry = { showCountryPicker = true },
+            onDocumentNumberChange = { documentNumber = it },
         )
-        Spacer(Modifier.height(12.dp))
-        PickerField(
-            label = stringResource(R.string.documents_issuing_country),
-            value = countryCode.takeIf { it.isNotBlank() }
-                ?.let { CountryCatalog.nameFor(it) },
-            placeholder = stringResource(R.string.documents_pick_country_placeholder),
-            onClick = { showCountryPicker = true },
-            leading = if (countryCode.isNotBlank()) {
-                { Text(text = countryCodeToFlag(countryCode), style = MaterialTheme.typography.titleLarge) }
-            } else {
-                null
-            },
-        )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = documentNumber,
-            onValueChange = { documentNumber = it },
-            label = { Text(stringResource(R.string.documents_document_number_optional)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(R.string.documents_section_holder))
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = fullName,
-            onValueChange = { fullName = it },
-            label = { Text(stringResource(R.string.documents_full_name_optional)) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
+        PersonalDocumentHolderSection(
+            fullName = fullName,
+            nationalityCode = nationalityCode,
+            onFullNameChange = { fullName = it },
+            onOpenNationality = { showNationalityPicker = true },
         )
-        Spacer(Modifier.height(12.dp))
-        PickerField(
-            label = stringResource(R.string.documents_nationality_optional),
-            value = nationalityCode.takeIf { it.isNotBlank() }
-                ?.let { CountryCatalog.nameFor(it) },
-            placeholder = stringResource(R.string.documents_nationality_placeholder),
-            onClick = { showNationalityPicker = true },
-            leading = if (nationalityCode.isNotBlank()) {
-                { Text(text = countryCodeToFlag(nationalityCode), style = MaterialTheme.typography.titleLarge) }
-            } else {
-                null
-            },
-        )
-        Spacer(Modifier.height(20.dp))
 
-        SectionLabel(stringResource(R.string.documents_section_validity))
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PickerField(
-                label = stringResource(R.string.documents_issued_optional),
-                value = issuedAt?.let { formatFullDate(it) },
-                placeholder = stringResource(R.string.documents_pick_date),
-                onClick = { dateField = DateField.ISSUED_AT },
-                modifier = Modifier.weight(1f),
-            )
-            PickerField(
-                label = stringResource(R.string.documents_valid_until_optional),
-                value = validUntil?.let { formatFullDate(it) },
-                placeholder = stringResource(R.string.documents_pick_date),
-                onClick = { dateField = DateField.VALID_UNTIL },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(20.dp))
-
-        SectionLabel(stringResource(R.string.documents_notes))
-        Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = notes,
-            onValueChange = { notes = it },
-            placeholder = { Text(stringResource(R.string.documents_notes_placeholder)) },
-            modifier = Modifier.fillMaxWidth().height(128.dp),
-            minLines = 4,
+        PersonalDocumentValiditySection(
+            issuedAt = issuedAt,
+            validUntil = validUntil,
+            onOpenDate = { dateField = it },
         )
-        Spacer(Modifier.height(24.dp))
+
+        PersonalDocumentNotesSection(notes = notes, onNotesChange = { notes = it })
 
         errorMessage?.let {
             Text(
@@ -247,7 +184,8 @@ private fun EditorForm(
             Spacer(Modifier.height(12.dp))
         }
 
-        Button(
+        PersonalDocumentSaveButton(
+            saving = saving,
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onSave(
@@ -263,18 +201,7 @@ private fun EditorForm(
                     ),
                 )
             },
-            enabled = !saving,
-            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-        ) {
-            Text(
-                text = if (saving) {
-                    stringResource(R.string.comp_saving)
-                } else {
-                    stringResource(R.string.documents_save)
-                },
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        )
         Spacer(Modifier.height(24.dp))
     }
 
@@ -328,3 +255,135 @@ private fun EditorForm(
 }
 
 private enum class DateField { ISSUED_AT, VALID_UNTIL }
+
+@Composable
+private fun PersonalDocumentDetailsSection(
+    type: PersonalDocumentType,
+    countryCode: String,
+    documentNumber: String,
+    onOpenType: () -> Unit,
+    onOpenCountry: () -> Unit,
+    onDocumentNumberChange: (String) -> Unit,
+) {
+    SectionLabel(stringResource(R.string.documents_section_document))
+    Spacer(Modifier.height(8.dp))
+    PickerField(
+        label = stringResource(R.string.documents_type),
+        value = type.displayLabel(),
+        placeholder = stringResource(R.string.documents_pick_type),
+        onClick = onOpenType,
+    )
+    Spacer(Modifier.height(12.dp))
+    PickerField(
+        label = stringResource(R.string.documents_issuing_country),
+        value = countryCode.takeIf { it.isNotBlank() }
+            ?.let { CountryCatalog.nameFor(it) },
+        placeholder = stringResource(R.string.documents_pick_country_placeholder),
+        onClick = onOpenCountry,
+        leading = if (countryCode.isNotBlank()) {
+            { Text(text = countryCodeToFlag(countryCode), style = MaterialTheme.typography.titleLarge) }
+        } else {
+            null
+        },
+    )
+    Spacer(Modifier.height(12.dp))
+    OutlinedTextField(
+        value = documentNumber,
+        onValueChange = onDocumentNumberChange,
+        label = { Text(stringResource(R.string.documents_document_number_optional)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PersonalDocumentHolderSection(
+    fullName: String,
+    nationalityCode: String,
+    onFullNameChange: (String) -> Unit,
+    onOpenNationality: () -> Unit,
+) {
+    SectionLabel(stringResource(R.string.documents_section_holder))
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(
+        value = fullName,
+        onValueChange = onFullNameChange,
+        label = { Text(stringResource(R.string.documents_full_name_optional)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+    Spacer(Modifier.height(12.dp))
+    PickerField(
+        label = stringResource(R.string.documents_nationality_optional),
+        value = nationalityCode.takeIf { it.isNotBlank() }
+            ?.let { CountryCatalog.nameFor(it) },
+        placeholder = stringResource(R.string.documents_nationality_placeholder),
+        onClick = onOpenNationality,
+        leading = if (nationalityCode.isNotBlank()) {
+            { Text(text = countryCodeToFlag(nationalityCode), style = MaterialTheme.typography.titleLarge) }
+        } else {
+            null
+        },
+    )
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PersonalDocumentValiditySection(
+    issuedAt: Long?,
+    validUntil: Long?,
+    onOpenDate: (DateField) -> Unit,
+) {
+    SectionLabel(stringResource(R.string.documents_section_validity))
+    Spacer(Modifier.height(8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        PickerField(
+            label = stringResource(R.string.documents_issued_optional),
+            value = issuedAt?.let { formatFullDate(it) },
+            placeholder = stringResource(R.string.documents_pick_date),
+            onClick = { onOpenDate(DateField.ISSUED_AT) },
+            modifier = Modifier.weight(1f),
+        )
+        PickerField(
+            label = stringResource(R.string.documents_valid_until_optional),
+            value = validUntil?.let { formatFullDate(it) },
+            placeholder = stringResource(R.string.documents_pick_date),
+            onClick = { onOpenDate(DateField.VALID_UNTIL) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Spacer(Modifier.height(20.dp))
+}
+
+@Composable
+private fun PersonalDocumentNotesSection(notes: String, onNotesChange: (String) -> Unit) {
+    SectionLabel(stringResource(R.string.documents_notes))
+    Spacer(Modifier.height(8.dp))
+    OutlinedTextField(
+        value = notes,
+        onValueChange = onNotesChange,
+        placeholder = { Text(stringResource(R.string.documents_notes_placeholder)) },
+        modifier = Modifier.fillMaxWidth().height(128.dp),
+        minLines = 4,
+    )
+    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun PersonalDocumentSaveButton(saving: Boolean, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = !saving,
+        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
+    ) {
+        Text(
+            text = if (saving) {
+                stringResource(R.string.comp_saving)
+            } else {
+                stringResource(R.string.documents_save)
+            },
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}

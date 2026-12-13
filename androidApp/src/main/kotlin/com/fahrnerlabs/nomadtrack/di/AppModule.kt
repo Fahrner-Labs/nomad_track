@@ -41,6 +41,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverSources
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.TrackingHealthViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
@@ -117,7 +118,10 @@ val appModule = module {
     }
     factory {
         ShareReceiverViewModel(
-            get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            sources = ShareReceiverSources(get(), get(), get(), get(), get(), get()),
+            evidenceFileStore = get(),
+            exifReader = get(),
+            reverseGeocoder = get(),
         )
     }
     factory { OnboardingViewModel(androidContext(), get(), get()) }

@@ -48,6 +48,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.StayForm
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
+import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
@@ -734,17 +736,18 @@ private fun StayEditCard(
         ),
     ) {
         StayForm(
-            busy = busy,
-            onCancel = onCancel,
-            onSubmit = onSave,
+            state = StayFormState(
+                busy = busy,
+                stateKey = stay.id,
+                initialCountryCode = stay.countryCode,
+                initialEntryAt = stay.entryAt,
+                initialExitAt = stay.exitAt,
+                initialStillHere = stay.exitAt == null,
+                initialNotes = stay.notes,
+                submitError = submitError,
+            ),
+            actions = StayFormActions(onCancel = onCancel, onSubmit = onSave),
             modifier = Modifier.padding(16.dp),
-            stateKey = stay.id,
-            initialCountryCode = stay.countryCode,
-            initialEntryAt = stay.entryAt,
-            initialExitAt = stay.exitAt,
-            initialStillHere = stay.exitAt == null,
-            initialNotes = stay.notes,
-            submitError = submitError,
         )
     }
 }

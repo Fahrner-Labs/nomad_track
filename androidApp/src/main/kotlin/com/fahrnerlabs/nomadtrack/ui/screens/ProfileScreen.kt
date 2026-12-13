@@ -67,19 +67,12 @@ import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Suppress("LongParameterList")
-// TODO(FAH-613): remove this suppression
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
     homeCountryCode: String?,
     taxYearStartMonth: Int,
-    onHomeCountryChange: (String?) -> Unit,
-    onTaxYearStartMonthChange: (Int) -> Unit,
-    onDocumentClick: (Long) -> Unit,
-    onAddDocumentClick: () -> Unit,
-    onStatsClick: () -> Unit,
-    onBack: () -> Unit,
+    actions: ProfileScreenActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -111,7 +104,7 @@ fun ProfileScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = actions.onBack) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.profile_back),
@@ -125,7 +118,7 @@ fun ProfileScreen(
         floatingActionButton = {
             Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
-                onClick = onAddDocumentClick,
+                onClick = actions.onAddDocumentClick,
                 text = { Text(stringResource(R.string.profile_add_document)) },
                 icon = { Text("＋") },
             )
@@ -145,7 +138,7 @@ fun ProfileScreen(
                     totalDays = state.totalDaysTracked,
                     countriesVisited = state.countriesVisited,
                     period = state.statsPeriod,
-                    onClick = onStatsClick,
+                    onClick = actions.onStatsClick,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
@@ -216,7 +209,7 @@ fun ProfileScreen(
                             title = stringResource(R.string.profile_no_documents_title),
                             caption = stringResource(R.string.profile_no_documents_caption),
                             actionLabel = stringResource(R.string.profile_add_document),
-                            onAction = onAddDocumentClick,
+                            onAction = actions.onAddDocumentClick,
                         )
                     }
                 }
@@ -227,7 +220,7 @@ fun ProfileScreen(
                         DocumentRow(
                             doc = doc,
                             modifier = Modifier
-                                .clickable { onDocumentClick(doc.id) }
+                                .clickable { actions.onDocumentClick(doc.id) }
                                 .padding(horizontal = 16.dp),
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -246,7 +239,7 @@ fun ProfileScreen(
                         DocumentRow(
                             doc = doc,
                             modifier = Modifier
-                                .clickable { onDocumentClick(doc.id) }
+                                .clickable { actions.onDocumentClick(doc.id) }
                                 .padding(horizontal = 16.dp),
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -261,7 +254,7 @@ fun ProfileScreen(
             currentSelection = homeCountryCode,
             title = stringResource(R.string.profile_home_country_title),
             onDismiss = { showHomeCountryPicker = false },
-            onSelect = onHomeCountryChange,
+            onSelect = actions.onHomeCountryChange,
             allowNone = true,
             noneLabel = stringResource(R.string.profile_home_country_none),
             noneDescription = stringResource(R.string.profile_home_country_none_description),
@@ -275,7 +268,7 @@ fun ProfileScreen(
             selected = taxYearStartMonth,
             labelOf = { monthLabel(monthNames, it) },
             onDismiss = { showTaxYearStartPicker = false },
-            onSelect = onTaxYearStartMonthChange,
+            onSelect = actions.onTaxYearStartMonthChange,
         )
     }
 }
