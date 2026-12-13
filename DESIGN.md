@@ -94,6 +94,8 @@ components:
 
 # Design System: NomadTrack
 
+> **Status of this file's token and component sections: incumbent, not a constraint.** They record what the code does today (scanned, 2026-12-13). The owner's direction of 2026-12-13 is that tokens, typeface, components, navigation and screens are **open**: UI work is planned as if from zero, reuse must not close off a decision, and mockups in light and dark (dark first) compare options before any build. Where this file's incumbent description conflicts with the Direction and Rules below, the Direction wins.
+
 Scanned from `androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/theme/` (`Color.kt`, `Type.kt`, `NomadTrackTheme.kt`), `res/values*/colors.xml`, `themes.xml`, and the shared components in `ui/components/`. Compose has no CSS custom properties: the Material 3 `ColorScheme`, `Typography` and `Shapes` objects are the tokens, and the values above mirror them. The frontmatter lists the roles the app actually uses (the scheme has more; `Color.kt` is the full source). Dark values carry a `-dark` suffix.
 
 ## Overview
@@ -190,31 +192,63 @@ One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThi
 
 ## Direction
 
-**Proposed by the Design Consultant, 2026-12-13. The owner decides.** Nothing here is in the code yet; it names where the existing Quiet Ledger system should lean.
+Owner direction of 2026-12-13 (relayed on FAH-658). The references, anti-references, tone and rules below are the owner's; the signature move is the Design Consultant's proposal and is **not approved yet**.
 
-**Reference apps** (references are text; screens are not an input to `document`):
+**Tone:** calm, clear, modern, trustworthy. Colour only for meaning. Light and dark are equal and follow the system setting; every mockup is made in both, dark checked first.
 
-| App | Take | Leave |
+### References (what to take)
+
+| App | Take | Not wanted |
 |---|---|---|
-| Wise | Plain-language money statements: one big exact figure, quiet supporting rows, no decoration around numbers | Marketing-style green and promotional cards |
-| Apple Health (Summary) | Cards that each answer one question, with a tinted status and a trend, and a long-term view one tap away | Per-metric colour coding (our colour is semantic, not categorical) |
-| Things 3 | Restraint: generous spacing, few controls, motion only where it explains a change | Its playful illustration |
+| Strava | Two-column figure grid (small label, big number); one accent for actions plus a second colour for meaning; charts with axes and a dashed average line; map with a pull-up sheet; simple outline icons, one stroke weight | Upsell button, locked section |
+| Apple Health | Cards with large radii on a light grey ground; coloured icon and title per card on a white surface; big number with small unit and a mini chart; hierarchy and simplicity | Saturated colours (a bit harsh), floating pill navigation, gradient header |
+| byAir | The profile summary card (four figures, small-caps labels) as the model for a Today summary; grouped settings cards; green for good, one accent for actions; old value struck through next to the new one; a photo behind a readable surface only as atmosphere | Floating pill navigation, ads at the top of the profile, the loud yellow block as a general style |
+| Oceanic+ (feel, not content) | Tiles with one big number and a small label, soft corners, muted palette | n/a |
 
-**Three adjectives:** exact, calm, official.
+### Anti-references
 
-**Signature move:** the **limit figure**. Every limit the app computes (183-day, Schengen 90/180, a visa end) is shown the same way: a large tabular "used / allowed" figure, a thin track, and a confidence chip, tinted by the status rule. Once the user has learned one, they can read all of them. Spend the boldness there and nowhere else.
+- **Country Tracker:** everything equally bold; every element in a border or pill (even each calendar day); the accent on arrows, icons and navigation; settings in one flat list; a permanent promo banner; an empty state without an action. Its country list with day counts answers the same question as NomadTrack and is laid out acceptably; the surroundings are what is loud.
+- **SSI:** red as brand, category and status at once; hard black and white; a poster-wall start page; a floating bar over content.
+- The floating pill navigation in any app.
+
+### Adjectives
+
+Calm, clear, modern, trustworthy.
+
+### Rules
+
+1. One background per screen; no gradient or background change.
+2. One accent colour, only for actions. Category colours muted, on icon and title only. Red only for danger.
+3. At most one loud element per screen, and it is what the user needs in that moment: a limit that is near, a document about to expire. Everything else stays calm. Loud means warning or danger, never category or brand.
+4. Weight as a gradient: big number, medium title, small light label. Not everything bold.
+5. Borders and pills only for things you tap, not for displays.
+6. Navigation is fixed at the bottom edge: it does not float and overlays nothing. At most five destinations.
+7. No advertising or upgrade banners in content. Empty states name the next action.
+8. Images only when they carry information, and behind a readable surface.
+9. Settings in groups with a heading: one card per group, rows with icon, title, subtitle, chevron.
+10. Charts have axes and a reference line. A change shows the old value struck through next to the new one.
+11. A short summary on top: three to four key figures in one card, one small-caps label each (Today: days per country in the current period).
+
+### Signature move (proposal, not approved)
+
+**The one loud figure.** Every screen is calm and tonal. When a limit is near (183-day, Schengen 90/180) or a document is about to expire, that single figure is the only warm element: it states the remaining days plainly ("11 days left"), carries the warning tone and a dashed reference line at the limit on its chart, and sits at the top. When nothing is near, nothing is loud, and the screen proves it by being quiet. This turns rule 3 into something the user recognises as NomadTrack.
 
 ## Decisions
 
-Status **fixed** (do not reopen without the owner), **reopened** (to be decided), **open** (not yet looked at). Statuses are from the owner's answer on Paperclip issue FAH-644 (plan, section D2) and approved on FAH-658.
+Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and her direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
-| Status-colour semantics and thresholds (what amber and red mean, at what ratio they switch, what happens for non-ratio cases such as expiring documents) | **reopened** | Here: a new decision in DESIGN.md, not an ADR change. Current behaviour: One Meaning Rule above; `StatCard.kt` 0.8 / 0.95; `BannerSeverity` | A design ticket proposes thresholds and the non-colour signal per level |
-| Promote Stats in the navigation (today: Today, Trips, Visas in the bar; Stats from Profile) | **reopened** | Owner decision; the bar has 3 of the at most 5 destinations the universal rule allows | Usage data first: how often Statistiken is opened from Profile |
-| Kotlin Multiplatform with native UI per platform: Android Compose now, SwiftUI later | **fixed** | [ADR 0005](docs/decisions/0005-kotlin-multiplatform-with-native-ui.md) | none |
+| Status-colour semantics and thresholds (what warning and danger mean, at which ratio they switch, non-ratio cases such as expiring documents) | **reopened** | Here, a new decision, not an ADR change. Incumbent: One Meaning Rule; `StatCard.kt` 0.8 / 0.95; `BannerSeverity`. Constrained by Rules 2 and 3 | Design brief with mockups; thresholds and the non-colour signal per level |
+| Promote Stats in the navigation | **reopened** | Owner decision; usage data first (how often Statistiken is opened from Profile). At most five destinations (Rule 6) | Usage data, then a brief |
+| Colour tokens (palette, surface ladder, accent) | **open** | Incumbent: Quiet Ledger in `Color.kt`. Rules 1 and 2 apply | Mockups in light and dark, dark first |
+| Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
+| Components, shapes and screens | **open** | Incumbent: `ui/components/` | Per screen brief |
+| Navigation structure (destinations, bar style) | **open** | Incumbent: three tabs, Profile and Settings behind the avatar. Rule 6 | Per brief; ties to the Stats decision |
+| Settings layout | **open** | Rule 9: regroup into headed cards | Settings brief |
+| Frosted bottom navigation bar | **reopened** | Incumbent: Haze `ultraThin` over scrolling content in `NomadTrackApp.kt`. Rule 6 says the bar overlays nothing, which conflicts with a bar that blurs content beneath it. Previously listed as fixed | Owner: confirm that a frosted bar that overlays content is out, or that Rule 6 allows it |
+| Kotlin Multiplatform with native UI per platform | **fixed** | [ADR 0005](docs/decisions/0005-kotlin-multiplatform-with-native-ui.md) | none |
 | Local-first, no server: no screen implies an account or a cloud | **fixed** | [ADR 0008](docs/decisions/0008-local-first-no-server.md) | none |
-| Day attribution in the timezone of record: dates and counts follow the Stay's zone | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
-| Planned trips never enter the recorded history: planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
+| Day attribution in the timezone of record | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
+| Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
 | No dynamic colour (Material You) | **fixed** | Colors above; `NomadTrackTheme.kt`; codebase review §6.6.1 closed as rejected | none |
-| Frosted bottom navigation bar, content layers never glass | **fixed** | Elevation & Depth above; `NomadTrackApp.kt` | none |
