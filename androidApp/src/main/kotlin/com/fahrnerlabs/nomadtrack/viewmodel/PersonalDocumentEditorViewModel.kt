@@ -53,7 +53,7 @@ class PersonalDocumentEditorViewModel(
     fun save(fields: PersonalDocumentFormFields) {
         val countryCode = fields.countryCode.takeIf { it.isNotBlank() }
         if (countryCode == null) {
-            _result.value = SaveResult.InvalidInput(R.string.documents_issuing_country_required)
+            _result.value = SaveResult.Failed(R.string.documents_issuing_country_required)
             return
         }
         viewModelScope.launch {
@@ -91,7 +91,7 @@ class PersonalDocumentEditorViewModel(
                 },
                 onFailure = { error ->
                     log.e(error) { "Save personal document failed" }
-                    _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
+                    _result.value = SaveResult.Failed(R.string.comp_save_failed)
                 },
             )
         }
