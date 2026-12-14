@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -582,6 +583,7 @@ private fun RulerControl(
             .height(84.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.background)
+            .systemGestureExclusion()
             .draggable(
                 state = draggableState,
                 orientation = Orientation.Horizontal,

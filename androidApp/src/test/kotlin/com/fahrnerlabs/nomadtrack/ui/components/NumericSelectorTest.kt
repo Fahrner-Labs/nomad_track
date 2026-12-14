@@ -1,6 +1,10 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
 import android.app.Application
+import android.graphics.Rect
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -13,7 +17,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -27,6 +31,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +43,7 @@ import org.robolectric.annotation.Config
 class NumericSelectorTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val small = NumericSelectorSpec(
         label = "Reminders per document",
@@ -197,6 +202,24 @@ class NumericSelectorTest {
     }
 
     @Test
+    fun `ruler bounds are excluded from system back gestures`() {
+        setContent(passport, initialValue = 240.0)
+        composeRule.waitForIdle()
+        val bounds = composeRule
+            .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            .fetchSemanticsNode()
+            .boundsInRoot
+        val rects = collectExclusionRects(composeRule.activity.window.decorView)
+        assertTrue(
+            "No system gesture exclusion rect covers $bounds; rects were $rects",
+            rects.any {
+                it.left <= bounds.left && it.top <= bounds.top &&
+                    it.right >= bounds.right && it.bottom >= bounds.bottom
+            },
+        )
+    }
+
+    @Test
     fun `hardware keyboard arrows page keys home and end adjust the value`() {
         setContent(passport, initialValue = 240.0)
         val slider = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
@@ -236,4 +259,13 @@ class NumericSelectorTest {
 
     private fun valueField() = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
 
+    private fun collectExclusionRects(view: View): List<Rect> {
+        val own = view.systemGestureExclusionRects
+        val children = if (view is ViewGroup) {
+            (0 until view.childCount).flatMap { collectExclusionRects(view.getChildAt(it)) }
+        } else {
+            emptyList()
+        }
+        return own + children
+    }
 }
