@@ -241,16 +241,16 @@ Calm, clear, modern, trustworthy.
 - **Flag artwork and licence.** The mockup embeds **circle-flags by HatScripts** (MIT, copyright 2026 HatScripts, https://github.com/HatScripts/circle-flags, files read from its `gh-pages` branch) for every badge. **flag-icons by lipis** (MIT, https://github.com/lipis/flag-icons) is embedded only in the crop-comparison sheet (`?sheet=r3-flag-crop`), to show what a plain 4:3 flag looks like cropped round (Portugal's shield cut, Nepal's pennant garbled); it is not the artwork the app would ship. **Attribution:** the MIT licence requires the copyright notice and licence text in copies or substantial portions, so the app's licences screen lists circle-flags with its notice. **Legal:** the MIT licence covers the files as files; a few national flags have statutory use rules in some countries, so a legal read comes before release. Not used: Twemoji flags (CC-BY 4.0, attribution), OpenMoji (CC BY-SA 4.0, share-alike), Noto Emoji (font OFL 1.1, images Apache 2.0, flag artwork from region-flags with its own licence).
 - **Squint test on the flag badge (round 5, 2026-12-14).** Light themes: with the stronger loud fills below, the tinted card is first on Today, Visas and Trips at full-colour flags. Dark themes: with the old loud fills (`#2B2414`, `#2E1916`) the bright flag discs pulled the eye ahead of the card; with the stronger fills (`#46370F`, `#4C2520`) the card is first at full colour. **Owner-confirmed (2026-12-14): the squint test passed on Today and Trips after the colour and flag changes (viewed by the owner).** **Recommendation: full-colour flags with the stronger loud fills; no muting.** Muting stays available as a fallback (level 1: saturation 75 %, brightness 92 %; level 2: saturation 50 %, brightness 85 %) if a device test shows the card is not first. Flags carry red and green, the danger and good colours; text and icons carry the meaning there, so this is not a failure.
 
-### Palette proposal (round 2, open)
+### Palette (fixed, aligned with Dive Hub)
 
-A neutral cool-grey ground, one accent for actions, one warning tone for the loud figure, red only for danger, a muted green for "good". Used in the mockup; not final.
+A neutral cool-grey ground, one accent for actions, one warning tone for the loud figure, red only for danger, a muted green for "good". Final values (owner decision, 2026-12-14), aligned with Dive Hub; status colours and the contrast table are below.
 
 | Role | Dark | Light | Contrast (dark / light) |
 |---|---|---|---|
-| Background (one per screen) | `#0F1115` | `#F1F2F5` | n/a |
-| Card | `#181B21` | `#FFFFFF` | n/a |
-| Text | `#ECEEF2` | `#14171C` | 14.8 / 18.0 on card |
-| Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
+| Background (one per screen) | `#12171B` | `#F2F4F6` | n/a |
+| Card | `#1B2229` | `#FFFFFF` | n/a |
+| Text | `#EAEFF2` | `#141A1F` | 13.9 / 17.5 on card |
+| Muted text | `#9AA8B3` | `#5A6873` | 6.6 / 5.7 on card |
 | Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
 | Warning | `#F2B44A`, loud fill `#5E4207`, calm tint `#3A2B10` | `#8A5300`, loud fill `#FFD98A`, calm tint `#FFF1D6` | see Status levels |
 | Danger | `#FF8A97`, loud fill `#661A26`, calm tint `#3D151C` | `#B3122B`, loud fill `#F9C3CB`, calm tint `#FDEAED` | see Status levels |
@@ -280,13 +280,13 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 | Danger calm tint / loud fill | `#3D151C` / `#661A26` | `#FDEAED` / `#F9C3CB` | same |
 | Good text, icon, bar | `#5FC58A` | `#1F7A4A` | same |
 | Good tint | `#14301F` | `#E4F4EB` | same |
-| Ink (text) | `#ECEEF2` | `#14171C` | `#EAEFF2` / `#141A1F` (differs slightly) |
-| Muted text | `#98A0AD` | `#5C6472` | `#9AA8B3` / `#5D6B76` (differs slightly) |
+| Ink (text) | `#EAEFF2` | `#141A1F` | same |
+| Muted text | `#9AA8B3` | `#5A6873` | `#9AA8B3` / `#5D6B76` (light `#5A6873`, one step darker) |
 | Supporting text on a loud fill | `#D2D7DF` | `#44505B` | Dive Hub uses ink |
-| Page, card | `#0F1115`, `#181B21` | `#F1F2F5`, `#FFFFFF` | `#12171B`, `#1B2229` / `#F2F4F6`, `#FFFFFF` (the neutrals differ; open) |
-| Accent (actions only) | `#8FA8FF` | `#3550D6` | `#5EAEE0` / `#1F78B4` (a different accent) |
+| Page, card | `#12171B`, `#1B2229` | `#F2F4F6`, `#FFFFFF` | same |
+| Accent (actions only) | `#8FA8FF` | `#3550D6` | `#5EAEE0` / `#1F78B4` (kept: Dive Hub's light accent is 4.32:1 as text on the page) |
 
-The status colours (warning, danger, good, their tints and fills) are identical to Dive Hub round 3. The ink, muted text, neutrals and accent are NomadTrack's own and still differ; aligning them is open.
+The status colours (warning, danger, good, their tints and fills) are identical to Dive Hub round 3. The ink and page/card neutrals are aligned with Dive Hub, and muted text follows Dive Hub in dark; light muted text is `#5A6873`, one step darker than Dive Hub's `#5D6B76`, because `#5D6B76` is 4.43:1 on the badge and 4.39:1 on the track (below 4.5:1). The accent stays NomadTrack's (`#3550D6` / `#8FA8FF`): Dive Hub's light accent `#1F78B4` is 4.32:1 as text on the page, below 4.5:1.
 
 **Round 5 colour changes (owner: light mode too quiet; Dive Hub round 3 is the reference).** The first round-5 attempt (stronger fill, neutral text) is superseded by aligning with the Dive Hub round 3 notices (FAH-657, `dive-hub-mockups.html`), which the owner prefers. Side by side in light mode, Dive Hub against NomadTrack round 5, these were the differences:
 
@@ -305,23 +305,35 @@ The status colours (warning, danger, good, their tints and fills) are identical 
 
 The warning and danger text in the loud card is coloured again, so the rule is: **title, number and level line carry the status colour; the supporting sentence is ink-like** (`#44505B` light, `#D2D7DF` dark; the muted text fails on the strong fills, 4.06 and 3.58 in Dive Hub's values). `?sheet=r7-light` shows round 5 against the aligned version; `?sheet=r7-dark` the aligned dark; the Dive Hub reference crop is attached to FAH-658 as `round5b-dive-hub-reference-light.png`.
 
-**Tokens and contrast, aligned with Dive Hub** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula, NomadTrack neutrals; dark / light):
+**Tokens and contrast, aligned with Dive Hub** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula, final neutrals; dark / light):
 
 | Pair | Dark | Light |
 |---|---|---|
+| Ink on card | 13.86 | 17.54 |
+| Ink on page | 15.57 | 15.91 |
+| Ink on badge | 11.46 | 14.17 |
+| Ink on track | 11.60 | 14.03 |
+| Muted on card | 6.60 | 5.73 |
+| Muted on page | 7.41 | 5.20 |
+| Muted on badge | 5.45 | 4.63 |
+| Muted on track | 5.52 | 4.59 |
+| Accent button text (on accent) | 8.16 | 6.42 |
+| Accent on card | 7.05 | 6.42 |
+| Accent on page | 7.91 | 5.82 |
 | Warning text and icon on the strong fill | 5.05 | 4.68 |
 | Warning text on the calm tint | 7.44 | 5.67 |
-| Warning text on a plain card | 9.37 | 6.33 |
+| Warning text on a plain card | 8.72 | 6.33 |
 | Warning bar on track (non-text) | 7.30 | 5.06 |
 | Danger text and icon on the strong fill | 5.36 | 4.51 |
 | Danger text on the calm tint | 7.06 | 5.98 |
-| Danger text on a plain card | 7.67 | 6.91 |
+| Danger text on a plain card | 7.14 | 6.91 |
 | Danger bar on track (non-text) | 5.98 | 5.53 |
 | Supporting text on the warning / danger strong fill | 6.43 / 8.34 | 6.11 / 5.38 |
-| Good text on card / on page | 8.08 / 8.85 | 5.33 / 4.76 |
+| Good text on card / on page | 7.53 / 8.45 | 5.33 / 4.83 |
+| Good on tint | 6.68 | 4.68 |
 | Good bar on track (non-text) | 6.30 | 4.26 |
 
-*Where AA is tight:* light danger on the strong fill is 4.51:1 and light warning on it 4.68:1; both pass, with little margin, so the strong fills must not get any darker or the text any lighter. The fills against the card are only 1.3 to 1.6:1, so they are decoration; icon, text and bar carry the signal.
+*Where AA is tight:* light danger on the strong fill is 4.51:1 and light warning on it 4.68:1; both pass, with little margin, so the strong fills must not get any darker or the text any lighter. Light muted on the track is 4.59:1 and on the badge 4.63:1, so light muted is one step darker than Dive Hub's `#5D6B76` (`#5A6873`); dark muted passes all pairs. The fills against the card are only 1.3 to 1.6:1, so they are decoration; icon, text and bar carry the signal.
 
 **Limit thresholds: fixed (owner, 2026-12-14).** One rule for every limit and stay permission of length L days: warning when days left is at most `max(floor(20 % of L), min(7, floor(L / 3)))`, danger when at most `max(floor(5 % of L), min(2, max(1, floor(L / 10))))` or when over. Schengen 90: warning from 72 used (18 left), danger from 86 used (4 left), **Overstay** above 90. A 30-day stay: warning from day 23 (7 left), danger from day 28 (2 left). A 14-day stay: warning from day 11 (4 left), danger at 1 left. **Tax-type limits are capped at Warning (owner, 2026-12-14):** the 183-day rule (reached at 183, so L = 182) shows Warning from 146 used (36 left) and **Limit reached** at 183, also at Warning; it never shows Danger, because reaching it is not a violation. Danger is for Overstay and expired documents only.
 
@@ -402,7 +414,7 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
-| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours aligned with Dive Hub round 3 (owner preference); contrast in Status levels | Thresholds and loud-element selection implemented in `sharedLogic` (FAH-661); colour tokens open |
+| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours aligned with Dive Hub round 3 (owner preference); contrast in Status levels | Thresholds and loud-element selection implemented in `sharedLogic` (FAH-661); colour tokens in code (`be04d37`, `61f7537`) |
 | Document types and thresholds | **fixed** (owner-confirmed 2026-12-14) | Owner, 2026-12-14: passport 180 / 90; residence permit and long-term visa 90 / 45 (my proposal, approved); stay permission relative to its length with floors. Type derived from `PersonalDocumentType`, `VisaType` and `maxStayDays`, no migration; an override column waits for a real misclassification; see Document thresholds by type | Type derivation and thresholds implemented in `sharedLogic` (FAH-661) |
 | Warn me and Remind me | **fixed** | Owner, 2026-12-14: two settings. Warn me sets the level (a lead per kind). Remind me is an on/off switch per kind; default steps are the warning point, the danger point, 7 days and the day; existing documents keep 180 / 90 / 30 / 0; steps not editable for now; lock-screen visibility private; see Warn and remind | Settings ticket |
 | Reminders for limits | **fixed** (decided, default off) | Owner, 2026-12-14: wanted; new work with its own scanner, dedupe store and channel; separate follow-up. Aligning visa reminders (30 / 7 / 1 / 0) with the new warning and danger points is also a follow-up | Reminders tickets |
@@ -412,10 +424,10 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Terms Overstay, Limit reached, Breach | **fixed** | Owner, 2026-12-14; see Status levels, Terms and [glossary](docs/glossary.md#overstay) | none |
 | Level of a tax-type limit (183-day) | **fixed** | Owner, 2026-12-14: capped at Warning; Danger only for Overstay and expired documents | Capped at Warning in `sharedLogic` (FAH-661) |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
-| Colour palette | **fixed**, in code (`be04d37`) | Owner, 2026-12-14: the Dive Hub-aligned palette is the only palette (values and contrast in Status levels, colours and thresholds). Neutrals, ink and accent alignment with Dive Hub is open | Tokens in code: done in `be04d37`; neutrals alignment open |
+| Colour palette | **fixed**, in code (`be04d37`, `61f7537`) | Owner, 2026-12-14: the Dive Hub-aligned palette is the only palette (values and contrast in Status levels, colours and thresholds). Neutrals and ink aligned with Dive Hub; light muted text `#5A6873`, one step darker than Dive Hub's `#5D6B76` (4.5:1 on badge and track); accent kept (`#3550D6` / `#8FA8FF`) | none |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
 | Components, shapes and screens | **open** | Incumbent: `ui/components/`. Mocked and approved: Today, Statistics, country detail, Visas, Trips, Settings and the Reminders screen. Components beyond these are open | Per screen brief |
-| NomadTrack neutrals, ink, muted text and accent aligned with Dive Hub | **open** | See the palette table: the status colours match Dive Hub exactly, the neutrals, ink and accent differ | Tokens in code ticket |
+| NomadTrack neutrals, ink, muted text and accent aligned with Dive Hub | **fixed**, in code (`61f7537`) | Owner, 2026-12-14: aligned with Dive Hub; light muted text is `#5A6873`, one step darker than Dive Hub's `#5D6B76`, to pass 4.5:1 on badge and track; accent stays NomadTrack's (`#3550D6` / `#8FA8FF`), because Dive Hub's light accent `#1F78B4` fails 4.5:1 as text on the page | none |
 | Navigation structure | **fixed** | Owner, 2026-12-14: Today, Trips, Visas fixed at the bottom edge, nothing overlaid (Rule 6); Profile and Settings behind the avatar; Statistics from Profile | none |
 | Settings layout | **fixed** | Owner, 2026-12-14: grouped cards (Rule 9) as in the round 1 mockup | Build when scheduled |
 | Bottom bar | **fixed** (solid) | Owner, 2026-12-14: solid, fixed at the bottom edge, overlays nothing (Rule 6). Frosted is rejected. In code (`be04d37`): replaces the incumbent Haze bar in `NomadTrackApp.kt` | none |
