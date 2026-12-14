@@ -2,49 +2,65 @@ package com.fahrnerlabs.nomadtrack.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.domain.model.Visa
-import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
-import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
-import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
+import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentsInput
+import com.fahrnerlabs.nomadtrack.domain.usecase.buildVisasDocuments
+import com.fahrnerlabs.nomadtrack.domain.usecase.selectVisasDocuments
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
+import com.fahrnerlabs.nomadtrack.ui.model.buildVisasUiState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 class VisasViewModel(
     visaRepository: VisaRepository,
+    personalDocumentRepository: PersonalDocumentRepository,
+    stayRepository: CountryStayRepository,
+    userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
-    val state: StateFlow<VisasUiState> = visaRepository.observeAll()
-        .map { visas ->
-            VisasUiState(visas = visas.map(::toUi), isLoading = false)
-        }
+    val state: StateFlow<VisasUiState> = combine(
+        visaRepository.observeAll(),
+        personalDocumentRepository.observeAll(),
+        stayRepository.observeAll(),
+        userPreferences.warningLeads,
+    ) { visas, documents, stays, thresholds ->
+        val now = clock.now()
+        val tz = TimeZone.currentSystemDefault()
+        val today = now.toLocalDateTime(tz).date
+        val currentStay = stays.firstOrNull { it.exitAt == null }
+        val candidates = buildVisasDocuments(
+            VisasDocumentsInput(
+                today = today,
+                now = now,
+                currentStay = currentStay,
+                visas = visas,
+                personalDocuments = documents,
+                thresholds = thresholds,
+                tz = tz,
+            ),
+        )
+        buildVisasUiState(
+            selection = selectVisasDocuments(candidates),
+            visas = visas,
+            personalDocuments = documents,
+            currentStay = currentStay,
+        )
+    }
+        .flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = VisasUiState(emptyList(), isLoading = true),
+            initialValue = VisasUiState(isLoading = true),
         )
-
-    private fun toUi(visa: Visa): VisaUi {
-        val daysRemaining = visa.daysRemaining(clock.now())
-        return VisaUi(
-            id = visa.id,
-            countryCode = visa.countryCode,
-            countryName = CountryCatalog.nameFor(visa.countryCode),
-            type = visa.type,
-            isSchengenScope = visa.scope == VisaScope.SCHENGEN,
-            validFromEpochMs = visa.validFrom.toEpochMilliseconds(),
-            validUntilEpochMs = visa.validUntil.toEpochMilliseconds(),
-            daysRemaining = daysRemaining.coerceAtLeast(0),
-            isExpired = daysRemaining < 0,
-            multiEntry = visa.multiEntry,
-            maxStayDays = visa.maxStayDays,
-        )
-    }
-
 }

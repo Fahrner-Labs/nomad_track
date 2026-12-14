@@ -9,6 +9,8 @@ import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.PlannerSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
+import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
@@ -19,8 +21,10 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.util.Locale
@@ -335,43 +339,118 @@ class ScreenScreenshotTest {
 
     @Test
     fun visasLight() = capture("visas_light", darkTheme = false) {
-        VisasScreen(
-            state = ScreenshotSampleData.visasState,
-            onVisaClick = {},
-            onAddVisaClick = {},
-            onProfileClick = {},
-            onSettingsClick = {},
-        )
+        visasScreen(ScreenshotSampleData.visasState)
     }
 
     @Test
     fun visasDark() = capture("visas_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasState)
+    }
+
+    @Test
+    fun visasClearLight() = capture("visas_clear_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasClearState)
+    }
+
+    @Test
+    fun visasClearDark() = capture("visas_clear_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasClearState)
+    }
+
+    @Test
+    fun visasEmptyLight() = capture("visas_empty_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasEmptyState)
+    }
+
+    @Test
+    fun visasEmptyDark() = capture("visas_empty_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasEmptyState)
+    }
+
+    @Test
+    fun visasLoadingLight() = capture("visas_loading_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasLoadingState)
+    }
+
+    @Test
+    fun visasLoadingDark() = capture("visas_loading_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasLoadingState)
+    }
+
+    @Composable
+    private fun visasScreen(state: VisasUiState) {
         VisasScreen(
-            state = ScreenshotSampleData.visasState,
-            onVisaClick = {},
-            onAddVisaClick = {},
-            onProfileClick = {},
-            onSettingsClick = {},
+            state = state,
+            actions = VisasScreenActions(
+                onVisaClick = {},
+                onPersonalDocumentClick = {},
+                onAddVisaClick = {},
+                onProfileClick = {},
+                onSettingsClick = {},
+            ),
         )
     }
 
     @Test
     fun statsLight() = capture("stats_light", darkTheme = false) {
-        StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
-        )
+        statsScreen(ScreenshotSampleData.statsState)
     }
 
     @Test
     fun statsDark() = capture("stats_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsState)
+    }
+
+    @Test
+    fun statsLittleDataLight() = capture("stats_little_data_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsLittleDataDark() = capture("stats_little_data_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsEmptyLight() = capture("stats_empty_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsEmptyDark() = capture("stats_empty_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsLoadingLight() = capture("stats_loading_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsLoadingDark() = capture("stats_loading_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsWarningLight() = capture("stats_warning_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Test
+    fun statsWarningDark() = capture("stats_warning_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Composable
+    private fun statsScreen(state: StatsUiState) {
         StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
+            state = state,
+            busy = false,
+            actions = StatsScreenActions(
+                onBack = {},
+                onCheckTrackingClick = {},
+                onAddStay = { _, _, _, _, _ -> },
+            ),
         )
     }
 
@@ -387,6 +466,7 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
@@ -404,6 +484,79 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyLight() = capture("profile_empty_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyDark() = capture("profile_empty_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingLight() = capture("profile_loading_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingDark() = capture("profile_loading_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
