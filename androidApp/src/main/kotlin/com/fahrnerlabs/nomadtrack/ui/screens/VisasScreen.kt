@@ -26,7 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -62,10 +61,8 @@ fun VisasScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        // Frost underlap (brief batch 7): pad only the top; the list draws
-    // beneath the translucent nav bar and pads its own bottom instead.
         modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -93,13 +90,11 @@ fun VisasScreen(
             )
         },
         floatingActionButton = {
-            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = onAddVisaClick,
                 text = { Text(stringResource(R.string.visas_add)) },
                 icon = { Text("＋") },
             )
-            }
         },
     ) { innerPadding ->
         Crossfade(
@@ -116,7 +111,7 @@ fun VisasScreen(
                     icon = Icons.Outlined.Badge,
                     title = stringResource(R.string.visas_empty_title),
                     caption = stringResource(R.string.visas_empty_caption),
-                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                    contentPadding = innerPadding.plusBottom(88.dp),
                     actionLabel = stringResource(R.string.visas_add),
                     onAction = onAddVisaClick,
                 )
@@ -125,7 +120,7 @@ fun VisasScreen(
                     val hasBothSections = active.isNotEmpty() && expired.isNotEmpty()
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                        contentPadding = innerPadding.plusBottom(88.dp),
                     ) {
                         if (active.isNotEmpty()) {
                             if (hasBothSections) {

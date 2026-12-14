@@ -72,7 +72,7 @@ fun PlannerScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -95,13 +95,11 @@ fun PlannerScreen(
             )
         },
         floatingActionButton = {
-            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
-                ExtendedFloatingActionButton(
-                    onClick = onAddTrip,
-                    text = { Text(stringResource(R.string.planner_add)) },
-                    icon = { Text("＋") },
-                )
-            }
+            ExtendedFloatingActionButton(
+                onClick = onAddTrip,
+                text = { Text(stringResource(R.string.planner_add)) },
+                icon = { Text("＋") },
+            )
         },
     ) { innerPadding ->
         if (trips.isEmpty()) {
@@ -109,15 +107,14 @@ fun PlannerScreen(
                 icon = Icons.Outlined.Luggage,
                 title = stringResource(R.string.planner_empty_title),
                 caption = stringResource(R.string.planner_empty_body),
-                contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                contentPadding = innerPadding.plusBottom(88.dp),
                 actionLabel = stringResource(R.string.planner_add),
                 onAction = onAddTrip,
             )
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = innerPadding
-                    .plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                contentPadding = innerPadding.plusBottom(88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 state.simulation?.let { simulation ->

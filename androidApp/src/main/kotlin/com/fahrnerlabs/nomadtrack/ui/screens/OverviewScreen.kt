@@ -97,10 +97,8 @@ fun OverviewScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val graceExpired = rememberSkeletonGraceExpired()
     Scaffold(
-        // Frost underlap (brief batch 7): pad only the top; the list draws
-    // beneath the translucent nav bar and pads its own bottom instead.
         modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -137,7 +135,7 @@ fun OverviewScreen(
     } else {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 16.dp),
+        contentPadding = innerPadding.plusBottom(16.dp),
     ) {
         item {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

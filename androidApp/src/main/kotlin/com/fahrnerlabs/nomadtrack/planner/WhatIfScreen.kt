@@ -61,6 +61,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
+import com.fahrnerlabs.nomadtrack.ui.theme.ChartSeriesColors
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import com.fahrnerlabs.nomadtrack.viewmodel.ConflictChange
 import com.fahrnerlabs.nomadtrack.viewmodel.ConflictKind
@@ -78,18 +79,6 @@ private sealed interface EditorTarget {
     data class Add(val start: LocalDate?, val end: LocalDate?) : EditorTarget
     data class Edit(val trip: WorkingTrip) : EditorTarget
 }
-
-// Categorical series palette — deliberately distinct from the Quiet Ledger
-// semantic colours (this is a transient data-viz surface). Mid-tones legible on
-// both light and dark surfaces.
-private val SERIES_COLORS = listOf(
-    Color(0xFF5C6BC0), // indigo
-    Color(0xFF26A69A), // teal
-    Color(0xFFEF6C00), // orange
-    Color(0xFFAB47BC), // purple
-    Color(0xFF66BB6A), // green
-    Color(0xFFEC407A), // pink
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -395,11 +384,11 @@ private fun buildColorMap(preview: ConflictPreview): Map<Long, Color> {
         .map { it.key }
     val map = HashMap<Long, Color>()
     // Edited trip pinned to the first colour; the rest cycle the remaining palette.
-    map[preview.editedKey] = SERIES_COLORS.first()
+    map[preview.editedKey] = ChartSeriesColors.first()
     var i = 1
     for (key in keys) {
         if (key == preview.editedKey) continue
-        map[key] = SERIES_COLORS[i % SERIES_COLORS.size]
+        map[key] = ChartSeriesColors[i % ChartSeriesColors.size]
         i++
     }
     return map
