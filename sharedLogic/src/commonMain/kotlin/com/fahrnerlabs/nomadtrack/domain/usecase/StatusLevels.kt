@@ -1,0 +1,264 @@
+package com.fahrnerlabs.nomadtrack.domain.usecase
+
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import kotlinx.datetime.LocalDate
+
+enum class StatusLevel { GOOD, NORMAL, WARNING, DANGER }
+
+val StatusLevel.isLoud: Boolean
+    get() = this == StatusLevel.WARNING || this == StatusLevel.DANGER
+
+enum class LimitKind { SCHENGEN, TAX, STAY_PERMISSION }
+
+enum class DocumentKind {
+    PASSPORT,
+    RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+    STAY_PERMISSION,
+    OTHER_DOCUMENT,
+}
+
+data class StatusThresholds(
+    val schengenWarningDays: Int? = null,
+    val taxWarningDays: Int? = null,
+    val stayPermissionWarningPercent: Int? = null,
+    val passportWarningDays: Int? = null,
+    val residencePermitWarningDays: Int? = null,
+    val otherDocumentWarningDays: Int? = null,
+) {
+    companion object {
+        val Default = StatusThresholds()
+    }
+}
+
+object StatusThresholdDefaults {
+    const val STAY_PERMISSION_WARNING_PERCENT = 20
+    const val PASSPORT_WARNING_DAYS = 180
+    const val PASSPORT_DANGER_DAYS = 90
+    const val RESIDENCE_PERMIT_WARNING_DAYS = 90
+    const val RESIDENCE_PERMIT_DANGER_DAYS = 45
+    const val OTHER_DOCUMENT_WARNING_DAYS = 90
+    const val OTHER_DOCUMENT_DANGER_DAYS = 30
+
+    val LIMIT_WARNING_DAYS_RANGE = 5..45
+    val STAY_PERMISSION_WARNING_PERCENT_RANGE = 10..50
+    val DOCUMENT_WARNING_DAYS_RANGE = 60..365
+
+    fun limitWarningDays(limitDays: Int): Int {
+        val days = limitDays.coerceAtLeast(0)
+        return maxOf(days * 20 / 100, minOf(7, days / 3))
+    }
+
+    fun limitDangerDays(limitDays: Int): Int {
+        val days = limitDays.coerceAtLeast(0)
+        return maxOf(days * 5 / 100, minOf(2, maxOf(1, days / 10)))
+    }
+}
+
+sealed interface StatusCheck {
+    data class Limit(
+        val kind: LimitKind,
+        val limitDays: Int,
+        val daysUsed: Int,
+    ) : StatusCheck
+
+    data class Expiry(
+        val kind: DocumentKind,
+        val daysLeft: Int,
+    ) : StatusCheck
+}
+
+fun statusLevel(
+    check: StatusCheck,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): StatusLevel = when (check) {
+    is StatusCheck.Limit -> limitStatus(check, thresholds)
+    is StatusCheck.Expiry -> expiryStatus(check, thresholds)
+}
+
+fun taxLimitStatusLevel(
+    daysUsed: Int,
+    thresholdDays: Int = RESIDENCY_THRESHOLD_DAYS,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): StatusLevel = statusLevel(
+    StatusCheck.Limit(
+        kind = LimitKind.TAX,
+        limitDays = (thresholdDays - 1).coerceAtLeast(0),
+        daysUsed = daysUsed,
+    ),
+    thresholds = thresholds,
+)
+
+fun PersonalDocumentType.documentKind(): DocumentKind = when (this) {
+    PersonalDocumentType.PASSPORT -> DocumentKind.PASSPORT
+    PersonalDocumentType.RESIDENCE_PERMIT -> DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA
+    PersonalDocumentType.ID_CARD,
+    PersonalDocumentType.DRIVERS_LICENSE,
+    PersonalDocumentType.OTHER,
+    -> DocumentKind.OTHER_DOCUMENT
+}
+
+fun VisaType.documentKind(maxStayDays: Int?): DocumentKind = when (this) {
+    VisaType.RESIDENCE,
+    VisaType.WORK,
+    VisaType.STUDENT,
+    -> DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA
+
+    VisaType.TOURIST,
+    VisaType.BUSINESS,
+    VisaType.TRANSIT,
+    VisaType.NO_VISA_REQUIRED,
+    VisaType.OTHER,
+    -> if (maxStayDays != null) DocumentKind.STAY_PERMISSION else DocumentKind.OTHER_DOCUMENT
+}
+
+fun personalDocumentStatusLevel(
+    type: PersonalDocumentType,
+    daysRemaining: Int?,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): StatusLevel = if (daysRemaining == null) {
+    StatusLevel.NORMAL
+} else {
+    statusLevel(StatusCheck.Expiry(type.documentKind(), daysRemaining), thresholds)
+}
+
+fun visaStatusLevel(
+    type: VisaType,
+    maxStayDays: Int?,
+    daysUntilExpiry: Int,
+    daysUsedInCountry: Int? = null,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): StatusLevel {
+    val kind = type.documentKind(maxStayDays)
+    val expiry = statusLevel(StatusCheck.Expiry(kind, daysUntilExpiry), thresholds)
+    if (kind != DocumentKind.STAY_PERMISSION || maxStayDays == null || daysUsedInCountry == null) {
+        return expiry
+    }
+    val stay = statusLevel(
+        StatusCheck.Limit(LimitKind.STAY_PERMISSION, maxStayDays, daysUsedInCountry),
+        thresholds,
+    )
+    return maxOf(expiry, stay)
+}
+
+enum class StatusItemKind { LIMIT, DOCUMENT }
+
+data class StatusCandidate<T>(
+    val item: T,
+    val level: StatusLevel,
+    val kind: StatusItemKind,
+    val consequenceDate: LocalDate,
+)
+
+fun <T> selectLoudElement(candidates: Iterable<StatusCandidate<T>>): StatusCandidate<T>? =
+    candidates.minWithOrNull(
+        compareBy(
+            { -it.level.ordinal },
+            { it.consequenceDate },
+            { if (it.kind == StatusItemKind.LIMIT) 0 else 1 },
+        ),
+    )
+
+private fun limitStatus(
+    check: StatusCheck.Limit,
+    thresholds: StatusThresholds,
+): StatusLevel {
+    val limitDays = check.limitDays.coerceAtLeast(0)
+    val dangerLead = StatusThresholdDefaults.limitDangerDays(limitDays)
+    val defaultWarningLead = StatusThresholdDefaults.limitWarningDays(limitDays)
+    val warningLead = when (check.kind) {
+        LimitKind.SCHENGEN -> resolveLimitWarningDays(
+            stored = thresholds.schengenWarningDays,
+            default = defaultWarningLead,
+            dangerLead = dangerLead,
+        )
+
+        LimitKind.TAX -> resolveLimitWarningDays(
+            stored = thresholds.taxWarningDays,
+            default = defaultWarningLead,
+            dangerLead = dangerLead,
+        )
+
+        LimitKind.STAY_PERMISSION -> {
+            val percent = (
+                thresholds.stayPermissionWarningPercent
+                    ?: StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT
+                ).coerceIn(StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT_RANGE)
+            val days = maxOf(limitDays * percent / 100, minOf(7, limitDays / 3))
+            maxOf(days, dangerLead)
+        }
+    }
+    val daysLeft = limitDays - check.daysUsed
+    val level = when {
+        daysLeft <= dangerLead -> StatusLevel.DANGER
+        daysLeft <= warningLead -> StatusLevel.WARNING
+        else -> StatusLevel.NORMAL
+    }
+    return if (check.kind == LimitKind.TAX && level == StatusLevel.DANGER) {
+        StatusLevel.WARNING
+    } else {
+        level
+    }
+}
+
+private fun resolveLimitWarningDays(
+    stored: Int?,
+    default: Int,
+    dangerLead: Int,
+): Int {
+    val base = if (stored == null) {
+        default
+    } else {
+        stored.coerceIn(StatusThresholdDefaults.LIMIT_WARNING_DAYS_RANGE)
+    }
+    return maxOf(base, dangerLead)
+}
+
+private fun expiryStatus(
+    check: StatusCheck.Expiry,
+    thresholds: StatusThresholds,
+): StatusLevel {
+    val defaultWarning: Int
+    val dangerDays: Int
+    val storedWarning: Int?
+    when (check.kind) {
+        DocumentKind.PASSPORT -> {
+            defaultWarning = StatusThresholdDefaults.PASSPORT_WARNING_DAYS
+            dangerDays = StatusThresholdDefaults.PASSPORT_DANGER_DAYS
+            storedWarning = thresholds.passportWarningDays
+        }
+
+        DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+        DocumentKind.STAY_PERMISSION,
+        -> {
+            defaultWarning = StatusThresholdDefaults.RESIDENCE_PERMIT_WARNING_DAYS
+            dangerDays = StatusThresholdDefaults.RESIDENCE_PERMIT_DANGER_DAYS
+            storedWarning = thresholds.residencePermitWarningDays
+        }
+
+        DocumentKind.OTHER_DOCUMENT -> {
+            defaultWarning = StatusThresholdDefaults.OTHER_DOCUMENT_WARNING_DAYS
+            dangerDays = StatusThresholdDefaults.OTHER_DOCUMENT_DANGER_DAYS
+            storedWarning = thresholds.otherDocumentWarningDays
+        }
+    }
+    val warningDays = resolveDocumentWarningDays(storedWarning, defaultWarning, dangerDays)
+    return when {
+        check.daysLeft < 0 || check.daysLeft <= dangerDays -> StatusLevel.DANGER
+        check.daysLeft <= warningDays -> StatusLevel.WARNING
+        else -> StatusLevel.NORMAL
+    }
+}
+
+private fun resolveDocumentWarningDays(
+    stored: Int?,
+    default: Int,
+    dangerDays: Int,
+): Int {
+    val base = if (stored == null) {
+        default
+    } else {
+        stored.coerceIn(StatusThresholdDefaults.DOCUMENT_WARNING_DAYS_RANGE)
+    }
+    return maxOf(base, dangerDays)
+}

@@ -16,11 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 
 /**
- * Threshold-aware count card: title, big value, progress bar, caption. Container
- * tint shifts to tertiaryContainer at ratio ≥ 0.8 and errorContainer at ≥ 0.95
- * so the card draws the eye when the user is approaching/exceeding a limit.
+ * Status-aware count card: title, big value, progress bar, caption. Container
+ * tint follows the status level from the shared threshold function.
  * Used by both the 2-column Overview grid and the full-width Stats screen.
  */
 @Composable
@@ -28,26 +29,28 @@ fun StatCard(
     title: String,
     valueLabel: String,
     ratio: Float,
+    status: StatusLevel,
     caption: String,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
-    val (container, onContainer) = when {
-        ratio >= STAT_CARD_CRITICAL -> MaterialTheme.colorScheme.errorContainer to
+    val (container, onContainer) = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer to
             MaterialTheme.colorScheme.onErrorContainer
-        ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
             MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerLow to MaterialTheme.colorScheme.onSurface
+        StatusLevel.GOOD, StatusLevel.NORMAL ->
+            MaterialTheme.colorScheme.surfaceContainerLow to MaterialTheme.colorScheme.onSurface
     }
-    val secondaryText = if (ratio >= STAT_CARD_WARNING) {
+    val secondaryText = if (status.isLoud) {
         onContainer
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val indicatorColor = when {
-        ratio >= STAT_CARD_CRITICAL -> MaterialTheme.colorScheme.error
-        ratio >= STAT_CARD_WARNING -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
+    val indicatorColor = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.error
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiary
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.primary
     }
     val cardColors = CardDefaults.cardColors(
         containerColor = container,
@@ -88,5 +91,3 @@ fun StatCard(
     }
 }
 
-private const val STAT_CARD_WARNING = 0.8f
-private const val STAT_CARD_CRITICAL = 0.95f

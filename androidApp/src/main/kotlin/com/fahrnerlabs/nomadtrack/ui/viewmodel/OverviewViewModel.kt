@@ -27,6 +27,9 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
+import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
@@ -61,8 +64,6 @@ import kotlin.time.Clock
 
 private const val RECENT_STAYS_LIMIT = 5
 
-// Matches BottomNavBadgesViewModel's badge threshold.
-private const val VISA_EXPIRY_WARNING_DAYS = 30
 private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
@@ -286,15 +287,28 @@ class OverviewViewModel(
             schengenApplies = !isSchengenExempt(prefs.citizenships),
             expiringVisa = run {
                 val expiring = visas
-                    .map { it to it.daysRemaining(nowInstant) }
-                    .filter { (_, days) -> days in 0..VISA_EXPIRY_WARNING_DAYS }
-                    .sortedBy { (_, days) -> days }
-                expiring.firstOrNull()?.let { (visa, days) ->
+                    .map { visa ->
+                        val days = visa.daysRemaining(nowInstant)
+                        Triple(
+                            visa,
+                            days,
+                            visaStatusLevel(visa.type, visa.maxStayDays, days),
+                        )
+                    }
+                    .filter { (_, days, level) -> days >= 0 && level.isLoud }
+                    .sortedWith(
+                        compareBy<Triple<Visa, Int, StatusLevel>>(
+                            { -it.third.ordinal },
+                            { it.second },
+                        ),
+                    )
+                expiring.firstOrNull()?.let { (visa, days, level) ->
                     ExpiringVisaUi(
                         visaId = visa.id,
                         countryName = CountryCatalog.nameFor(visa.countryCode),
                         daysRemaining = days,
                         moreCount = expiring.size - 1,
+                        level = level,
                     )
                 }
             },

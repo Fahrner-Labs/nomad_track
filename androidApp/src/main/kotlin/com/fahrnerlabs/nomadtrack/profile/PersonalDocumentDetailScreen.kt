@@ -59,6 +59,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidence
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.personalDocumentStatusLevel
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -315,17 +317,17 @@ private fun HeaderCard(doc: PersonalDocument) {
     val now = Clock.System.now()
     val daysRemaining = doc.daysRemaining(now)
     val isExpired = daysRemaining != null && daysRemaining < 0
-    val isUrgent = daysRemaining != null && !isExpired && daysRemaining <= URGENT_DAYS
+    val status = personalDocumentStatusLevel(doc.type, daysRemaining)
 
-    val container = when {
-        isExpired -> MaterialTheme.colorScheme.errorContainer
-        isUrgent -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
+    val container = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.primaryContainer
     }
-    val onContainer = when {
-        isExpired -> MaterialTheme.colorScheme.onErrorContainer
-        isUrgent -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
+    val onContainer = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.onErrorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.onTertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
     HeroCard(
@@ -381,7 +383,6 @@ private fun HeaderCard(doc: PersonalDocument) {
     )
 }
 
-private const val URGENT_DAYS = 180
 
 @Composable
 private fun DetailRow(label: String, value: String) {

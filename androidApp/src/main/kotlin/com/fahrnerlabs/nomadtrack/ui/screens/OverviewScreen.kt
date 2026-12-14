@@ -71,6 +71,11 @@ import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusCheck
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.statusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.taxLimitStatusLevel
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
@@ -313,7 +318,10 @@ private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
         } else {
             stringResource(R.string.overview_visa_check_options)
         },
-        severity = BannerSeverity.WARNING,
+        severity = when (visa.level) {
+            StatusLevel.DANGER -> BannerSeverity.CRITICAL
+            else -> BannerSeverity.WARNING
+        },
         onClick = onClick,
     )
 }
@@ -534,6 +542,7 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
         title = stringResource(R.string.overview_rule183_title),
         valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
         ratio = rule.ratio,
+        status = taxLimitStatusLevel(rule.daysInWindow, rule.threshold),
         caption = caption,
         onClick = onClick,
         modifier = modifier,
@@ -551,10 +560,18 @@ private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Mo
         append('\n')
         append(nextFullLabel.orEmpty())
     }
+    val status = statusLevel(
+        StatusCheck.Limit(
+            kind = LimitKind.SCHENGEN,
+            limitDays = schengen.threshold,
+            daysUsed = schengen.daysInWindow,
+        ),
+    )
     StatCard(
         title = stringResource(R.string.overview_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
+        status = status,
         caption = caption,
         onClick = onClick,
         modifier = modifier,

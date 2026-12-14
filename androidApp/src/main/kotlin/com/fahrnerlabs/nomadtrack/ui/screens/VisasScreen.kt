@@ -48,6 +48,8 @@ import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.model.VisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -209,15 +211,20 @@ private fun VisaRow(visa: VisaUi, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DaysRemainingPill(visa: VisaUi) {
-    val container = when {
-        visa.isExpired -> MaterialTheme.colorScheme.surfaceVariant
-        visa.daysRemaining <= URGENT_THRESHOLD -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.secondaryContainer
+    val status = visaStatusLevel(
+        type = visa.type,
+        maxStayDays = visa.maxStayDays,
+        daysUntilExpiry = if (visa.isExpired) -1 else visa.daysRemaining,
+    )
+    val container = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.secondaryContainer
     }
-    val onContainer = when {
-        visa.isExpired -> MaterialTheme.colorScheme.onSurfaceVariant
-        visa.daysRemaining <= URGENT_THRESHOLD -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSecondaryContainer
+    val onContainer = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.onErrorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.onTertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.onSecondaryContainer
     }
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -237,4 +244,3 @@ private fun DaysRemainingPill(visa: VisaUi) {
     }
 }
 
-private const val URGENT_THRESHOLD = 14
