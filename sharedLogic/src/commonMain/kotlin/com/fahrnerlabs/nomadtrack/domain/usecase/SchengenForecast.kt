@@ -11,7 +11,7 @@ const val SCHENGEN_FORECAST_MIN_RECORDED_DAYS = 14
 /**
  * How far ahead of today the forecast looks, today included. App rule, not law: a limit further away than this is
  * "not near" and gets no forecast. Continuous presence always reaches 90 within 90 days, so the horizon must stay
- * below 90 for the "not near" case to exist. Pending the owner's confirmation (spec, open question 1).
+ * below 90 for the "not near" case to exist. Decided by the owner, 2026-12-14 (spec, owner decision 1).
  */
 const val SCHENGEN_FORECAST_HORIZON_DAYS = 60
 

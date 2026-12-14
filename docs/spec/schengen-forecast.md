@@ -1,7 +1,7 @@
 ---
 title: Schengen forecast
 summary: How the dashed "Estimate · if you keep staying" line on the Schengen chart is computed, when it is not shown and why, the copy keys, edge cases and the spec tests.
-status: draft
+status: accepted
 date: 2026-12-14
 ---
 
@@ -28,7 +28,7 @@ Levels use recorded days only.
 | Weak Days count like any other day | **App rule**, follows from ADR 0012 ("any presence counts") |
 | Planned Trips never count | **App rule**, [ADR 0015](../decisions/0015-planned-trips-behind-the-wall.md) |
 | The forecast itself: assume presence every day from today, replay the window | **App rule** (owner, 2026-12-14). The law has no forecast |
-| 14 Recorded Days minimum, the horizon, the order of the no-forecast reasons | **App rule** (this document; open questions below) |
+| 14 Recorded Days minimum, the horizon, the order of the no-forecast reasons | **App rule** (this document; owner decisions below) |
 
 ## Inputs and outputs
 
@@ -73,7 +73,7 @@ days or more would make `NOT_WITHIN_HORIZON` impossible. The horizon has to be b
 
 **What the date means.** On `limitDate` the user has stayed 90 days in the window, which the law still allows.
 The next day is an overstay unless a day leaves the window that day. The copy therefore says the limit is
-*reached* on that date. It doesn't say the user must leave by then (open question 3).
+*reached* on that date. It doesn't say the user must leave by then (owner decision 3).
 
 ## When no forecast is shown
 
@@ -186,13 +186,13 @@ The forecast should not apply to the 183-day rule, and nothing here builds it.
 If the owner wants a hint later, it is one line of copy on the 183-day card ("at this pace, 183 days about
 3 Jun"), a separate issue, and none of the code here.
 
-## Open questions for the owner
+## Owner decisions
 
-Asked on FAH-662. The defaults below apply until the owner answers.
+Decided by the owner on FAH-662, 2026-12-14. Each answer took the recommended option.
 
-1. **Horizon.** 60 days (default): the forecast appears when the limit is at most about two months away. The
-   alternatives are 30 days, or "when the Schengen card is at the Warning level".
-2. **Recorded Days.** Distinct days that a recorded Stay covers, in any country, gaps excluded (default). The
-   alternative is calendar days since the first recording, gaps included.
-3. **Legal wording of the date.** "the limit is reached about 11 Jan" (default, it states a count) or "your last
-   day in the area is about 11 Jan" (advice, and wrong whenever a day leaves the window on the next day).
+1. **Horizon: 60 days.** The forecast appears when the limit is at most 60 days away. Beyond that, the card says
+   "No limit is near."
+2. **Recorded Days: distinct days covered by recorded Stays**, in any country, gap days excluded (glossary,
+   Recorded Day).
+3. **Wording: "the limit is reached about <date>".** It states a count, not advice. The copy never says "your last
+   day".
