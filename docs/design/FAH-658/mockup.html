@@ -416,7 +416,7 @@ function ctl(label,key,opts){return `<label>${label} <select data-k="${key}">${o
 function live(){const ths=st.theme=='both'?['dark','light']:[st.theme];
  root.innerHTML=`<div id="ctl">${ctl('Screen','screen',[['today','Today'],['stats','Statistics (from Profile)'],['country','Country detail'],['trips','Trips'],['visas','Visas'],['reminders','Reminders and warnings'],['profile','Profile'],['settings','Settings']])}
  ${ctl('Theme','theme',[['both','Dark + light'],['dark','Dark'],['light','Light']])}
- ${ctl('Status case','lvl',[['warn','Warning only'],['both','Warning + danger'],['clear','All clear'],['types','Visas: one of each type']])}
+ ${ctl('Status case','lvl',[['warn','Warning only'],['both','Warning + danger'],['clear','All clear'],['types','Visas: one of each document type (switches to Visas)']])}
  ${ctl('Today situation','sc',[['','Round 5 sample'],['inside','Inside Schengen, two limits near'],['outside','Outside Schengen, visa on arrival'],['clear','All clear']])}
  ${ctl('Today hero','hero',[['rule','1 · hero by rule + compact rows'],['carousel','2 · carousel, loud card first'],['schengen','3 · Schengen-only hero']])}
  ${ctl('Data','data',[['full','Enough data'],['little','Day 9, little data'],['empty','Day 1, empty']])}
@@ -429,6 +429,6 @@ function live(){const ths=st.theme=='both'?['dark','light']:[st.theme];
  ${ctl('Round 1 · navigation','nav',[['3','3 tabs (chosen)'],['4','Stats as 4th tab (rejected)']])}
  <span class="pre">Sheets: <a href="?sheet=r5-levels">r5-levels</a> · <a href="?sheet=r3-flag-crop">r3-flag-crop</a> · ${Object.keys(S).map(k=>`<a href="?sheet=${k}">${k}</a>`).join(' · ')}</span></div>
  <div class="sheet">${ths.map(t=>col(t,{screen:st.screen,theme:t,data:st.data,lv:st.lvl,sc:st.sc,hero:st.hero,fm:+st.fm,fc:st.fc,bc:st.bc,sig:st.sig,nav:+st.nav,bar:st.bar,scroll:+st.scroll})).join('')}</div>`;
- root.querySelectorAll('select').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.value;live()})}
+ root.querySelectorAll('select').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.value;if(e.dataset.k=='lvl'&&e.value=='types')st.screen='visas';live()})}
 if(P.get('demo')=='selector')selectorDemo();else if(P.get('sheet')=='r5-levels')levelsSheet();else if(P.get('sheet')=='r3-flag-crop')cropSheet();else if(P.get('sheet'))sheetView(P.get('sheet'));else live();
 </script></body></html>
