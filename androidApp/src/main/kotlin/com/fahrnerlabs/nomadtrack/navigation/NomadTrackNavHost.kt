@@ -57,6 +57,9 @@ import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreenActions
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsActions
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
@@ -80,6 +83,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreConfirmDialog
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupCheckStatus
+import com.fahrnerlabs.nomadtrack.viewmodel.RemindersAndWarningsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -296,6 +300,9 @@ fun NomadTrackNavHost(
         }
         composable<NomadTrackRoute.Settings> {
             SettingsRoute(navController = navController, contentPadding = contentPadding)
+        }
+        composable<NomadTrackRoute.RemindersAndWarnings> {
+            RemindersAndWarningsRoute(navController = navController, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.About> {
             com.fahrnerlabs.nomadtrack.legal.AboutScreen(
@@ -517,6 +524,35 @@ private fun VisasPage(navController: NavHostController, contentPadding: PaddingV
 }
 
 @Composable
+private fun RemindersAndWarningsRoute(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    val viewModel: RemindersAndWarningsViewModel = koinViewModel()
+    val warningLeads by viewModel.warningLeads.collectAsStateWithLifecycle()
+    val documentRemindersEnabled by viewModel.documentRemindersEnabled.collectAsStateWithLifecycle()
+    val visaRemindersEnabled by viewModel.visaRemindersEnabled.collectAsStateWithLifecycle()
+    val tripVisaRemindersEnabled by viewModel.tripVisaRemindersEnabled.collectAsStateWithLifecycle()
+    RemindersAndWarningsScreen(
+        ui = RemindersAndWarningsUi(
+            warningLeads = warningLeads,
+            documentRemindersEnabled = documentRemindersEnabled,
+            visaRemindersEnabled = visaRemindersEnabled,
+            tripVisaRemindersEnabled = tripVisaRemindersEnabled,
+        ),
+        actions = RemindersAndWarningsActions(
+            onWarningLeadChange = viewModel::setWarningLead,
+            onResetWarningLeads = viewModel::resetWarningLeads,
+            onDocumentRemindersChange = viewModel::setDocumentRemindersEnabled,
+            onVisaRemindersChange = viewModel::setVisaRemindersEnabled,
+            onTripVisaRemindersChange = viewModel::setTripVisaRemindersEnabled,
+            onBack = { navController.popBackStack() },
+        ),
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
 private fun SettingsRoute(
     navController: NavHostController,
     contentPadding: PaddingValues,
@@ -642,6 +678,9 @@ private fun SettingsRoute(
                 )
             },
             onAboutClick = { navController.navigate(NomadTrackRoute.About) },
+            onRemindersAndWarningsClick = {
+                navController.navigate(NomadTrackRoute.RemindersAndWarnings)
+            },
             onDeleteAllData = {
                 settingsVm.deleteAllData {
                     android.widget.Toast.makeText(

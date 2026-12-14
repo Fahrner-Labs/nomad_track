@@ -49,6 +49,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,6 +211,7 @@ private fun DaysRemainingPill(visa: VisaUi) {
         type = visa.type,
         maxStayDays = visa.maxStayDays,
         daysUntilExpiry = if (visa.isExpired) -1 else visa.daysRemaining,
+        thresholds = LocalStatusThresholds.current,
     )
     val container = when (status) {
         StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer

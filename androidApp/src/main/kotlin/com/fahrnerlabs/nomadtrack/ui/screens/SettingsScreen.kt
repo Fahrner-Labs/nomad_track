@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -51,8 +49,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.PictureAsPdf
@@ -72,7 +70,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
-import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
+import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
+import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 
 private const val AUTO_BACKUP_INTERVAL_MIN_DAYS = 1
@@ -117,6 +116,7 @@ data class SettingsActions(
     val onDiagnosticsClick: () -> Unit,
     val onShareLogsClick: () -> Unit,
     val onAboutClick: () -> Unit,
+    val onRemindersAndWarningsClick: () -> Unit,
     val onDeleteAllData: () -> Unit,
     val onExportCsvClick: () -> Unit,
     val onExportPdfClick: (PdfExportLanguage) -> Unit,
@@ -196,45 +196,33 @@ fun SettingsScreen(
             .fillMaxSize()
             .padding(innerPadding)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TrackingSection(ui, actions)
-        SectionSpacer()
 
         // Home country + tax year start moved to Profile: they are facts
         // about the person (Profile = who you are), not app behaviour
         // (Settings = how the app behaves).
-        PersonalizationSection(ui, actions.onUseSimplifiedProjectionChange)
-        SectionSpacer()
-
-        SecuritySection(
+        RulesSection(ui, actions.onUseSimplifiedProjectionChange)
+        RemindersAndWarningsSection(onClick = actions.onRemindersAndWarningsClick)
+        PrivacySection(
             ui = ui,
             onAppLockEnabledChange = actions.onAppLockEnabledChange,
             onAppLockTimeoutClick = { showAppLockTimeoutPicker = true },
+            onDeleteAllClick = { showDeleteAllConfirm = true },
         )
-        SectionSpacer()
-
-        AutoBackupSection(
+        BackupAndExportSection(
             ui = ui,
+            actions = actions,
+            onPdfLanguageClick = { showPdfLanguagePicker = true },
             onAutoBackupEnabledChange = actions.onAutoBackupEnabledChange,
             onAutoBackupIntervalClick = { showAutoBackupIntervalPicker = true },
             onAutoBackupFolderClick = actions.onAutoBackupFolderClick,
         )
-        SectionSpacer()
-
-        DataSection(
-            ui = ui,
-            actions = actions,
-            onPdfLanguageClick = { showPdfLanguagePicker = true },
-            onDeleteAllClick = { showDeleteAllConfirm = true },
-        )
-        SectionSpacer()
-
         TroubleshootSection(ui, actions)
-        SectionSpacer()
-
         AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(8.dp))
     }
     }
 
@@ -314,220 +302,227 @@ fun SettingsScreen(
 
 @Composable
 private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
-    SectionLabel(stringResource(R.string.settings_tracking_section))
-    Spacer(Modifier.height(4.dp))
-    TrackingToggleRow(
-        enabled = ui.isTrackingEnabled,
-        hasAllPermissions = ui.hasAllPermissions,
-        onToggle = actions.onToggleTracking,
-    )
-    if (!ui.hasAllPermissions) {
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.Lock,
-            title = stringResource(R.string.settings_setup_tracking_title),
-            subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
-            onClick = actions.onSetupTrackingClick,
+    SettingsGroup(title = stringResource(R.string.settings_tracking_section)) {
+        TrackingToggleRow(
+            enabled = ui.isTrackingEnabled,
+            hasAllPermissions = ui.hasAllPermissions,
+            onToggle = actions.onToggleTracking,
         )
-    } else if (!ui.batteryOptimizationIgnored) {
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.BatteryAlert,
-            title = stringResource(R.string.settings_battery_title),
-            subtitle = stringResource(R.string.settings_battery_subtitle),
-            onClick = actions.onDisableBatteryOptimizationClick,
-        )
+        if (!ui.hasAllPermissions) {
+            SettingsDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.Lock,
+                title = stringResource(R.string.settings_setup_tracking_title),
+                subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
+                onClick = actions.onSetupTrackingClick,
+            )
+        } else if (!ui.batteryOptimizationIgnored) {
+            SettingsDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.BatteryAlert,
+                title = stringResource(R.string.settings_battery_title),
+                subtitle = stringResource(R.string.settings_battery_subtitle),
+                onClick = actions.onDisableBatteryOptimizationClick,
+            )
+        }
     }
 }
 
 @Composable
-private fun PersonalizationSection(
+private fun RulesSection(
     ui: SettingsUi,
     onUseSimplifiedProjectionChange: (Boolean) -> Unit,
 ) {
-    SectionLabel(stringResource(R.string.settings_personalization_section))
-    Spacer(Modifier.height(4.dp))
-    SettingsToggleRow(
-        icon = Icons.Outlined.Calculate,
-        title = stringResource(R.string.settings_simplified_projection_title),
-        subtitle = if (ui.useSimplifiedProjection) {
-            stringResource(R.string.settings_simplified_projection_on)
-        } else {
-            stringResource(R.string.settings_simplified_projection_off)
-        },
-        checked = ui.useSimplifiedProjection,
-        onCheckedChange = onUseSimplifiedProjectionChange,
-    )
-}
-
-@Composable
-private fun SecuritySection(
-    ui: SettingsUi,
-    onAppLockEnabledChange: (Boolean) -> Unit,
-    onAppLockTimeoutClick: () -> Unit,
-) {
-    SectionLabel(stringResource(R.string.settings_security_section))
-    Spacer(Modifier.height(4.dp))
-    AppLockToggleRow(
-        available = ui.appLockAvailable,
-        enabled = ui.appLockEnabled,
-        onToggle = onAppLockEnabledChange,
-    )
-    if (ui.appLockEnabled) {
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.Timer,
-            title = stringResource(R.string.settings_app_lock_relock_title),
-            subtitle = appLockTimeoutLabel(ui.appLockTimeout),
-            onClick = onAppLockTimeoutClick,
+    SettingsGroup(title = stringResource(R.string.settings_rules_section)) {
+        SettingsToggleRow(
+            icon = Icons.Outlined.Calculate,
+            title = stringResource(R.string.settings_simplified_projection_title),
+            subtitle = if (ui.useSimplifiedProjection) {
+                stringResource(R.string.settings_simplified_projection_on)
+            } else {
+                stringResource(R.string.settings_simplified_projection_off)
+            },
+            checked = ui.useSimplifiedProjection,
+            onCheckedChange = onUseSimplifiedProjectionChange,
         )
     }
 }
 
 @Composable
-private fun AutoBackupSection(
+private fun RemindersAndWarningsSection(onClick: () -> Unit) {
+    SettingsGroup(title = stringResource(R.string.settings_reminders_section)) {
+        SettingsActionRow(
+            icon = Icons.Outlined.Notifications,
+            title = stringResource(R.string.reminders_title),
+            subtitle = stringResource(R.string.settings_reminders_subtitle),
+            onClick = onClick,
+        )
+    }
+}
+
+@Composable
+private fun PrivacySection(
     ui: SettingsUi,
+    onAppLockEnabledChange: (Boolean) -> Unit,
+    onAppLockTimeoutClick: () -> Unit,
+    onDeleteAllClick: () -> Unit,
+) {
+    SettingsGroup(title = stringResource(R.string.settings_privacy_section)) {
+        AppLockToggleRow(
+            available = ui.appLockAvailable,
+            enabled = ui.appLockEnabled,
+            onToggle = onAppLockEnabledChange,
+        )
+        if (ui.appLockEnabled) {
+            SettingsDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.Timer,
+                title = stringResource(R.string.settings_app_lock_relock_title),
+                subtitle = appLockTimeoutLabel(ui.appLockTimeout),
+                onClick = onAppLockTimeoutClick,
+            )
+        }
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.DeleteForever,
+            title = stringResource(R.string.settings_delete_all_title),
+            subtitle = stringResource(R.string.settings_delete_all_subtitle),
+            onClick = onDeleteAllClick,
+        )
+    }
+}
+
+@Composable
+private fun BackupAndExportSection(
+    ui: SettingsUi,
+    actions: SettingsActions,
+    onPdfLanguageClick: () -> Unit,
     onAutoBackupEnabledChange: (Boolean) -> Unit,
     onAutoBackupIntervalClick: () -> Unit,
     onAutoBackupFolderClick: () -> Unit,
 ) {
-    SectionLabel(stringResource(R.string.settings_autobackup_section))
-    Spacer(Modifier.height(4.dp))
-    SettingsToggleRow(
-        icon = Icons.Outlined.Autorenew,
-        title = stringResource(R.string.settings_autobackup_title),
-        subtitle = if (ui.autoBackupEnabled) {
-            if (ui.autoBackupFolderLabel == null) {
-                stringResource(R.string.settings_autobackup_enabled_pick_folder)
+    SettingsGroup(title = stringResource(R.string.settings_backup_export_section)) {
+        SettingsToggleRow(
+            icon = Icons.Outlined.Autorenew,
+            title = stringResource(R.string.settings_autobackup_title),
+            subtitle = if (ui.autoBackupEnabled) {
+                if (ui.autoBackupFolderLabel == null) {
+                    stringResource(R.string.settings_autobackup_enabled_pick_folder)
+                } else {
+                    stringResource(
+                        R.string.settings_autobackup_schedule,
+                        autoBackupIntervalLabel(ui.autoBackupIntervalDays),
+                        ui.autoBackupFolderLabel,
+                    )
+                }
             } else {
-                stringResource(
-                    R.string.settings_autobackup_schedule,
-                    autoBackupIntervalLabel(ui.autoBackupIntervalDays),
-                    ui.autoBackupFolderLabel,
-                )
-            }
-        } else {
-            stringResource(R.string.settings_autobackup_off)
-        },
-        checked = ui.autoBackupEnabled,
-        onCheckedChange = onAutoBackupEnabledChange,
-    )
-    if (ui.autoBackupEnabled) {
-        SectionDivider()
-        SettingsActionRow(
-            icon = Icons.Outlined.Schedule,
-            title = stringResource(R.string.settings_interval_title),
-            subtitle = autoBackupIntervalLabel(ui.autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
-            onClick = onAutoBackupIntervalClick,
+                stringResource(R.string.settings_autobackup_off)
+            },
+            checked = ui.autoBackupEnabled,
+            onCheckedChange = onAutoBackupEnabledChange,
         )
-        SectionDivider()
+        if (ui.autoBackupEnabled) {
+            SettingsDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.Schedule,
+                title = stringResource(R.string.settings_interval_title),
+                subtitle = autoBackupIntervalLabel(ui.autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
+                onClick = onAutoBackupIntervalClick,
+            )
+            SettingsDivider()
+            SettingsActionRow(
+                icon = Icons.Outlined.FolderOpen,
+                title = stringResource(R.string.settings_backup_folder_title),
+                subtitle = ui.autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
+                onClick = onAutoBackupFolderClick,
+            )
+        }
+        SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.FolderOpen,
-            title = stringResource(R.string.settings_backup_folder_title),
-            subtitle = ui.autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
-            onClick = onAutoBackupFolderClick,
+            icon = Icons.Outlined.Description,
+            title = stringResource(R.string.settings_export_csv_title),
+            subtitle = if (ui.exportInProgress) stringResource(R.string.settings_working) else null,
+            onClick = actions.onExportCsvClick,
+            enabled = !ui.exportInProgress,
+        )
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.PictureAsPdf,
+            title = stringResource(R.string.settings_export_pdf_title),
+            subtitle = null,
+            onClick = onPdfLanguageClick,
+            enabled = !ui.exportInProgress,
+        )
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Archive,
+            title = stringResource(R.string.settings_backup_zip_title),
+            subtitle = if (ui.backupInProgress) {
+                stringResource(R.string.settings_working)
+            } else {
+                stringResource(R.string.settings_backup_zip_subtitle)
+            },
+            onClick = actions.onBackupClick,
+            enabled = !ui.backupInProgress,
+        )
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Restore,
+            title = stringResource(R.string.settings_restore_title),
+            subtitle = stringResource(R.string.settings_restore_subtitle),
+            onClick = actions.onRestoreClick,
+            enabled = !ui.backupInProgress,
+        )
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.FactCheck,
+            title = stringResource(R.string.settings_check_backup_title),
+            subtitle = stringResource(R.string.settings_check_backup_subtitle),
+            onClick = actions.onCheckBackupClick,
+            enabled = !ui.backupInProgress,
         )
     }
 }
 
 @Composable
-private fun DataSection(
-    ui: SettingsUi,
-    actions: SettingsActions,
-    onPdfLanguageClick: () -> Unit,
-    onDeleteAllClick: () -> Unit,
-) {
-    SectionLabel(stringResource(R.string.settings_data_section))
-    Spacer(Modifier.height(4.dp))
-    SettingsActionRow(
-        icon = Icons.Outlined.Description,
-        title = stringResource(R.string.settings_export_csv_title),
-        subtitle = if (ui.exportInProgress) stringResource(R.string.settings_working) else null,
-        onClick = actions.onExportCsvClick,
-        enabled = !ui.exportInProgress,
-    )
-    SectionDivider()
-    SettingsActionRow(
-        icon = Icons.Outlined.PictureAsPdf,
-        title = stringResource(R.string.settings_export_pdf_title),
-        subtitle = null,
-        onClick = onPdfLanguageClick,
-        enabled = !ui.exportInProgress,
-    )
-    SectionDivider()
-    SettingsActionRow(
-        icon = Icons.Outlined.Archive,
-        title = stringResource(R.string.settings_backup_zip_title),
-        subtitle = if (ui.backupInProgress) {
-            stringResource(R.string.settings_working)
-        } else {
-            stringResource(R.string.settings_backup_zip_subtitle)
-        },
-        onClick = actions.onBackupClick,
-        enabled = !ui.backupInProgress,
-    )
-    SectionDivider()
-    SettingsActionRow(
-        icon = Icons.Outlined.Restore,
-        title = stringResource(R.string.settings_restore_title),
-        subtitle = stringResource(R.string.settings_restore_subtitle),
-        onClick = actions.onRestoreClick,
-        enabled = !ui.backupInProgress,
-    )
-    SectionDivider()
-    SettingsActionRow(
-        icon = Icons.Outlined.FactCheck,
-        title = stringResource(R.string.settings_check_backup_title),
-        subtitle = stringResource(R.string.settings_check_backup_subtitle),
-        onClick = actions.onCheckBackupClick,
-        enabled = !ui.backupInProgress,
-    )
-    SectionDivider()
-    SettingsActionRow(
-        icon = Icons.Outlined.DeleteForever,
-        title = stringResource(R.string.settings_delete_all_title),
-        subtitle = stringResource(R.string.settings_delete_all_subtitle),
-        onClick = onDeleteAllClick,
-    )
-}
-
-@Composable
 private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
-    SectionLabel(stringResource(R.string.settings_troubleshoot_section))
-    Spacer(Modifier.height(4.dp))
-    SettingsActionRow(
-        icon = Icons.Outlined.MonitorHeart,
-        title = stringResource(R.string.settings_tracking_health_title),
-        subtitle = stringResource(R.string.settings_tracking_health_subtitle),
-        onClick = actions.onDiagnosticsClick,
-    )
-    SettingsToggleRow(
-        icon = Icons.Outlined.BugReport,
-        title = stringResource(R.string.settings_verbose_logging_title),
-        subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
-        checked = ui.verboseLogging,
-        onCheckedChange = actions.onVerboseLoggingChange,
-    )
-    SettingsActionRow(
-        icon = Icons.Outlined.Description,
-        title = stringResource(R.string.settings_share_logs_title),
-        subtitle = stringResource(R.string.settings_share_logs_subtitle),
-        onClick = actions.onShareLogsClick,
-    )
+    SettingsGroup(title = stringResource(R.string.settings_troubleshoot_section)) {
+        SettingsActionRow(
+            icon = Icons.Outlined.MonitorHeart,
+            title = stringResource(R.string.settings_tracking_health_title),
+            subtitle = stringResource(R.string.settings_tracking_health_subtitle),
+            onClick = actions.onDiagnosticsClick,
+        )
+        SettingsDivider()
+        SettingsToggleRow(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(R.string.settings_verbose_logging_title),
+            subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
+            checked = ui.verboseLogging,
+            onCheckedChange = actions.onVerboseLoggingChange,
+        )
+        SettingsDivider()
+        SettingsActionRow(
+            icon = Icons.Outlined.Description,
+            title = stringResource(R.string.settings_share_logs_title),
+            subtitle = stringResource(R.string.settings_share_logs_subtitle),
+            onClick = actions.onShareLogsClick,
+        )
+    }
 }
 
 @Composable
 private fun AboutSection(ui: SettingsUi, onAboutClick: () -> Unit) {
-    SectionLabel(stringResource(R.string.settings_about_section))
-    Spacer(Modifier.height(4.dp))
-    SettingsActionRow(
-        icon = Icons.Outlined.Info,
-        title = stringResource(R.string.about_open),
-        subtitle = stringResource(R.string.about_open_subtitle),
-        onClick = onAboutClick,
-    )
-    SectionDivider()
-    AboutRow(version = ui.appVersion)
+    SettingsGroup(title = stringResource(R.string.settings_about_section)) {
+        SettingsActionRow(
+            icon = Icons.Outlined.Info,
+            title = stringResource(R.string.about_open),
+            subtitle = stringResource(R.string.about_open_subtitle),
+            onClick = onAboutClick,
+        )
+        SettingsDivider()
+        AboutRow(version = ui.appVersion)
+    }
 }
 
 @Composable
@@ -640,18 +635,7 @@ private fun AboutRow(version: String) {
     )
 }
 
-@Composable
-private fun SectionDivider() {
-    HorizontalDivider(
-        color = MaterialTheme.colorScheme.outlineVariant,
-        modifier = Modifier.padding(start = 40.dp),
-    )
-}
 
-@Composable
-private fun SectionSpacer() {
-    Spacer(Modifier.height(24.dp))
-}
 
 /**
  * Result of the read-only backup dry run (task: backup checker). The verdict

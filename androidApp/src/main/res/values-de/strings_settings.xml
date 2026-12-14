@@ -13,11 +13,13 @@
     <string name="settings_setup_tracking_subtitle">Standort-, Hintergrund- und Benachrichtigungsberechtigungen erteilen</string>
     <string name="settings_battery_title">Akku-Optimierung deaktivieren</string>
     <string name="settings_battery_subtitle">Der Doze-Modus kann das Tracking nach einigen Stunden unterbrechen</string>
-    <string name="settings_personalization_section">Personalisierung</string>
+    <string name="settings_rules_section">Regeln</string>
     <string name="settings_simplified_projection_title">Vereinfachte 183-Tage-Schätzung</string>
     <string name="settings_simplified_projection_on" formatted="false">Nimmt 100% künftige Anwesenheit in jedem Land an — leichter zu lesen, solange du noch ein Gefühl dafür entwickelst.</string>
     <string name="settings_simplified_projection_off">Nutzt die Kadenz der letzten 90 Tage (1,0 nur für Länder, in denen du dich gerade aufhältst).</string>
-    <string name="settings_autobackup_section">Auto-Backup</string>
+    <string name="settings_reminders_section">Erinnerungen und Warnungen</string>
+    <string name="settings_reminders_subtitle">Warnvorlauf und Erinnerungsschalter</string>
+    <string name="settings_backup_export_section">Backup und Export</string>
     <string name="settings_autobackup_title">Auto-Backup (ZIP)</string>
     <string name="settings_autobackup_enabled_pick_folder">Aktiviert — wähle unten einen Ordner, um den Zeitplan zu starten</string>
     <string name="settings_autobackup_schedule">Läuft %1$s in %2$s</string>
@@ -31,7 +33,6 @@
     <string name="settings_interval_picker_title">Auto-Backup-Intervall</string>
     <string name="settings_backup_folder_title">Backup-Ordner</string>
     <string name="settings_backup_folder_pick">Tippen, um einen Ordner zu wählen</string>
-    <string name="settings_data_section">Daten</string>
     <string name="settings_export_csv_title">Aufenthalte als CSV exportieren</string>
     <string name="settings_working">Läuft…</string>
     <string name="settings_export_pdf_title">Aufenthalte als PDF exportieren</string>

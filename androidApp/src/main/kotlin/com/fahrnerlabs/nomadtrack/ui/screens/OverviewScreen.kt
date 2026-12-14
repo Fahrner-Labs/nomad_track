@@ -76,6 +76,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.StatusCheck
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.statusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.taxLimitStatusLevel
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
@@ -540,7 +541,11 @@ private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier
         title = stringResource(R.string.overview_rule183_title),
         valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
         ratio = rule.ratio,
-        status = taxLimitStatusLevel(rule.daysInWindow, rule.threshold),
+        status = taxLimitStatusLevel(
+            daysUsed = rule.daysInWindow,
+            thresholdDays = rule.threshold,
+            thresholds = LocalStatusThresholds.current,
+        ),
         caption = caption,
         onClick = onClick,
         modifier = modifier,
@@ -564,6 +569,7 @@ private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Mo
             limitDays = schengen.threshold,
             daysUsed = schengen.daysInWindow,
         ),
+        thresholds = LocalStatusThresholds.current,
     )
     StatCard(
         title = stringResource(R.string.overview_schengen_title),

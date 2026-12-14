@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +36,7 @@ import com.fahrnerlabs.nomadtrack.navigation.HOME_PAGE_COUNT
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.navigation.VISAS_PAGE
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
@@ -62,6 +64,7 @@ fun NomadTrackApp() {
     NomadTrackTheme {
         val userPrefs = koinInject<UserPreferences>()
         val onboardingCompleted by userPrefs.onboardingCompleted.collectAsStateWithLifecycle()
+        val warningLeads by userPrefs.warningLeads.collectAsStateWithLifecycle()
         // First-launch gate: fresh installs (and devices where app data was
         // cleared) land on PermissionOnboarding; everyone else goes straight
         // to Today. The StateFlow seeds synchronously from SharedPreferences
@@ -139,12 +142,14 @@ fun NomadTrackApp() {
             },
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
-                NomadTrackNavHost(
-                    navController = navController,
-                    contentPadding = innerPadding,
-                    pagerState = pagerState,
-                    startDestination = startDestination,
-                )
+                CompositionLocalProvider(LocalStatusThresholds provides warningLeads) {
+                    NomadTrackNavHost(
+                        navController = navController,
+                        contentPadding = innerPadding,
+                        pagerState = pagerState,
+                        startDestination = startDestination,
+                    )
+                }
             }
         }
     }

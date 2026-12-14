@@ -1,5 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.preferences
 
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Instant
 
@@ -62,6 +64,13 @@ interface UserPreferences {
      */
     val verboseLogging: StateFlow<Boolean>
 
+    /** User-chosen warning leads; absent fields fall back to status-level defaults. */
+    val warningLeads: StateFlow<StatusThresholds>
+
+    val documentRemindersEnabled: StateFlow<Boolean>
+    val visaRemindersEnabled: StateFlow<Boolean>
+    val tripVisaRemindersEnabled: StateFlow<Boolean>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
@@ -71,4 +80,9 @@ interface UserPreferences {
     fun setAutoBackupFolderUri(uri: String?)
     fun setOnboardingCompleted(value: Boolean)
     fun setVerboseLogging(enabled: Boolean)
+    fun setWarningLead(kind: WarningLeadKind, value: Int)
+    fun resetWarningLeads()
+    fun setDocumentRemindersEnabled(enabled: Boolean)
+    fun setVisaRemindersEnabled(enabled: Boolean)
+    fun setTripVisaRemindersEnabled(enabled: Boolean)
 }

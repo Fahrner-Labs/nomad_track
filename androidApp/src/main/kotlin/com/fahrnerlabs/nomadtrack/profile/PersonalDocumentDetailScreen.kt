@@ -61,6 +61,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.personalDocumentStatusLevel
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -317,7 +318,11 @@ private fun HeaderCard(doc: PersonalDocument) {
     val now = Clock.System.now()
     val daysRemaining = doc.daysRemaining(now)
     val isExpired = daysRemaining != null && daysRemaining < 0
-    val status = personalDocumentStatusLevel(doc.type, daysRemaining)
+    val status = personalDocumentStatusLevel(
+        type = doc.type,
+        daysRemaining = daysRemaining,
+        thresholds = LocalStatusThresholds.current,
+    )
 
     val container = when (status) {
         StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer

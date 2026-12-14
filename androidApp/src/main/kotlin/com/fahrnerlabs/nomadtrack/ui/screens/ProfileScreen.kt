@@ -66,6 +66,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.personalDocumentStatusLevel
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -390,7 +391,11 @@ private fun DocumentRow(doc: PersonalDocumentUi, modifier: Modifier = Modifier) 
 @Composable
 private fun ExpiryPill(doc: PersonalDocumentUi) {
     val days = doc.daysRemaining
-    val status = personalDocumentStatusLevel(type = doc.type, daysRemaining = days)
+    val status = personalDocumentStatusLevel(
+        type = doc.type,
+        daysRemaining = days,
+        thresholds = LocalStatusThresholds.current,
+    )
     val (container, onContainer) = when {
         days == null -> MaterialTheme.colorScheme.surfaceVariant to
             MaterialTheme.colorScheme.onSurfaceVariant

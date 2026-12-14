@@ -10,6 +10,8 @@ import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreenActions
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsActions
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
@@ -249,6 +251,7 @@ class ScreenScreenshotTest {
                 onDiagnosticsClick = {},
                 onShareLogsClick = {},
                 onAboutClick = {},
+                onRemindersAndWarningsClick = {},
                 onDeleteAllData = {},
                 onExportCsvClick = {},
                 onExportPdfClick = {},
@@ -261,6 +264,31 @@ class ScreenScreenshotTest {
             ),
         )
     }
+
+    @Test
+    fun remindersLight() = capture("reminders_light", darkTheme = false) {
+        RemindersAndWarningsScreen(
+            ui = ScreenshotSampleData.remindersUi,
+            actions = remindersActions(),
+        )
+    }
+
+    @Test
+    fun remindersDark() = capture("reminders_dark", darkTheme = true) {
+        RemindersAndWarningsScreen(
+            ui = ScreenshotSampleData.remindersUi,
+            actions = remindersActions(),
+        )
+    }
+
+    private fun remindersActions() = RemindersAndWarningsActions(
+        onWarningLeadChange = { _, _ -> },
+        onResetWarningLeads = {},
+        onDocumentRemindersChange = {},
+        onVisaRemindersChange = {},
+        onTripVisaRemindersChange = {},
+        onBack = {},
+    )
 
     @Test
     fun settingsDark() = capture("settings_dark", darkTheme = true) {
@@ -297,6 +325,7 @@ class ScreenScreenshotTest {
                 onDiagnosticsClick = {},
                 onShareLogsClick = {},
                 onAboutClick = {},
+                onRemindersAndWarningsClick = {},
                 onDeleteAllData = {},
                 onExportCsvClick = {},
                 onExportPdfClick = {},

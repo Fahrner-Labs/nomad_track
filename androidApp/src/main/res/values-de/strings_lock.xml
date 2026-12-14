@@ -6,7 +6,7 @@
     <string name="lock_prompt_title">NomadTrack entsperren</string>
     <string name="lock_prompt_confirm_title">Identität bestätigen</string>
 
-    <string name="settings_security_section">Sicherheit</string>
+    <string name="settings_privacy_section">Daten und Privatsphäre</string>
     <string name="settings_app_lock_title">App-Sperre</string>
     <string name="settings_app_lock_on">Beim Öffnen der App erforderlich</string>
     <string name="settings_app_lock_off">Aus</string>

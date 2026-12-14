@@ -11,6 +11,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 
 /**
  * Shape scale (design brief §1): nothing rounder than 8 dp exists in the app.
@@ -63,6 +64,9 @@ data class NomadTrackColors(
 )
 
 val LocalNomadColors = staticCompositionLocalOf { LightNomadColors }
+
+/** User warning leads, provided at the app root; defaults match StatusLevels. */
+val LocalStatusThresholds = staticCompositionLocalOf { StatusThresholds.Default }
 
 val MaterialTheme.nomadColors: NomadTrackColors
     @Composable

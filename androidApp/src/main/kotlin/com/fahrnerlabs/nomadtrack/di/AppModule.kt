@@ -48,6 +48,7 @@ import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
+import com.fahrnerlabs.nomadtrack.viewmodel.RemindersAndWarningsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailDataSources
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
@@ -102,6 +103,7 @@ val appModule = module {
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
     single { ClearAllData(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { RemindersAndWarningsViewModel(get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }
