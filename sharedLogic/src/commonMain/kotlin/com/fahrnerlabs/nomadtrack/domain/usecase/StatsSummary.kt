@@ -10,14 +10,20 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 const val STATS_CHARTS_MIN_RECORDED_DAYS = 14
 
-/** Days recorded in one calendar month of the statistics period. */
+/**
+ * Days recorded in one calendar month of the statistics period. [isElapsed]
+ * is true once the month has started by today; future months are charted as
+ * zero but left out of the average.
+ */
 data class MonthDays(
     val monthNumber: Int,
     val days: Int,
+    val isElapsed: Boolean,
 ) {
     init {
         require(monthNumber in 1..12) { "monthNumber must be 1..12, was $monthNumber" }
@@ -60,7 +66,7 @@ fun calculateDaysByMonth(
         val firstOfMonth = LocalDate(year, month, 1)
         if (firstOfMonth > window.endInclusive) break
         val count = days.count { it.year == year && it.month.ordinal + 1 == month }
-        months.add(MonthDays(month, count))
+        months.add(MonthDays(month, count, isElapsed = firstOfMonth <= today))
         if (month == 12) {
             year += 1
             month = 1
@@ -69,6 +75,13 @@ fun calculateDaysByMonth(
         }
     }
     return months
+}
+
+/** Mean recorded days over the elapsed months, rounded to the nearest day. */
+fun averageDaysByMonth(months: List<MonthDays>): Int {
+    val elapsed = months.filter { it.isElapsed }
+    if (elapsed.isEmpty()) return 0
+    return (elapsed.sumOf { it.days }.toFloat() / elapsed.size).roundToInt()
 }
 
 /**

@@ -18,6 +18,8 @@ data class StatsUiState(
     val countries: List<CountryStatUi> = emptyList(),
     /** Twelve months of the period, starting at the period's first month. */
     val daysByMonth: List<MonthStatUi> = emptyList(),
+    /** Mean recorded days over the elapsed months, rounded. */
+    val averageDaysByMonth: Int = 0,
     val currentOpenStayCountry: String? = null,
 )
 

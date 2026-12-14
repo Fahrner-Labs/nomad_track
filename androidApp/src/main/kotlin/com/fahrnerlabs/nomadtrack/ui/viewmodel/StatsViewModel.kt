@@ -10,6 +10,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.domain.usecase.averageDaysByMonth
 import com.fahrnerlabs.nomadtrack.domain.usecase.calculateDaysByMonth
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.countBorderCrossings
@@ -112,6 +113,7 @@ class StatsViewModel(
                     isLoud = code == warningCountry,
                 )
             }
+        val monthTotals = calculateDaysByMonth(stays, window, today, now)
         return StatsUiState(
             isLoading = false,
             period = periodStats.period,
@@ -121,8 +123,8 @@ class StatsViewModel(
             borderCrossings = countBorderCrossings(crossings, window, tz),
             longestStayDays = longestStayDays(stays, window, today, now),
             countries = countries,
-            daysByMonth = calculateDaysByMonth(stays, window, today, now)
-                .map { MonthStatUi(month = it.monthNumber, days = it.days) },
+            daysByMonth = monthTotals.map { MonthStatUi(month = it.monthNumber, days = it.days) },
+            averageDaysByMonth = averageDaysByMonth(monthTotals),
             currentOpenStayCountry = stays.firstOrNull { it.exitAt == null }?.countryCode,
         )
     }

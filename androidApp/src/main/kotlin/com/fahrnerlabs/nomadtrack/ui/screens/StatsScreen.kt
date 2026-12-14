@@ -77,7 +77,6 @@ import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -226,7 +225,10 @@ private fun StatsContent(
             }
             item(key = "months-chart") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    StatsMonthlyChartCard(months = state.daysByMonth)
+                    StatsMonthlyChartCard(
+                        months = state.daysByMonth,
+                        averageDays = state.averageDaysByMonth,
+                    )
                 }
             }
         }
@@ -484,13 +486,13 @@ private fun countryWarningLine(country: CountryStatUi): String {
 @Composable
 private fun StatsMonthlyChartCard(
     months: List<MonthStatUi>,
+    averageDays: Int,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.nomadColors
     val highest = months.maxOfOrNull { it.days } ?: 0
-    val average = if (months.isEmpty()) 0 else (months.sumOf { it.days }.toFloat() / months.size).roundToInt()
-    val description = stringResource(R.string.stats_month_chart_description, average, highest)
-    val averageLabel = stringResource(R.string.stats_chart_average, average)
+    val description = stringResource(R.string.stats_month_chart_description, averageDays, highest)
+    val averageLabel = stringResource(R.string.stats_chart_average, averageDays)
     val firstMonthLabel = months.firstOrNull()?.let { monthLabel(it.month) }.orEmpty()
     val lastMonthLabel = months.lastOrNull()?.let { monthLabel(it.month) }.orEmpty()
     val textMeasurer = rememberTextMeasurer()
@@ -515,11 +517,11 @@ private fun StatsMonthlyChartCard(
         ) {
             val left = 32.dp.toPx()
             val right = size.width - 6.dp.toPx()
-            val top = 12.dp.toPx()
+            val top = 24.dp.toPx()
             val bottom = size.height - 24.dp.toPx()
             val plotWidth = (right - left).coerceAtLeast(1f)
             val plotHeight = (bottom - top).coerceAtLeast(1f)
-            val maxValue = maxOf(highest, average, 1).toFloat()
+            val maxValue = maxOf(highest, averageDays, 1).toFloat()
 
             fun yOf(value: Float): Float =
                 bottom - plotHeight * (value / maxValue).coerceIn(0f, 1f)
@@ -553,7 +555,7 @@ private fun StatsMonthlyChartCard(
                 )
             }
 
-            val averageY = yOf(average.toFloat())
+            val averageY = yOf(averageDays.toFloat())
             drawLine(
                 color = colors.ink,
                 start = Offset(left, averageY),
@@ -594,7 +596,7 @@ private fun StatsMonthlyChartCard(
             drawLabel(
                 text = averageLabel,
                 x = right,
-                y = (averageY - 16.dp.toPx()).coerceAtLeast(2.dp.toPx()),
+                y = 2.dp.toPx(),
                 alignRight = true,
             )
         }

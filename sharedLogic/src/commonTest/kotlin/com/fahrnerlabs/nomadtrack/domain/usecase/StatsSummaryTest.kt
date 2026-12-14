@@ -85,6 +85,27 @@ class StatsSummaryTest {
     }
 
     @Test
+    fun `average days per month counts only elapsed months`() {
+        val stays = listOf(
+            stay("DE", "2026-01-01", "2026-01-04"),
+            stay("FR", "2026-02-01", "2026-02-04"),
+        )
+
+        val months = calculateDaysByMonth(
+            stays = stays,
+            window = year2026,
+            today = LocalDate(2026, 2, 10),
+            now = instant("2026-02-10"),
+        )
+
+        assertTrue(months[0].isElapsed)
+        assertTrue(months[1].isElapsed)
+        assertFalse(months[2].isElapsed)
+        assertEquals(4, averageDaysByMonth(months))
+        assertEquals(0, averageDaysByMonth(emptyList()))
+    }
+
+    @Test
     fun `border crossings count recorded crossings in the window and skip the baseline`() {
         val crossings = listOf(
             crossing("2025-12-31", CrossingSource.BASELINE),

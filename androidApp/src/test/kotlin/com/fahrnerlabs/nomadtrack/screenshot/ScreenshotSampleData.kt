@@ -155,6 +155,7 @@ object ScreenshotSampleData {
         longestStayDays = 61,
         countries = statsCountries,
         daysByMonth = statsMonths(listOf(18, 20, 16, 22, 26, 24, 22, 28, 24, 30, 28, 28)),
+        averageDaysByMonth = 24,
     )
 
     val statsWarningState = StatsUiState(
@@ -178,6 +179,7 @@ object ScreenshotSampleData {
             CountryStatUi("FR", "France", days = 4),
         ),
         daysByMonth = statsMonths(listOf(24, 26, 22, 28, 30, 25, 27, 24, 22, 20, 18, 20)),
+        averageDaysByMonth = 24,
     )
 
     val statsLittleDataState = StatsUiState(
