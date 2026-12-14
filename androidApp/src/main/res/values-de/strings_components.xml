@@ -54,5 +54,5 @@
     <string name="comp_numeric_hint_quick_picks">Wert wählen, + und − nutzen oder eintippen.</string>
     <string name="comp_numeric_hint_plus_minus">Nutze + und − oder tippe einen Wert ein.</string>
     <string name="comp_numeric_range">Bereich %1$s bis %2$s%3$s, Schritt %4$s</string>
-    <string name="comp_numeric_few_values"> · wenige Werte, daher nur Plus und Minus</string>
+    <string name="comp_numeric_few_values">\u0020· wenige Werte, daher nur Plus und Minus</string>
 </resources>

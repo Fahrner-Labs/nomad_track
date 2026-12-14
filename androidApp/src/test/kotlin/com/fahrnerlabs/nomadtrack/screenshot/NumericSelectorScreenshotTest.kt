@@ -11,7 +11,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,7 +51,7 @@ class NumericSelectorScreenshotTest {
         label = "Warn at this share of a stay left",
         unit = "%",
         min = 10.0,
-        max = 50.0,
+        max = 30.0,
         step = 1.0,
         defaultValue = 20.0,
     )
@@ -63,22 +65,30 @@ class NumericSelectorScreenshotTest {
     )
 
     @Test
-    fun plusMinusLight() = capture("numeric_selector_plus_minus_light", darkTheme = false) {
+    fun plusMinusLight() = capture("numeric_selector_plus_minus_light", darkTheme = false, verify = {
+        composeRule.onNodeWithText("Range 1 to 5, step 1 · few values, so plus and minus only").assertIsDisplayed()
+    }) {
         NumericSelectorContent(plusMinus, initialValue = 3.0, onConfirm = {}, onCancel = {})
     }
 
     @Test
-    fun plusMinusDark() = capture("numeric_selector_plus_minus_dark", darkTheme = true) {
+    fun plusMinusDark() = capture("numeric_selector_plus_minus_dark", darkTheme = true, verify = {
+        composeRule.onNodeWithText("Range 1 to 5, step 1 · few values, so plus and minus only").assertIsDisplayed()
+    }) {
         NumericSelectorContent(plusMinus, initialValue = 3.0, onConfirm = {}, onCancel = {})
     }
 
     @Test
-    fun quickPicksLight() = capture("numeric_selector_quick_picks_light", darkTheme = false) {
+    fun quickPicksLight() = capture("numeric_selector_quick_picks_light", darkTheme = false, verify = {
+        composeRule.onNodeWithText("15 %").assertIsDisplayed()
+    }) {
         NumericSelectorContent(quickPicks, initialValue = 20.0, onConfirm = {}, onCancel = {})
     }
 
     @Test
-    fun quickPicksDark() = capture("numeric_selector_quick_picks_dark", darkTheme = true) {
+    fun quickPicksDark() = capture("numeric_selector_quick_picks_dark", darkTheme = true, verify = {
+        composeRule.onNodeWithText("15 %").assertIsDisplayed()
+    }) {
         NumericSelectorContent(quickPicks, initialValue = 20.0, onConfirm = {}, onCancel = {})
     }
 
@@ -95,6 +105,7 @@ class NumericSelectorScreenshotTest {
     private fun capture(
         name: String,
         darkTheme: Boolean,
+        verify: () -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         composeRule.setContent {
@@ -117,6 +128,7 @@ class NumericSelectorScreenshotTest {
             }
         }
         composeRule.waitForIdle()
+        verify()
         composeRule.onRoot().captureRoboImage("$name.png")
     }
 }

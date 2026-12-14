@@ -131,6 +131,7 @@ class NumericSelectorTest {
 
         composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertDoesNotExist()
         composeRule.onNodeWithText("15 %").assertDoesNotExist()
+        composeRule.onNodeWithText("Range 1 to 5, step 1 · few values, so plus and minus only").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Increase by 1").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Decrease by 1").assertIsDisplayed()
     }
