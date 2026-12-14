@@ -41,6 +41,12 @@ data class BorderCrossing(
      *  rows that predate capture-time zones). Feeds day attribution for
      *  auto-detected stays — see CountryTimeZones. */
     val tz: String? = null,
+    /** Entry instant before the last user edit of the stay this crossing
+     *  opens (only that value is kept, not the original date). */
+    val previousEntryAt: Instant? = null,
+    /** Exit instant before the last user edit of the stay this crossing
+     *  opens (only that value is kept, not the original date). */
+    val previousExitAt: Instant? = null,
 )
 
 enum class CrossingSource {

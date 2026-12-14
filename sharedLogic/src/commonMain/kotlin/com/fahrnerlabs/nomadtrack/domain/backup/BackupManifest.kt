@@ -13,7 +13,8 @@ import kotlinx.serialization.Serializable
 // v7: planned (future) trips + their evidence (plan 9). Forward-looking only —
 // they never affect the historical counters; they ride along so a plan survives
 // a device move.
-const val BACKUP_FORMAT_VERSION = 7
+// v8: crossings carry the previous entry/exit instants of an edited stay.
+const val BACKUP_FORMAT_VERSION = 8
 
 @Serializable
 data class BackupManifest(
@@ -79,6 +80,8 @@ data class BackupCrossing(
     val source: String,
     @SerialName("created_at") val createdAtEpochMs: Long,
     val tz: String? = null,
+    @SerialName("previous_entry_at") val previousEntryAtEpochMs: Long? = null,
+    @SerialName("previous_exit_at") val previousExitAtEpochMs: Long? = null,
 )
 
 @Serializable

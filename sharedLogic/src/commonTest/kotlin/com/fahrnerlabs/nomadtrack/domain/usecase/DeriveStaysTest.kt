@@ -119,6 +119,24 @@ class DeriveStaysTest {
     }
 
     @Test
+    fun crossingPreviousEditDatesFlowIntoDerivedStay() {
+        val crossing = crossing(
+            id = 1,
+            departureAt = at("2026-01-01", 12),
+            arrivalAt = at("2026-01-01", 12),
+            fromCountry = null,
+            toCountry = "DE",
+            source = CrossingSource.BASELINE,
+        ).copy(
+            previousEntryAt = at("2025-12-30", 12),
+            previousExitAt = at("2026-03-10", 22),
+        )
+        val stay = deriveStays(listOf(crossing), now).single()
+        assertEquals(at("2025-12-30", 12), stay.previousEntryAt)
+        assertEquals(at("2026-03-10", 22), stay.previousExitAt)
+    }
+
+    @Test
     fun dateLineEastboundOrderingHoldsViaUtcInstants() {
         // SYD → SFO: depart Apr 14 04:00 SYD local (= Apr 13 18:00 UTC), arrive
         // Apr 13 10:00 SFO local (= Apr 13 17:00 UTC).  Wait — chronologically the

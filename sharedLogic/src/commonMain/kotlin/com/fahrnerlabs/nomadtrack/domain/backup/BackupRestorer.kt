@@ -116,6 +116,8 @@ class BackupRestorer(
                         source = CrossingSource.fromDbValue(backup.source),
                         createdAt = Instant.fromEpochMilliseconds(backup.createdAtEpochMs),
                         tz = backup.tz,
+                        previousEntryAt = backup.previousEntryAtEpochMs?.let(Instant::fromEpochMilliseconds),
+                        previousExitAt = backup.previousExitAtEpochMs?.let(Instant::fromEpochMilliseconds),
                     )
                 },
             )

@@ -88,6 +88,8 @@ class SchemaSmokeTest {
             source = "baseline",
             created_at = BERLIN_TIMESTAMP_MS,
             tz = null,
+            previous_entry_at_utc_ms = null,
+            previous_exit_at_utc_ms = null,
         )
         val entryId = db.borderCrossingsQueries.lastInsertedId().executeAsOne()
 
@@ -100,6 +102,8 @@ class SchemaSmokeTest {
             source = "manual",
             created_at = BERLIN_TIMESTAMP_MS + ONE_DAY_MS,
             tz = null,
+            previous_entry_at_utc_ms = null,
+            previous_exit_at_utc_ms = null,
         )
 
         val all = db.borderCrossingsQueries.selectAll().executeAsList()

@@ -1,0 +1,8 @@
+-- Migrates DB from version 16 → version 17.
+--
+-- Persists the previous entry/exit instants of an edited stay on its entry
+-- crossing so the struck-through old date survives an app restart. NULL on
+-- all pre-existing rows (edits made before this update cannot be backfilled).
+
+ALTER TABLE border_crossings ADD COLUMN previous_entry_at_utc_ms INTEGER;
+ALTER TABLE border_crossings ADD COLUMN previous_exit_at_utc_ms INTEGER;

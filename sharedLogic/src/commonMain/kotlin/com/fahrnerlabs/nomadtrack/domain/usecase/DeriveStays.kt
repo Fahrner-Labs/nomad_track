@@ -3,7 +3,6 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
-import com.fahrnerlabs.nomadtrack.domain.model.StayEditDates
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import kotlin.time.Instant
@@ -54,7 +53,6 @@ import kotlin.time.Instant
 fun deriveStays(
     crossings: List<BorderCrossing>,
     now: Instant,
-    previousDates: Map<Long, StayEditDates> = emptyMap(),
 ): List<CountryStay> {
     if (crossings.isEmpty()) return emptyList()
     @Suppress("UNUSED_PARAMETER") val nowRef = now  // kept in the signature for future use
@@ -70,7 +68,6 @@ fun deriveStays(
         val nextCrossing = sorted.getOrNull(i + 1)
         val entryAt = entryCrossing.arrivalAt
         val exitAt = nextCrossing?.departureAt
-        val previous = previousDates[entryCrossing.id]
         stays += CountryStay(
             id = entryCrossing.id,
             countryCode = countryCode,
@@ -84,8 +81,8 @@ fun deriveStays(
             notes = entryCrossing.notes,
             source = entryCrossing.source.toStaySource(),
             tz = entryCrossing.tz,
-            previousEntryAt = previous?.entryAt,
-            previousExitAt = previous?.exitAt,
+            previousEntryAt = entryCrossing.previousEntryAt,
+            previousExitAt = entryCrossing.previousExitAt,
         )
     }
     return stays
