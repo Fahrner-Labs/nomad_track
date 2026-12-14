@@ -239,7 +239,7 @@ Calm, clear, modern, trustworthy.
 - **Country badge (decided by the owner, 2026-12-14): real flags, round, no code caption.** Artwork drawn for a circle, not a 4:3 flag cropped round. Minimum **40 dp** for a flag; below that, the neutral code badge (ISO code on one calm neutral tint, no colour per country). Name or code always stays as text next to the flag (accessibility; the flag is decorative). Sizes in the mockup: 56 dp country detail header, 40 dp Statistics rows, 44 dp current stay on Today. The code caption under the flag is rejected (taller, uneven rows); colour per country is rejected.
 - **Statistics page.** With the badges the page reads as a ledger: figures, badges, bars. The quiet look is intended; colour appears on Statistics only if a figure becomes a warning.
 - **Flag artwork and licence.** The mockup embeds **circle-flags by HatScripts** (MIT, copyright 2026 HatScripts, https://github.com/HatScripts/circle-flags, files read from its `gh-pages` branch) for every badge. **flag-icons by lipis** (MIT, https://github.com/lipis/flag-icons) is embedded only in the crop-comparison sheet (`?sheet=r3-flag-crop`), to show what a plain 4:3 flag looks like cropped round (Portugal's shield cut, Nepal's pennant garbled); it is not the artwork the app would ship. **Attribution:** the MIT licence requires the copyright notice and licence text in copies or substantial portions, so the app's licences screen lists circle-flags with its notice. **Legal:** the MIT licence covers the files as files; a few national flags have statutory use rules in some countries, so a legal read comes before release. Not used: Twemoji flags (CC-BY 4.0, attribution), OpenMoji (CC BY-SA 4.0, share-alike), Noto Emoji (font OFL 1.1, images Apache 2.0, flag artwork from region-flags with its own licence).
-- **Squint test on the flag badge (2026-12-14).** Light: the yellow loud card is first on Today. Dark: with flags on the summary and document rows, the five bright flag discs pulled the eye ahead of the dim amber card, so on Today the summary and document rows use the neutral code badge; only the current-stay flag (44 dp) stays, and it is borderline in dark. If it fails on a device, the current stay goes neutral too, or the dark loud card gets a stronger tone. Statistics and country detail have no loud element, so flags are free there.
+- **Squint test on the flag badge (2026-12-14, repeated in round 4).** Light themes: the tinted loud card is first on every screen. Dark themes: bright flag discs (Spain, Portugal, Japan, Germany) pulled the eye ahead of the dim tinted card on Today and Trips, and the Portugal flag was close on Visas. Applying the rule from rule 8: **on any screen that has a loud element, badges use the neutral code badge; flags appear on screens without one** (Statistics, country detail, and the all-clear state of Today, Visas and Trips). Flags also contain red and green, the danger and good colours, which is one more reason to keep them away from status rows. The mockup applies this automatically.
 
 ### Palette proposal (round 2, open)
 
@@ -253,11 +253,50 @@ A neutral cool-grey ground, one accent for actions, one warning tone for the lou
 | Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
 | Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
 | Warning (the one loud figure) | `#EDB84F` on `#2B2414` | `#8F5B00` on `#FFF1CF` | 8.5 / 5.1 |
-| Danger | `#F2766B` | `#B3261E` | not yet used in a mockup |
-| Good | `#5DB892` | `#1B7A55` | not yet used in a mockup |
+| Danger | `#F2766B` | `#B3261E` | 6.22 / 6.54 on card (see Status levels) |
+| Good | `#5DB892` | `#1B7A55` | 7.18 / 5.30 on card (see Status levels) |
 | Country badge | `#2A303A` | `#E4E7EE` | text 11.4 / 14.5 |
 
 Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
+
+### Status levels, colours and thresholds (round 4, proposal for the owner to confirm)
+
+**Levels.** Every status carries an icon, text and colour; colour is never the only signal. The shapes differ so the levels stay apart without colour.
+
+| Level | Meaning | Icon | Text example | Where it shows |
+|---|---|---|---|---|
+| Good | A check the user may doubt came out fine | circle with check | "Valid · 2 years 10 months left" | Visas tab, detail screens, the all-clear row on Today. Not in Today lists: valid documents there are plain text (colour only for meaning) |
+| Normal | Nothing to act on | none | "41 of 90 days · 49 left" | Everywhere; neutral muted text and bar |
+| Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
+| Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "5 days over the limit" | Same as warning |
+
+**Tokens and contrast** (text at least 4.5:1, non-text at least 3:1; measured with the WCAG relative-luminance formula; no pair failed, so none was changed):
+
+| Token | Dark | Light | Text on card | Text on page | Text on its tint | Bar fill on track |
+|---|---|---|---|---|---|---|
+| Good | `#5DB892` | `#1B7A55` | 7.18 / 5.30 | 7.86 / 4.74 | n/a (never tinted) | 5.59 / 4.24 |
+| Warning | `#EDB84F`, tint `#2B2414` | `#8F5B00`, tint `#FFF1CF` | 9.50 / 5.73 | 10.41 / 5.12 | 8.48 / 5.11 | 7.41 / 4.58 |
+| Danger | `#F2766B`, tint `#2E1916` | `#B3261E`, tint `#FDE7E4` | 6.22 / 6.54 | 6.82 / 5.84 | 5.98 / 5.52 | 4.85 / 5.23 |
+
+Muted text on the warning and danger tints: 5.84 / 5.32 and 6.29 / 5.03; normal bar fill on track 5.10 / 4.77. The tints themselves are only 1.04 to 1.18 against the card, so they are decoration; the icon, the text and the bar carry the signal.
+
+**Thresholds (proposal).** Limits are measured in days left, so a 30-day stay and a 182-day count behave sensibly:
+
+| Level | Limit bar rule | Schengen 90 | 183-day rule (limit reached at 183, so 182 allowed) | A 30-day stay |
+|---|---|---|---|---|
+| Normal | more than 20 % left | up to 71 used | up to 145 used | up to 22 used |
+| Warning | 20 % left or less, but at least 7 days of floor | 72 to 85 used (18 to 5 left) | 146 to 172 used (36 to 10 left) | 23 to 27 used (7 to 3 left) |
+| Danger | 5 % left or less (minimum 2 days), or over | 86 or more used (4 left or fewer), over at 91 | 173 or more used (9 left or fewer), breach at 183 | 28 or more used (2 left or fewer) |
+
+Expiry thresholds, in days until the document ends: **passport** warning at 180 days or less, danger at 90 days or less or expired. **Visas, permits and other documents** warning at 90 days or less, danger at 30 days or less or expired. The audit started at 80 % / 95 % for bars and 90 / 30 for documents; the changes are the days-left form for bars (the 80 % ratio is kept, with a floor for short limits) and the longer passport window.
+
+*What is fixed and what is ours.* Fixed by law or authority: the Schengen limit of 90 days in any 180 (EU rules; glossary: Schengen 90/180), the 183-day rule's existence and its counting (varies by country and tax treaty; the app counts a simplified tax year, see the glossary), and every visa or permit date (set by the issuing authority). Passport validity needed for entry is set by each destination (the Schengen area asks for at least 3 months beyond departure, many other states ask for 6 months), which is why 180 and 90 days are proposed for passports. **No ADR defines any threshold**; the percentages and days above are our proposal. The code today has five different values for the same idea: 0.8 and 0.95 for stat cards, 30 days for visas on Today and in the tab badge and detail, 14 days in the Visas list, 90 days on Profile and 180 days on a document's detail screen. The proposal collapses them into two profiles.
+
+*Confidence.* A level is computed on the count that includes Weak Days (Low Day Confidence), the cautious reading. The screen says so in text ("includes 3 low-confidence days"); there is no separate level for uncertainty.
+
+*Open wording.* The glossary defines **Breach** as a projected violation produced only by Planned Trips. A recorded count over the limit has no glossary term yet; the mockup says "over the limit". The owner decides the term.
+
+**One loud element when several exist.** Danger beats warning. Within the same level the item with the earliest consequence wins: the earliest expiry date, or the earliest day a limit is reached. If still tied, a limit beats a document. The loud item gets the tinted card (and the chart, if it has one). Every other item keeps its icon, text and colour in a quiet row: no tint, no chart. On Today with a visa expiring in 21 days (danger) and Schengen at 12 days left (warning): the visa is loud, Schengen becomes a quiet amber row. The Visas and Trips tabs choose their loud item among the items on that tab by the same rule.
 
 ## Decisions
 
@@ -265,7 +304,7 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
-| Status-colour semantics and thresholds (what warning and danger mean, at which ratio they switch, non-ratio cases such as expiring documents) | **reopened** | Here, a new decision, not an ADR change. Incumbent: One Meaning Rule; `StatCard.kt` 0.8 / 0.95; `BannerSeverity`. Constrained by Rules 2 and 3 | Design brief with mockups; thresholds and the non-colour signal per level |
+| Status-colour semantics and thresholds | **reopened** (proposal ready) | Proposal in Status levels, colours and thresholds above, mocked on Today, Visas, Trips (`?sheet=r5-levels`, `r5-today`, `r5-visas`, `r5-trips`). Constrained by Rules 2, 3, 8 | Owner checks the values and confirms; then a tokens-in-code ticket |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
 | Colour palette | **fixed** (working palette) | Owner, 2026-12-14: the Palette proposal above is the working palette. Final token names and values are set when it is built into the Compose theme; Danger and Good are not yet shown in a mockup | Tokens-in-code ticket |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
