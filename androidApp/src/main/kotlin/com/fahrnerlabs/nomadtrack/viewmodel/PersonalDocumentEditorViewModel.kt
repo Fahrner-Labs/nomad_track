@@ -6,6 +6,7 @@ import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
+import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,7 +53,7 @@ class PersonalDocumentEditorViewModel(
     fun save(fields: PersonalDocumentFormFields) {
         val countryCode = fields.countryCode.takeIf { it.isNotBlank() }
         if (countryCode == null) {
-            _result.value = SaveResult.InvalidInput("Issuing country is required")
+            _result.value = SaveResult.InvalidInput(R.string.documents_issuing_country_required)
             return
         }
         viewModelScope.launch {
@@ -90,7 +91,7 @@ class PersonalDocumentEditorViewModel(
                 },
                 onFailure = { error ->
                     log.e(error) { "Save personal document failed" }
-                    _result.value = SaveResult.InvalidInput(error.message ?: "Save failed")
+                    _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
                 },
             )
         }

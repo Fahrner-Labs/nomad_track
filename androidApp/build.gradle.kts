@@ -82,6 +82,7 @@ dependencies {
     // goldens are committed under src/test/screenshots and reviewed in the PR.
     testImplementation(libs.junit)
     testImplementation(libs.androidx.testExt.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)

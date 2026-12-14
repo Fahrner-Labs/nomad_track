@@ -15,6 +15,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.matchRealizedTrips
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -181,7 +182,7 @@ class PlannedTripEditorViewModel(
                 _result.value = SaveResult.Saved
             }.onFailure { error ->
                 log.e(error) { "planned-trip save failed" }
-                _result.value = SaveResult.InvalidInput(error.message ?: "Save failed")
+                _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
             }
         }
     }

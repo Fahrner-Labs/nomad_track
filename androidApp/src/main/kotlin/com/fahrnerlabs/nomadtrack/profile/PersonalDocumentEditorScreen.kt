@@ -55,6 +55,7 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentFormFields
 import com.fahrnerlabs.nomadtrack.viewmodel.SaveResult
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
@@ -124,7 +125,7 @@ fun PersonalDocumentEditorScreen(
 private fun EditorForm(
     initial: PersonalDocumentFormFields,
     saving: Boolean,
-    errorMessage: String?,
+    @StringRes errorMessage: Int?,
     onSave: (PersonalDocumentFormFields) -> Unit,
     innerPadding: PaddingValues,
 ) {
@@ -177,7 +178,7 @@ private fun EditorForm(
 
         errorMessage?.let {
             Text(
-                text = it,
+                text = stringResource(it),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )

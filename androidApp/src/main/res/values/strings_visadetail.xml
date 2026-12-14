@@ -51,4 +51,6 @@
     <string name="visadetail_save">Save visa</string>
     <string name="visadetail_type_sheet_title">Visa type</string>
     <string name="visadetail_country_sheet_title">Visa country</string>
+    <string name="visadetail_country_dates_required">Country and validity dates are required</string>
+    <string name="visadetail_valid_until_before_valid_from">&quot;Valid until&quot; must be on or after &quot;valid from&quot;</string>
 </resources>

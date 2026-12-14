@@ -46,4 +46,5 @@
     <string name="documents_notes_placeholder">z. B. am Konsulat ausgestellt, Ersatz für gestohlenen Reisepass</string>
     <string name="documents_save">Dokument speichern</string>
     <string name="documents_type_sheet_title">Dokumenttyp</string>
+    <string name="documents_issuing_country_required">Ausstellendes Land ist erforderlich</string>
 </resources>
