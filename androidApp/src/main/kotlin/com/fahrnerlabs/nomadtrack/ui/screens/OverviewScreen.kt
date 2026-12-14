@@ -1,10 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,12 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,62 +32,45 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.fahrnerlabs.nomadtrack.R
-import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Radar
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Icon
-import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
-import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayDocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
+import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
+import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.Chevron
+import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
-import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
-import com.fahrnerlabs.nomadtrack.ui.components.StatCard
-import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
-import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
-import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
-import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
-import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
-import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
-import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
+import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
-import com.fahrnerlabs.nomadtrack.domain.usecase.LimitKind
-import com.fahrnerlabs.nomadtrack.domain.usecase.StatusCheck
-import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
-import com.fahrnerlabs.nomadtrack.domain.usecase.statusLevel
-import com.fahrnerlabs.nomadtrack.domain.usecase.taxLimitStatusLevel
-import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
-import kotlin.time.Instant
-import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
-import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
-import com.fahrnerlabs.nomadtrack.ui.components.SkeletonList
-import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
-import com.fahrnerlabs.nomadtrack.ui.util.formatRelativeMinutes
-import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
-import com.fahrnerlabs.nomadtrack.ui.util.projectionLabel
+import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,12 +80,18 @@ fun OverviewScreen(
     actions: OverviewScreenActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    // Injectable so previews and screenshot tests pin the "last ping" label.
     clock: Clock = Clock.System,
 ) {
     var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
+    var addStayOpen by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val graceExpired = rememberSkeletonGraceExpired()
+    val nowMs = clock.now().toEpochMilliseconds()
+    val dateLabel = formatDayMonth(nowMs)
+    val headerSubtitle = when {
+        state.recordedDays == 0 -> stringResource(R.string.today_header_day_one, dateLabel)
+        state.isTrackingEnabled -> stringResource(R.string.today_header_tracking_on, dateLabel)
+        else -> stringResource(R.string.today_header_tracking_off, dateLabel)
+    }
     Scaffold(
         modifier = modifier
             .padding(contentPadding)
@@ -112,11 +102,18 @@ fun OverviewScreen(
                 title = {
                     Column {
                         Text(stringResource(R.string.overview_title))
-                        val headlineCountry = state.pendingStay?.countryName
-                            ?: state.currentStay?.countryName
-                        headlineCountry?.let { name ->
+                        if (state.isLoading) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 4.dp)
+                                    .width(120.dp)
+                                    .height(12.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(MaterialTheme.nomadColors.track),
+                            )
+                        } else {
                             Text(
-                                text = stringResource(R.string.overview_in_country, name),
+                                text = headerSubtitle,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -134,160 +131,56 @@ fun OverviewScreen(
             )
         },
     ) { innerPadding ->
-    if (state.isLoading) {
-        // First emission hasn't landed yet — show the skeleton rather than the
-        // "waiting for the first ping" empty state, which reads as data loss.
-        SkeletonList(contentPadding = innerPadding)
-    } else {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = innerPadding.plusBottom(16.dp),
-    ) {
-        item {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                AnimatedVisibility(
-                    visible = state.visaPrompt != null,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    state.visaPrompt?.let { prompt ->
-                        Column {
-                            VisaPromptCard(
-                                prompt = prompt,
-                                onClick = { actions.onAddVisaClick(prompt.countryCode) },
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                    }
-                }
-                AnimatedVisibility(
-                    visible = state.pendingStay != null,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    state.pendingStay?.let { pending ->
-                        Column {
-                            PendingStayBanner(pending)
-                            Spacer(Modifier.height(12.dp))
-                        }
-                    }
-                }
-                CurrentStayCard(
-                    currentStay = state.currentStay,
-                    onCountryClick = { code -> actions.onCountryClick(code) },
-                    clock = clock,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Rule183Card(
-                        rule = state.rule183,
-                        onClick = actions.on183DayCardClick,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (state.schengenApplies) {
-                        SchengenCard(
-                            schengen = state.schengen,
-                            onClick = actions.onSchengenCardClick,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-                state.backupStatus?.let { status ->
-                    Spacer(Modifier.height(12.dp))
-                    BackupStatusRow(status = status, onClick = actions.onBackupStatusClick)
-                }
-                state.expiringVisa?.let { visa ->
-                    Spacer(Modifier.height(12.dp))
-                    ExpiringVisaRow(
-                        visa = visa,
-                        onClick = { actions.onVisaExpiryClick(visa.visaId) },
-                    )
-                }
-                if (state.weakDaysCount > 0) {
-                    Spacer(Modifier.height(12.dp))
-                    WeakDaysRow(
-                        count = state.weakDaysCount,
-                        lookbackDays = state.weakDaysLookbackDays,
-                        onClick = actions.onWeakDaysClick,
-                    )
-                }
-                if (state.gaps.isNotEmpty()) {
-                    Spacer(Modifier.height(20.dp))
-                    Text(
-                        text = stringResource(R.string.overview_unfilled_days_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.gaps.forEach { gap ->
-                            GapRow(gap = gap, onClick = { fillPrefill = gap })
-                        }
-                    }
-                }
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    text = stringResource(R.string.overview_recent_stays_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Spacer(Modifier.height(8.dp))
-            }
+        when {
+            state.isLoading -> TodayLoadingContent(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
+            !state.hasRecordedData() -> TodayEmptyState(
+                isTrackingEnabled = state.isTrackingEnabled,
+                onAddPastStayClick = { addStayOpen = true },
+                onCheckTrackingClick = actions.onCheckTrackingClick,
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
+            else -> TodayContent(
+                state = state,
+                actions = actions,
+                onAddStayClick = { addStayOpen = true },
+                onGapClick = { gap -> fillPrefill = gap },
+                contentPadding = innerPadding,
+            )
         }
-        if (state.recentStays.isEmpty() && !graceExpired) {
-            item { SkeletonRows(count = 3, modifier = Modifier.padding(vertical = 8.dp)) }
-        }
-        items(state.recentStays, key = { it.id }) { stay ->
-            Column(Modifier.animateItem()) {
-                StayRow(
-                    stay = stay,
-                    modifier = Modifier
-                        .clickable { actions.onStayClick(stay.id) }
-                        .padding(horizontal = 16.dp),
-                )
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-            }
-        }
-        item {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                OutlinedButton(onClick = actions.onSeeAllStaysClick) {
-                    Text(stringResource(R.string.overview_see_all_stays))
-                }
-            }
-        }
-    }
-    }
     }
 
-    fillPrefill?.let { gap ->
-        var fillError by remember(gap) { mutableStateOf<String?>(null) }
+    val sheetGap = fillPrefill
+    if (sheetGap != null || addStayOpen) {
+        var submitError by remember(sheetGap, addStayOpen) { mutableStateOf<String?>(null) }
         val saveFailed = stringResource(R.string.overview_save_failed)
         AddStaySheet(
             state = StayFormState(
                 busy = busy,
-                initialEntryAt = Instant.fromEpochMilliseconds(gap.startEpochMs),
-                initialExitAt = Instant.fromEpochMilliseconds(gap.endEpochMs),
+                stateKey = sheetGap?.let { it.startEpochMs to it.endEpochMs } ?: "add-stay",
+                initialEntryAt = sheetGap?.let { Instant.fromEpochMilliseconds(it.startEpochMs) },
+                initialExitAt = sheetGap?.let { Instant.fromEpochMilliseconds(it.endEpochMs) },
                 currentOpenStayCountry = state.currentStay?.countryCode,
                 excludeDayMillisUtc = state.coveredDayMillisUtc,
-                submitError = fillError,
+                submitError = submitError,
             ),
             actions = StayFormActions(
-                onCancel = { fillPrefill = null },
+                onCancel = {
+                    fillPrefill = null
+                    addStayOpen = false
+                },
                 onSubmit = { country, entry, exit, notes ->
-                    // Gap-fill always has an explicit exit date — the UI never produces
-                    // a stillHere gap. Reject the open-stay case defensively.
-                    if (exit == null) {
+                    if (sheetGap != null && exit == null) {
                         fillPrefill = null
                     } else {
-                        fillError = null
-                        actions.onFillGap(country, entry, exit, notes) { result ->
+                        submitError = null
+                        actions.onAddStay(country, entry, exit, notes) { result ->
                             if (result.isSuccess) {
                                 fillPrefill = null
+                                addStayOpen = false
                             } else {
-                                fillError = result.exceptionOrNull()?.message ?: saveFailed
+                                submitError = result.exceptionOrNull()?.message ?: saveFailed
                             }
                         }
                     }
@@ -297,203 +190,287 @@ fun OverviewScreen(
     }
 }
 
-/**
- * Above-the-fold visa-expiry warning (review §6.3.1): expiry previously only
- * surfaced as a Visas-tab badge and a one-shot notification — easy to miss on
- * the screen the user actually opens. Tap goes straight to the visa.
- */
-@Composable
-private fun ExpiringVisaRow(visa: ExpiringVisaUi, onClick: () -> Unit) {
-    val headline = when (visa.daysRemaining) {
-        0 -> stringResource(R.string.overview_visa_expires_today, visa.countryName)
-        1 -> stringResource(R.string.overview_visa_expires_tomorrow, visa.countryName)
-        else -> stringResource(R.string.overview_visa_expires_in_days, visa.countryName, visa.daysRemaining)
-    }
-    StatusBanner(
-        lead = Icons.Outlined.Badge,
-        title = headline,
-        subtitle = if (visa.moreCount > 0) {
-            stringResource(R.string.overview_visa_more_expiring, visa.moreCount)
-        } else {
-            stringResource(R.string.overview_visa_check_options)
-        },
-        severity = when (visa.level) {
-            StatusLevel.DANGER -> BannerSeverity.CRITICAL
-            else -> BannerSeverity.WARNING
-        },
-        onClick = onClick,
-    )
-}
+private fun OverviewUiState.hasRecordedData(): Boolean =
+    recordedDays > 0 || currentStay != null || recentStays.isNotEmpty() || todayLimits != null
 
 @Composable
-private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
-    StatusBanner(
-        lead = Icons.Outlined.WarningAmber,
-        title = pluralStringResource(R.plurals.overview_weak_days_title, count, count, lookbackDays),
-        subtitle = stringResource(R.string.overview_weak_days_subtitle),
-        severity = BannerSeverity.WARNING,
-        onClick = onClick,
-    )
-}
-
-@Composable
-private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
-    // Only "never backed up" is critical (design brief §4) — a stale backup is
-    // a reminder, not an emergency.
-    val severity = when (status.severity) {
-        BackupSeverity.NEVER -> BannerSeverity.CRITICAL
-        BackupSeverity.STALE, BackupSeverity.AGING -> BannerSeverity.WARNING
-        BackupSeverity.FRESH -> BannerSeverity.INFO
-    }
-    val ageDays = status.ageDays
-    val title = when {
-        ageDays == null -> stringResource(R.string.overview_backup_never)
-        ageDays == 0 -> stringResource(R.string.overview_backup_today)
-        ageDays == 1 -> stringResource(R.string.overview_backup_yesterday)
-        ageDays < 30 -> pluralStringResource(R.plurals.overview_backup_days_ago, ageDays, ageDays)
-        else -> stringResource(R.string.overview_backup_days_ago_stale, ageDays)
-    }
-    StatusBanner(
-        lead = if (severity == BannerSeverity.INFO) Icons.Outlined.Archive else Icons.Outlined.WarningAmber,
-        title = title,
-        severity = severity,
-        onClick = onClick,
-    )
-}
-
-@Composable
-private fun GapRow(gap: GapUi, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        ),
+private fun TodayContent(
+    state: OverviewUiState,
+    actions: OverviewScreenActions,
+    onAddStayClick: () -> Unit,
+    onGapClick: (GapUi) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = contentPadding.plusBottom(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = pluralStringResource(R.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(2.dp))
-                val label = if (gap.startEpochMs == gap.endEpochMs) {
-                    formatDayMonth(gap.startEpochMs)
-                } else {
-                    "${formatDayMonth(gap.startEpochMs)} – ${formatDayMonth(gap.endEpochMs)}"
+        val limits = state.todayLimits
+        if (limits != null) {
+            item(key = "today-hero") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    TodayHeroCard(
+                        item = limits.hero,
+                        recordedDays = state.recordedDays,
+                        onClick = limits.hero.action(actions),
+                    )
                 }
-                Text(text = label, style = MaterialTheme.typography.bodySmall)
+            }
+            limits.others.forEachIndexed { index, item ->
+                item(key = "today-row-$index") {
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        TodayQuietItemRow(item = item, onClick = item.action(actions))
+                    }
+                }
+            }
+            if (limits.allClear) {
+                item(key = "today-all-clear") {
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        TodayAllClearRow()
+                    }
+                }
+            }
+        }
+        if (state.daysByCountry.isNotEmpty()) {
+            item(key = "today-summary") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    TodaySummaryCard(items = state.daysByCountry, period = state.period)
+                }
+            }
+        }
+        state.currentStay?.let { stay ->
+            item(key = "today-current-stay") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    TodayCurrentStayCard(
+                        stay = stay,
+                        onCountryClick = { actions.onCountryClick(stay.countryCode) },
+                        onAddStayClick = onAddStayClick,
+                    )
+                }
+            }
+        }
+        if (state.documents.isNotEmpty()) {
+            item(key = "today-documents") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    TodayDocumentsCard(
+                        documents = state.documents,
+                        onDocumentClick = actions.onPersonalDocumentClick,
+                    )
+                }
+            }
+        }
+        state.visaPrompt?.let { prompt ->
+            item(key = "today-visa-prompt") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    VisaPromptCard(
+                        prompt = prompt,
+                        onClick = { actions.onAddVisaClick(prompt.countryCode) },
+                    )
+                }
+            }
+        }
+        state.pendingStay?.let { pending ->
+            item(key = "today-pending") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    PendingStayCard(pending = pending)
+                }
+            }
+        }
+        state.backupStatus?.let { status ->
+            item(key = "today-backup") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    BackupStatusRow(status = status, onClick = actions.onBackupStatusClick)
+                }
+            }
+        }
+        if (state.weakDaysCount > 0) {
+            item(key = "today-weak-days") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    WeakDaysRow(
+                        count = state.weakDaysCount,
+                        lookbackDays = state.weakDaysLookbackDays,
+                        onClick = actions.onWeakDaysClick,
+                    )
+                }
+            }
+        }
+        if (state.gaps.isNotEmpty()) {
+            item(key = "today-gaps") {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(
+                        text = stringResource(R.string.overview_unfilled_days_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.gaps.forEach { gap ->
+                            GapRow(gap = gap, onClick = { onGapClick(gap) })
+                        }
+                    }
+                }
+            }
+        }
+        if (state.recentStays.isNotEmpty()) {
+            item(key = "today-recent-stays") {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(
+                        text = stringResource(R.string.overview_recent_stays_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    state.recentStays.forEachIndexed { index, stay ->
+                        if (index > 0) {
+                            HorizontalDivider(color = MaterialTheme.nomadColors.line)
+                        }
+                        TodayStayRow(stay = stay, onClick = { actions.onStayClick(stay.id) })
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
+                        Text(stringResource(R.string.overview_see_all_stays))
+                    }
+                }
+            }
+        } else {
+            item(key = "today-see-all-stays") {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
+                        Text(stringResource(R.string.overview_see_all_stays))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun TodayItemUi.action(actions: OverviewScreenActions): (() -> Unit)? = when (this) {
+    is TodayItemUi.Limit -> when (kind) {
+        TodayLimitKind.SCHENGEN -> actions.onSchengenCardClick
+        TodayLimitKind.RULE_183 -> actions.on183DayCardClick
+        TodayLimitKind.STAY_PERMISSION -> visaId?.let { id -> { actions.onVisaExpiryClick(id) } }
+    }
+    is TodayItemUi.Document -> when (kind) {
+        TodayDocumentKind.VISA -> { { actions.onVisaExpiryClick(id) } }
+        TodayDocumentKind.PERSONAL_DOCUMENT -> { { actions.onPersonalDocumentClick(id) } }
+    }
+}
+
+@Composable
+private fun TodayStayRow(stay: RecentStayUi, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        CountryBadge(
+            countryCode = stay.countryCode,
+            size = CountryBadgeDefaults.rowSize,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stay.countryName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+            )
+            val nowLabel = stringResource(R.string.comp_now)
+            val range = buildString {
+                append(formatDayMonth(stay.entryEpochMs))
+                append(" – ")
+                append(stay.exitEpochMs?.let { formatDayMonth(it) } ?: nowLabel)
             }
             Text(
-                text = stringResource(R.string.overview_gap_fill),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
+                text = range,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "${stay.durationDays}d",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            ConfidenceChip(stay.confidence)
         }
     }
 }
 
 @Composable
-private fun CurrentStayCard(
-    currentStay: CurrentStayUi?,
-    onCountryClick: (String) -> Unit,
-    clock: Clock,
-) {
-    if (currentStay == null) {
-        HeroCard(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            leading = {
-                Icon(
-                    imageVector = Icons.Outlined.Radar,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(32.dp),
-                )
-            },
-            center = {
-                Text(
-                    text = stringResource(R.string.overview_waiting_first_fix),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = stringResource(R.string.overview_waiting_caption),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            },
-        )
-        return
-    }
-    HeroCard(
-        onClick = { onCountryClick(currentStay.countryCode) },
-        leading = {
-            Text(
-                text = countryCodeToFlag(currentStay.countryCode),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-        },
-        center = {
-            Text(
-                text = currentStay.countryName,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(4.dp))
-            val since = stringResource(R.string.overview_since, formatDayMonth(currentStay.sinceEpochMs))
-            val sinceLabel = buildString {
-                currentStay.cityLabel?.let { append(it).append(" · ") }
-                append(since)
-            }
-            Text(text = sinceLabel, style = MaterialTheme.typography.bodyMedium)
-            currentStay.lastPingEpochMs?.let { ping ->
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(
-                        R.string.overview_last_ping,
-                        formatRelativeMinutes(ping, clock.now().toEpochMilliseconds()),
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-        },
-        trailing = { HeroStat(value = currentStay.daysInCountry.toString(), label = stringResource(R.string.overview_days_label)) },
-    )
-}
-
-@Composable
-private fun PendingStayBanner(pending: PendingStayUi) {
+private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            containerColor = MaterialTheme.nomadColors.card,
+            contentColor = MaterialTheme.nomadColors.ink,
         ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = countryCodeToFlag(pending.countryCode),
-                style = MaterialTheme.typography.headlineMedium,
+            CountryBadge(
+                countryCode = prompt.countryCode,
+                size = CountryBadgeDefaults.rowSize,
             )
-            Spacer(Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.overview_no_visa_on_file, prompt.countryName),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.overview_no_visa_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.nomadColors.muted,
+                )
+            }
+            Chevron()
+        }
+    }
+}
+
+@Composable
+private fun PendingStayCard(pending: PendingStayUi) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.nomadColors.card,
+            contentColor = MaterialTheme.nomadColors.ink,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CountryBadge(
+                countryCode = pending.countryCode,
+                size = CountryBadgeDefaults.rowSize,
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.overview_detected_in, pending.countryName),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = pendingStayProgress(pending),
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.nomadColors.muted,
                 )
             }
         }
@@ -514,104 +491,137 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 }
 
 @Composable
-private fun Rule183Card(rule: Rule183Ui, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val windowLabel = when (val w = rule.window) {
-        is Rule183WindowUi.Country -> {
-            val period = periodLabel(w.period)
-            if (w.isHome) {
-                "${w.countryCode} · ${stringResource(R.string.overview_rule183_home)} · $period"
-            } else {
-                "${w.countryCode} · $period"
-            }
+private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
+    QuietNoticeRow(
+        icon = Icons.Outlined.WarningAmber,
+        title = pluralStringResource(R.plurals.overview_weak_days_title, count, count, lookbackDays),
+        subtitle = stringResource(R.string.overview_weak_days_subtitle),
+        accent = MaterialTheme.nomadColors.warning,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
+    val accent: Color
+    val icon: ImageVector
+    val severity = when (status.severity) {
+        BackupSeverity.NEVER -> {
+            accent = MaterialTheme.nomadColors.danger
+            icon = Icons.Outlined.WarningAmber
+            BannerSeverity.CRITICAL
         }
-        Rule183WindowUi.NoHomeCountry -> stringResource(R.string.overview_rule183_set_home)
-        Rule183WindowUi.Empty -> "—"
+        BackupSeverity.STALE, BackupSeverity.AGING -> {
+            accent = MaterialTheme.nomadColors.warning
+            icon = Icons.Outlined.WarningAmber
+            BannerSeverity.WARNING
+        }
+        BackupSeverity.FRESH -> {
+            accent = MaterialTheme.nomadColors.muted
+            icon = Icons.Outlined.Archive
+            BannerSeverity.INFO
+        }
     }
-    val projection = projectionLabel(
-        projection = rule.projection,
-        period = (rule.window as? Rule183WindowUi.Country)?.period,
-        threshold = rule.threshold,
-    )
-    val caption = buildString {
-        append(windowLabel)
-        append('\n')
-        append(projection.orEmpty())
+    val ageDays = status.ageDays
+    val title = when {
+        ageDays == null -> stringResource(R.string.overview_backup_never)
+        ageDays == 0 -> stringResource(R.string.overview_backup_today)
+        ageDays == 1 -> stringResource(R.string.overview_backup_yesterday)
+        ageDays < 30 -> pluralStringResource(R.plurals.overview_backup_days_ago, ageDays, ageDays)
+        else -> stringResource(R.string.overview_backup_days_ago_stale, ageDays)
     }
-    StatCard(
-        title = stringResource(R.string.overview_rule183_title),
-        valueLabel = "${rule.daysInWindow} / ${rule.threshold}",
-        ratio = rule.ratio,
-        status = taxLimitStatusLevel(
-            daysUsed = rule.daysInWindow,
-            thresholdDays = rule.threshold,
-            thresholds = LocalStatusThresholds.current,
-        ),
-        caption = caption,
+    QuietNoticeRow(
+        icon = icon,
+        title = title,
+        subtitle = null,
+        accent = if (severity == BannerSeverity.INFO) accent else accent,
         onClick = onClick,
-        modifier = modifier,
     )
 }
 
 @Composable
-private fun SchengenCard(schengen: SchengenUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val windowLabel = stringResource(R.string.comp_schengen_rolling_window)
-    val nextFullLabel = schengen.nextFullAllowanceEpochMs?.let { epochMs ->
-        stringResource(R.string.overview_schengen_next_full, formatDayMonth(epochMs))
-    }
-    val caption = buildString {
-        append(windowLabel)
-        append('\n')
-        append(nextFullLabel.orEmpty())
-    }
-    val status = statusLevel(
-        StatusCheck.Limit(
-            kind = LimitKind.SCHENGEN,
-            limitDays = schengen.threshold,
-            daysUsed = schengen.daysInWindow,
-        ),
-        thresholds = LocalStatusThresholds.current,
-    )
-    StatCard(
-        title = stringResource(R.string.overview_schengen_title),
-        valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
-        ratio = schengen.ratio,
-        status = status,
-        caption = caption,
-        onClick = onClick,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
+private fun QuietNoticeRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.nomadColors
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(18.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (accent == colors.muted) colors.ink else accent,
+                )
+                subtitle?.let {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted,
+                    )
+                }
+            }
+            Chevron()
+        }
+    }
+}
+
+@Composable
+private fun GapRow(gap: GapUi, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            containerColor = MaterialTheme.nomadColors.card,
+            contentColor = MaterialTheme.nomadColors.ink,
         ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = countryCodeToFlag(prompt.countryCode),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.overview_no_visa_on_file, prompt.countryName),
+                    text = pluralStringResource(R.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
+                val label = if (gap.startEpochMs == gap.endEpochMs) {
+                    formatDayMonth(gap.startEpochMs)
+                } else {
+                    "${formatDayMonth(gap.startEpochMs)} – ${formatDayMonth(gap.endEpochMs)}"
+                }
                 Text(
-                    text = stringResource(R.string.overview_no_visa_caption),
+                    text = label,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.nomadColors.muted,
                 )
             }
+            Text(
+                text = stringResource(R.string.overview_gap_fill),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.nomadColors.accent,
+            )
         }
     }
 }

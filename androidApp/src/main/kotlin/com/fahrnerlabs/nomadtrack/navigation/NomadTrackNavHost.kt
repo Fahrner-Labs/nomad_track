@@ -487,11 +487,15 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
             onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
             onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
             onVisaExpiryClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-            onFillGap = { country, entry, exit, notes, onResult ->
-                viewModel.addManualStay(country, entry, exit, notes, onResult)
+            onPersonalDocumentClick = { id ->
+                navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
             },
             onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
             onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+            onCheckTrackingClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
+            onAddStay = { country, entry, exit, notes, onResult ->
+                viewModel.addManualStay(country, entry, exit, notes, onResult)
+            },
         ),
         contentPadding = contentPadding,
     )

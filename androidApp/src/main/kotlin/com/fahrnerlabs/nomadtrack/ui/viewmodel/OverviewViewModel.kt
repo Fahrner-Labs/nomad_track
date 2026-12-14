@@ -4,49 +4,64 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
-import com.fahrnerlabs.nomadtrack.domain.model.visaRequiredFor
+import com.fahrnerlabs.nomadtrack.domain.model.isExpired
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
+import com.fahrnerlabs.nomadtrack.domain.model.visaRequiredFor
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_HORIZON_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_MIN_RECORDED_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_THRESHOLD_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayDetectionConfig
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayCandidate
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayDocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitInputs
+import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.buildTodayCandidates
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
+import com.fahrnerlabs.nomadtrack.domain.usecase.countRecordedDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryCumulativeHistory
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
-import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
+import com.fahrnerlabs.nomadtrack.domain.usecase.schengenDailyHistory
+import com.fahrnerlabs.nomadtrack.domain.usecase.selectTodayHero
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
-import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
-import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
-import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
-import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
+import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
+import com.fahrnerlabs.nomadtrack.ui.model.CountryDaysUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.DocumentCardUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
-import com.fahrnerlabs.nomadtrack.ui.model.Rule183Ui
-import com.fahrnerlabs.nomadtrack.ui.model.Rule183WindowUi
-import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
-import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayLimitsUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
-import com.fahrnerlabs.nomadtrack.ui.model.ExpiringVisaUi
+import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +71,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
@@ -69,12 +85,13 @@ private const val GAPS_LIMIT = 3
 private const val GAPS_LOOKBACK_DAYS = 30
 private const val RECENT_PING_WINDOW_DAYS = 90
 
-/** The four repositories that feed the overview's combined state flow. */
+/** The repositories that feed the overview's combined state flow. */
 data class OverviewSources(
     val stays: CountryStayRepository,
     val pings: LocationPingRepository,
     val evidence: EvidenceRepository,
     val visas: VisaRepository,
+    val documents: PersonalDocumentRepository,
 )
 
 class OverviewViewModel(
@@ -83,6 +100,7 @@ class OverviewViewModel(
     private val sampleDataSeeder: SampleDataSeeder,
     private val userPreferences: UserPreferences,
     private val observeCitizenships: ObserveCitizenships,
+    private val trackingPreferences: TrackingPreferences,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -108,13 +126,6 @@ class OverviewViewModel(
         }
     }
 
-    /**
-     * Broader of [GAPS_LOOKBACK_DAYS] and [RECENT_PING_WINDOW_DAYS] — both
-     * gap detection and weak-day scanning subscribe to the same upstream
-     * ping flow, so we open the window wide enough to cover the longest
-     * downstream consumer. Gap detection still applies its own narrower
-     * range filter inside the use case.
-     */
     private val recentPingsWindowStart: kotlin.time.Instant
         get() {
             val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
@@ -124,25 +135,36 @@ class OverviewViewModel(
                 .atStartOfDayIn(TimeZone.currentSystemDefault())
         }
 
-    private val prefsFlow = combine(
+    private val prefsBaseFlow = combine(
         userPreferences.homeCountryCode,
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
         userPreferences.lastBackupAt,
         observeCitizenships(),
     ) { home, month, simplified, lastBackup, citizenships ->
-        PrefsSnapshot(home, month, simplified, lastBackup, citizenships, StatusThresholds.Default)
+        PrefsSnapshot(
+            home,
+            month,
+            simplified,
+            lastBackup,
+            citizenships,
+            warningThresholds = StatusThresholds.Default,
+            isTrackingEnabled = false,
+        )
     }.combine(userPreferences.warningLeads) { snapshot, thresholds ->
         snapshot.copy(warningThresholds = thresholds)
+    }
+
+    private val prefsFlow = combine(
+        prefsBaseFlow,
+        trackingPreferences.isEnabled,
+    ) { prefs, trackingEnabled ->
+        prefs.copy(isTrackingEnabled = trackingEnabled)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<OverviewUiState> = sources.stays.observeAll()
         .flatMapLatest { all ->
-            // Recent-stay confidence needs the pings in each shown stay's window,
-            // which can predate the gaps/weak-day lookback. Bound the subscription
-            // at the earlier of the two rather than pulling all history; old pings
-            // are thinned, keeping it bounded.
             val recentStays = all
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }
@@ -155,16 +177,12 @@ class OverviewViewModel(
                 prefsFlow,
                 sources.visas.observeAll(),
                 sources.evidence.observeAll(),
-            ) { recentPings, prefs, visas, evidence ->
-                buildUiState(all, recentPings, prefs, visas, evidence)
+                sources.documents.observeAll(),
+            ) { recentPings, prefs, visas, evidence, documents ->
+                buildUiState(all, recentPings, prefs, visas, evidence, documents)
             }
         }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
-        // WhileSubscribed, not Lazily: this VM lives as long as the bottom-nav
-        // session, so Lazily kept the whole pipeline hot forever — every ping
-        // insert re-ran buildUiState even while the app was backgrounded. The
-        // no-stale-flash property Lazily bought is preserved anyway: the cached
-        // StateFlow value renders instantly while a fresh emission computes.
         started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
         initialValue = emptyState(),
     )
@@ -175,10 +193,10 @@ class OverviewViewModel(
         prefs: PrefsSnapshot,
         visas: List<Visa>,
         evidence: List<Evidence>,
+        documents: List<PersonalDocument>,
     ): OverviewUiState {
         val homeCountryCode = prefs.homeCountryCode
         val taxYearStartMonth = prefs.taxYearStartMonth
-        val simplifiedProjection = prefs.useSimplifiedProjection
         val lastBackupAt = prefs.lastBackupAt
         val lastPing = recentPings.maxByOrNull { it.timestamp }
         val current = all.firstOrNull { it.exitAt == null }
@@ -190,8 +208,6 @@ class OverviewViewModel(
             stays = all,
             pings = recentPings,
             range = gapRangeStart..today,
-            // Gap prompts are a "fill this in now" UI, not evidence math — the
-            // device's current zone is deliberately the right calendar here.
             timeZone = timeZone,
             now = nowInstant,
         )
@@ -213,16 +229,8 @@ class OverviewViewModel(
         )
         val taxWindow = periodStats.window
         val daysByCountry = periodStats.daysByCountry
-        val schengenDays = periodStats.schengenDays
-        val schengenReentry = periodStats.schengenReentry
-        val schengenNextFullEpochMs = schengenReentry.fullAllowance
-            .takeIf { it > today }
-            ?.atStartOfDayIn(timeZone)
-            ?.toEpochMilliseconds()
+        val schengenApplies = !isSchengenExempt(prefs.citizenships)
         val currentCode = current?.countryCode
-        // A visa prompt only makes sense where a visa is a relevant concept:
-        // never for a citizenship country, never inside Schengen for someone
-        // with freedom of movement.
         val visaPrompt = currentCode?.takeIf { code ->
             code != homeCountryCode &&
                 visaRequiredFor(code, prefs.citizenships) &&
@@ -243,83 +251,47 @@ class OverviewViewModel(
                 minDurationMs = StayDetectionConfig.DEFAULT_MIN_DURATION.inWholeMilliseconds,
             )
         }
-        // Today's card focuses on the country the user is in right now (the
-        // residency risk they're actively accruing). Falls back to the home
-        // country when between stays so the card isn't blank.
-        val rule183Country = currentCode ?: homeCountryCode
-        val rule183Window = if (rule183Country != null) {
-            Rule183WindowUi.Country(
-                countryCode = rule183Country,
-                isHome = rule183Country == homeCountryCode,
-                period = periodStats.period,
-            )
-        } else {
-            Rule183WindowUi.NoHomeCountry
-        }
-        val rule183Projection = rule183Country?.let { code ->
-            projectResidencyThreshold(
-                stays = all,
-                countryCode = code,
+        val recordedDays = countRecordedDays(all, today, nowInstant)
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
                 today = today,
-                taxYearWindow = taxWindow,
                 now = nowInstant,
-                simplified = simplifiedProjection,
+                currentStay = current,
+                daysInCurrentCountry = currentCode?.let { daysByCountry[it] } ?: 0,
+                schengenDays = periodStats.schengenDays,
+                schengenApplies = schengenApplies,
+                visas = visas,
+                personalDocuments = documents,
+                thresholds = prefs.warningThresholds,
+            ),
+        )
+        val selection = selectTodayHero(candidates)
+        val mapContext = TodayUiMapContext(
+            all = all,
+            today = today,
+            now = nowInstant,
+            taxWindow = taxWindow,
+            recordedDays = recordedDays,
+            current = current,
+            visas = visas,
+            documents = documents,
+        )
+        val todayLimits = selection?.let { selected ->
+            TodayLimitsUi(
+                hero = selected.hero.toUiItem(mapContext),
+                others = selected.others.map { candidate -> candidate.toUiItem(mapContext) },
+                allClear = selected.allClear,
             )
         }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowInstant, lastPing),
-            rule183 = Rule183Ui(
-                countryCode = rule183Country ?: EMPTY_COUNTRY_CODE,
-                daysInWindow = rule183Country?.let { daysByCountry[it] } ?: 0,
-                window = rule183Window,
-                projection = rule183Projection,
-            ),
-            schengen = SchengenUi(
-                daysInWindow = schengenDays,
-                nextFullAllowanceEpochMs = schengenNextFullEpochMs,
-            ),
             recentStays = all
                 .filter { it.exitAt != null }
                 .sortedByDescending { it.entryAt }
                 .take(RECENT_STAYS_LIMIT)
-                // Derivation writes a LOW placeholder; recompute the band from
-                // the same day scores the Stays list and exports use.
                 .withCalculatedConfidence(recentPings, evidence, nowInstant)
                 .map { it.toRecentStayUi(nowInstant) },
             visaPrompt = visaPrompt,
-            schengenApplies = !isSchengenExempt(prefs.citizenships),
-            expiringVisa = run {
-                val expiring = visas
-                    .map { visa ->
-                        val days = visa.daysRemaining(nowInstant)
-                        Triple(
-                            visa,
-                            days,
-                            visaStatusLevel(
-                                type = visa.type,
-                                maxStayDays = visa.maxStayDays,
-                                daysUntilExpiry = days,
-                                thresholds = prefs.warningThresholds,
-                            ),
-                        )
-                    }
-                    .filter { (_, days, level) -> days >= 0 && level.isLoud }
-                    .sortedWith(
-                        compareBy<Triple<Visa, Int, StatusLevel>>(
-                            { -it.third.ordinal },
-                            { it.second },
-                        ),
-                    )
-                expiring.firstOrNull()?.let { (visa, days, level) ->
-                    ExpiringVisaUi(
-                        visaId = visa.id,
-                        countryName = CountryCatalog.nameFor(visa.countryCode),
-                        daysRemaining = days,
-                        moreCount = expiring.size - 1,
-                        level = level,
-                    )
-                }
-            },
             pendingStay = pendingStay,
             backupStatus = backupStatus(lastBackupAt, nowInstant),
             coveredDayMillisUtc = coveredDays,
@@ -335,9 +307,98 @@ class OverviewViewModel(
                         dayCount = gap.dayCount,
                     )
                 },
+            isTrackingEnabled = prefs.isTrackingEnabled,
+            recordedDays = recordedDays,
+            todayLimits = todayLimits,
+            daysByCountry = daysByCountry.entries
+                .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+                .take(4)
+                .map { (code, days) -> CountryDaysUi(code, CountryCatalog.nameFor(code), days) },
+            period = periodStats.period,
+            documents = documents.map { document ->
+                DocumentCardUi(
+                    id = document.id,
+                    type = document.type,
+                    countryCode = document.countryCode,
+                    countryName = CountryCatalog.nameFor(document.countryCode),
+                    validUntilEpochMs = document.validUntil?.toEpochMilliseconds(),
+                    daysRemaining = document.daysRemaining(nowInstant),
+                    isExpired = document.isExpired(nowInstant),
+                )
+            },
         )
     }
 
+    private fun TodayCandidate.toUiItem(context: TodayUiMapContext): TodayItemUi = when (this) {
+        is TodayCandidate.Limit -> {
+            val historyReady = context.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS
+            val limitCountry = countryCode
+            val chart = when {
+                !historyReady -> null
+                limitKind == TodayLimitKind.SCHENGEN -> TodayChartUi(
+                    points = schengenDailyHistory(context.all, context.today, context.now)
+                        .map { (date, count) -> TodayChartPointUi(date, count) },
+                    limit = SCHENGEN_THRESHOLD_DAYS,
+                    windowStart = context.today.minus(89, DateTimeUnit.DAY),
+                    windowEnd = context.today.plus(SCHENGEN_FORECAST_HORIZON_DAYS, DateTimeUnit.DAY),
+                    today = context.today,
+                )
+                limitKind == TodayLimitKind.RULE_183 && limitCountry != null -> TodayChartUi(
+                    points = countryCumulativeHistory(
+                        context.all,
+                        limitCountry,
+                        context.taxWindow,
+                        context.today,
+                        context.now,
+                    ).map { (date, count) -> TodayChartPointUi(date, count) },
+                    limit = RESIDENCY_THRESHOLD_DAYS,
+                    windowStart = context.taxWindow.start,
+                    windowEnd = context.taxWindow.endInclusive,
+                    today = context.today,
+                )
+                else -> null
+            }
+            TodayItemUi.Limit(
+                kind = limitKind,
+                level = level,
+                limitDays = limitDays,
+                daysUsed = daysUsed,
+                daysLeft = daysLeft,
+                countryCode = countryCode,
+                countryName = countryCode?.let { CountryCatalog.nameFor(it) },
+                visaId = visaId,
+                entryEpochMs = if (limitKind == TodayLimitKind.STAY_PERMISSION) {
+                    context.current?.entryAt?.toEpochMilliseconds()
+                } else {
+                    null
+                },
+                chart = chart,
+            )
+        }
+
+        is TodayCandidate.Document -> {
+            val documentCountry = countryCode
+            TodayItemUi.Document(
+                kind = documentKind,
+                id = id,
+                level = level,
+                daysLeft = daysLeft,
+                countryCode = documentCountry,
+                countryName = CountryCatalog.nameFor(documentCountry),
+                documentType = if (documentKind == TodayDocumentKind.PERSONAL_DOCUMENT) {
+                    documentType ?: context.documents.firstOrNull { it.id == id }?.type
+                } else {
+                    null
+                },
+                validUntilEpochMs = when (documentKind) {
+                    TodayDocumentKind.VISA ->
+                        context.visas.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
+                    TodayDocumentKind.PERSONAL_DOCUMENT ->
+                        context.documents.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
+                },
+            )
+        }
+    }
 
     private fun CountryStay.toCurrentUi(now: kotlin.time.Instant, lastPing: LocationPing?): CurrentStayUi {
         return CurrentStayUi(
@@ -352,10 +413,18 @@ class OverviewViewModel(
 
     private fun emptyState(): OverviewUiState = OverviewUiState(
         currentStay = null,
-        rule183 = Rule183Ui(countryCode = "", daysInWindow = 0, window = Rule183WindowUi.Empty),
-        schengen = SchengenUi(daysInWindow = 0),
-        recentStays = emptyList(),
         isLoading = true,
+    )
+
+    private data class TodayUiMapContext(
+        val all: List<CountryStay>,
+        val today: LocalDate,
+        val now: kotlin.time.Instant,
+        val taxWindow: ClosedRange<LocalDate>,
+        val recordedDays: Int,
+        val current: CountryStay?,
+        val visas: List<Visa>,
+        val documents: List<PersonalDocument>,
     )
 
     private data class PrefsSnapshot(
@@ -365,18 +434,10 @@ class OverviewViewModel(
         val lastBackupAt: kotlin.time.Instant?,
         val citizenships: Set<String>,
         val warningThresholds: StatusThresholds,
+        val isTrackingEnabled: Boolean,
     )
-
-    private companion object {
-        const val EMPTY_COUNTRY_CODE = "—"
-    }
 }
 
-
-/**
- * Backup-status row data keyed by staleness. [BackupStatusUi.ageDays] is null
- * when the user has never backed up; the screen localises the row label.
- */
 internal fun backupStatus(
     lastBackupAt: kotlin.time.Instant?,
     now: kotlin.time.Instant,
@@ -393,12 +454,6 @@ internal fun backupStatus(
     return BackupStatusUi(ageDays = ageDays, severity = severity)
 }
 
-/**
- * Set of UTC day-start millis (Material 3 DatePicker's coordinate system) for
- * every calendar day in [timeZone] that any stay covers. Open stays cover
- * through [now]. Used by AddStaySheet to disable picking dates that would
- * overlap an existing stay.
- */
 internal fun computeCoveredDays(
     stays: List<CountryStay>,
     timeZone: TimeZone,

@@ -44,4 +44,84 @@
     <string name="overview_schengen_next_full">Next 90 d: %1$s</string>
     <string name="overview_no_visa_on_file">No visa on file for %1$s</string>
     <string name="overview_no_visa_caption">Tap to add visa details, or mark \"no visa needed\" to silence this.</string>
+    <string name="today_header_tracking_on">%1$s · tracking on</string>
+    <string name="today_header_tracking_off">%1$s · tracking off</string>
+    <string name="today_header_day_one">%1$s · day 1</string>
+    <string name="status_level_good">Good</string>
+    <string name="status_level_normal">Normal</string>
+    <string name="status_level_warning">Warning</string>
+    <string name="status_level_danger">Danger</string>
+    <string name="today_title_schengen">Schengen 90/180</string>
+    <string name="today_title_rule183_country">183-day rule · %1$s</string>
+    <string name="today_title_rule183">183-day rule</string>
+    <string name="today_title_stay_permission">%1$s · Stay permission</string>
+    <string name="today_title_visa">%1$s visa</string>
+    <string name="today_title_document">%1$s · %2$s</string>
+    <plurals name="today_days_left_unit">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <plurals name="today_days_over_unit">
+        <item quantity="one">day over</item>
+        <item quantity="other">days over</item>
+    </plurals>
+    <plurals name="today_days_until_expiry_unit">
+        <item quantity="one">day until it expires</item>
+        <item quantity="other">days until it expires</item>
+    </plurals>
+    <plurals name="today_days_ago_unit">
+        <item quantity="one">day ago</item>
+        <item quantity="other">days ago</item>
+    </plurals>
+    <string name="today_days_unit">days</string>
+    <plurals name="today_overstay_line">
+        <item quantity="one">Overstay · %1$d day over</item>
+        <item quantity="other">Overstay · %1$d days over</item>
+    </plurals>
+    <string name="today_overstay_sub">Overstay · %1$d of %2$d days used</string>
+    <string name="today_limit_reached">Limit reached · %1$d days in %2$s</string>
+    <string name="today_schengen_sub">%1$d of %2$d days used in the last 180</string>
+    <string name="today_rule183_sub">%1$d of %2$d days</string>
+    <string name="today_stay_permission_sub">Day %1$d of %2$d · entered %3$s</string>
+    <string name="today_stay_permission_sub_no_date">Day %1$d of %2$d</string>
+    <string name="today_valid_until">Valid until %1$s</string>
+    <string name="today_expires_today">Expires today</string>
+    <plurals name="today_expired_days_ago">
+        <item quantity="one">Expired %1$d day ago</item>
+        <item quantity="other">Expired %1$d days ago</item>
+    </plurals>
+    <string name="today_row_schengen">%1$d of %2$d days · %3$d left</string>
+    <string name="today_row_rule183_loud">%1$d days left · %2$d of %3$d days</string>
+    <string name="today_row_rule183_normal">%1$d of %2$d days</string>
+    <string name="today_row_stay_permission_loud">%1$d days left on this stay</string>
+    <string name="today_row_stay_permission_normal">%1$d of %2$d days</string>
+    <string name="today_little_data_sentence">Charts and forecasts appear after 14 days of recording. Today is day %1$d.</string>
+    <string name="today_all_clear">All limits and documents are in order</string>
+    <string name="today_days_per_country">Days per country</string>
+    <string name="today_days_per_country_period">Days per country · %1$s</string>
+    <string name="today_summary_unit">d</string>
+    <string name="today_current_stay_label">Current stay</string>
+    <string name="today_current_stay_title">%1$s · day %2$d</string>
+    <string name="today_add_stay">Add stay</string>
+    <string name="today_current_stay_since">since %1$s</string>
+    <string name="today_current_stay_since_city">since %1$s · %2$s</string>
+    <string name="today_empty_title">Nothing recorded yet</string>
+    <string name="today_empty_body">NomadTrack records your stays on its own once tracking has a first location. If you were somewhere else before, add that stay so your counts start in the right place.</string>
+    <string name="today_empty_add_past_stay">Add a past stay</string>
+    <string name="today_empty_check_tracking">Check tracking</string>
+    <string name="today_tracking_on">Tracking is on</string>
+    <string name="today_tracking_off">Tracking is off</string>
+    <string name="today_tracking_waiting">Waiting for the first location</string>
+    <string name="today_tracking_off_caption">Turn on tracking in Settings to record stays automatically</string>
+    <string name="today_documents_label">Documents</string>
+    <string name="today_document_valid_until">Valid until %1$s</string>
+    <string name="today_document_expired">Expired %1$s</string>
+    <string name="today_document_no_expiry">No expiry</string>
+    <string name="today_chart_description">Chart · %1$d of %2$d days</string>
+    <plurals name="today_row_expires_in">
+        <item quantity="one">Expires in %1$d day · %2$s</item>
+        <item quantity="other">Expires in %1$d days · %2$s</item>
+    </plurals>
+    <string name="today_row_expires_in_no_date">Expires in %1$d days</string>
+    <string name="today_chart_today_label">Today</string>
 </resources>
