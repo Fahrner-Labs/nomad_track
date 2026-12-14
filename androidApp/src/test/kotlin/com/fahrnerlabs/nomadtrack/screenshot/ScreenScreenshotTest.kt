@@ -685,6 +685,7 @@ class ScreenScreenshotTest {
         )
     }
 
+
     private fun capture(
         name: String,
         darkTheme: Boolean,

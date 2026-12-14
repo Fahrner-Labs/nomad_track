@@ -154,6 +154,110 @@ class SqlDelightCountryStayRepositoryTest {
         assertEquals(day(8), crossing.arrival_at_utc_ms)
     }
 
+    @Test
+    fun updateStayKeepsPreviousExitDateForEditedStay() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val stay = repo.getAll().single()
+        assertEquals(day(1), stay.entryAt.toEpochMilliseconds())
+        assertEquals(day(15), stay.exitAt?.toEpochMilliseconds())
+        assertEquals(null, stay.previousEntryAt)
+        assertEquals(day(10), stay.previousExitAt?.toEpochMilliseconds())
+
+        // A later notes-only save must not erase the old value still shown next to the new one.
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+            notes = "hotel receipt",
+        )
+        assertEquals(day(10), repo.getAll().single().previousExitAt?.toEpochMilliseconds())
+    }
+
+    @Test
+    fun updateStayKeepsPreviousEntryDateForEditedStay() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(3)),
+            exitAt = null,
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val stay = repo.getAll().single()
+        assertEquals(day(3), stay.entryAt.toEpochMilliseconds())
+        assertEquals(day(1), stay.previousEntryAt?.toEpochMilliseconds())
+        assertEquals(null, stay.previousExitAt)
+    }
+
+    @Test
+    fun updateStayKeepsOnlyTheValueBeforeTheLastEdit() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(20)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+
+        assertEquals(day(15), repo.getAll().single().previousExitAt?.toEpochMilliseconds())
+    }
+
+    @Test
+    fun updateStayOnMissingStayIsNoOpAndRecordsNoPreviousDate() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+        val before = repo.getAll().single()
+
+        repo.updateStay(
+            id = 9_999,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(2)),
+            exitAt = Instant.fromEpochMilliseconds(day(20)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val after = repo.getAll().single()
+        assertEquals(before, after)
+        assertEquals(day(10), after.previousExitAt?.toEpochMilliseconds())
+    }
+
     // ---- splitStay (§1.12) ----
 
     @Test

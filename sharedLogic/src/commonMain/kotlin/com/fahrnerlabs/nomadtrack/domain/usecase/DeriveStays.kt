@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StayEditDates
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import kotlin.time.Instant
@@ -50,7 +51,11 @@ import kotlin.time.Instant
  *            `exitAt = null`; this parameter is passed through so callers
  *            that need a closed-form duration can compute it consistently.
  */
-fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay> {
+fun deriveStays(
+    crossings: List<BorderCrossing>,
+    now: Instant,
+    previousDates: Map<Long, StayEditDates> = emptyMap(),
+): List<CountryStay> {
     if (crossings.isEmpty()) return emptyList()
     @Suppress("UNUSED_PARAMETER") val nowRef = now  // kept in the signature for future use
     val sorted = crossings.sortedWith(compareBy({ it.departureAt }, { it.id }))
@@ -65,6 +70,7 @@ fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay
         val nextCrossing = sorted.getOrNull(i + 1)
         val entryAt = entryCrossing.arrivalAt
         val exitAt = nextCrossing?.departureAt
+        val previous = previousDates[entryCrossing.id]
         stays += CountryStay(
             id = entryCrossing.id,
             countryCode = countryCode,
@@ -78,6 +84,8 @@ fun deriveStays(crossings: List<BorderCrossing>, now: Instant): List<CountryStay
             notes = entryCrossing.notes,
             source = entryCrossing.source.toStaySource(),
             tz = entryCrossing.tz,
+            previousEntryAt = previous?.entryAt,
+            previousExitAt = previous?.exitAt,
         )
     }
     return stays

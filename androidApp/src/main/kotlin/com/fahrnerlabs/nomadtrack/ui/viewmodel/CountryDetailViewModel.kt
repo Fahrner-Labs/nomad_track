@@ -7,29 +7,43 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.covers
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
+import com.fahrnerlabs.nomadtrack.domain.usecase.countRecordedDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryCumulativeHistory
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryDetailChartsAvailable
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryDetailLimitStatus
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
+import com.fahrnerlabs.nomadtrack.domain.usecase.stayDateChanges
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
+import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
-import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
@@ -41,16 +55,38 @@ class CountryDetailViewModel(
     private val countryCode: String,
     private val dataSources: CountryDetailDataSources,
     private val visaRepository: VisaRepository,
-    userPreferences: UserPreferences,
+    private val userPreferences: UserPreferences,
     observeCitizenships: ObserveCitizenships,
+    private val addManualStayUseCase: AddManualStayUseCase,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
+
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    fun addManualStay(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant?,
+        notes: String?,
+        onResult: (Result<Unit>) -> Unit = {},
+    ) {
+        viewModelScope.launch {
+            _busy.value = true
+            val result = addManualStayUseCase(countryCode, entryAt, exitAt, notes)
+            _busy.value = false
+            onResult(result)
+        }
+    }
 
     private val prefsFlow = combine(
         userPreferences.taxYearStartMonth,
         userPreferences.useSimplifiedProjection,
         observeCitizenships(),
-    ) { month, simplified, citizenships -> Triple(month, simplified, citizenships) }
+        userPreferences.warningLeads,
+    ) { month, simplified, citizenships, warningLeads ->
+        CountryDetailPrefs(month, simplified, citizenships, warningLeads)
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val state: StateFlow<CountryDetailUiState> = dataSources.stayRepository.observeAll()
@@ -77,9 +113,7 @@ class CountryDetailViewModel(
                     allPings,
                     allVisas,
                     evidence,
-                    taxYearStartMonth = prefs.first,
-                    simplified = prefs.second,
-                    citizenships = prefs.third,
+                    prefs = prefs,
                 )
             }
         }.flowOn(Dispatchers.Default).stateIn(
@@ -96,9 +130,7 @@ class CountryDetailViewModel(
         allPings: List<LocationPing>,
         allVisas: List<Visa>,
         allEvidence: List<Evidence>,
-        taxYearStartMonth: Int,
-        simplified: Boolean,
-        citizenships: Set<String> = emptySet(),
+        prefs: CountryDetailPrefs,
     ): CountryDetailUiState {
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
@@ -113,7 +145,7 @@ class CountryDetailViewModel(
 
         val periodStats = computePeriodStats(
             stays = allStays,
-            taxYearStartMonth = taxYearStartMonth,
+            taxYearStartMonth = prefs.taxYearStartMonth,
             now = now,
             todayZone = tz,
         )
@@ -122,15 +154,39 @@ class CountryDetailViewModel(
         val daysLifetime = countryStays.sumOf {
             inclusiveStayDays(it, now)
         }
+        val recordedDays = countRecordedDays(allStays, today, now)
+        val chartsAvailable = countryDetailChartsAvailable(recordedDays)
+        val limitStatus = countryDetailLimitStatus(daysThisPeriod, prefs.thresholds)
 
-        val projection = projectResidencyThreshold(
-            stays = allStays,
-            countryCode = countryCode,
-            today = today,
-            taxYearWindow = taxWindow,
-            now = now,
-            simplified = simplified,
-        )
+        val projection = if (chartsAvailable) {
+            projectResidencyThreshold(
+                stays = allStays,
+                countryCode = countryCode,
+                today = today,
+                taxYearWindow = taxWindow,
+                now = now,
+                simplified = prefs.simplified,
+            )
+        } else {
+            null
+        }
+        val chart = if (chartsAvailable) {
+            TodayChartUi(
+                points = countryCumulativeHistory(
+                    stays = allStays,
+                    countryCode = countryCode,
+                    window = taxWindow,
+                    today = today,
+                    now = now,
+                ).map { (date, count) -> TodayChartPointUi(date, count) },
+                limit = RESIDENCY_THRESHOLD_DAYS,
+                windowStart = taxWindow.start,
+                windowEnd = taxWindow.endInclusive,
+                today = today,
+            )
+        } else {
+            null
+        }
 
         val isSchengen = countryCode in SCHENGEN_COUNTRIES
         val schengenDays = if (isSchengen) periodStats.schengenDays else null
@@ -162,23 +218,37 @@ class CountryDetailViewModel(
         )
 
         return CountryDetailUiState(
-            citizenships = citizenships,
+            citizenships = prefs.citizenships,
             countryCode = countryCode,
             countryName = CountryCatalog.nameFor(countryCode),
             daysThisPeriod = daysThisPeriod,
             daysLifetime = daysLifetime,
             period = periodStats.period,
             projection = projection,
+            limitStatus = limitStatus,
+            chart = chart,
+            recordedDays = recordedDays,
             isSchengen = isSchengen,
             schengenDaysInWindow = schengenDays,
             schengenNextFullAllowanceEpochMs = schengenNextFullAllowanceEpochMs,
             activeVisa = activeUi,
             pastVisas = pastUi,
-            stays = enrichedCountryStays.map { it.toRecentStayUi(now) },
+            stays = enrichedCountryStays.map { stay ->
+                val changes = stayDateChanges(stay)
+                CountryDetailStayUi(
+                    id = stay.id,
+                    entryEpochMs = stay.entryAt.toEpochMilliseconds(),
+                    exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
+                    durationDays = inclusiveStayDays(stay, now),
+                    confidence = stay.confidence,
+                    changes = changes,
+                    isEdited = stay.source == StaySource.EDITED || changes.isNotEmpty(),
+                )
+            },
             evidenceCount = evidenceCount,
+            isLoading = false,
         )
     }
-
 
     private fun Visa.toUi(now: Instant, tz: TimeZone, isActive: Boolean): CountryVisaSummaryUi {
         val today = now.toLocalDateTime(tz).date
@@ -193,5 +263,11 @@ class CountryDetailViewModel(
             daysRemaining = today.daysUntil(expiryDate),
         )
     }
-
 }
+
+private data class CountryDetailPrefs(
+    val taxYearStartMonth: Int,
+    val simplified: Boolean,
+    val citizenships: Set<String>,
+    val thresholds: StatusThresholds,
+)
