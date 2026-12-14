@@ -7,6 +7,11 @@ date: 2026-12-11
 
 # Design review
 
+What the design is checked against: [PRODUCT.md](../../PRODUCT.md) (users, purpose, principles, accessibility) and
+[DESIGN.md](../../DESIGN.md) (tokens, direction, and the decisions with their status: fixed, reopened, open). A
+**fixed** decision is not a finding; a **reopened** one is reviewed against the proposal on its ticket. This file keeps
+only the project's review rules: where the material comes from and what to look at.
+
 NomadTrack renders its main screens on the JVM with Roborazzi and Robolectric, so a UI change ships with
 screenshots a reviewer can open without a device. The review gate uses its default stages: Staff Engineer, then the
 Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate configuration is NomadTrack-specific.

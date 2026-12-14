@@ -1,0 +1,428 @@
+---
+name: NomadTrack
+description: Quiet Ledger, a calm tonal-surface system for a travel-evidence app.
+colors:
+  primary: "#4653C7"
+  primary-dark: "#A9B4FF"
+  primary-container: "#E0E2FF"
+  primary-container-dark: "#333FA6"
+  secondary-verified: "#00695B"
+  secondary-verified-dark: "#5BD6C5"
+  tertiary-warning: "#7C5800"
+  tertiary-warning-dark: "#F0C05A"
+  tertiary-container: "#FFDF9F"
+  tertiary-container-dark: "#5D4200"
+  error-critical: "#BA1A1A"
+  error-critical-dark: "#FFB4AB"
+  error-container: "#FFDAD6"
+  error-container-dark: "#93000A"
+  surface: "#F9F9FC"
+  surface-dark: "#0F1218"
+  surface-container-low: "#F3F3F8"
+  surface-container-low-dark: "#171B23"
+  surface-container: "#EDEEF4"
+  surface-container-dark: "#1B202A"
+  surface-container-high: "#E7E8EF"
+  surface-container-high-dark: "#252B37"
+  surface-container-highest: "#E1E3EA"
+  surface-container-highest-dark: "#303644"
+  on-surface: "#1A1C22"
+  on-surface-dark: "#E3E5EC"
+  on-surface-variant: "#454753"
+  on-surface-variant-dark: "#A8AEBE"
+  outline: "#767986"
+  outline-variant: "#C6C6D2"
+  outline-variant-dark: "#333947"
+typography:
+  display-small:
+    fontFamily: "Roboto"
+    fontSize: "36px"
+    fontWeight: 600
+    lineHeight: "44px"
+    letterSpacing: "-0.25px"
+    fontFeature: "tnum"
+  headline-medium:
+    fontFamily: "Roboto"
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: "36px"
+    fontFeature: "tnum"
+  title-medium:
+    fontFamily: "Roboto"
+    fontSize: "16px"
+    fontWeight: 500
+    lineHeight: "24px"
+  body-medium:
+    fontFamily: "Roboto"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "20px"
+  label-small:
+    fontFamily: "Roboto"
+    fontSize: "11px"
+    fontWeight: 500
+    lineHeight: "16px"
+    letterSpacing: "0.4px"
+rounded:
+  extra-small: "8px"
+  small: "12px"
+  medium: "16px"
+  large: "20px"
+  extra-large: "28px"
+components:
+  hero-card:
+    backgroundColor: "{colors.primary-container}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.large}"
+    padding: "20px"
+  stat-card:
+    backgroundColor: "{colors.surface-container-low}"
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.medium}"
+  stat-card-warning:
+    backgroundColor: "{colors.tertiary-container}"
+  stat-card-critical:
+    backgroundColor: "{colors.error-container}"
+  status-banner:
+    backgroundColor: "{colors.surface-container-low}"
+    rounded: "{rounded.medium}"
+    padding: "12px 16px"
+  confidence-chip:
+    rounded: "{rounded.extra-small}"
+    typography: "{typography.label-small}"
+---
+
+# Design System: NomadTrack
+
+> **Status of this file's token and component sections: incumbent, not a constraint.** They record what the code does today (scanned, 2026-12-13). The owner's direction of 2026-12-13 is that tokens, typeface, components, navigation and screens are **open**: UI work is planned as if from zero, reuse must not close off a decision, and mockups in light and dark (dark first) compare options before any build. Where this file's incumbent description conflicts with the Direction and Rules below, the Direction wins.
+
+Scanned from `androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/theme/` (`Color.kt`, `Type.kt`, `NomadTrackTheme.kt`), `res/values*/colors.xml`, `themes.xml`, and the shared components in `ui/components/`. Compose has no CSS custom properties: the Material 3 `ColorScheme`, `Typography` and `Shapes` objects are the tokens, and the values above mirror them. The frontmatter lists the roles the app actually uses (the scheme has more; `Color.kt` is the full source). Dark values carry a `-dark` suffix.
+
+## Overview
+
+**Creative North Star: "The Quiet Ledger"**
+
+A near-monochrome slate surface system with one indigo accent for everything interactive, teal for what is verified, amber for what needs attention and red only for what is critical or destructive. Depth is tonal, not shadowed. Figures are set in tabular numerals so a column of day counts reads like a bank statement. The screen should look like something that could be printed and handed to a bank. The name and the palette come from the 2026-07-24 modernization brief ([research note](docs/research/2026-07-24-ui-modernization-brief.md)), which is implemented.
+
+Operate mode: the user is completing a task, so scanability and consistency outrank expression.
+
+**Key Characteristics:**
+- Flat tonal elevation; hierarchy from the `surfaceContainer` ladder.
+- Tabular numerals on display and headline roles.
+- Colour is semantic, never decorative (see Colors and Decisions).
+- Nothing rounder than 8 dp except the shape scale below; system Roboto, no bundled font.
+- Same design in light and dark; the system theme decides.
+
+## Colors
+
+Cool slate neutrals with an indigo accent. All values are hex in `Color.kt`; light and dark are separate hand-tuned schemes (not derived), and dynamic colour is not offered today (not an ADR; open in Decisions).
+
+### Primary
+- **Ledger Indigo** (`#4653C7` light, `#A9B4FF` dark): interactive and identity: buttons, selected states, links, the navigation indicator. Container `#E0E2FF` / `#333FA6`.
+
+### Secondary
+- **Verified Teal** (`#00695B` / `#5BD6C5`): verified and healthy states only.
+
+### Tertiary
+- **Attention Amber** (`#7C5800` / `#F0C05A`; container `#FFDF9F` / `#5D4200`): warning and attention: approaching limits, weak days, expiring documents. Never red.
+
+### Error
+- **Critical Red** (`#BA1A1A` / `#FFB4AB`; container `#FFDAD6` / `#93000A`): critical and destructive only: deletes, hard failures, exceeded limits.
+
+### Neutral
+- **Paper** (`#F9F9FC`, dark `#0F1218`): background and surface. The splash resource `splash_background` repeats it.
+- **Surface ladder**: `surfaceContainerLowest` `#FFFFFF`/`#0A0D12`, Low `#F3F3F8`/`#171B23`, container `#EDEEF4`/`#1B202A`, High `#E7E8EF`/`#252B37`, Highest `#E1E3EA`/`#303644`.
+- **Ink** (`#1A1C22` / `#E3E5EC`) text; `onSurfaceVariant` (`#454753` / `#A8AEBE`) secondary text; `outline` and `outlineVariant` for borders and dividers.
+
+### Named Rules
+**The One Meaning Rule.** Primary = interactive, secondary = verified, tertiary = warning, error = critical. A colour is never used outside its meaning.
+**The No Blend Rule.** Do not use `.copy(alpha = …)` blends for surfaces or text: they produce off-token colours with unchecked contrast. Use a token.
+
+## Typography
+
+**Font:** system Roboto (no bundled font, KMP-trivial, fintech-neutral).
+
+**Character:** neutral and exact; the numerals do the work.
+
+### Hierarchy
+- **Display** (SemiBold, 57/45/36 sp; `displaySmall` 36/44, −0.25 sp): the hero figure, for example "106 / 183". Tabular numerals.
+- **Headline** (SemiBold, 32/28/24 sp): stat card values. Tabular numerals.
+- **Title** (Medium, 22/16/14 sp): screen and card titles.
+- **Body** (Regular, 16/14/12 sp): content; 14 sp is the working size.
+- **Label** (Medium, 14/12/11 sp; `labelSmall` +0.4 sp): chips and section labels. Section labels (`SectionLabel`) use `labelMedium` in `onSurfaceVariant`, not primary.
+
+### Named Rules
+**The Statement Rule.** Every figure the user may show someone is in a `tnum` role, so columns align.
+
+## Layout
+
+Single-column phone layout inside `Scaffold`, one swipeable `Home` pager with three bottom destinations: Today, Trips, Visas. Profile and Settings sit behind the account avatar; Stats is reached from Profile. Goldens are checked at 411 × 891 dp. Spacing is on a 4 dp grid in practice (observed values 2, 8, 10, 12, 16, 20 dp); there is no spacing token object yet. Screens scroll; the primary action stays visible at the top.
+
+## Elevation & Depth
+
+Flat, tonal. Zero shadow elevation. Hierarchy is the surface ladder: background → list cards `surfaceContainerLow` → interactive `surfaceContainerHigh` → chips and tracks `surfaceContainerHighest`. In light theme, white cards may carry a 1 dp `outlineVariant` hairline; in dark theme tone difference is enough.
+
+One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThin`) and blurs the tab content scrolling beneath it. Top bars are not frosted (Scaffold lays content out below them). Content layers are never glass.
+
+## Shapes
+
+`extraSmall` 8 dp (chips), `small` 12 dp (inner cards), `medium` 16 dp (stat cards, banners), `large` 20 dp (hero cards), `extraLarge` 28 dp (sheets). No shape smaller than 8 dp.
+
+## Components
+
+- **HeroCard**: the primary figure on a screen; takes a container colour, with urgency states passing the tertiary or error container.
+- **StatCard**: value, label and ratio track. Tint shifts to `tertiaryContainer` at ratio ≥ 0.8 and `errorContainer` at ≥ 0.95 (`StatCard.kt`, constants `STAT_CARD_WARNING`, `STAT_CARD_CRITICAL`). See Decisions.
+- **StatusBanner**: `BannerSeverity` INFO, WARNING, CRITICAL.
+- **ConfidenceChip**: how sure the app is about a stay (HIGH, MEDIUM, LOW). 8 dp shape.
+- **IconLeadRow, StayRow, SectionLabel, EmptyState, SkeletonList, OptionsBottomSheet, ConfirmDangerDialog**: list rows, empty and loading states, sheets and the destructive-confirmation dialog.
+- **Navigation bar**: three items, frosted, transparent over content.
+
+## Do's and Don'ts
+
+**Do**
+- Use scheme roles (`MaterialTheme.colorScheme.*`), never raw hex in a screen.
+- Pair colour with text or an icon; status is never colour alone.
+- Check every UI change in light and dark goldens.
+
+**Don't**
+- Don't use red for warnings, or amber for destructive actions.
+- Don't add shadows, gradients or glass to content cards.
+- Don't use emoji as iconography.
+
+## Direction
+
+Owner direction of 2026-12-13 (relayed on FAH-658). The references, anti-references, tone and rules below are the owner's; the signature move is the Design Consultant's proposal and is **not approved yet**.
+
+**Tone:** calm, clear, modern, trustworthy. Colour only for meaning. Light and dark are equal and follow the system setting; every mockup is made in both, dark checked first.
+
+### References (what to take)
+
+| App | Take | Not wanted |
+|---|---|---|
+| Strava | Two-column figure grid (small label, big number); one accent for actions plus a second colour for meaning; charts with axes and a dashed average line; map with a pull-up sheet; simple outline icons, one stroke weight | Upsell button, locked section |
+| Apple Health | Cards with large radii on a light grey ground; coloured icon and title per card on a white surface; big number with small unit and a mini chart; hierarchy and simplicity | Saturated colours (a bit harsh), floating pill navigation, gradient header |
+| byAir | The profile summary card (four figures, small-caps labels) as the model for a Today summary; grouped settings cards; green for good, one accent for actions; old value struck through next to the new one; a photo behind a readable surface only as atmosphere | Floating pill navigation, ads at the top of the profile, the loud yellow block as a general style |
+| Oceanic+ (feel, not content) | Tiles with one big number and a small label, soft corners, muted palette | n/a |
+
+### Anti-references
+
+- **Country Tracker:** everything equally bold; every element in a border or pill (even each calendar day); the accent on arrows, icons and navigation; settings in one flat list; a permanent promo banner; an empty state without an action. Its country list with day counts answers the same question as NomadTrack and is laid out acceptably; the surroundings are what is loud.
+- **SSI:** red as brand, category and status at once; hard black and white; a poster-wall start page; a floating bar over content.
+- The floating pill navigation in any app.
+
+### Adjectives
+
+Calm, clear, modern, trustworthy.
+
+### Rules
+
+1. One background per screen; no gradient or background change.
+2. One accent colour, only for actions. Category colours muted, on icon and title only. Red only for danger.
+3. At most one loud element per screen, and it is what the user needs in that moment: a limit that is near, a document about to expire. Everything else stays calm. This rule is about **signal colour**: warning, danger, and the figure the user needs now. Loud means warning or danger, never category or brand. Content imagery (rule 8) is not signal colour and is not counted here, but it is bound by the test in rule 8.
+4. Weight as a gradient: big number, medium title, small light label. Not everything bold.
+5. Borders and pills only for things you tap, not for displays.
+6. Navigation is fixed at the bottom edge: it does not float and overlays nothing. At most five destinations.
+7. No advertising or upgrade banners in content. Empty states name the next action.
+8. Images only when they carry information, and behind a readable surface. **Content imagery** (an image that identifies something, such as a country flag) may use colour, but it must never outweigh the loud element, and it is **muted, never swapped**: the same component, at the same size, on every screen. If on any screen the loud element is no longer the first thing seen (squint test on the mockup: blur it until text is unreadable and see what stands out), first strengthen the loud element, then, only if that is not enough, mute the imagery (reduce saturation or add a slight overlay) by only as much as needed. A neutral replacement is used only where the imagery cannot be shown at its minimum size.
+9. Settings in groups with a heading: one card per group, rows with icon, title, subtitle, chevron.
+10. Charts have axes and a reference line. A change shows the old value struck through next to the new one.
+11. A short summary on top: three to four key figures in one card, one small-caps label each (Today: days per country in the current period).
+
+### Signature move (owner's choice, 2026-12-14)
+
+**The one loud figure.** Every screen is calm and tonal. When a limit is near (183-day, Schengen 90/180) or a document is about to expire, that single figure is the only warm element: it states the remaining days plainly ("12 days left"), carries the warning tone, and sits at the top with a chart that has a dashed limit line. When nothing is near, nothing is loud. Chosen over "summary card first" in mockup round 1 (`docs/design/FAH-658/mockup.html`); the days-per-country summary stays directly below it on Today.
+
+### Mockup round 2 (little data, forecast and country badge decided)
+
+- **Little data.** Numbers from day 1; charts and forecasts only after **14 recorded days** (a 180-day window with fewer points is noise). Before that: no chart, a progress bar and one sentence ("Charts and forecasts appear after 14 days of recording. Today is day 9."). With nothing recorded, an empty state names the next action ("Add a past stay", "Check tracking").
+- **Forecast (decided by the owner, 2026-12-14; to be specified and built in separate issues).** Schengen counts days present in a rolling 180-day window, so a straight line at today's pace is wrong: days leaving the window on the way lower the count. The estimate replays the window forward one day at a time, assuming the user stays in the area every day from today, and drops the days that age out of the 180-day window as it goes. The first day the count reaches 90 is the forecast date. It is labelled **Estimate** and says "if you keep staying". In the sample, a straight line from today says 26 Dec; the window says 11 Jan, because older days leave from 24 Dec. No forecast is shown when the user is outside the area, when there are fewer than 14 recorded days, or when the limit is never reached in the horizon; then one sentence says why.
+- **Country badge (decided by the owner, 2026-12-14): real flags, round, no code caption.** Artwork drawn for a circle, not a 4:3 flag cropped round. The flag is the same component at the same size on every screen (56 dp country detail header, 44 dp current stay, 40 dp rows and summary). Minimum **40 dp** for a flag; below that, the neutral code badge (ISO code on one calm neutral tint, no colour per country). Name or code always stays as text next to the flag (accessibility; the flag is decorative). The code caption and colour per country are rejected. Round 5: the owner rejected switching to code badges on screens with a loud element (it looks like a different UI and could read as a bug); flags stay everywhere, muted only if needed (rule 8).
+- **Statistics page.** With the badges the page reads as a ledger: figures, badges, bars. The quiet look is intended; colour appears on Statistics only if a figure becomes a warning.
+- **Flag artwork and licence.** The mockup embeds **circle-flags by HatScripts** (MIT, copyright 2026 HatScripts, https://github.com/HatScripts/circle-flags, files read from its `gh-pages` branch) for every badge. **flag-icons by lipis** (MIT, https://github.com/lipis/flag-icons) is embedded only in the crop-comparison sheet (`?sheet=r3-flag-crop`), to show what a plain 4:3 flag looks like cropped round (Portugal's shield cut, Nepal's pennant garbled); it is not the artwork the app would ship. **Attribution:** the MIT licence requires the copyright notice and licence text in copies or substantial portions, so the app's licences screen lists circle-flags with its notice. **Legal:** the MIT licence covers the files as files; a few national flags have statutory use rules in some countries, so a legal read comes before release. Not used: Twemoji flags (CC-BY 4.0, attribution), OpenMoji (CC BY-SA 4.0, share-alike), Noto Emoji (font OFL 1.1, images Apache 2.0, flag artwork from region-flags with its own licence).
+- **Squint test on the flag badge (round 5, 2026-12-14).** Light themes: with the stronger loud fills below, the tinted card is first on Today, Visas and Trips at full-colour flags. Dark themes: with the old loud fills (`#2B2414`, `#2E1916`) the bright flag discs pulled the eye ahead of the card; with the stronger fills (`#46370F`, `#4C2520`) the card is first at full colour. **Owner-confirmed (2026-12-14): the squint test passed on Today and Trips after the colour and flag changes (viewed by the owner).** **Recommendation: full-colour flags with the stronger loud fills; no muting.** Muting stays available as a fallback (level 1: saturation 75 %, brightness 92 %; level 2: saturation 50 %, brightness 85 %) if a device test shows the card is not first. Flags carry red and green, the danger and good colours; text and icons carry the meaning there, so this is not a failure.
+
+### Palette proposal (round 2, open)
+
+A neutral cool-grey ground, one accent for actions, one warning tone for the loud figure, red only for danger, a muted green for "good". Used in the mockup; not final.
+
+| Role | Dark | Light | Contrast (dark / light) |
+|---|---|---|---|
+| Background (one per screen) | `#0F1115` | `#F1F2F5` | n/a |
+| Card | `#181B21` | `#FFFFFF` | n/a |
+| Text | `#ECEEF2` | `#14171C` | 14.8 / 18.0 on card |
+| Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
+| Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
+| Warning | `#F2B44A`, loud fill `#5E4207`, calm tint `#3A2B10` | `#8A5300`, loud fill `#FFD98A`, calm tint `#FFF1D6` | see Status levels |
+| Danger | `#FF8A97`, loud fill `#661A26`, calm tint `#3D151C` | `#B3122B`, loud fill `#F9C3CB`, calm tint `#FDEAED` | see Status levels |
+| Good | `#5FC58A` | `#1F7A4A` | see Status levels |
+| Country badge | **fixed** | Owner, 2026-12-14: real flags (circle-flags, MIT), round, no code caption, same component everywhere, minimum 40 dp (neutral code badge below that), name or code always as text. Rule 8: muted, never swapped. Legal read of national-flag use rules before release; attribution on the licences screen | Spec in the badge component ticket |
+
+Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
+
+### Status levels, colours and thresholds (palette fixed)
+
+**Levels.** Every status carries an icon, text and colour; colour is never the only signal. The shapes differ so the levels stay apart without colour.
+
+| Level | Meaning | Icon | Text example | Where it shows |
+|---|---|---|---|---|
+| Good | A check the user may doubt came out fine | circle with check | "Valid · 2 years 10 months left" | Visas tab, detail screens, the all-clear row on Today. Not in Today lists |
+| Normal | Nothing to act on | none | "41 of 90 days · 49 left" | Everywhere; neutral muted text and bar |
+| Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
+| Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "Overstay · 5 days over" | Same as warning |
+
+**The palette is fixed (owner, 2026-12-14): the Dive Hub-aligned palette is the only palette.** It is the right-hand side of `?sheet=r7-light` for light and the `.dark` values (round 5b, shown in `?sheet=r7-dark`) for dark; `r7-light` covers light only. Every current sheet and switch in the mockup uses it. Older variants (round 4 colours, the round 5 "before", flag muting levels) are marked superseded in the file.
+
+| Token | Dark | Light | Dive Hub round 3 (dark / light) |
+|---|---|---|---|
+| Warning text, icon, bar | `#F2B44A` | `#8A5300` | same |
+| Warning calm tint / loud fill | `#3A2B10` / `#5E4207` | `#FFF1D6` / `#FFD98A` | same |
+| Danger text, icon, bar | `#FF8A97` | `#B3122B` | same |
+| Danger calm tint / loud fill | `#3D151C` / `#661A26` | `#FDEAED` / `#F9C3CB` | same |
+| Good text, icon, bar | `#5FC58A` | `#1F7A4A` | same |
+| Good tint | `#14301F` | `#E4F4EB` | same |
+| Ink (text) | `#ECEEF2` | `#14171C` | `#EAEFF2` / `#141A1F` (differs slightly) |
+| Muted text | `#98A0AD` | `#5C6472` | `#9AA8B3` / `#5D6B76` (differs slightly) |
+| Supporting text on a loud fill | `#D2D7DF` | `#44505B` | Dive Hub uses ink |
+| Page, card | `#0F1115`, `#181B21` | `#F1F2F5`, `#FFFFFF` | `#12171B`, `#1B2229` / `#F2F4F6`, `#FFFFFF` (the neutrals differ; open) |
+| Accent (actions only) | `#8FA8FF` | `#3550D6` | `#5EAEE0` / `#1F78B4` (a different accent) |
+
+The status colours (warning, danger, good, their tints and fills) are identical to Dive Hub round 3. The ink, muted text, neutrals and accent are NomadTrack's own and still differ; aligning them is open.
+
+**Round 5 colour changes (owner: light mode too quiet; Dive Hub round 3 is the reference).** The first round-5 attempt (stronger fill, neutral text) is superseded by aligning with the Dive Hub round 3 notices (FAH-657, `dive-hub-mockups.html`), which the owner prefers. Side by side in light mode, Dive Hub against NomadTrack round 5, these were the differences:
+
+| | Dive Hub round 3 | NomadTrack round 5 (first attempt) | Decision |
+|---|---|---|---|
+| **Fill strength** | Two tiers: a calm tint on every warning or danger notice (`#FFF1D6`, `#FDEAED`) and a stronger fill only for the one loud notice (`#FFD98A`, `#F9C3CB`) | One tier: the strong fill on the loud card; other warnings as plain white rows without tint | Adopt the two tiers: the quiet row gets the calm tint, the loud card the strong fill |
+| **Text colour** | The title in the status colour, semi-bold; the body in ink | Neutral ink for everything in warnings | Adopt: title and level line in the status colour at weight 600, body in ink-like text |
+| **Icon** | Status-colour icon, 22 px, 26 px on the loud notice; same shapes (triangle, octagon, circle with check) | Same shapes at 18 px | Keep 18 px in lists; the loud card keeps its icon at 18 px for now (size is a component detail for the Compose redesign) |
+| **Amber hue** | `#8A5300` text and icon; dark `#F2B44A` | `#8F5B00`; dark `#EDB84F` | Adopt `#8A5300` and `#F2B44A`. It is slightly darker: `#8F5B00` on the strong fill was 4.24:1 as text and failed, `#8A5300` is 4.68:1 |
+| **Danger hue** | Crimson `#B3122B` on `#F9C3CB` (pinker); dark `#FF8A97` on `#661A26` | Red-orange `#B3261E` on `#FFC5BD` | Adopt the Dive Hub crimson; it reads as one family and `#B3122B` is 4.51:1 on the strong fill |
+| **Good** | `#1F7A4A`, tint `#E4F4EB`; dark `#5FC58A` | `#1B7A55` (a little teal) | Adopt the Dive Hub green |
+| **Dark loud fills** | `#5E4207`, `#661A26` (stronger) | `#46370F`, `#4C2520` | Adopt; the flag squint test still passes, with a larger margin |
+| Neutrals | Cooler: light `#F2F4F6`, dark `#12171B` / `#1B2229` | `#F1F2F5`, dark `#0F1115` / `#181B21` | Not changed here; the NomadTrack neutrals were approved with the palette. Worth aligning when the tokens go into code |
+| Type | Poppins | System Roboto | Not part of this change; typeface is still open |
+| Tag chips ("NOTE", "CAUTION") | Filled labels | none | Not adopted: rule 5 reserves pills and borders for things you tap |
+
+The warning and danger text in the loud card is coloured again, so the rule is: **title, number and level line carry the status colour; the supporting sentence is ink-like** (`#44505B` light, `#D2D7DF` dark; the muted text fails on the strong fills, 4.06 and 3.58 in Dive Hub's values). `?sheet=r7-light` shows round 5 against the aligned version; `?sheet=r7-dark` the aligned dark; the Dive Hub reference crop is attached to FAH-658 as `round5b-dive-hub-reference-light.png`.
+
+**Tokens and contrast, aligned with Dive Hub** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula, NomadTrack neutrals; dark / light):
+
+| Pair | Dark | Light |
+|---|---|---|
+| Warning text and icon on the strong fill | 5.05 | 4.68 |
+| Warning text on the calm tint | 7.44 | 5.67 |
+| Warning text on a plain card | 9.37 | 6.33 |
+| Warning bar on track (non-text) | 7.30 | 5.06 |
+| Danger text and icon on the strong fill | 5.36 | 4.51 |
+| Danger text on the calm tint | 7.06 | 5.98 |
+| Danger text on a plain card | 7.67 | 6.91 |
+| Danger bar on track (non-text) | 5.98 | 5.53 |
+| Supporting text on the warning / danger strong fill | 6.43 / 8.34 | 6.11 / 5.38 |
+| Good text on card / on page | 8.08 / 8.85 | 5.33 / 4.76 |
+| Good bar on track (non-text) | 6.30 | 4.26 |
+
+*Where AA is tight:* light danger on the strong fill is 4.51:1 and light warning on it 4.68:1; both pass, with little margin, so the strong fills must not get any darker or the text any lighter. The fills against the card are only 1.3 to 1.6:1, so they are decoration; icon, text and bar carry the signal.
+
+**Limit thresholds: fixed (owner, 2026-12-14).** One rule for every limit and stay permission of length L days: warning when days left is at most `max(floor(20 % of L), min(7, floor(L / 3)))`, danger when at most `max(floor(5 % of L), min(2, max(1, floor(L / 10))))` or when over. Schengen 90: warning from 72 used (18 left), danger from 86 used (4 left), **Overstay** above 90. A 30-day stay: warning from day 23 (7 left), danger from day 28 (2 left). A 14-day stay: warning from day 11 (4 left), danger at 1 left. **Tax-type limits are capped at Warning (owner, 2026-12-14):** the 183-day rule (reached at 183, so L = 182) shows Warning from 146 used (36 left) and **Limit reached** at 183, also at Warning; it never shows Danger, because reaching it is not a violation. Danger is for Overstay and expired documents only.
+
+**Document thresholds by type (round 5; owner approved the passport, the rest is my proposal).**
+
+| Type | How the app knows it | Rule | Law, authority or proposal |
+|---|---|---|---|
+| **Passport** | `PersonalDocumentType.PASSPORT` | Warning at 180 days or less, danger at 90 or less or expired | Approved by the owner. Entry rules ask for 3 to 6 months of validity (Schengen: 3 months beyond departure; many states: 6 months); the numbers are ours |
+| **Residence permit, long-term visa** | `PersonalDocumentType.RESIDENCE_PERMIT`, or a `Visa` of type RESIDENCE, WORK or STUDENT | Warning at 90 days or less, danger at **45** or less or expired | Expiry date is set by the authority. 90 / 45 is my proposal: the owner's starting point was 90 / 30; I suggest 45 because renewals often need an appointment weeks ahead. Renewal windows differ per country and I have not verified any, so this is judgement |
+| **Stay permission** (visa on arrival, visa-free stay, short-stay visa) | A `Visa` of type TOURIST, BUSINESS, TRANSIT, NO_VISA_REQUIRED or OTHER **with `maxStayDays` set** | Counts down the stay like a limit bar (L = `maxStayDays`, days used in the country from the stays), so a 30-day stay is calm for the first days | Length and counting rule are set by the authority; the levels are the limit rule above. If the visa also has an expiry date, the row also shows that line with the permit rule (90 / 45), and the worse level drives the row |
+| Other documents (ID card, driving licence, other) | `PersonalDocumentType` ID_CARD, DRIVERS_LICENSE, OTHER | Warning at 90 or less, danger at 30 or less or expired | Proposal |
+
+*How the app knows the type, and existing entries.* No schema change is needed: the types derive from fields the app already has (`PersonalDocumentType`, `VisaType`, `maxStayDays`). Existing entries get their type automatically on the first launch after the change, because it is computed, not stored. A visa the rule classifies wrongly needs an override field, which is a new column and so a migration the owner decides; I would not add it until a real misclassification shows up. A new entry shows the derived type and lets the user see which rule applies.
+
+*The visa on arrival problem.* Under "danger at 30 days or less" a 30-day stay permission would be danger from day one. In the mockup (`?sheet=r6-types`) the 30-day stay is Normal at day 1, Warning at day 24 (6 left) and Danger at day 29 (1 left).
+
+**Configurable thresholds (wanted by the owner; mocked, round 6 splits it into Warn and Remind below).** Mocked in Settings as a "Reminders and warnings" group and a detail screen (`?sheet=r6-settings`). My suggestion:
+- *Configurable:* the **warning lead** per kind: days left for Schengen 90/180 (default 18) and the 183-day rule (36), a percentage for stay permissions (20 %, at least 7 days), and days before expiry for passport (180), residence permit (90) and other documents (90). The proposed values are the defaults, with Reset to defaults.
+- *Not configurable:* the legal limits (data, not settings), how days are counted (never changes), and the **danger** level. A warning can never be set later than danger, and the minimum lead is bounded.
+- *Cost:* a settings screen plus storage in user preferences, not in the database, so **no migration** and no owner-only schema file. The threshold function takes the lead values as parameters, so tests add table-driven cases for defaults, custom values, the bounds and the fallback when a stored value is missing. The notification scheduling for document reminders must recompute when a value changes. About 8 new strings in English and German and one or two new goldens. *Empty-state risk:* a user who sets a warning to its minimum sees no early warning; the bounds, and keeping danger fixed, limit this, but in an evidence app a late warning is a real cost, which is the argument for configuring only the warning and for clear "default" markers.
+
+**Confidence.** A level is computed on the count that includes Weak Days (Low Day Confidence), the cautious reading, and the screen says so in text ("includes 3 low-confidence days").
+
+**Terms (owner decision, 2026-12-14).** **Overstay** is a stay beyond what a visa, permit or the Schengen rule allows (recorded days over the permitted stay). **Limit reached** is for thresholds such as the 183-day tax rule, where reaching it is not a violation but the point from which something applies. **Breach** stays for planned trips (ADR 0015). The mockup text uses them: "Overstay · 5 days over", "Limit reached · 183 days in Germany", "Breach · 3 days over (projection)". The glossary change itself is a follow-up for the repo docs. The owner decided (round 6) that **Limit reached** is shown at the Warning level and tax-type limits are capped at Warning.
+
+**One loud element when several exist.** Approved by the owner: danger beats warning. Within the same level the item with the earliest consequence wins (earliest expiry, or earliest day a limit is reached); if still tied, a limit beats a document. The loud item gets the tinted card (and the chart, if it has one). Every other item keeps its icon, text and colour in a quiet row: no tint, no chart. The Visas and Trips tabs choose their loud item among the items on that tab by the same rule.
+
+**What is law and what is ours.** Fixed by law or authority: the Schengen 90 in 180, the 183-day rule's existence and counting (varies by country; the app counts a simplified tax year, see the glossary), every visa and permit date, the length of a stay permission. **No ADR defines any threshold.** The code today has five different values for the same idea (0.8 and 0.95 for stat cards, 30 days for visas on Today and in the tab badge and detail, 14 days in the Visas list, 90 days on Profile, 180 days on a document's detail screen); the proposal collapses them into the rules above.
+
+### Warn and remind (decided, round 6)
+
+*Working definition from the owner, checked against the app.* **Warn** is the status level shown in the app: it is computed from the thresholds each time a screen is drawn and keeps no state. **Remind** is a notification that the app sends, also when it is closed. Iris's definition is right, with these corrections from the code:
+- The app **already has reminders**, but only for expiry and trips: visa expiry at 30, 7, 1 and 0 days (`ScanForExpiryRemindersUseCase`, `BUCKETS = 0, 1, 7, 30`), document expiry at 180, 90, 30 and 0 days (`ScanForDocumentExpiryRemindersUseCase`), and planned trips that need a visa at 60, 30 and 14 days before the trip (`ScanForTripVisaRemindersUseCase`). They run from WorkManager scanners, with two notification channels (visa expiry, document expiry) that the user can tune in the system settings, and the `POST_NOTIFICATIONS` permission is declared.
+- A reminder is **not sent at a chosen time of day** but when a scan finds an item has crossed a step. It is **stateful**: a store remembers the last step sent per item so each step fires once, and the store is cleared when the user edits or deletes the item.
+- There are **no reminders for limits** (Schengen, 183-day, stay permissions) today.
+- Today the steps are **not tied to the levels**: visas remind at 30 / 7 / 1 / 0 but would now warn at 90 and go danger at 45; documents remind at 180 / 90 / 30 / 0 for every type.
+
+*Decided by the owner (2026-12-14): two settings, tied by default.*
+- **Warn me** drives the level: one lead per kind (the steppers), defaults as in Document types and Limit thresholds. Cost: low; it is a parameter of the pure threshold function, stored in user preferences, no migration.
+- **Remind me** is an on/off switch per kind with steps; the default steps are the warning point, the danger point, 7 days and the day itself (expiries), so the first reminder arrives when the level turns Warning. Existing documents keep 180 / 90 / 30 / 0. A reminder for **limits** is new and defaults to off. Cost: higher. A new scanner and a dedupe store for limit crossings, a channel, strings in English and German, and tests. Changing a lead means the "last step sent" store for the affected items must be reset, or the user gets a duplicate or misses a step. The notification text shows days left on a lock screen, which is sensitive for this app; use a private lock-screen visibility.
+- **Decided:** reminder steps are **not editable for now** (on/off only). Reminders for limits are **wanted and decided, default off, as separate new work**. The lock-screen visibility of reminders is **private**. Aligning the existing visa reminders (30 / 7 / 1 / 0) with the new warning point (90) and danger point (45) is a follow-up.
+
+### Numeric selector (component template; variant A selected, round 6)
+
+A generic, product-neutral component for choosing a number in a range: `NumericSelector(label, unit, min, max, step, value, default)`. Dive Hub reuses it (depth, ppO2, GF limits). Working prototype: `mockup.html?demo=selector` (variants A, B, C by link; light and dark; tuning constants at the top of the file).
+- **Shape:** a bottom sheet fixed to the bottom edge (it does not float; a scrim covers the page): label and Cancel, the current value large and in the middle (also a text field), a line "Was 18 days · Reset · Default 18", the control, plus and minus, a hint with the range and step, Done. The old value stays visible until Done; Reset returns to it; Cancel discards.
+- **A, ruler (Apple Photos "Adjust" feel):** a tick ruler slides under a fixed marker; position control with inertia.
+- **Selected by the owner (2026-12-14): A, the ruler.** The component is the ruler **plus** plus/minus, typing, keyboard and screen-reader input, mouse drag and wheel, and a haptic tick. The size rule is kept: up to 10 values plus/minus only, 11 to 30 plus quick picks, above 30 the ruler. B and C are **not selected**; see Considered.
+- **B, edge-zone pad (the owner's idea, considered, not selected):** a pad below the value. The middle zone is **position control**: small movements map directly to steps (`B_FINE_PX_PER_STEP`). The two edge zones (`B_EDGE_FRACTION` of the width each) are **rate control**: holding the thumb there keeps changing the value until release, faster the further out (`B_RATE_MIN` to `B_RATE_MAX` steps per second, capped by the size of the range). Coming back to the middle re-bases the fine control, so the value does not jump. The edge zones are labelled "« fast" and "fast »", highlight while active, and the hint says "Hold a thumb at the edge to keep changing".
+- **C, plus and minus with quick picks (not selected as a variant; it is the 11 to 30 values form):** chips (minimum, default, previous value, quarter points, maximum), press and hold on plus and minus repeats and speeds up (`C_HOLD_DELAY_MS`, `C_REPEAT_MS`, `C_ACCEL_AFTER`, `C_ACCEL_MULT`), and the value can be typed.
+- **Never the only input.** Every variant also has plus and minus (hold to repeat), typing, keyboard (`role=slider`, arrows ±step, PageUp and PageDown ±10 steps, Home and End), mouse drag and wheel on desktop, a live region that announces the value, and `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` with the unit. The field owns min, max and step; typed values are snapped and clamped. A short haptic tick runs where `navigator.vibrate` exists (Android Chrome; on Compose use `HapticFeedback`).
+- **Where the line is.** Up to **10 values**: plus and minus only (a ruler or pad adds nothing). **11 to 30 values**: plus and minus with quick picks. **More than 30**: the chosen variant. These are constants (`SMALL_RANGE_MAX_VALUES`, `MEDIUM_RANGE_MAX_VALUES`). The demo fields: warning lead in days (5 to 45, 41 values), share in percent (10 to 50, 41 values), passport reminder (60 to 365 step 5, 62 values), reminders per document (1 to 5, plain plus and minus).
+- **Verified with a headless browser (mouse):** the ruler drag moves the value and glides; the pad's middle zone moves it directly (+45 px gave +5 steps); holding the pad's right edge climbs to the maximum and the left edge descends; coming back to the middle stops it; plus held for 1.2 s repeats; arrows, PageDown, wheel, typing (clamped at the maximum) and Reset work; a 5-value field shows plus and minus only.
+- **Not judged without a device:** how the drag speed, inertia and edge rates feel under a thumb (all the numbers are first guesses), whether the edge zone is reachable one-handed at the screen edge (gesture-navigation edges may swallow a thumb that close to the border), vibration strength, and real TalkBack and screen-reader behaviour (the roles and values are set, not tested with a screen reader). In Compose the pad would use `pointerInput` and `detectDragGestures`, and the ruler `Modifier.draggable` with a fling.
+- **Considered, kept for the device test:** B's idea of **rate control at the edges** (holding the thumb at an edge keeps changing the value, faster further out) stays on file in case the ruler proves too slow for long ranges (the passport reminder, 62 values, is the test case). It is not part of the component today. The ruler's feel constants (pixels per step, inertia, friction) and the haptic tick need a **device pass** in the component issue.
+- **When to use, how many:** use for any bounded number where the user may need to travel far. Do not use for a choice among named options or for under 10 values. One selector sheet at a time.
+
+### Today: the hero block (decided, round 6)
+
+*Is it fixed to Schengen?* In the mockups, yes: the hero always showed the Schengen chart, and the "outside Schengen" state was a **mockup state only** (it removes the forecast); it was not a design decision. In the app today the Today screen shows two stat cards, the 183-day rule (home or current country window) and Schengen, the latter only `if (state.schengenApplies)` (it does not apply to EU, EEA or Swiss citizens). So the app is not Schengen-only either, and the Schengen-only hero is not the right content outside Schengen.
+
+*Rule.* The hero is defined by a rule, not a region: **the most pressing limit that applies where the user is now**, chosen by the same loud-element rule (danger before warning, then earliest consequence). Layout and component stay identical; only the content and the tone change. The other applicable limits sit as compact rows with a mini bar directly below the hero, all visible. When nothing is near, the hero is the same card in its calm form (no tint) so the user still sees the nearest limit.
+
+*Assumptions about what applies (to be confirmed; not legal logic):* inside the Schengen area (and Schengen applies to the user): Schengen 90/180, the 183-day rule of the current country, and a stay permission of the current country if the user has one; outside the area: the stay permission of the current country (visa on arrival or visa-free stay, often the tightest) and the 183-day rule of the current country. Which country counts for the 183-day rule outside the home country, and whether the app shows more than one country, is not settled by the glossary (it names a home country and a tax year).
+
+*Three variants shown* (`?sheet=r8-hero-inside`, `r8-hero-outside`, `r8-hero-clear`; both themes):
+1. **Hero by rule plus compact rows.**
+2. **Carousel, loud card first,** with a visible pager header (each tab carries its level icon) and a peek of the next card.
+3. **Schengen-only hero,** as in the earlier mockups.
+
+*Decided by the owner (2026-12-14): variant 1.* Variants 2 and 3 are rejected (marked so in the mockup). Everything stays visible, so nothing important hides behind a swipe; the layout never changes; the same rule serves inside and outside the area. Variant 3 fails outside Schengen: the mockup shows a calm Schengen card while the visa-on-arrival stay with 5 days left is not on the screen at all. Variant 2 is acceptable only with the loud card always first and the pager always visible, but a second card can still be a warning the user does not see without swiping, and the two cards differ in height. The owner's drawback (different information inside and outside) is real but is the point: the rule shows what is pressing where the user is, and the content change is announced by the card title.
+
+*Decided (owner, 2026-12-14):* the **183-day hero and row use the current country**. The glossary currently names a home country as the fallback for the 183-day view; it should say that the current country is the subject of the 183-day card on Today (glossary follow-up).
+
+## Decisions
+
+Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.
+
+| Decision | Status | Where it lives | Next |
+|---|---|---|---|
+| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours aligned with Dive Hub round 3 (owner preference); contrast in Status levels | Status levels in code ticket |
+| Document types and thresholds | **fixed** (owner-confirmed 2026-12-14) | Owner, 2026-12-14: passport 180 / 90; residence permit and long-term visa 90 / 45 (my proposal, approved); stay permission relative to its length with floors. Type derived from `PersonalDocumentType`, `VisaType` and `maxStayDays`, no migration; an override column waits for a real misclassification; see Document thresholds by type | Status levels in code ticket |
+| Warn me and Remind me | **fixed** | Owner, 2026-12-14: two settings. Warn me sets the level (a lead per kind). Remind me is an on/off switch per kind; default steps are the warning point, the danger point, 7 days and the day; existing documents keep 180 / 90 / 30 / 0; steps not editable for now; lock-screen visibility private; see Warn and remind | Settings ticket |
+| Reminders for limits | **fixed** (decided, default off) | Owner, 2026-12-14: wanted; new work with its own scanner, dedupe store and channel; separate follow-up. Aligning visa reminders (30 / 7 / 1 / 0) with the new warning and danger points is also a follow-up | Reminders tickets |
+| Numeric selector | **fixed** (variant A, the ruler) | Owner, 2026-12-14: the ruler with plus/minus, typing, keyboard and screen-reader input, mouse drag and wheel, haptic tick; up to 10 values plus/minus only, 11 to 30 plus quick picks, above that the ruler; B's edge rate control kept as a note; feel constants need a device pass | Numeric selector component ticket |
+| Today hero | **fixed** (variant 1) | Owner, 2026-12-14: hero by rule (the most pressing limit that applies where the user is now, by the loud-element rule) plus compact rows; carousel and Schengen-only hero rejected | Compose redesign of Today |
+| 183-day hero subject | **fixed** | Owner, 2026-12-14: the current country; the glossary should say so | Glossary ticket |
+| Terms Overstay, Limit reached, Breach | **fixed** | Owner, 2026-12-14; see Status levels, Terms. Glossary update is a follow-up | Glossary ticket |
+| Level of a tax-type limit (183-day) | **fixed** | Owner, 2026-12-14: capped at Warning; Danger only for Overstay and expired documents | Status levels in code ticket |
+| Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
+| Colour palette | **fixed** | Owner, 2026-12-14: the Dive Hub-aligned palette is the only palette (values and contrast in Status levels, colours and thresholds). Neutrals, ink and accent alignment with Dive Hub is open | Tokens in code ticket |
+| Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
+| Components, shapes and screens | **open** | Incumbent: `ui/components/`. Mocked and approved: Today, Statistics, country detail, Visas, Trips, Settings and the Reminders screen. Components beyond these are open | Per screen brief |
+| NomadTrack neutrals, ink, muted text and accent aligned with Dive Hub | **open** | See the palette table: the status colours match Dive Hub exactly, the neutrals, ink and accent differ | Tokens in code ticket |
+| Navigation structure | **fixed** | Owner, 2026-12-14: Today, Trips, Visas fixed at the bottom edge, nothing overlaid (Rule 6); Profile and Settings behind the avatar; Statistics from Profile | none |
+| Settings layout | **fixed** | Owner, 2026-12-14: grouped cards (Rule 9) as in the round 1 mockup | Build when scheduled |
+| Bottom bar | **fixed** (solid) | Owner, 2026-12-14: solid, fixed at the bottom edge, overlays nothing (Rule 6). Frosted is rejected. This replaces the incumbent Haze bar in `NomadTrackApp.kt` when the redesign is built | none |
+| Schengen forecast on the chart | **fixed** (decided, to be built) | Owner, 2026-12-14. Estimate labelled "Estimate · if you keep staying", rolling 180-day window calculation (Direction, round 2), shown after 14 recorded days, never outside the area. Needs its own spec and a separate implementation issue | Spec issue, then build |
+| Country badge | **fixed** | Owner, 2026-12-14: real flags (circle-flags, MIT), round, no code caption, minimum 40 dp, neutral code badge below that, name or code always as text. Rules 3 and 8 above. Legal read of national-flag use rules before release; attribution on the licences screen | Spec in the badge component ticket |
+| Kotlin Multiplatform with native UI per platform | **fixed** | [ADR 0005](docs/decisions/0005-kotlin-multiplatform-with-native-ui.md) | none |
+| Local-first, no server: no screen implies an account or a cloud | **fixed** | [ADR 0008](docs/decisions/0008-local-first-no-server.md) | none |
+| Day attribution in the timezone of record | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
+| Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
+| No dynamic colour (Material You) | **fixed** | Owner, 2026-12-14. No ADR; this file is the record (`NomadTrackTheme.kt` already does not offer it) | none |

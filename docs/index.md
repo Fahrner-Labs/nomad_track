@@ -10,6 +10,7 @@ date: 2026-12-10
 Durable product knowledge lives here; work state (tasks, plans, discussion) lives in Paperclip
 ([ADR 0001](decisions/0001-work-runs-through-paperclip.md)). Search a folder instead of reading it through.
 
+- [../PRODUCT.md](../PRODUCT.md) and [../DESIGN.md](../DESIGN.md): the design contract (users and principles; tokens, direction, decisions with status).
 - [spec/architecture.md](spec/architecture.md): modules, layers, the tracking pipeline and where the data model lives.
 - [glossary.md](glossary.md): domain language. Tests and interfaces use its terms.
 - [decisions/](decisions/template.md): ADRs, numbered `NNNN-title.md`, copied from `template.md`. Only decisions that
