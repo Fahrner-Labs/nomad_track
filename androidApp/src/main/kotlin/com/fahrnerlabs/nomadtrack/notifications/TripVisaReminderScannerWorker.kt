@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -20,9 +21,14 @@ class TripVisaReminderScannerWorker(
 ) : CoroutineWorker(context, params), KoinComponent {
 
     private val scan: ScanForTripVisaRemindersUseCase by inject()
+    private val userPreferences: UserPreferences by inject()
     private val log = Logger.withTag("TripVisaReminderWorker")
 
     override suspend fun doWork(): Result {
+        if (!userPreferences.tripVisaRemindersEnabled.value) {
+            log.d { "trip visa reminders off — skipping scan" }
+            return Result.success()
+        }
         // The scan consumes reminder buckets, so never run it while notifications
         // can't be posted (mirrors the expiry workers).
         if (!androidx.core.app.NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {

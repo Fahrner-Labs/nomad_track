@@ -20,6 +20,9 @@ sealed interface NomadTrackRoute {
     data object Settings : NomadTrackRoute
 
     @Serializable
+    data object RemindersAndWarnings : NomadTrackRoute
+
+    @Serializable
     data object PermissionOnboarding : NomadTrackRoute
 
     @Serializable

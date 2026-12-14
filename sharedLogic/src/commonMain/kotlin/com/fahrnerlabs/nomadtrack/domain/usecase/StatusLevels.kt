@@ -26,6 +26,32 @@ data class StatusThresholds(
     val residencePermitWarningDays: Int? = null,
     val otherDocumentWarningDays: Int? = null,
 ) {
+    fun warningLead(kind: WarningLeadKind): Int {
+        val stored = when (kind) {
+            WarningLeadKind.SCHENGEN -> schengenWarningDays
+            WarningLeadKind.TAX -> taxWarningDays
+            WarningLeadKind.STAY_PERMISSION -> stayPermissionWarningPercent
+            WarningLeadKind.PASSPORT -> passportWarningDays
+            WarningLeadKind.RESIDENCE_PERMIT -> residencePermitWarningDays
+            WarningLeadKind.OTHER_DOCUMENT -> otherDocumentWarningDays
+        }
+        return (stored ?: kind.defaultValue).coerceIn(kind.range)
+    }
+
+    fun withWarningLead(kind: WarningLeadKind, value: Int): StatusThresholds {
+        val clamped = value.coerceIn(kind.range)
+        return when (kind) {
+            WarningLeadKind.SCHENGEN -> copy(schengenWarningDays = clamped)
+            WarningLeadKind.TAX -> copy(taxWarningDays = clamped)
+            WarningLeadKind.STAY_PERMISSION -> copy(stayPermissionWarningPercent = clamped)
+            WarningLeadKind.PASSPORT -> copy(passportWarningDays = clamped)
+            WarningLeadKind.RESIDENCE_PERMIT -> copy(residencePermitWarningDays = clamped)
+            WarningLeadKind.OTHER_DOCUMENT -> copy(otherDocumentWarningDays = clamped)
+        }
+    }
+
+    fun resetWarningLeads(): StatusThresholds = Default
+
     companion object {
         val Default = StatusThresholds()
     }
@@ -53,6 +79,45 @@ object StatusThresholdDefaults {
         val days = limitDays.coerceAtLeast(0)
         return maxOf(days * 5 / 100, minOf(2, maxOf(1, days / 10)))
     }
+}
+
+enum class WarningLeadUnit { DAYS, PERCENT }
+
+enum class WarningLeadKind(
+    val defaultValue: Int,
+    val range: IntRange,
+    val unit: WarningLeadUnit,
+) {
+    SCHENGEN(
+        StatusThresholdDefaults.limitWarningDays(SCHENGEN_THRESHOLD_DAYS),
+        StatusThresholdDefaults.LIMIT_WARNING_DAYS_RANGE,
+        WarningLeadUnit.DAYS,
+    ),
+    TAX(
+        StatusThresholdDefaults.limitWarningDays(RESIDENCY_THRESHOLD_DAYS - 1),
+        StatusThresholdDefaults.LIMIT_WARNING_DAYS_RANGE,
+        WarningLeadUnit.DAYS,
+    ),
+    STAY_PERMISSION(
+        StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT,
+        StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT_RANGE,
+        WarningLeadUnit.PERCENT,
+    ),
+    PASSPORT(
+        StatusThresholdDefaults.PASSPORT_WARNING_DAYS,
+        StatusThresholdDefaults.DOCUMENT_WARNING_DAYS_RANGE,
+        WarningLeadUnit.DAYS,
+    ),
+    RESIDENCE_PERMIT(
+        StatusThresholdDefaults.RESIDENCE_PERMIT_WARNING_DAYS,
+        StatusThresholdDefaults.DOCUMENT_WARNING_DAYS_RANGE,
+        WarningLeadUnit.DAYS,
+    ),
+    OTHER_DOCUMENT(
+        StatusThresholdDefaults.OTHER_DOCUMENT_WARNING_DAYS,
+        StatusThresholdDefaults.DOCUMENT_WARNING_DAYS_RANGE,
+        WarningLeadUnit.DAYS,
+    ),
 }
 
 sealed interface StatusCheck {

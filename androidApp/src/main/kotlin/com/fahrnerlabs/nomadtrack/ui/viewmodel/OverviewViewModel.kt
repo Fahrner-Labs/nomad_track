@@ -28,6 +28,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
@@ -130,7 +131,9 @@ class OverviewViewModel(
         userPreferences.lastBackupAt,
         observeCitizenships(),
     ) { home, month, simplified, lastBackup, citizenships ->
-        PrefsSnapshot(home, month, simplified, lastBackup, citizenships)
+        PrefsSnapshot(home, month, simplified, lastBackup, citizenships, StatusThresholds.Default)
+    }.combine(userPreferences.warningLeads) { snapshot, thresholds ->
+        snapshot.copy(warningThresholds = thresholds)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -292,7 +295,12 @@ class OverviewViewModel(
                         Triple(
                             visa,
                             days,
-                            visaStatusLevel(visa.type, visa.maxStayDays, days),
+                            visaStatusLevel(
+                                type = visa.type,
+                                maxStayDays = visa.maxStayDays,
+                                daysUntilExpiry = days,
+                                thresholds = prefs.warningThresholds,
+                            ),
                         )
                     }
                     .filter { (_, days, level) -> days >= 0 && level.isLoud }
@@ -356,6 +364,7 @@ class OverviewViewModel(
         val useSimplifiedProjection: Boolean,
         val lastBackupAt: kotlin.time.Instant?,
         val citizenships: Set<String>,
+        val warningThresholds: StatusThresholds,
     )
 
     private companion object {

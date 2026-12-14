@@ -58,6 +58,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
+import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -317,7 +318,12 @@ private fun HeaderCard(visa: Visa) {
     val now = Clock.System.now()
     val daysRemaining = visa.daysRemaining(now)
     val isExpired = daysRemaining < 0
-    val status = visaStatusLevel(visa.type, visa.maxStayDays, daysRemaining)
+    val status = visaStatusLevel(
+        type = visa.type,
+        maxStayDays = visa.maxStayDays,
+        daysUntilExpiry = daysRemaining,
+        thresholds = LocalStatusThresholds.current,
+    )
 
     val container = when (status) {
         StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer

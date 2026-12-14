@@ -5,6 +5,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
@@ -141,4 +143,11 @@ object ScreenshotSampleData {
     )
 
     val appLockTimeout = AppLockTimeout.AFTER_5_MINUTES
+
+    val remindersUi = RemindersAndWarningsUi(
+        warningLeads = StatusThresholds.Default,
+        documentRemindersEnabled = true,
+        visaRemindersEnabled = true,
+        tripVisaRemindersEnabled = true,
+    )
 }

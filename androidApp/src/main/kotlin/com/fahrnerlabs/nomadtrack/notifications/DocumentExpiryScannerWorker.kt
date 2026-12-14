@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -20,9 +21,14 @@ class DocumentExpiryScannerWorker(
 ) : CoroutineWorker(context, params), KoinComponent {
 
     private val scan: ScanForDocumentExpiryRemindersUseCase by inject()
+    private val userPreferences: UserPreferences by inject()
     private val log = Logger.withTag("DocExpiryWorker")
 
     override suspend fun doWork(): Result {
+        if (!userPreferences.documentRemindersEnabled.value) {
+            log.d { "document reminders off — skipping scan" }
+            return Result.success()
+        }
         // The scan CONSUMES reminder buckets (setLastFiredBucket) — running it while
         // notifications can't be posted would permanently swallow the 180/90/30-day
         // warnings. Skip and let the next periodic run retry.

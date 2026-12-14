@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminders and warnings screen -->
+    <string name="reminders_title">Erinnerungen und Warnungen</string>
+    <string name="reminders_back">Zurück</string>
+    <string name="reminders_warn_section">Warne mich: Farbe und Text in der App</string>
+    <string name="reminders_remind_section">Erinnere mich: Benachrichtigungen, auch wenn die App geschlossen ist</string>
+    <string name="reminders_schengen_title">Schengen 90/180</string>
+    <string name="reminders_tax_title">183-Tage-Regel</string>
+    <string name="reminders_stay_permission_title">Aufenthaltsberechtigungen</string>
+    <string name="reminders_passport_title">Reisepass</string>
+    <string name="reminders_residence_permit_title">Aufenthaltstitel, Langzeitvisa</string>
+    <string name="reminders_other_document_title">Sonstige Dokumente</string>
+    <string name="reminders_default_days_left">Standard: %1$d Tage übrig</string>
+    <string name="reminders_default_days_before">Standard: %1$d Tage vorher</string>
+    <string name="reminders_default_stay_share">Standard: %1$d%% des Aufenthalts · mindestens 7 Tage</string>
+    <string name="reminders_changed">geändert</string>
+    <string name="reminders_unit_days">Tage</string>
+    <string name="reminders_unit_percent">%</string>
+    <string name="reminders_warn_note">Eine Warnung erscheint in der App, wenn so viel übrig ist. Die Gefahrenstufe ist fest. Tippe auf einen Wert, um ihn zu ändern.</string>
+    <string name="reminders_row_description">%1$s, %2$s, %3$s</string>
+    <string name="reminders_reset_defaults">Auf Standard zurücksetzen</string>
+    <string name="reminders_fixed_title">Nicht änderbar</string>
+    <string name="reminders_fixed_body">Die Grenzwerte selbst (90 Tage in 180, 183 Tage), die Zählweise der Tage und die Gefahrenstufe.</string>
+    <string name="reminders_documents_title">Reisepass und andere Dokumente</string>
+    <string name="reminders_documents_steps">Bei 180, 90, 30 Tagen und am Tag selbst</string>
+    <string name="reminders_visas_title">Visa und Aufenthaltstitel</string>
+    <string name="reminders_visas_steps">Bei 30, 7, 1 Tag und am Tag selbst</string>
+    <string name="reminders_trips_title">Geplante Reisen mit Visumpflicht</string>
+    <string name="reminders_trips_steps">60, 30 und 14 Tage vor der Reise</string>
+    <string name="reminders_remind_note">Erinnerungen werden einmal pro Stufe gesendet. Sie folgen den Benachrichtigungseinstellungen deines Telefons.</string>
+</resources>

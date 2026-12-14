@@ -2,6 +2,8 @@ package com.fahrnerlabs.nomadtrack.preferences
 
 import android.content.Context
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,6 +60,42 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val verboseLogging: StateFlow<Boolean> = _verboseLogging.asStateFlow()
 
+    private val _warningLeads = MutableStateFlow(
+        StatusThresholds(
+            schengenWarningDays = readWarningLead(KEY_WARNING_SCHENGEN_DAYS, WarningLeadKind.SCHENGEN),
+            taxWarningDays = readWarningLead(KEY_WARNING_TAX_DAYS, WarningLeadKind.TAX),
+            stayPermissionWarningPercent = readWarningLead(
+                KEY_WARNING_STAY_PERMISSION_PERCENT,
+                WarningLeadKind.STAY_PERMISSION,
+            ),
+            passportWarningDays = readWarningLead(KEY_WARNING_PASSPORT_DAYS, WarningLeadKind.PASSPORT),
+            residencePermitWarningDays = readWarningLead(
+                KEY_WARNING_RESIDENCE_PERMIT_DAYS,
+                WarningLeadKind.RESIDENCE_PERMIT,
+            ),
+            otherDocumentWarningDays = readWarningLead(
+                KEY_WARNING_OTHER_DOCUMENT_DAYS,
+                WarningLeadKind.OTHER_DOCUMENT,
+            ),
+        ),
+    )
+    override val warningLeads: StateFlow<StatusThresholds> = _warningLeads.asStateFlow()
+
+    private val _documentRemindersEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_DOCUMENT_REMINDERS_ENABLED, true),
+    )
+    override val documentRemindersEnabled: StateFlow<Boolean> = _documentRemindersEnabled.asStateFlow()
+
+    private val _visaRemindersEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_VISA_REMINDERS_ENABLED, true),
+    )
+    override val visaRemindersEnabled: StateFlow<Boolean> = _visaRemindersEnabled.asStateFlow()
+
+    private val _tripVisaRemindersEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_TRIP_VISA_REMINDERS_ENABLED, true),
+    )
+    override val tripVisaRemindersEnabled: StateFlow<Boolean> = _tripVisaRemindersEnabled.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -112,6 +150,46 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _verboseLogging.value = enabled
     }
 
+    override fun setWarningLead(kind: WarningLeadKind, value: Int) {
+        val updated = _warningLeads.value.withWarningLead(kind, value)
+        prefs.edit().putInt(warningLeadKey(kind), updated.warningLead(kind)).apply()
+        _warningLeads.value = updated
+    }
+
+    override fun resetWarningLeads() {
+        prefs.edit().apply {
+            WarningLeadKind.entries.forEach { remove(warningLeadKey(it)) }
+        }.apply()
+        _warningLeads.value = StatusThresholds.Default
+    }
+
+    override fun setDocumentRemindersEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DOCUMENT_REMINDERS_ENABLED, enabled).apply()
+        _documentRemindersEnabled.value = enabled
+    }
+
+    override fun setVisaRemindersEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_VISA_REMINDERS_ENABLED, enabled).apply()
+        _visaRemindersEnabled.value = enabled
+    }
+
+    override fun setTripVisaRemindersEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_TRIP_VISA_REMINDERS_ENABLED, enabled).apply()
+        _tripVisaRemindersEnabled.value = enabled
+    }
+
+    private fun readWarningLead(key: String, kind: WarningLeadKind): Int? =
+        if (prefs.contains(key)) prefs.getInt(key, kind.defaultValue).coerceIn(kind.range) else null
+
+    private fun warningLeadKey(kind: WarningLeadKind): String = when (kind) {
+        WarningLeadKind.SCHENGEN -> KEY_WARNING_SCHENGEN_DAYS
+        WarningLeadKind.TAX -> KEY_WARNING_TAX_DAYS
+        WarningLeadKind.STAY_PERMISSION -> KEY_WARNING_STAY_PERMISSION_PERCENT
+        WarningLeadKind.PASSPORT -> KEY_WARNING_PASSPORT_DAYS
+        WarningLeadKind.RESIDENCE_PERMIT -> KEY_WARNING_RESIDENCE_PERMIT_DAYS
+        WarningLeadKind.OTHER_DOCUMENT -> KEY_WARNING_OTHER_DOCUMENT_DAYS
+    }
+
     private companion object {
         const val PREFS_NAME = "nomadtrack_user"
         const val KEY_HOME_COUNTRY = "home_country_code"
@@ -123,6 +201,15 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         const val KEY_AUTO_BACKUP_FOLDER_URI = "auto_backup_folder_uri"
         const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         const val KEY_VERBOSE_LOGGING = "verbose_logging"
+        const val KEY_WARNING_SCHENGEN_DAYS = "warning_schengen_days"
+        const val KEY_WARNING_TAX_DAYS = "warning_tax_days"
+        const val KEY_WARNING_STAY_PERMISSION_PERCENT = "warning_stay_permission_percent"
+        const val KEY_WARNING_PASSPORT_DAYS = "warning_passport_days"
+        const val KEY_WARNING_RESIDENCE_PERMIT_DAYS = "warning_residence_permit_days"
+        const val KEY_WARNING_OTHER_DOCUMENT_DAYS = "warning_other_document_days"
+        const val KEY_DOCUMENT_REMINDERS_ENABLED = "document_reminders_enabled"
+        const val KEY_VISA_REMINDERS_ENABLED = "visa_reminders_enabled"
+        const val KEY_TRIP_VISA_REMINDERS_ENABLED = "trip_visa_reminders_enabled"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
         const val DEFAULT_AUTO_BACKUP_INTERVAL_DAYS = 7

@@ -7,8 +7,8 @@
     <string name="lock_prompt_title">Unlock NomadTrack</string>
     <string name="lock_prompt_confirm_title">Confirm it’s you</string>
 
-    <!-- Settings · Security section -->
-    <string name="settings_security_section">Security</string>
+    <!-- Settings · Data and privacy section -->
+    <string name="settings_privacy_section">Data and privacy</string>
     <string name="settings_app_lock_title">App lock</string>
     <string name="settings_app_lock_on">Required when opening the app</string>
     <string name="settings_app_lock_off">Off</string>
