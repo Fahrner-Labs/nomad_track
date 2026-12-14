@@ -336,8 +336,8 @@ object ScreenshotSampleData {
                     exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
                     durationDays = inclusiveStayDays(stay, countryNow),
                     confidence = stay.confidence,
-                    changes = stayDateChanges(stay, countryZone),
-                    isEdited = stay.source == StaySource.EDITED || stayDateChanges(stay, countryZone).isNotEmpty(),
+                    changes = stayDateChanges(stay),
+                    isEdited = stay.source == StaySource.EDITED || stayDateChanges(stay).isNotEmpty(),
                 )
             },
             evidenceCount = if (withExtras) 14 else 0,

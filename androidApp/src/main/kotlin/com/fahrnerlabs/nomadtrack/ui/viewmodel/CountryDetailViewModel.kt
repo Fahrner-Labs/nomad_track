@@ -234,7 +234,7 @@ class CountryDetailViewModel(
             activeVisa = activeUi,
             pastVisas = pastUi,
             stays = enrichedCountryStays.map { stay ->
-                val changes = stayDateChanges(stay, tz)
+                val changes = stayDateChanges(stay)
                 CountryDetailStayUi(
                     id = stay.id,
                     entryEpochMs = stay.entryAt.toEpochMilliseconds(),

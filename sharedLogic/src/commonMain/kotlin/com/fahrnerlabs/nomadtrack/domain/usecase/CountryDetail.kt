@@ -1,8 +1,8 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /** Charts and forecasts on Country Detail appear only after this many Recorded Days (DESIGN.md, "Little data"). */
@@ -26,10 +26,9 @@ data class StayDateChange(
     val previous: LocalDate,
 )
 
-fun stayDateChanges(
-    stay: CountryStay,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
-): List<StayDateChange> {
+/** Compares calendar dates in the stay's timezone of record (ADR 0012). */
+fun stayDateChanges(stay: CountryStay): List<StayDateChange> {
+    val zone = stay.attributionZone()
     val changes = mutableListOf<StayDateChange>()
     stay.previousEntryAt?.let { previous ->
         val previousDate = previous.toLocalDateTime(zone).date

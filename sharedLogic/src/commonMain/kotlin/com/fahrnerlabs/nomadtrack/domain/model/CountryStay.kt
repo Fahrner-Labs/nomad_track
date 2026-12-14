@@ -18,10 +18,12 @@ data class CountryStay(
      *  legacy rows. Day attribution goes through [attributionZone], which only
      *  trusts this for AUTO stays (manual entries may be typed from anywhere). */
     val tz: String? = null,
-    /** Entry date before the last user edit, held in memory by the repository;
-     *  null when the stay has not been edited in this process. */
+    /** Entry date before the last user edit (only that value is kept, not the
+     *  original date), held in memory by the repository; null when the stay has
+     *  not been edited in this process. */
     val previousEntryAt: Instant? = null,
-    /** Exit date before the last user edit, same lifetime as [previousEntryAt]. */
+    /** Exit date before the last user edit (only that value is kept), same
+     *  lifetime as [previousEntryAt]. */
     val previousExitAt: Instant? = null,
 )
 

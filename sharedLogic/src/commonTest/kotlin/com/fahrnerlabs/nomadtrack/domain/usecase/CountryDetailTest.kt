@@ -4,7 +4,6 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,7 +12,6 @@ import kotlin.time.Instant
 
 class CountryDetailTest {
 
-    private val zone = TimeZone.UTC
     private val today = LocalDate(2026, 10, 15)
     private val now = Instant.parse("2026-10-15T12:00:00Z")
     private val window = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
@@ -97,7 +95,7 @@ class CountryDetailTest {
                     previous = LocalDate(2026, 9, 27),
                 ),
             ),
-            stayDateChanges(edited, zone),
+            stayDateChanges(edited),
         )
     }
 
@@ -118,7 +116,7 @@ class CountryDetailTest {
                 StayDateChange(StayDateField.ENTRY, LocalDate(2026, 9, 15), LocalDate(2026, 9, 14)),
                 StayDateChange(StayDateField.EXIT, LocalDate(2026, 9, 28), LocalDate(2026, 9, 27)),
             ),
-            stayDateChanges(edited, zone),
+            stayDateChanges(edited),
         )
     }
 
@@ -135,8 +133,62 @@ class CountryDetailTest {
         )
         val manual = stay(2, "DE", "2026-09-14", "2026-09-28")
 
-        assertTrue(stayDateChanges(unchanged, zone).isEmpty())
-        assertTrue(stayDateChanges(manual, zone).isEmpty())
+        assertTrue(stayDateChanges(unchanged).isEmpty())
+        assertTrue(stayDateChanges(manual).isEmpty())
+    }
+
+    @Test
+    fun `edited stay compares dates in the captured attribution zone across midnight`() {
+        // Both instants fall on 28 Sep in UTC, but in New York the old exit was
+        // 27 Sep 23:30 and the new one 28 Sep 01:00: a real day change.
+        val edited = CountryStay(
+            id = 1,
+            countryCode = "US",
+            entryAt = Instant.parse("2026-09-20T16:00:00Z"),
+            exitAt = Instant.parse("2026-09-28T05:00:00Z"),
+            entryLat = null,
+            entryLng = null,
+            exitLat = null,
+            exitLng = null,
+            confidence = StayConfidence.HIGH,
+            notes = null,
+            source = StaySource.AUTO,
+            tz = "America/New_York",
+            previousExitAt = Instant.parse("2026-09-28T03:30:00Z"),
+        )
+
+        assertEquals(
+            listOf(
+                StayDateChange(
+                    field = StayDateField.EXIT,
+                    current = LocalDate(2026, 9, 28),
+                    previous = LocalDate(2026, 9, 27),
+                ),
+            ),
+            stayDateChanges(edited),
+        )
+    }
+
+    @Test
+    fun `edited stay compares dates in the country zone when no capture zone applies`() {
+        // Both instants fall on 28 Sep in Bangkok, while UTC would report a
+        // 27 Sep to 28 Sep change. An edited stay uses the country's zone.
+        val edited = CountryStay(
+            id = 1,
+            countryCode = "TH",
+            entryAt = Instant.parse("2026-09-20T05:00:00Z"),
+            exitAt = Instant.parse("2026-09-28T16:30:00Z"),
+            entryLat = null,
+            entryLng = null,
+            exitLat = null,
+            exitLng = null,
+            confidence = StayConfidence.HIGH,
+            notes = null,
+            source = StaySource.EDITED,
+            previousExitAt = Instant.parse("2026-09-27T17:30:00Z"),
+        )
+
+        assertTrue(stayDateChanges(edited).isEmpty())
     }
 
     private fun stay(

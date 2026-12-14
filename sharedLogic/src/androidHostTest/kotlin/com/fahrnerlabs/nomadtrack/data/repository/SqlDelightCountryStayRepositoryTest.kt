@@ -205,6 +205,59 @@ class SqlDelightCountryStayRepositoryTest {
         assertEquals(null, stay.previousExitAt)
     }
 
+    @Test
+    fun updateStayKeepsOnlyTheValueBeforeTheLastEdit() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(20)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+
+        assertEquals(day(15), repo.getAll().single().previousExitAt?.toEpochMilliseconds())
+    }
+
+    @Test
+    fun updateStayOnMissingStayIsNoOpAndRecordsNoPreviousDate() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+        val before = repo.getAll().single()
+
+        repo.updateStay(
+            id = 9_999,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(2)),
+            exitAt = Instant.fromEpochMilliseconds(day(20)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val after = repo.getAll().single()
+        assertEquals(before, after)
+        assertEquals(day(10), after.previousExitAt?.toEpochMilliseconds())
+    }
+
     // ---- splitStay (§1.12) ----
 
     @Test
