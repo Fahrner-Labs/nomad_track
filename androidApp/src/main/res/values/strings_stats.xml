@@ -1,16 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Stats screen -->
-    <string name="stats_title">Stats</string>
+    <string name="stats_title">Statistics</string>
     <string name="stats_back">Back</string>
-    <string name="stats_country_map">Country map</string>
+    <string name="stats_loading">Loading</string>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_body">Statistics start with your first recorded stay. Add where you have been, or let tracking run for a few days.</string>
+    <string name="stats_empty_add_past_stay">Add a past stay</string>
+    <string name="stats_empty_check_tracking">Check tracking</string>
+    <string name="stats_save_failed">Couldn’t save the stay.</string>
     <string name="stats_tracked_days_label">tracked days</string>
     <string name="stats_countries_label">countries</string>
-    <string name="stats_period_label">period</string>
-    <string name="stats_schengen_title">Schengen 90 / 180</string>
-    <string name="stats_next_full">Next 90 d: %1$s</string>
-    <string name="stats_days_by_country">Days by country (%1$s)</string>
-    <string name="stats_empty_countries">No stays in this calendar year yet.</string>
+    <string name="stats_days_recorded_label">days recorded</string>
+    <string name="stats_border_crossings_label">border crossings</string>
+    <string name="stats_longest_stay_label">longest stay</string>
+    <string name="stats_days_unit">d</string>
+    <string name="stats_days_by_country">Days per country</string>
+    <string name="stats_days_per_month">Days per month</string>
+    <string name="stats_little_data_sentence">%1$d of %2$d days. Monthly charts appear after 14 days of recording.</string>
+    <string name="stats_month_chart_description">Days per month chart: average %1$d days, highest %2$d days</string>
+    <string name="stats_chart_average">avg %1$d</string>
+    <string name="stats_empty_countries">No stays in this period yet.</string>
+    <plurals name="stats_warning_days_left">
+        <item quantity="one">Warning · %1$d day left</item>
+        <item quantity="other">Warning · %1$d days left</item>
+    </plurals>
+    <string name="stats_limit_reached">Limit reached · %1$d of %2$d days</string>
     <string name="stats_period_calendar_year">%1$d</string>
     <string name="stats_period_tax_year">tax year %1$d/%2$s</string>
     <string name="stats_projection_crosses">Projected %1$d d: %2$s</string>

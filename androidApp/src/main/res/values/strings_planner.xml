@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planner_title">Trip planner</string>
-    <string name="planner_stats_entry">Plan a trip</string>
     <string name="planner_add">Add trip</string>
     <string name="planner_empty_title">No planned trips</string>
     <string name="planner_empty_body">Plan a future trip and attach its booking confirmations.</string>

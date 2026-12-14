@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -64,6 +62,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
@@ -100,17 +99,6 @@ fun NomadTrackNavHost(
     startDestination: NomadTrackRoute = NomadTrackRoute.Home,
     modifier: Modifier = Modifier,
 ) {
-    val scope = rememberCoroutineScope()
-    // Land on the Home shell and swipe its pager to [page] — used by detail
-    // screens (Stats → Trips) and the planner deep link, where there is no
-    // bottom-nav tap to drive the pager directly.
-    val goToHomeTab: (Int) -> Unit = { page ->
-        navController.navigate(NomadTrackRoute.Home) {
-            popUpTo(NomadTrackRoute.Home)
-            launchSingleTop = true
-        }
-        scope.launch { pagerState.animateScrollToPage(page) }
-    }
     SharedTransitionLayout {
         val sharedScope = this
         NavHost(
@@ -175,11 +163,17 @@ fun NomadTrackNavHost(
         composable<NomadTrackRoute.Stats> {
             val statsVm: StatsViewModel = koinViewModel()
             val state by statsVm.state.collectAsStateWithLifecycle()
+            val busy by statsVm.busy.collectAsStateWithLifecycle()
             StatsScreen(
                 state = state,
-                onMapClick = { navController.navigate(NomadTrackRoute.Map) },
-                onPlanTripClick = { goToHomeTab(PLANNER_PAGE) },
-                onBack = { navController.popBackStack() },
+                busy = busy,
+                actions = StatsScreenActions(
+                    onBack = { navController.popBackStack() },
+                    onCheckTrackingClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
+                    onAddStay = { country, entry, exit, notes, onResult ->
+                        statsVm.addManualStay(country, entry, exit, notes, onResult)
+                    },
+                ),
                 contentPadding = contentPadding,
             )
         }
