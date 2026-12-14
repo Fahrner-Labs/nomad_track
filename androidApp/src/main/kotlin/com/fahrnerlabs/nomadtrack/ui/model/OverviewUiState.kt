@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.ui.model
 import androidx.compose.runtime.Immutable
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason
 import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
@@ -70,6 +71,7 @@ sealed interface TodayItemUi {
         val visaId: Long? = null,
         val entryEpochMs: Long? = null,
         val chart: TodayChartUi? = null,
+        val forecast: TodayForecastUi? = null,
     ) : TodayItemUi
 
     data class Document(
@@ -91,9 +93,24 @@ data class TodayChartUi(
     val windowStart: LocalDate,
     val windowEnd: LocalDate,
     val today: LocalDate,
-    /** Reserved for the forecast line (FAH-671); empty until then. */
+    /** The Schengen forecast line, from today to the expected limit day; empty when no forecast. */
     val forecastPoints: List<TodayChartPointUi> = emptyList(),
 )
+
+/** The Schengen forecast shown on Today; never part of the recorded counts or the status level. */
+@Immutable
+sealed interface TodayForecastUi {
+    data class Estimate(
+        val limitDate: LocalDate,
+        val straightLineDate: LocalDate,
+        val today: LocalDate,
+    ) : TodayForecastUi
+
+    data class Unavailable(
+        val reason: NoSchengenForecastReason,
+        val recordedDays: Int,
+    ) : TodayForecastUi
+}
 
 @Immutable
 data class TodayChartPointUi(
@@ -272,7 +289,16 @@ object OverviewSampleData {
                 limitDays = 90,
                 daysUsed = 78,
                 daysLeft = 12,
-                chart = schengenChart(today, endCount = 78),
+                chart = schengenChart(
+                    today,
+                    endCount = 78,
+                    forecastPoints = forecastWindowPoints(today, used = 78, limitOffset = 28),
+                ),
+                forecast = TodayForecastUi.Estimate(
+                    limitDate = today.plus(28, DateTimeUnit.DAY),
+                    straightLineDate = today.plus(12, DateTimeUnit.DAY),
+                    today = today,
+                ),
             ),
             others = listOf(
                 TodayItemUi.Limit(
@@ -365,6 +391,10 @@ object OverviewSampleData {
                 daysUsed = 41,
                 daysLeft = 49,
                 chart = schengenChart(today, endCount = 41),
+                forecast = TodayForecastUi.Unavailable(
+                    reason = NoSchengenForecastReason.NOT_WITHIN_HORIZON,
+                    recordedDays = 106,
+                ),
             ),
             others = listOf(
                 TodayItemUi.Limit(
@@ -381,6 +411,45 @@ object OverviewSampleData {
             allClear = true,
         ),
         documents = documents,
+    )
+
+    val forecastSimpleState = clearState.copy(
+        todayLimits = clearState.todayLimits!!.copy(
+            hero = TodayItemUi.Limit(
+                kind = TodayLimitKind.SCHENGEN,
+                level = StatusLevel.NORMAL,
+                limitDays = 90,
+                daysUsed = 50,
+                daysLeft = 40,
+                chart = schengenChart(
+                    today,
+                    endCount = 50,
+                    forecastPoints = forecastStraightPoints(today, used = 50, limitOffset = 40),
+                ),
+                forecast = TodayForecastUi.Estimate(
+                    limitDate = today.plus(40, DateTimeUnit.DAY),
+                    straightLineDate = today.plus(40, DateTimeUnit.DAY),
+                    today = today,
+                ),
+            ),
+        ),
+    )
+
+    val forecastLimitReachedState = insideState.copy(
+        todayLimits = insideState.todayLimits!!.copy(
+            hero = TodayItemUi.Limit(
+                kind = TodayLimitKind.SCHENGEN,
+                level = StatusLevel.DANGER,
+                limitDays = 90,
+                daysUsed = 90,
+                daysLeft = 0,
+                chart = schengenChart(today, endCount = 90),
+                forecast = TodayForecastUi.Unavailable(
+                    reason = NoSchengenForecastReason.LIMIT_ALREADY_REACHED,
+                    recordedDays = 106,
+                ),
+            ),
+        ),
     )
 
     val littleDataState = OverviewUiState(
@@ -402,6 +471,10 @@ object OverviewSampleData {
                 limitDays = 90,
                 daysUsed = 9,
                 daysLeft = 81,
+                forecast = TodayForecastUi.Unavailable(
+                    reason = NoSchengenForecastReason.TOO_FEW_RECORDED_DAYS,
+                    recordedDays = 9,
+                ),
             ),
             others = listOf(
                 TodayItemUi.Limit(
@@ -435,7 +508,11 @@ object OverviewSampleData {
 
     val state: OverviewUiState get() = insideState
 
-    private fun schengenChart(today: LocalDate, endCount: Int): TodayChartUi {
+    private fun schengenChart(
+        today: LocalDate,
+        endCount: Int,
+        forecastPoints: List<TodayChartPointUi> = emptyList(),
+    ): TodayChartUi {
         val start = today.minus(89, DateTimeUnit.DAY)
         val points = (0..89).map { offset ->
             val date = start.plus(offset, DateTimeUnit.DAY)
@@ -448,8 +525,25 @@ object OverviewSampleData {
             windowStart = start,
             windowEnd = today.plus(60, DateTimeUnit.DAY),
             today = today,
+            forecastPoints = forecastPoints,
         )
     }
+
+    /** The DESIGN.md sample shape: 78 used, 87 on day 9, flat until old days leave, 90 on day 28. */
+    private fun forecastWindowPoints(today: LocalDate, used: Int, limitOffset: Int): List<TodayChartPointUi> =
+        (0..limitOffset).map { offset ->
+            val count = when {
+                offset <= 9 -> used + offset
+                offset <= limitOffset - 3 -> used + 9
+                else -> used + 9 + (offset - (limitOffset - 3))
+            }
+            TodayChartPointUi(today.plus(offset, DateTimeUnit.DAY), count)
+        }
+
+    private fun forecastStraightPoints(today: LocalDate, used: Int, limitOffset: Int): List<TodayChartPointUi> =
+        (0..limitOffset).map { offset ->
+            TodayChartPointUi(today.plus(offset, DateTimeUnit.DAY), used + offset)
+        }
 
     private fun rule183Chart(today: LocalDate, endCount: Int): TodayChartUi {
         val start = LocalDate(today.year, 1, 1)

@@ -95,7 +95,6 @@
     <string name="today_row_rule183_normal">%1$d von %2$d Tagen</string>
     <string name="today_row_stay_permission_loud">%1$d Tage übrig für diesen Aufenthalt</string>
     <string name="today_row_stay_permission_normal">%1$d von %2$d Tagen</string>
-    <string name="today_little_data_sentence">Diagramme und Prognosen erscheinen nach 14 Aufzeichnungstagen. Heute ist Tag %1$d.</string>
     <string name="today_all_clear">Alle Limits und Dokumente sind in Ordnung</string>
     <string name="today_days_per_country">Tage pro Land</string>
     <string name="today_days_per_country_period">Tage pro Land · %1$s</string>
@@ -124,4 +123,13 @@
     </plurals>
     <string name="today_row_expires_in_no_date">Läuft in %1$d Tagen ab</string>
     <string name="today_chart_today_label">Heute</string>
+    <string name="schengen_forecast_label">Schätzung · wenn du bleibst</string>
+    <string name="schengen_forecast_estimate">Schätzung · wenn du bleibst, wird das Limit voraussichtlich am %1$s erreicht.</string>
+    <string name="schengen_forecast_estimate_window">Schätzung · wenn du bleibst, wird das Limit voraussichtlich am %1$s erreicht. Alte Tage verlassen unterwegs das Fenster, daher liegt das später als eine Gerade ab heute (%2$s).</string>
+    <string name="schengen_forecast_row">%1$d Tage übrig · Limit etwa am %2$s (Schätzung)</string>
+    <string name="schengen_forecast_none_little_data">Diagramme und Prognosen erscheinen nach 14 Aufzeichnungstagen. Heute ist Tag %1$d.</string>
+    <string name="schengen_forecast_none_no_current_stay">Keine Prognose. Kein aktueller Aufenthalt aufgezeichnet; eine Prognose braucht einen.</string>
+    <string name="schengen_forecast_none_outside">Keine Prognose. Du bist gerade außerhalb des Schengen-Raums; eine Prognose braucht einen aktuellen Aufenthalt. Geplante Reisen werden unter Reisen projiziert.</string>
+    <string name="schengen_forecast_none_limit_reached">Keine Prognose. Alle 90 Tage sind verbraucht.</string>
+    <string name="schengen_forecast_none_not_near">Kein Limit in Sicht. Eine Prognose erscheint, wenn eines näher kommt.</string>
 </resources>

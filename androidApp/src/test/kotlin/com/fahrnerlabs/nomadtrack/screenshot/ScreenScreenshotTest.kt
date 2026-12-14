@@ -155,6 +155,46 @@ class ScreenScreenshotTest {
     }
 
     @Test
+    fun overviewForecastSimpleLight() = capture("overview_forecast_simple_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.forecastSimpleState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewForecastSimpleDark() = capture("overview_forecast_simple_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.forecastSimpleState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewForecastLimitReachedLight() = capture("overview_forecast_limit_reached_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.forecastLimitReachedState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewForecastLimitReachedDark() = capture("overview_forecast_limit_reached_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.forecastLimitReachedState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
     fun overviewEmptyLight() = capture("overview_empty_light", darkTheme = false) {
         OverviewScreen(
             state = OverviewSampleData.emptyState,

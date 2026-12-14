@@ -95,7 +95,6 @@
     <string name="today_row_rule183_normal">%1$d of %2$d days</string>
     <string name="today_row_stay_permission_loud">%1$d days left on this stay</string>
     <string name="today_row_stay_permission_normal">%1$d of %2$d days</string>
-    <string name="today_little_data_sentence">Charts and forecasts appear after 14 days of recording. Today is day %1$d.</string>
     <string name="today_all_clear">All limits and documents are in order</string>
     <string name="today_days_per_country">Days per country</string>
     <string name="today_days_per_country_period">Days per country · %1$s</string>
@@ -124,4 +123,13 @@
     </plurals>
     <string name="today_row_expires_in_no_date">Expires in %1$d days</string>
     <string name="today_chart_today_label">Today</string>
+    <string name="schengen_forecast_label">Estimate · if you keep staying</string>
+    <string name="schengen_forecast_estimate">Estimate · if you keep staying, the limit is reached about %1$s.</string>
+    <string name="schengen_forecast_estimate_window">Estimate · if you keep staying, the limit is reached about %1$s. Old days leave the window on the way, so that is later than a straight line from today (%2$s).</string>
+    <string name="schengen_forecast_row">%1$d days left · limit about %2$s (estimate)</string>
+    <string name="schengen_forecast_none_little_data">Charts and forecasts appear after 14 days of recording. Today is day %1$d.</string>
+    <string name="schengen_forecast_none_no_current_stay">No forecast. No current stay is recorded; a forecast needs one.</string>
+    <string name="schengen_forecast_none_outside">No forecast. You are outside the Schengen area now; a forecast needs a current stay. Planned trips are projected on Trips.</string>
+    <string name="schengen_forecast_none_limit_reached">No forecast. All 90 days are used.</string>
+    <string name="schengen_forecast_none_not_near">No limit is near. A forecast appears when one gets close.</string>
 </resources>

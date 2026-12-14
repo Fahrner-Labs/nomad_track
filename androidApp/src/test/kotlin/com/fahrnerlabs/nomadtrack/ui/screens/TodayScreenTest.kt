@@ -11,10 +11,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
+import com.fahrnerlabs.nomadtrack.ui.model.TodayForecastUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayLimitsUi
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
@@ -23,6 +25,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.datetime.LocalDate
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -89,6 +92,104 @@ class TodayScreenTest {
     }
 
     @Test
+    fun `forecast estimate shows the note and the chart announces the estimate date`() {
+        setContent(OverviewSampleData.insideState)
+
+        assertHeroLevel("Warning")
+        composeRule.onNodeWithText(
+            "Estimate · if you keep staying, the limit is reached about 23 Jun. " +
+                "Old days leave the window on the way, so that is later than a straight line from today (07 Jun).",
+        ).assertIsDisplayed()
+        val chart = composeRule.onAllNodesWithTag("today_chart", useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .single()
+        val description = chart.config[SemanticsProperties.ContentDescription].joinToString(" ")
+        assertTrue(description.contains("Estimate · if you keep staying"))
+        assertTrue(description.contains("23 Jun"))
+    }
+
+    @Test
+    fun `forecast keeps a calm card Normal and uses the straight-line wording`() {
+        setContent(OverviewSampleData.forecastSimpleState)
+
+        assertHeroLevel("Normal")
+        composeRule.onNodeWithText(
+            "Estimate · if you keep staying, the limit is reached about 05 Jul.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `no forecast within the horizon shows the not-near sentence`() {
+        setContent(OverviewSampleData.clearState)
+
+        assertHeroLevel("Normal")
+        composeRule.onNodeWithText(
+            "No limit is near. A forecast appears when one gets close.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `limit already reached shows the no-forecast sentence and keeps the Danger level`() {
+        setContent(OverviewSampleData.forecastLimitReachedState)
+
+        assertHeroLevel("Danger")
+        composeRule.onNodeWithText("No forecast. All 90 days are used.").assertIsDisplayed()
+        composeRule.onNodeWithText("90 of 90 days used in the last 180").assertIsDisplayed()
+    }
+
+    @Test
+    fun `outside the area shows the outside no-forecast sentence`() {
+        setContent(heroWithForecastUnavailable(NoSchengenForecastReason.OUTSIDE_AREA))
+
+        composeRule.onNodeWithText(
+            "No forecast. You are outside the Schengen area now; a forecast needs a current stay. " +
+                "Planned trips are projected on Trips.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `no current stay shows the no-current-stay no-forecast sentence`() {
+        setContent(heroWithForecastUnavailable(NoSchengenForecastReason.NO_CURRENT_STAY))
+
+        composeRule.onNodeWithText(
+            "No forecast. No current stay is recorded; a forecast needs one.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `compact Schengen row shows the estimate copy when Schengen is not the hero`() {
+        val hero183 = TodayItemUi.Limit(
+            kind = TodayLimitKind.RULE_183,
+            level = StatusLevel.WARNING,
+            limitDays = 183,
+            daysUsed = 150,
+            daysLeft = 32,
+            countryCode = "DE",
+            countryName = "Germany",
+        )
+        val schengen = TodayItemUi.Limit(
+            kind = TodayLimitKind.SCHENGEN,
+            level = StatusLevel.NORMAL,
+            limitDays = 90,
+            daysUsed = 50,
+            daysLeft = 40,
+            forecast = TodayForecastUi.Estimate(
+                limitDate = LocalDate(2024, 7, 5),
+                straightLineDate = LocalDate(2024, 7, 5),
+                today = LocalDate(2024, 5, 26),
+            ),
+        )
+        setContent(
+            OverviewSampleData.clearState.copy(
+                todayLimits = TodayLimitsUi(hero = hero183, others = listOf(schengen)),
+            ),
+        )
+
+        assertHeroLevel("Warning")
+        composeRule.onNodeWithText("40 days left · limit about 05 Jul (estimate)").assertIsDisplayed()
+    }
+
+    @Test
     fun `empty state names the next actions and check tracking raises its callback`() {
         var checkTracking = false
         setContent(
@@ -146,6 +247,16 @@ class TodayScreenTest {
         assertHeroLevel("Danger")
         composeRule.onNodeWithText("Overstay · 95 of 90 days used").assertIsDisplayed()
         composeRule.onNodeWithText("Limit reached · 183 days in Germany").assertIsDisplayed()
+    }
+
+    private fun heroWithForecastUnavailable(reason: NoSchengenForecastReason): OverviewUiState {
+        val limits = OverviewSampleData.clearState.todayLimits!!
+        val hero = limits.hero as TodayItemUi.Limit
+        return OverviewSampleData.clearState.copy(
+            todayLimits = limits.copy(
+                hero = hero.copy(forecast = TodayForecastUi.Unavailable(reason, recordedDays = 106)),
+            ),
+        )
     }
 
     private fun assertHeroLevel(level: String) {
