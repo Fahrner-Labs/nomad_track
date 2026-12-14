@@ -2,15 +2,68 @@
 <resources>
     <!-- Visas screen -->
     <string name="visas_title">Visa</string>
-    <plurals name="visas_on_file">
-        <item quantity="one">%1$d hinterlegt</item>
-        <item quantity="other">%1$d hinterlegt</item>
+    <plurals name="visas_document_count">
+        <item quantity="one">%1$d Dokument</item>
+        <item quantity="other">%1$d Dokumente</item>
     </plurals>
     <string name="visas_add">Visum hinzufügen</string>
-    <string name="visas_empty_title">Noch keine Visa</string>
-    <string name="visas_empty_caption">Erfasse ein Visum, das dir ausgestellt wurde oder das du beantragt hast. Wir warnen dich, wenn eines bald abläuft.</string>
-    <string name="visas_section_active">Aktiv</string>
-    <string name="visas_section_expired">Abgelaufen</string>
-    <string name="visas_expired_pill">Abgelaufen</string>
-    <string name="visas_days_left">noch %1$d T</string>
+    <string name="visas_loading">Wird geladen</string>
+    <string name="visas_empty_title">Noch keine Dokumente</string>
+    <string name="visas_empty_caption">Erfasse ein Visum, das dir ausgestellt wurde oder das du beantragt hast, oder hinterlege Reisepass und Aufenthaltstitel im Profil. Wir warnen dich, bevor eines abläuft.</string>
+    <string name="visas_section_stay_permission">Aufenthaltsberechtigung</string>
+    <string name="visas_section_residence">Aufenthaltstitel, Langzeitvisa</string>
+    <string name="visas_section_passport">Reisepass</string>
+    <string name="visas_section_other">Sonstige Dokumente</string>
+    <string name="visas_document_title">%1$s · %2$s</string>
+    <string name="visas_subtitle_stay_permission">%1$d Tage pro Aufenthalt · gültig bis %2$s</string>
+    <string name="visas_subtitle_stay_permission_expired">%1$d Tage pro Aufenthalt · abgelaufen am %2$s</string>
+    <string name="visas_subtitle_valid_until">Gültig bis %1$s</string>
+    <string name="visas_subtitle_expires">Läuft ab am %1$s</string>
+    <string name="visas_subtitle_expired">Abgelaufen am %1$s</string>
+    <string name="visas_subtitle_no_expiry">Kein Ablaufdatum</string>
+    <plurals name="visas_days_left_stay">
+        <item quantity="one">noch %1$d Tag für diesen Aufenthalt</item>
+        <item quantity="other">noch %1$d Tage für diesen Aufenthalt</item>
+    </plurals>
+    <plurals name="visas_days_left_stay_unit">
+        <item quantity="one">Tag übrig für diesen Aufenthalt</item>
+        <item quantity="other">Tage übrig für diesen Aufenthalt</item>
+    </plurals>
+    <plurals name="visas_days_until_expiry_unit">
+        <item quantity="one">Tag bis zum Ablauf</item>
+        <item quantity="other">Tage bis zum Ablauf</item>
+    </plurals>
+    <plurals name="visas_days_ago_unit">
+        <item quantity="one">Tag her</item>
+        <item quantity="other">Tage her</item>
+    </plurals>
+    <plurals name="visas_days_over_unit">
+        <item quantity="one">Tag überschritten</item>
+        <item quantity="other">Tage überschritten</item>
+    </plurals>
+    <plurals name="visas_expires_in">
+        <item quantity="one">Läuft in %1$d Tag ab</item>
+        <item quantity="other">Läuft in %1$d Tagen ab</item>
+    </plurals>
+    <string name="visas_expires_today">Läuft heute ab</string>
+    <plurals name="visas_expired_days_ago">
+        <item quantity="one">Vor %1$d Tag abgelaufen</item>
+        <item quantity="other">Vor %1$d Tagen abgelaufen</item>
+    </plurals>
+    <plurals name="visas_valid_days_left">
+        <item quantity="one">Gültig · noch %1$d Tag</item>
+        <item quantity="other">Gültig · noch %1$d Tage</item>
+    </plurals>
+    <string name="visas_valid_no_expiry">Kein Ablaufdatum</string>
+    <plurals name="visas_overstay">
+        <item quantity="one">Überschreitung · %1$d Tag überschritten</item>
+        <item quantity="other">Überschreitung · %1$d Tage überschritten</item>
+    </plurals>
+    <string name="visas_supporting_overstay">Überschreitung · %1$d von %2$d Tagen genutzt</string>
+    <string name="visas_supporting_stay">Tag %1$d von %2$d, eingereist am %3$s. Eine Aufenthaltsberechtigung zählt wie ein Limit herunter: in den ersten Wochen ruhig, in den letzten Tagen warnend.</string>
+    <string name="visas_supporting_stay_no_date">Tag %1$d von %2$d. Eine Aufenthaltsberechtigung zählt wie ein Limit herunter: in den ersten Wochen ruhig, in den letzten Tagen warnend.</string>
+    <string name="visas_supporting_valid_until">Gültig bis %1$s.</string>
+    <string name="visas_supporting_expired_at">Abgelaufen am %1$s.</string>
+    <string name="visas_open_visa">Visum öffnen</string>
+    <string name="visas_open_document">Dokument öffnen</string>
 </resources>

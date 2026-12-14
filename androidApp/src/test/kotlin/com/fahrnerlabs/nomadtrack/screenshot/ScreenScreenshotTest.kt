@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
@@ -18,6 +19,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.util.Locale
@@ -273,23 +275,55 @@ class ScreenScreenshotTest {
 
     @Test
     fun visasLight() = capture("visas_light", darkTheme = false) {
-        VisasScreen(
-            state = ScreenshotSampleData.visasState,
-            onVisaClick = {},
-            onAddVisaClick = {},
-            onProfileClick = {},
-            onSettingsClick = {},
-        )
+        visasScreen(ScreenshotSampleData.visasState)
     }
 
     @Test
     fun visasDark() = capture("visas_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasState)
+    }
+
+    @Test
+    fun visasClearLight() = capture("visas_clear_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasClearState)
+    }
+
+    @Test
+    fun visasClearDark() = capture("visas_clear_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasClearState)
+    }
+
+    @Test
+    fun visasEmptyLight() = capture("visas_empty_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasEmptyState)
+    }
+
+    @Test
+    fun visasEmptyDark() = capture("visas_empty_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasEmptyState)
+    }
+
+    @Test
+    fun visasLoadingLight() = capture("visas_loading_light", darkTheme = false) {
+        visasScreen(ScreenshotSampleData.visasLoadingState)
+    }
+
+    @Test
+    fun visasLoadingDark() = capture("visas_loading_dark", darkTheme = true) {
+        visasScreen(ScreenshotSampleData.visasLoadingState)
+    }
+
+    @Composable
+    private fun visasScreen(state: VisasUiState) {
         VisasScreen(
-            state = ScreenshotSampleData.visasState,
-            onVisaClick = {},
-            onAddVisaClick = {},
-            onProfileClick = {},
-            onSettingsClick = {},
+            state = state,
+            actions = VisasScreenActions(
+                onVisaClick = {},
+                onPersonalDocumentClick = {},
+                onAddVisaClick = {},
+                onProfileClick = {},
+                onSettingsClick = {},
+            ),
         )
     }
 

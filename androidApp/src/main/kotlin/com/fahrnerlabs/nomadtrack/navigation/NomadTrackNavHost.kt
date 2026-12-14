@@ -66,6 +66,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.WeakDaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
@@ -519,10 +520,15 @@ private fun VisasPage(navController: NavHostController, contentPadding: PaddingV
     val state by visasVm.state.collectAsStateWithLifecycle()
     VisasScreen(
         state = state,
-        onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-        onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
-        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        actions = VisasScreenActions(
+            onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+            onPersonalDocumentClick = { documentId ->
+                navController.navigate(NomadTrackRoute.PersonalDocumentDetail(documentId))
+            },
+            onAddVisaClick = { navController.navigate(NomadTrackRoute.VisaEditor()) },
+            onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+            onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        ),
         contentPadding = contentPadding,
     )
 }
