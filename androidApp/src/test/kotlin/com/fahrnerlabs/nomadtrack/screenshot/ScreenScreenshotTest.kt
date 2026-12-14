@@ -404,6 +404,7 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
@@ -421,6 +422,79 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyLight() = capture("profile_empty_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyDark() = capture("profile_empty_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingLight() = capture("profile_loading_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingDark() = capture("profile_loading_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
