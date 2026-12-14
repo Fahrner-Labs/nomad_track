@@ -44,4 +44,15 @@
     <string name="comp_restore_checking">Backup wird geprüft…</string>
     <string name="comp_restore_warning">Dies ersetzt dauerhaft ALLE Daten auf diesem Gerät durch:</string>
     <string name="comp_restore_confirm">Wiederherstellen</string>
+    <string name="comp_numeric_done">Fertig</string>
+    <string name="comp_numeric_was">Vorher %1$s</string>
+    <string name="comp_numeric_reset">Zurücksetzen</string>
+    <string name="comp_numeric_default">Standard %1$s</string>
+    <string name="comp_numeric_increase">Erhöhen um %1$s</string>
+    <string name="comp_numeric_decrease">Verringern um %1$s</string>
+    <string name="comp_numeric_hint_ruler">Ziehe das Lineal. Halte + oder − für große Abstände.</string>
+    <string name="comp_numeric_hint_quick_picks">Wert wählen, + und − nutzen oder eintippen.</string>
+    <string name="comp_numeric_hint_plus_minus">Nutze + und − oder tippe einen Wert ein.</string>
+    <string name="comp_numeric_range">Bereich %1$s bis %2$s%3$s, Schritt %4$s</string>
+    <string name="comp_numeric_few_values"> · wenige Werte, daher nur Plus und Minus</string>
 </resources>

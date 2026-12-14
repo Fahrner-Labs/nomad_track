@@ -1,0 +1,239 @@
+package com.fahrnerlabs.nomadtrack.ui.components
+
+import android.app.Application
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertRangeInfoEquals
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], qualifiers = "en-rUS-w411dp-h891dp-420dpi", application = Application::class)
+class NumericSelectorTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val small = NumericSelectorSpec(
+        label = "Reminders per document",
+        unit = "",
+        min = 1.0,
+        max = 5.0,
+        step = 1.0,
+        defaultValue = 3.0,
+    )
+
+    private val medium = NumericSelectorSpec(
+        label = "Share of a stay left",
+        unit = "%",
+        min = 10.0,
+        max = 30.0,
+        step = 1.0,
+        defaultValue = 20.0,
+    )
+
+    private val passport = NumericSelectorSpec(
+        label = "Remind before a passport expires",
+        unit = "days",
+        min = 60.0,
+        max = 365.0,
+        step = 5.0,
+        defaultValue = 180.0,
+    )
+
+    @Test
+    fun `plus and minus step the value and Done confirms the selected value`() {
+        var confirmed: Double? = null
+        setContent(small, initialValue = 3.0, onConfirm = { confirmed = it })
+
+        composeRule.onNodeWithContentDescription("Increase by 1").performClick()
+        valueField().assertTextEquals("4")
+        composeRule.onNodeWithContentDescription("Decrease by 1").performClick()
+        composeRule.onNodeWithContentDescription("Decrease by 1").performClick()
+        valueField().assertTextEquals("2")
+
+        composeRule.onNodeWithText("Done").performClick()
+        assertEquals(2.0, confirmed)
+    }
+
+    @Test
+    fun `Reset restores the old value and Default restores the default`() {
+        setContent(medium, initialValue = 12.0)
+
+        composeRule.onNodeWithText("Was 12 %").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Increase by 1").performClick()
+        valueField().assertTextEquals("13")
+        composeRule.onNodeWithText("Was 12 %").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Reset").performClick()
+        valueField().assertTextEquals("12")
+
+        composeRule.onNodeWithText("Default 20").performClick()
+        valueField().assertTextEquals("20")
+        composeRule.onNodeWithText("Was 12 %").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Cancel discards the edit and never confirms it`() {
+        var confirmed: Double? = null
+        var cancelled = false
+        setContent(
+            passport,
+            initialValue = 240.0,
+            onConfirm = { confirmed = it },
+            onCancel = { cancelled = true },
+        )
+
+        composeRule.onNodeWithContentDescription("Increase by 5").performClick()
+        valueField().assertTextEquals("245")
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(true, cancelled)
+        assertEquals(null, confirmed)
+    }
+
+    @Test
+    fun `small range shows plus minus only`() {
+        setContent(small, initialValue = 3.0)
+
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertDoesNotExist()
+        composeRule.onNodeWithText("15 %").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Increase by 1").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Decrease by 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `medium range shows quick picks and no ruler`() {
+        setContent(medium, initialValue = 12.0)
+
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertDoesNotExist()
+        composeRule.onNodeWithText("15 %").assertIsDisplayed().performClick()
+        valueField().assertTextEquals("15")
+    }
+
+    @Test
+    fun `large range shows the ruler and no quick picks`() {
+        setContent(passport, initialValue = 240.0)
+
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)).assertIsDisplayed()
+        composeRule.onNodeWithText("15 days").assertDoesNotExist()
+    }
+
+    @Test
+    fun `typing snaps to the step and Done confirms the snapped value`() {
+        var confirmed: Double? = null
+        setContent(passport, initialValue = 240.0, onConfirm = { confirmed = it })
+
+        valueField().performTextReplacement("63")
+        composeRule.onNodeWithText("Done").performClick()
+        assertEquals(65.0, confirmed)
+    }
+
+    @Test
+    fun `typing clamps at the maximum and Done confirms the clamped value`() {
+        var confirmed: Double? = null
+        setContent(passport, initialValue = 240.0, onConfirm = { confirmed = it })
+
+        valueField().performTextReplacement("999")
+        composeRule.onNodeWithText("Done").performClick()
+        assertEquals(365.0, confirmed)
+    }
+
+    @Test
+    fun `slider exposes range info with unit actions set progress and live announcements`() {
+        setContent(passport, initialValue = 240.0)
+        val slider = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+
+        slider
+            .assertContentDescriptionEquals("Remind before a passport expires")
+            .assertRangeInfoEquals(
+                ProgressBarRangeInfo(
+                    current = 240f,
+                    range = 60f..365f,
+                    steps = 60,
+                ),
+            )
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "240 days"))
+        valueField()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "240 days"))
+
+        slider.performCustomAccessibilityActionWithLabel("Increase by 5")
+        valueField().assertTextEquals("245")
+        valueField().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "245 days"))
+
+        slider.performCustomAccessibilityActionWithLabel("Decrease by 5")
+        valueField().assertTextEquals("240")
+
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(300f) }
+        valueField().assertTextEquals("300")
+        valueField().assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "300 days"))
+    }
+
+    @Test
+    fun `hardware keyboard arrows page keys home and end adjust the value`() {
+        setContent(passport, initialValue = 240.0)
+        val slider = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+        slider.requestFocus()
+
+        composeRule.onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+        valueField().assertTextEquals("245")
+        composeRule.onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+        valueField().assertTextEquals("240")
+        composeRule.onRoot().performKeyInput { pressKey(Key.PageUp) }
+        valueField().assertTextEquals("290")
+        composeRule.onRoot().performKeyInput { pressKey(Key.PageDown) }
+        valueField().assertTextEquals("240")
+        composeRule.onRoot().performKeyInput { pressKey(Key.MoveHome) }
+        valueField().assertTextEquals("60")
+        composeRule.onRoot().performKeyInput { pressKey(Key.MoveEnd) }
+        valueField().assertTextEquals("365")
+    }
+
+    private fun setContent(
+        spec: NumericSelectorSpec,
+        initialValue: Double,
+        onConfirm: (Double) -> Unit = {},
+        onCancel: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                NumericSelectorContent(
+                    spec = spec,
+                    initialValue = initialValue,
+                    onConfirm = onConfirm,
+                    onCancel = onCancel,
+                )
+            }
+        }
+    }
+
+    private fun valueField() = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
+
+}

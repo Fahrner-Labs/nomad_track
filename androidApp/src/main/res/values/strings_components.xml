@@ -44,4 +44,15 @@
     <string name="comp_restore_checking">Checking the backup…</string>
     <string name="comp_restore_warning">This permanently replaces ALL data on this device with:</string>
     <string name="comp_restore_confirm">Restore</string>
+    <string name="comp_numeric_done">Done</string>
+    <string name="comp_numeric_was">Was %1$s</string>
+    <string name="comp_numeric_reset">Reset</string>
+    <string name="comp_numeric_default">Default %1$s</string>
+    <string name="comp_numeric_increase">Increase by %1$s</string>
+    <string name="comp_numeric_decrease">Decrease by %1$s</string>
+    <string name="comp_numeric_hint_ruler">Drag the ruler. Hold + or − for long distances.</string>
+    <string name="comp_numeric_hint_quick_picks">Pick a value, or use + and −, or type it.</string>
+    <string name="comp_numeric_hint_plus_minus">Use + and −, or type a value.</string>
+    <string name="comp_numeric_range">Range %1$s to %2$s%3$s, step %4$s</string>
+    <string name="comp_numeric_few_values"> · few values, so plus and minus only</string>
 </resources>
