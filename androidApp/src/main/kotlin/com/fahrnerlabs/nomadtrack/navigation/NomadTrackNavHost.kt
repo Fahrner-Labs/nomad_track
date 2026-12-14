@@ -75,8 +75,10 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
+import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
 import com.fahrnerlabs.nomadtrack.planner.WhatIfScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannedTripEditorScreen
+import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
@@ -499,12 +501,18 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
 
 @Composable
 private fun PlannerPage(navController: NavHostController, contentPadding: PaddingValues) {
+    val viewModel: PlannerViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     PlannerScreen(
-        onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
-        onTripClick = { tripId -> navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId)) },
-        onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
-        onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
-        onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        state = state,
+        actions = PlannerScreenActions(
+            onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
+            onTripClick = { tripId -> navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId)) },
+            onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
+            onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+            onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
+            onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },
+        ),
         contentPadding = contentPadding,
     )
 }

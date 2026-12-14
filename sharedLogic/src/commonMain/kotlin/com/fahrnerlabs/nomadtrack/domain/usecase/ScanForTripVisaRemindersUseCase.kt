@@ -9,11 +9,12 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
- * Pure scanner that decides which "you'll need a visa for this trip" reminders
- * should fire now (plan 9, phase 3). For every upcoming planned trip it reuses
- * [tripVisaStatus]; only [TripVisaStatus.NEEDS_VISA] trips remind — a trip whose
- * only covering visa expires mid-trip counts as needing one, so that case is
- * caught too.
+ * Pure scanner that decides which trip-visa reminders should fire now (plan 9,
+ * phase 3). For every upcoming planned trip it reuses [tripVisaStatus]; trips
+ * that [TripVisaStatus.NEEDS_VISA] and trips whose visa on file expires before
+ * the trip starts ([TripVisaStatus.EXPIRES_BEFORE_TRIP]) both remind. A trip
+ * whose only covering visa expires mid-trip counts as needing one, so that case
+ * is caught too.
  *
  * Lead buckets are days-before-departure (visas take weeks): 60d, 30d, 14d.
  * Fires the tightest applicable bucket, at most once per bucket per trip
@@ -36,7 +37,10 @@ class ScanForTripVisaRemindersUseCase(
         for (trip in plannedTripRepository.getAll()) {
             val daysUntilStart = today.daysUntil(trip.startDate)
             if (daysUntilStart < 0) continue // already under way or past
-            if (tripVisaStatus(trip, visas, citizenships) != TripVisaStatus.NEEDS_VISA) continue
+            val visaStatus = tripVisaStatus(trip, visas, citizenships)
+            if (visaStatus != TripVisaStatus.NEEDS_VISA && visaStatus != TripVisaStatus.EXPIRES_BEFORE_TRIP) {
+                continue
+            }
             val bucket = BUCKETS.firstOrNull { daysUntilStart <= it } ?: continue
             val lastFired = store.lastFiredBucket(trip.id)
             if (lastFired != null && lastFired <= bucket) continue

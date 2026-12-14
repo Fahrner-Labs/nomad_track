@@ -1,12 +1,9 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
-import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
-import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
@@ -82,20 +79,6 @@ fun averageDaysByMonth(months: List<MonthDays>): Int {
     val elapsed = months.filter { it.isElapsed }
     if (elapsed.isEmpty()) return 0
     return (elapsed.sumOf { it.days }.toFloat() / elapsed.size).roundToInt()
-}
-
-/**
- * Border Crossing events that departed inside [window]. The Baseline Crossing
- * is the onboarding seed, not a border crossing between two countries, so it
- * is excluded. The event's date is read in [timeZone].
- */
-fun countBorderCrossings(
-    crossings: List<BorderCrossing>,
-    window: ClosedRange<LocalDate>,
-    timeZone: TimeZone,
-): Int = crossings.count { crossing ->
-    crossing.source != CrossingSource.BASELINE &&
-        crossing.departureAt.toLocalDateTime(timeZone).date in window
 }
 
 /** Longest single stay's inclusive days inside [window], clipped at today. */

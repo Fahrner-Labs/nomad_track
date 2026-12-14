@@ -12,7 +12,7 @@
     <string name="document_expiry_channel_name">Document expiry reminders</string>
     <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
     <string name="trip_visa_channel_name">Trip visa reminders</string>
-    <string name="trip_visa_channel_description">Heads-up before a planned trip that needs a visa you don\'t have yet.</string>
+    <string name="trip_visa_channel_description">Heads-up before a planned trip when a visa is missing or may expire too early.</string>
 
     <string name="share_receiver_label">Attach to stay</string>
 
@@ -48,13 +48,13 @@
     <string name="notif_doc_expiry_private_text">Tap to review or update your document.</string>
 
     <!-- Trip visa reminders -->
-    <string name="notif_trip_visa_today">Trip to %1$s starts today — visa needed</string>
-    <string name="notif_trip_visa_tomorrow">Trip to %1$s starts tomorrow — visa needed</string>
+    <string name="notif_trip_visa_today">Trip to %1$s starts today — check your visa</string>
+    <string name="notif_trip_visa_tomorrow">Trip to %1$s starts tomorrow — check your visa</string>
     <plurals name="notif_trip_visa_in_days">
-        <item quantity="one">Trip to %2$s in %1$d day — visa needed</item>
-        <item quantity="other">Trip to %2$s in %1$d days — visa needed</item>
+        <item quantity="one">Trip to %2$s in %1$d day — check your visa</item>
+        <item quantity="other">Trip to %2$s in %1$d days — check your visa</item>
     </plurals>
-    <string name="notif_trip_visa_text">Tap to review the trip and sort out a visa in time.</string>
+    <string name="notif_trip_visa_text">Tap to review the trip and its visa in time.</string>
     <string name="notif_trip_visa_private_title">Trip visa reminder</string>
     <string name="notif_trip_visa_private_text">Tap to review the trip and its visa.</string>
 
