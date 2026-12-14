@@ -285,7 +285,7 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 | Type | Poppins | System Roboto | Not part of this change; typeface is still open |
 | Tag chips ("NOTE", "CAUTION") | Filled labels | none | Not adopted: rule 5 reserves pills and borders for things you tap |
 
-The warning and danger text in the loud card is coloured again, so the rule is: **title, number and level line carry the status colour; the supporting sentence is ink-like** (`#44505B` light, `#D2D7DF` dark; the muted text fails on the strong fills, 4.06 and 3.58 in Dive Hub's values). `?sheet=r7-light` shows round 5 against the aligned version; `?sheet=r7-dark` the aligned dark; the Dive Hub reference crop is attached to FAH-658 as `dive-hub-reference-light.png`.
+The warning and danger text in the loud card is coloured again, so the rule is: **title, number and level line carry the status colour; the supporting sentence is ink-like** (`#44505B` light, `#D2D7DF` dark; the muted text fails on the strong fills, 4.06 and 3.58 in Dive Hub's values). `?sheet=r7-light` shows round 5 against the aligned version; `?sheet=r7-dark` the aligned dark; the Dive Hub reference crop is attached to FAH-658 as `round5b-dive-hub-reference-light.png`.
 
 **Tokens and contrast, aligned with Dive Hub** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula, NomadTrack neutrals; dark / light):
 
