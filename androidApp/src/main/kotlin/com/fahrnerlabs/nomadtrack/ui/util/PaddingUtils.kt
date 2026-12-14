@@ -8,10 +8,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 
 /**
- * Frosted-chrome underlap support (design brief batch 7): tab screens pad
- * only the TOP of the app-level content padding so their lists draw beneath
- * the translucent bottom bar, then add the bar's height back as list content
- * padding via [plusBottom] so the last row scrolls clear of it.
+ * Adds extra list content padding on top of the insets a screen already
+ * applies, keeping the last row clear of a floating action button.
  */
 @Composable
 fun PaddingValues.plusBottom(extra: Dp): PaddingValues {

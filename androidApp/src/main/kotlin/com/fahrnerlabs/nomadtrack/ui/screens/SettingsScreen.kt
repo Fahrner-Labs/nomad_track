@@ -160,11 +160,9 @@ fun SettingsScreen(
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        // Frost underlap (brief batch 7): pad only the top; the list draws
-    // beneath the translucent nav bar and pads its own bottom instead.
         modifier = modifier
             .fillMaxSize()
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -184,13 +182,7 @@ fun SettingsScreen(
             )
         },
         snackbarHost = {
-            // Frost underlap (brief batch 7): the content area extends beneath
-            // the translucent nav bar, so the snackbar must be lifted above it
-            // — same treatment the FABs got.
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding()),
-            )
+            SnackbarHost(hostState = snackbarHostState)
         },
     ) { innerPadding ->
     Column(
@@ -236,8 +228,6 @@ fun SettingsScreen(
         SectionSpacer()
 
         AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
-        // Clears the translucent nav bar the screen now draws beneath.
-        Spacer(Modifier.height(contentPadding.calculateBottomPadding() + 16.dp))
         Spacer(Modifier.height(24.dp))
     }
     }

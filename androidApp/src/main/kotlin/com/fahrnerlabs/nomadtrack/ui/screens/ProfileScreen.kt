@@ -47,7 +47,6 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Card
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -85,10 +84,8 @@ fun ProfileScreen(
     // composable, so it indexes into this list instead of calling stringResource.
     val monthNames = monthNames()
     Scaffold(
-        // Frost underlap (brief batch 7): pad only the top; the list draws
-    // beneath the translucent nav bar and pads its own bottom instead.
         modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -118,20 +115,18 @@ fun ProfileScreen(
             )
         },
         floatingActionButton = {
-            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             ExtendedFloatingActionButton(
                 onClick = actions.onAddDocumentClick,
                 text = { Text(stringResource(R.string.profile_add_document)) },
                 icon = { Text("＋") },
             )
-            }
         },
     ) { innerPadding ->
         val (active, expired) = state.documents.partition { !it.isExpired }
         val graceExpired = rememberSkeletonGraceExpired()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+            contentPadding = innerPadding.plusBottom(88.dp),
         ) {
             // Travel stats teaser leads the "you" hub and is the front door to
             // the full Stats screen (otherwise only reachable from Today's cards).

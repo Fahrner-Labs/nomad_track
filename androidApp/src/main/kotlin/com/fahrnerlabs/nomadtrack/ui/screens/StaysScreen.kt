@@ -21,7 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Add
@@ -65,10 +64,8 @@ fun StaysScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showAddSheet by remember { mutableStateOf(false) }
     Scaffold(
-        // Frost underlap (brief batch 7): pad only the top; the list draws
-    // beneath the translucent nav bar and pads its own bottom instead.
         modifier = modifier
-            .padding(top = contentPadding.calculateTopPadding())
+            .padding(contentPadding)
             .nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -90,10 +87,8 @@ fun StaysScreen(
             )
         },
         floatingActionButton = {
-            Box(modifier = Modifier.padding(bottom = contentPadding.calculateBottomPadding())) {
             FloatingActionButton(onClick = { showAddSheet = true }) {
                 Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.stays_add))
-            }
             }
         },
     ) { innerPadding ->
@@ -108,11 +103,11 @@ fun StaysScreen(
                     icon = Icons.Outlined.Map,
                     title = stringResource(R.string.stays_empty_title),
                     caption = stringResource(R.string.stays_empty_caption),
-                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                    contentPadding = innerPadding.plusBottom(88.dp),
                 )
                 ListPhase.CONTENT -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = innerPadding.plusBottom(contentPadding.calculateBottomPadding() + 88.dp),
+                    contentPadding = innerPadding.plusBottom(88.dp),
                 ) {
                     items(state.stays, key = { it.id }) { stay ->
                         Column(Modifier.animateItem()) {

@@ -5,6 +5,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
@@ -21,6 +26,50 @@ private val AppShapes = Shapes(
 )
 
 /**
+ * Approved NomadTrack palette (DESIGN.md, "Status levels, colours and
+ * thresholds" and "Palette proposal"), fixed with no dynamic colour.
+ *
+ * Semantic contract — every colour use in the app follows this:
+ *   accent   = actions only
+ *   warning  = approaching limits, weak days, expiring documents
+ *   danger   = critical, destructive, overstay, expired documents
+ *   good     = verified and healthy states
+ *   neutrals = page, card, ink, muted text, lines and tracks
+ *
+ * Loud fills pair with the status text and `supportingOnLoudFill` for the
+ * sentence beneath the figure; calm tints pair with the status text.
+ */
+@Immutable
+data class NomadTrackColors(
+    val page: Color,
+    val card: Color,
+    val ink: Color,
+    val muted: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val line: Color,
+    val track: Color,
+    val badge: Color,
+    val bottomBar: Color,
+    val warning: Color,
+    val warningCalmTint: Color,
+    val warningLoudFill: Color,
+    val danger: Color,
+    val dangerCalmTint: Color,
+    val dangerLoudFill: Color,
+    val good: Color,
+    val goodTint: Color,
+    val supportingOnLoudFill: Color,
+)
+
+val LocalNomadColors = staticCompositionLocalOf { LightNomadColors }
+
+val MaterialTheme.nomadColors: NomadTrackColors
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalNomadColors.current
+
+/**
  * Dynamic color (Material You) is deliberately NOT offered (audit §6.6.1
  * closed as rejected): wallpaper-derived recoloring would undermine the
  * document-like consistency this app's evidence register depends on.
@@ -34,6 +83,10 @@ fun NomadTrackTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = AppTypography,
         shapes = AppShapes,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalNomadColors provides if (darkTheme) DarkNomadColors else LightNomadColors,
+            content = content,
+        )
+    }
 }

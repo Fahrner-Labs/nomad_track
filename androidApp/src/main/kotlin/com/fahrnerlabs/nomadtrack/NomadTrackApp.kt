@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -9,8 +10,10 @@ import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Luggage
 import androidx.compose.material3.Badge
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -18,14 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.materials.HazeMaterials
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +36,7 @@ import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.navigation.VISAS_PAGE
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
@@ -93,55 +92,53 @@ fun NomadTrackApp() {
         val badgesVm: BottomNavBadgesViewModel = koinViewModel()
         val expiringSoon by badgesVm.visasExpiringSoon.collectAsStateWithLifecycle()
 
-        // Frosted chrome (design brief batch 7): the nav bar is transparent
-        // and blurs whatever the tab screens scroll beneath it. Top bars are
-        // deliberately NOT frosted — Scaffold lays screen content out below
-        // them, so there is nothing behind a top bar to blur; restructuring
-        // every screen for a top-bar underlap wasn't worth it.
-        val hazeState = remember { HazeState() }
+        // Solid bottom bar, fixed at the bottom edge (DESIGN.md Decisions).
         Scaffold(
             bottomBar = {
                 if (!onOnboarding) {
-                    NavigationBar(
-                        containerColor = Color.Transparent,
-                        modifier = Modifier.hazeEffect(hazeState, HazeMaterials.ultraThin()),
-                    ) {
-                    bottomTabs.forEachIndexed { index, tab ->
-                        val selected = onHome && pagerState.currentPage == index
-                        val badgeCount = if (index == VISAS_PAGE) expiringSoon else 0
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                // From a detail screen, collapse back to Home first
-                                // (dropping any drill-down); then swipe the pager to
-                                // the tapped page.
-                                if (!onHome) {
-                                    navController.navigate(NomadTrackRoute.Home) {
-                                        popUpTo(NomadTrackRoute.Home)
-                                        launchSingleTop = true
-                                    }
-                                }
-                                scope.launch { pagerState.animateScrollToPage(index) }
-                            },
-                            icon = {
-                                BadgedBox(
-                                    badge = {
-                                        if (badgeCount > 0) {
-                                            Badge { Text(badgeCount.toString()) }
+                    Column {
+                        HorizontalDivider(color = MaterialTheme.nomadColors.line)
+                        NavigationBar(
+                            containerColor = MaterialTheme.nomadColors.bottomBar,
+                            tonalElevation = 0.dp,
+                        ) {
+                            bottomTabs.forEachIndexed { index, tab ->
+                                val selected = onHome && pagerState.currentPage == index
+                                val badgeCount = if (index == VISAS_PAGE) expiringSoon else 0
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        // From a detail screen, collapse back to Home first
+                                        // (dropping any drill-down); then swipe the pager to
+                                        // the tapped page.
+                                        if (!onHome) {
+                                            navController.navigate(NomadTrackRoute.Home) {
+                                                popUpTo(NomadTrackRoute.Home)
+                                                launchSingleTop = true
+                                            }
+                                        }
+                                        scope.launch { pagerState.animateScrollToPage(index) }
+                                    },
+                                    icon = {
+                                        BadgedBox(
+                                            badge = {
+                                                if (badgeCount > 0) {
+                                                    Badge { Text(badgeCount.toString()) }
+                                                }
+                                            },
+                                        ) {
+                                            Icon(tab.icon, contentDescription = null)
                                         }
                                     },
-                                ) {
-                                    Icon(tab.icon, contentDescription = null)
-                                }
-                            },
-                            label = { Text(stringResource(tab.label)) },
-                        )
-                    }
+                                    label = { Text(stringResource(tab.label)) },
+                                )
+                            }
+                        }
                     }
                 }
             },
         ) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 NomadTrackNavHost(
                     navController = navController,
                     contentPadding = innerPadding,
