@@ -228,9 +228,34 @@ Calm, clear, modern, trustworthy.
 10. Charts have axes and a reference line. A change shows the old value struck through next to the new one.
 11. A short summary on top: three to four key figures in one card, one small-caps label each (Today: days per country in the current period).
 
-### Signature move (proposal, not approved)
+### Signature move (owner's choice, 2026-12-14)
 
-**The one loud figure.** Every screen is calm and tonal. When a limit is near (183-day, Schengen 90/180) or a document is about to expire, that single figure is the only warm element: it states the remaining days plainly ("11 days left"), carries the warning tone and a dashed reference line at the limit on its chart, and sits at the top. When nothing is near, nothing is loud, and the screen proves it by being quiet. This turns rule 3 into something the user recognises as NomadTrack.
+**The one loud figure.** Every screen is calm and tonal. When a limit is near (183-day, Schengen 90/180) or a document is about to expire, that single figure is the only warm element: it states the remaining days plainly ("12 days left"), carries the warning tone, and sits at the top with a chart that has a dashed limit line. When nothing is near, nothing is loud. Chosen over "summary card first" in mockup round 1 (`docs/design/FAH-658/mockup.html`); the days-per-country summary stays directly below it on Today.
+
+### Mockup round 2 proposals (owner decides)
+
+- **Little data.** Numbers from day 1; charts and forecasts only after **14 recorded days** (a 180-day window with fewer points is noise). Before that: no chart, a progress bar and one sentence ("Charts and forecasts appear after 14 days of recording. Today is day 9."). With nothing recorded, an empty state names the next action ("Add a past stay", "Check tracking").
+- **Forecast (mockup question only; whether to build it is a separate owner decision).** Schengen counts days present in a rolling 180-day window, so a straight line at today's pace is wrong: days leaving the window on the way lower the count. The estimate replays the window forward one day at a time, assuming the user stays in the area every day from today, and drops the days that age out of the 180-day window as it goes. The first day the count reaches 90 is the forecast date. It is labelled **Estimate** and says "if you keep staying". In the sample, a straight line from today says 26 Dec; the window says 11 Jan, because older days leave from 24 Dec. No forecast is shown when the user is outside the area, when there are fewer than 14 recorded days, or when the limit is never reached in the horizon; then one sentence says why.
+- **Country badge.** Round badge with the ISO code (DE, PT): 56 dp on the country detail header, 40 dp in Statistics rows, 32 to 44 dp on Today. One calm neutral tint for all countries. Colour per country is not proposed: rows are already labelled and sorted, it would compete with the warning, success and danger hues, and it breaks rule 2. The mockup has a demo toggle to see it.
+- **Statistics page.** With the badges the page reads as a ledger: figures, badges, bars. The quiet look is intended; colour appears on Statistics only if a figure becomes a warning.
+
+### Palette proposal (round 2, open)
+
+A neutral cool-grey ground, one accent for actions, one warning tone for the loud figure, red only for danger, a muted green for "good". Used in the mockup; not final.
+
+| Role | Dark | Light | Contrast (dark / light) |
+|---|---|---|---|
+| Background (one per screen) | `#0F1115` | `#F1F2F5` | n/a |
+| Card | `#181B21` | `#FFFFFF` | n/a |
+| Text | `#ECEEF2` | `#14171C` | 14.8 / 18.0 on card |
+| Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
+| Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
+| Warning (the one loud figure) | `#EDB84F` on `#2B2414` | `#8F5B00` on `#FFF1CF` | 8.5 / 5.1 |
+| Danger | `#F2766B` | `#B3261E` | not yet used in a mockup |
+| Good | `#5DB892` | `#1B7A55` | not yet used in a mockup |
+| Country badge | `#2A303A` | `#E4E7EE` | text 11.4 / 14.5 |
+
+Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
 
 ## Decisions
 
@@ -239,15 +264,15 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
 | Status-colour semantics and thresholds (what warning and danger mean, at which ratio they switch, non-ratio cases such as expiring documents) | **reopened** | Here, a new decision, not an ADR change. Incumbent: One Meaning Rule; `StatCard.kt` 0.8 / 0.95; `BannerSeverity`. Constrained by Rules 2 and 3 | Design brief with mockups; thresholds and the non-colour signal per level |
-| Promote Stats in the navigation | **reopened** | Owner decision; usage data first (how often Statistiken is opened from Profile). At most five destinations (Rule 6) | Usage data, then a brief |
-| Colour tokens (palette, surface ladder, accent) | **open** | Incumbent: Quiet Ledger in `Color.kt`. Rules 1 and 2 apply | Mockups in light and dark, dark first |
+| Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
+| Colour tokens (palette, surface ladder, accent) | **open** | Proposal below (Palette proposal). Incumbent: Quiet Ledger in `Color.kt`. Rules 1 and 2 apply | Owner picks from mockups; no dynamic colour (fixed) |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
 | Components, shapes and screens | **open** | Incumbent: `ui/components/` | Per screen brief |
-| Navigation structure (destinations, bar style) | **open** | Incumbent: three tabs, Profile and Settings behind the avatar. Rule 6 | Per brief; ties to the Stats decision |
-| Settings layout | **open** | Rule 9: regroup into headed cards | Settings brief |
-| Frosted bottom navigation bar | **reopened** | Incumbent: Haze `ultraThin` over scrolling content in `NomadTrackApp.kt`. Rule 6 says the bar overlays nothing, which conflicts with a bar that blurs content beneath it. Previously listed as fixed | Owner: confirm that a frosted bar that overlays content is out, or that Rule 6 allows it |
+| Navigation structure | **fixed** | Owner, 2026-12-14: Today, Trips, Visas fixed at the bottom edge, nothing overlaid (Rule 6); Profile and Settings behind the avatar; Statistics from Profile | none |
+| Settings layout | **fixed** | Owner, 2026-12-14: grouped cards (Rule 9) as in the round 1 mockup | Build when scheduled |
+| Bottom bar: solid or frosted | **reopened** | Owner has not decided. Recommendation: solid. A frosted bar overlays scrolling content, which Rule 6 ("overlays nothing") rules out, and in mockup it was barely visible. Mockups default to solid | Owner decides |
 | Kotlin Multiplatform with native UI per platform | **fixed** | [ADR 0005](docs/decisions/0005-kotlin-multiplatform-with-native-ui.md) | none |
 | Local-first, no server: no screen implies an account or a cloud | **fixed** | [ADR 0008](docs/decisions/0008-local-first-no-server.md) | none |
 | Day attribution in the timezone of record | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
 | Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
-| No dynamic colour (Material You) | **open** | No ADR rejects it. The only record is the codebase review (§6.6.1, 'closed as rejected' in the 2026-07-24 brief), which is not a decision document. Incumbent: not offered. The brief's reason: wallpaper recolouring undermines the document-like consistency of an evidence app | Owner decides; compare in mockups if wanted |
+| No dynamic colour (Material You) | **fixed** | Owner, 2026-12-14. No ADR; this file is the record (`NomadTrackTheme.kt` already does not offer it) | none |

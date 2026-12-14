@@ -4,8 +4,8 @@
 <!-- Throwaway comparison mockups, sample data only, self-contained (no external files). Open the file: the controls at the top switch screen, light/dark, signature A/B, navigation, bottom bar and scroll. ?sheet=signature|nav|bar|stats|country|settings shows a fixed comparison sheet. -->
 <style>
 :root{--r:20px}
-.dark{--bg:#0F1115;--card:#181B21;--track:#2A2F38;--text:#ECEEF2;--muted:#98A0AD;--line:#262A32;--accent:#8FA8FF;--onaccent:#0B1226;--warn:#EDB84F;--warnbg:#2B2414;--danger:#F2766B;--good:#5DB892;--bar:#12151ACC;--barsolid:#14171C}
-.light{--bg:#F1F2F5;--card:#FFFFFF;--track:#E3E6EC;--text:#14171C;--muted:#5C6472;--line:#E6E8ED;--accent:#3550D6;--onaccent:#FFFFFF;--warn:#8F5B00;--warnbg:#FFF1CF;--danger:#B3261E;--good:#1B7A55;--bar:#FFFFFFCC;--barsolid:#FFFFFF}
+.dark{--bg:#0F1115;--card:#181B21;--track:#2A2F38;--text:#ECEEF2;--muted:#98A0AD;--line:#262A32;--accent:#8FA8FF;--onaccent:#0B1226;--warn:#EDB84F;--warnbg:#2B2414;--danger:#F2766B;--good:#5DB892;--bar:#12151ACC;--barsolid:#14171C;--badge:#2A303A}
+.light{--bg:#F1F2F5;--card:#FFFFFF;--track:#E3E6EC;--text:#14171C;--muted:#5C6472;--line:#E6E8ED;--accent:#3550D6;--onaccent:#FFFFFF;--warn:#8F5B00;--warnbg:#FFF1CF;--danger:#B3261E;--good:#1B7A55;--bar:#FFFFFFCC;--barsolid:#FFFFFF;--badge:#E4E7EE}
 *{box-sizing:border-box;margin:0}
 body{background:#777;font-family:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:24px}
 .sheet{display:flex;gap:24px;align-items:flex-start;width:max-content}
@@ -42,12 +42,14 @@ svg{display:block;flex:none}.ic{width:22px;height:22px;fill:none;stroke:currentC
 .btn{background:var(--accent);color:var(--onaccent);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;display:inline-block}
 .link{color:var(--accent);font-size:14px;font-weight:500}
 .ico{width:36px;height:36px;border-radius:10px;background:var(--track);color:var(--muted);display:flex;align-items:center;justify-content:center}
-.cc{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);background:var(--bg)}
+.cc{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--text);background:var(--badge);letter-spacing:.3px}
+.g3{display:grid!important;grid-template-columns:repeat(3,411px)}.g2{display:grid!important;grid-template-columns:repeat(2,411px)}
+.empty{text-align:left}.empty .mid{font-size:18px}.fc{font-size:13px;color:var(--text);margin-top:10px;line-height:1.4}
 .sep>*+*{border-top:1px solid var(--line)}.sep>*{padding:12px 0}.sep>*:first-child{padding-top:0}.sep>*:last-child{padding-bottom:0}
 .old{text-decoration:line-through;color:var(--muted);margin-left:6px}
 .seg{display:flex;gap:6px}.seg span{padding:7px 14px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--muted)}.seg .on{border-color:var(--accent);color:var(--accent)}
 .chev{width:18px;height:18px;color:var(--muted)}
-.tx{font-size:11px;fill:var(--muted)}
+.tx{font-size:11px;fill:var(--muted)}.txw{font-size:11px;fill:var(--warn);font-weight:600}
 #ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:18px;color:#fff;font:14px system-ui,sans-serif}#ctl select{font:14px system-ui;padding:4px 6px}#ctl a{color:#cfe}.pre{opacity:.9}
 </style></head><body><div id="root"></div>
 <script>
@@ -56,6 +58,11 @@ const I={
  home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',trips:'<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V5h6v3"/>',visas:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h6M16 10h1"/>',stats:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 5l7 7-7 7"/>',loc:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',batt:'<rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',eu:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',save:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 118 0v3"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
 const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${I[n]}</svg>`;
+let BC='neutral';
+const HUE={DE:222,PT:190,ES:268,IT:300,FR:246};
+function bd(code,sz){let st='';if(BC=='color'){const h=HUE[code]||230,dk=document.documentElement.dataset.t!='light';st=`background:hsl(${h} 30% ${CUR=='dark'?'27':'88'}%);color:hsl(${h} 40% ${CUR=='dark'?'86':'28'}%)`}
+ return `<div class="cc" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.34)}px;${st}">${code}</div>`}
+let CUR='dark';
 const DAYS=[['Germany','DE',142],['Portugal','PT',58],['Spain','ES',41],['Italy','IT',33]];
 function nav(n,on,frost){const t=n==4?[['home','Today'],['stats','Stats'],['trips','Trips'],['visas','Visas']]:[['home','Today'],['trips','Trips'],['visas','Visas']];
  return `<div class="nav ${frost?'frost':''}">${t.map(x=>`<div class="${x[1]==on?'on':''}">${ic(x[0])}${x[1]}</div>`).join('')}</div>`}
@@ -70,15 +77,31 @@ function chart(lim,end,w=340,h=130,lab){const L=34,B=22,T=8,R=6,x=i=>L+(w-L-R)*i
  <text class="tx" x="${L}" y="${h-6}">${lab[0]}</text><text class="tx" x="${w-R}" y="${h-6}" text-anchor="end">${lab[1]}</text>
  <path d="${d}" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linejoin="round"/>
  <circle cx="${pts[12][0]}" cy="${pts[12][1]}" r="4.5" fill="var(--text)"/></svg>`}
-const loudCard=()=>`<div class="card loud"><div class="row"><div class="lab tw" style="color:var(--warn)">Schengen 90/180</div></div>
- <div class="row" style="align-items:baseline;margin:8px 0 2px"><div class="big">12<span class="unit" style="color:var(--warn)">days left</span></div></div>
- <div class="sub" style="margin-bottom:12px">78 of 90 days used in the last 180 · resets from 9 Jan</div>${chart(90,78,340,126,['180 days ago','Today'])}</div>`;
+const PRES=new Set();[[170,155],[110,85],[60,38],[12,0]].forEach(r=>{for(let a=r[1];a<=r[0];a++)PRES.add(-a)});
+const used=(t,fut)=>{let n=0;for(let d=t-179;d<=t;d++){if(PRES.has(d)||(fut&&d>0))n++}return n};
+function fchart(fc){const w=340,h=180,L=34,B=24,T=10,R=8,H=35,x=t=>L+(w-L-R)*(t+90)/(90+H),y=v=>T+(h-T-B)*(1-v/100);
+ let past='',fut='',hit=null;for(let t=-90;t<=0;t++)past+=(t==-90?'M':'L')+x(t).toFixed(1)+' '+y(used(t)).toFixed(1);
+ if(fc){fut='M'+x(0).toFixed(1)+' '+y(used(0)).toFixed(1);for(let t=1;t<=H;t++){const u=used(t,1);fut+='L'+x(t).toFixed(1)+' '+y(Math.min(u,100)).toFixed(1);if(hit===null&&u>=90)hit=t}}
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%"><path d="M${L} ${T}V${h-B}H${w-R}" fill="none" stroke="var(--line)"/>
+ <line x1="${L}" x2="${w-R}" y1="${y(90)}" y2="${y(90)}" stroke="var(--text)" stroke-dasharray="6 4" opacity=".55"/>
+ <line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${h-B}" stroke="var(--line)"/>
+ <text class="tx" x="${L-6}" y="${y(90)+4}" text-anchor="end">90</text><text class="tx" x="${L-6}" y="${h-B+4}" text-anchor="end">0</text>
+ <text class="tx" x="${L}" y="${h-6}">15 Sep</text><text class="tx" x="${x(0)}" y="${h-6}" text-anchor="middle">Today</text><text class="tx" x="${w-R}" y="${h-6}" text-anchor="end">18 Jan</text>
+ <path d="${past}" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linejoin="round"/>
+ ${fc?`<path d="${fut}" fill="none" stroke="var(--warn)" stroke-width="2.6" stroke-dasharray="1 5" stroke-linecap="round"/>`:''}
+ <circle cx="${x(0)}" cy="${y(used(0))}" r="4.5" fill="var(--text)"/>
+ ${hit?`<circle cx="${x(hit)}" cy="${y(90)}" r="5" fill="var(--bg)" stroke="var(--warn)" stroke-width="2"/><text class="txw" x="${x(hit)-8}" y="${y(90)-10}" text-anchor="end">≈ 11 Jan</text>`:''}</svg>`}
+const loudCard=(o)=>{const fc=o.fc!='outside',cls=fc?'loud':'';
+ return `<div class="card ${cls}"><div class="lab tw" ${fc?'style="color:var(--warn)"':''}>Schengen 90/180</div>
+ <div class="row" style="align-items:baseline;margin:8px 0 2px"><div class="big">12<span class="unit" ${fc?'style="color:var(--warn)"':''}>days left</span></div></div>
+ <div class="sub" style="margin-bottom:12px">78 of 90 days used in the last 180 · the oldest days leave from 24 Dec</div>${fchart(fc)}
+ <div class="fc">${fc?'<b>Estimate</b> · if you keep staying, the limit is reached about 11 Jan. Old days leave the window on the way, so that is later than a straight line from today (26 Dec).':'<b>No forecast.</b> You are outside the Schengen area now; a forecast needs a current stay. Planned trips are projected on Trips.'}</div></div>`};
 const quietLimit=()=>`<div class="card"><div class="row"><div class="grow"><div class="lab">Schengen 90/180</div><div class="mid" style="margin-top:4px"><span style="color:var(--warn);font-weight:600">78</span> of 90 days<span class="unit">· 12 left</span></div></div>${ic('chev','chev')}</div>
  <div class="track" style="margin-top:12px"><i style="width:87%;background:var(--warn)"></i><u style="right:0"></u></div></div>`;
-const summary=(cap)=>`<div class="card"><div class="lab" style="margin-bottom:14px">${cap||'Days per country · 2026'}</div><div class="grid">${DAYS.map(d=>`<div><div class="lab">${d[0]}</div><div class="big" style="margin-top:4px">${d[2]}<span class="unit">d</span></div></div>`).join('')}</div></div>`;
-const stay=()=>`<div class="card"><div class="row"><div class="cc">DE</div><div class="grow"><div class="lab">Current stay</div><div class="mid">Germany · day 13</div><div class="sub">since 1 Dec · Berlin</div></div><span class="btn">Add stay</span></div></div>`;
-const docs=()=>`<div class="card sep"><div class="row"><div class="ico">${ic('doc')}</div><div class="grow"><div class="mid">Passport · Germany</div><div class="sub">Expires 28 Jan 2027 · 45 days</div></div>${ic('chev','chev')}</div>
- <div class="row"><div class="ico">${ic('doc')}</div><div class="grow"><div class="mid">Residence permit · Portugal</div><div class="sub">Valid until 3 Nov 2028</div></div>${ic('chev','chev')}</div></div>`;
+const summary=(cap)=>`<div class="card"><div class="lab" style="margin-bottom:14px">${cap||'Days per country · 2026'}</div><div class="grid">${DAYS.map(d=>`<div class="row" style="gap:10px">${bd(d[1],32)}<div><div class="lab">${d[0]}</div><div class="big" style="margin-top:4px">${d[2]}<span class="unit">d</span></div></div></div>`).join('')}</div></div>`;
+const stay=()=>`<div class="card"><div class="row">${bd('DE',44)}<div class="grow"><div class="lab">Current stay</div><div class="mid">Germany · day 13</div><div class="sub">since 1 Dec · Berlin</div></div><span class="btn">Add stay</span></div></div>`;
+const docs=()=>`<div class="card sep"><div class="row">${bd('DE',36)}<div class="grow"><div class="mid">Passport · Germany</div><div class="sub">Expires 28 Jan 2027 · 45 days</div></div>${ic('chev','chev')}</div>
+ <div class="row">${bd('PT',36)}<div class="grow"><div class="mid">Residence permit · Portugal</div><div class="sub">Valid until 3 Nov 2028</div></div>${ic('chev','chev')}</div></div>`;
 function bars(){const m=[9,14,12,20,26,18,22,28,16,24,20,10],mx=30,w=340,h=130,L=26,B=22,T=8,bw=(w-L-6)/12;
  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%"><path d="M${L} ${T}V${h-B}H${w-6}" stroke="var(--line)" fill="none"/>
  ${m.map((v,i)=>`<rect x="${L+i*bw+4}" y="${T+(h-T-B)*(1-v/mx)}" width="${bw-8}" height="${(h-T-B)*v/mx}" rx="3" fill="var(--muted)" opacity=".75"/>`).join('')}
@@ -87,47 +110,72 @@ function bars(){const m=[9,14,12,20,26,18,22,28,16,24,20,10],mx=30,w=340,h=130,L
  <text class="tx" x="${L}" y="${h-6}">Jan</text><text class="tx" x="${w-6}" y="${h-6}" text-anchor="end">Dec</text>
  <text class="tx" x="${w-8}" y="${T+(h-T-B)*(1-19/mx)-5}" text-anchor="end">avg 19</text></svg>`}
 const statsSection=()=>`<div class="hd">Statistics</div><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="lab">Days per month · 2026</div><span class="link">All statistics</span></div>${bars()}</div>`;
-function today(o){let b=o.sig=='a'?loudCard()+summary()+stay()+docs():summary()+quietLimit()+stay()+docs();
- if(o.stats)b+=statsSection();return hdr('Today','Sun 14 Dec · tracking on')+b}
-function statsScreen(){const rows=[['Germany','DE',142],['Portugal','PT',58],['Spain','ES',41],['Italy','IT',33],['France','FR',12]];
- return hdr('Statistics','Recorded days')+`<div class="seg"><span class="on">2026</span><span>12 months</span><span>Schengen</span></div>
- <div class="card"><div class="grid"><div><div class="lab">Countries</div><div class="big" style="margin-top:4px">5</div></div><div><div class="lab">Days recorded</div><div class="big" style="margin-top:4px">286<span class="unit">d</span></div></div><div><div class="lab">Border crossings</div><div class="big" style="margin-top:4px">11</div></div><div><div class="lab">Longest stay</div><div class="big" style="margin-top:4px">61<span class="unit">d</span></div></div></div></div>
- <div class="hd">Days per country</div><div class="card sep">${rows.map(r=>`<div><div class="row" style="margin-bottom:8px"><div class="cc">${r[1]}</div><div class="grow mid">${r[0]}</div><div class="mid">${r[2]}<span class="unit">d</span></div></div><div class="track"><i style="width:${r[2]/142*100}%"></i></div></div>`).join('')}</div>
- <div class="hd">Days per month</div><div class="card">${bars()}</div>`}
+const prog=(n,m)=>`<div class="track" style="margin-top:12px"><i style="width:${n/m*100}%;background:var(--accent)"></i></div>`;
+const emptyCard=(t,b,btn,sec)=>`<div class="card empty"><div class="mid">${t}</div><div class="sub" style="margin:8px 0 16px;font-size:14px;line-height:1.45">${b}</div><div class="row"><span class="btn">${btn}</span><span class="link">${sec}</span></div></div>`;
+function today(o){const d=o.data||'full';let b;
+ if(d=='full')b=(o.sig=='a'?loudCard(o)+summary()+stay()+docs():summary()+quietLimit()+stay()+docs())+(o.stats?statsSection():'');
+ else if(d=='little')b=`<div class="card"><div class="lab" style="margin-bottom:14px">Days per country · 2026</div><div class="row" style="gap:10px">${bd('DE',32)}<div><div class="lab">Germany</div><div class="big" style="margin-top:4px">9<span class="unit">d</span></div></div></div></div>
+  <div class="card"><div class="lab">Schengen 90/180</div><div class="mid" style="margin-top:4px">9 of 90 days</div><div class="track" style="margin-top:12px"><i style="width:10%"></i><u style="right:0"></u></div><div class="sub" style="margin-top:12px;font-size:14px;line-height:1.45">Charts and forecasts appear after 14 days of recording. Today is day 9.</div></div>
+  <div class="card"><div class="row">${bd('DE',44)}<div class="grow"><div class="lab">Current stay</div><div class="mid">Germany · day 9</div><div class="sub">since 6 Dec · Berlin</div></div></div></div>`;
+ else b=emptyCard('Nothing recorded yet','NomadTrack records your stays on its own once tracking has a first location. If you were somewhere else before, add that stay so your counts start in the right place.','Add a past stay','Check tracking')+`<div class="card"><div class="row"><div class="ico">${ic('loc')}</div><div class="grow"><div class="mid">Tracking is on</div><div class="sub">Waiting for the first location</div></div></div></div>`;
+ return hdr('Today',d=='empty'?'Mon 14 Dec · day 1':'Sun 14 Dec · tracking on')+b}
+function statsScreen(o){const d=o.data||'full';const back=(sub)=>`<div class="top"><div class="row"><span style="color:var(--muted)">${ic('back')}</span><div><h1 style="font-size:24px">Statistics</h1><div class="sub">${sub}</div></div></div></div>`;
+ const rows=d=='little'?[['Germany','DE',9]]:[['Germany','DE',142],['Portugal','PT',58],['Spain','ES',41],['Italy','IT',33],['France','FR',12]];
+ const mx=rows[0][2];
+ const list=`<div class="hd">Days per country</div><div class="card sep">${rows.map(r=>`<div><div class="row" style="margin-bottom:8px">${bd(r[1],40)}<div class="grow mid">${r[0]}</div><div class="mid">${r[2]}<span class="unit">d</span></div></div><div class="track"><i style="width:${r[2]/mx*100}%"></i></div></div>`).join('')}</div>`;
+ if(d=='empty')return back('Recorded days')+emptyCard('No statistics yet','Statistics start with your first recorded stay. Add where you have been, or let tracking run for a few days.','Add a past stay','Check tracking');
+ if(d=='little')return back('Recorded days')+`<div class="seg"><span class="on">2026</span></div><div class="card"><div class="grid"><div><div class="lab">Countries</div><div class="big" style="margin-top:4px">1</div></div><div><div class="lab">Days recorded</div><div class="big" style="margin-top:4px">9<span class="unit">d</span></div></div></div>
+  <div class="track" style="margin-top:16px"><i style="width:${9/14*100}%;background:var(--accent)"></i></div><div class="sub" style="margin-top:10px;font-size:14px;line-height:1.45">9 of 14 days. Monthly charts appear after 14 days of recording.</div></div>`+list;
+ return back('Recorded days')+`<div class="seg"><span class="on">2026</span><span>12 months</span><span>Schengen</span></div>
+ <div class="card"><div class="grid"><div><div class="lab">Countries</div><div class="big" style="margin-top:4px">5</div></div><div><div class="lab">Days recorded</div><div class="big" style="margin-top:4px">286<span class="unit">d</span></div></div><div><div class="lab">Border crossings</div><div class="big" style="margin-top:4px">11</div></div><div><div class="lab">Longest stay</div><div class="big" style="margin-top:4px">61<span class="unit">d</span></div></div></div></div>`+list+`<div class="hd">Days per month</div><div class="card">${bars()}</div>`}
+function profile(){const g=(rows)=>`<div class="card sep">${rows.map(r=>`<div class="row"><div class="ico">${ic(r[0])}</div><div class="grow"><div class="mid">${r[1]}</div><div class="sub">${r[2]}</div></div>${ic('chev','chev')}</div>`).join('')}</div>`;
+ return `<div class="top"><h1>Profile</h1></div><div class="card"><div class="row"><div class="av" style="width:56px;height:56px;font-size:18px">SU</div><div><div class="mid">Sample User</div><div class="sub">Citizenship: Germany</div></div></div></div>
+ <div class="hd">Your record</div>`+g([['stats','Statistics','Days per country and month'],['doc','Personal documents','2 documents'],['cal','Border crossings','11 this year']])+`<div class="hd">App</div>`+g([['info','Settings','Tracking, rules, data and privacy']])}
 function country(){const st=[['1 Dec – today','13 d','Verified',0],['14 Sep – 28 Sep','14 d','Verified',1],['2 Jun – 20 Aug','79 d','Verified',0]];
- return `<div class="top"><div class="row"><span style="color:var(--muted)">${ic('back')}</span><div><h1 style="font-size:22px">Germany</h1><div class="sub">Tax-year counting · 2026</div></div></div></div>
+ return `<div class="top"><div class="row" style="gap:12px"><span style="color:var(--muted)">${ic('back')}</span>${bd('DE',56)}<div><h1 style="font-size:24px">Germany</h1><div class="sub">Tax-year counting · 2026</div></div></div></div>
  <div class="card"><div class="lab">183-day limit</div><div class="row" style="align-items:baseline;margin:8px 0 12px"><div class="big">142<span class="unit">of 183 days</span></div></div><div class="track"><i style="width:77.6%"></i><u style="right:0"></u></div><div class="sub" style="margin-top:10px">41 days left · reached around 24 Jan if you stay</div></div>
  <div class="card"><div class="lab" style="margin-bottom:6px">Days counted, 2026</div>${chart(183,142,340,130,['Jan','Dec'])}</div>
  <div class="hd">Stays</div><div class="card sep">${st.map(s=>`<div class="row"><div class="grow"><div class="mid">${s[0]}</div><div class="sub">${s[3]?'Departed 28 Sep<span class="old">27 Sep</span> · edited':s[2]}</div></div><div class="mid">${s[1]}</div>${ic('chev','chev')}</div>`).join('')}</div>
  <span class="btn" style="align-self:flex-start">Add stay</span>`}
 function settings(){const g=(h,rows)=>`<div class="hd">${h}</div><div class="card sep">${rows.map(r=>`<div class="row"><div class="ico">${ic(r[0])}</div><div class="grow"><div class="mid">${r[1]}</div><div class="sub">${r[2]}</div></div>${ic('chev','chev')}</div>`).join('')}</div>`;
  return `<div class="top"><h1>Settings</h1></div>`+g('Tracking',[['loc','Background tracking','On · location always allowed'],['batt','Battery','Unrestricted · check battery use']])+g('Rules',[['cal','183-day counting','Calendar year · simplified'],['eu','Schengen','90 days in 180, shown on Today']])+g('Data and privacy',[['save','Backup and export','Last backup 3 Dec'],['lock','App lock','Biometrics']])+g('About',[['lang','Language','System default'],['info','NomadTrack','Version 1.0 · licences']])}
-function phone(o){const frost=o.bar=='frost';let body,on='Today';
- if(o.screen=='today')body=today(o);if(o.screen=='stats'){body=statsScreen();on='Stats'}if(o.screen=='country'){body=country();on='Today'}if(o.screen=='settings'){body=settings();on='none'}
- const navN=o.screen=='stats'?4:(o.nav||3);const bot=68;
+function phone(o){const frost=o.bar=='frost';let body,on='Today';BC=o.bc||'neutral';CUR=o.theme;
+ if(o.screen=='today')body=today(o);if(o.screen=='stats'){body=statsScreen(o);on='none'}if(o.screen=='profile'){body=profile();on='none'}if(o.screen=='country'){body=country();on='Today'}if(o.screen=='settings'){body=settings();on='none'}
+ const navN=o.nav||3;const bot=68;
  return `<div class="phone ${o.theme}"><div class="status"><span>9:41</span><span>●●● 87%</span></div>
  <div class="view" style="bottom:${frost?0:bot}px"><div class="scroll" style="transform:translateY(-${o.scroll||0}px);padding-bottom:${frost?bot+24:24}px">${body}</div></div>${nav(navN,on,frost)}</div>`}
 const col=(c,o)=>`<div class="col"><div class="cap">${c}</div>${phone(o)}</div>`;
 const S={
  signature:[['A · the one loud figure · dark',{sig:'a',theme:'dark'}],['B · summary card first · dark',{sig:'b',theme:'dark'}],['A · light',{sig:'a',theme:'light'}],['B · light',{sig:'b',theme:'light'}]].map(x=>[x[0],{screen:'today',nav:3,bar:'solid',...x[1]}]),
- nav:[['N1 · Stats as a fourth tab · dark',{screen:'today',nav:4,sig:'a',theme:'dark'}],['N1 · Stats tab opened · dark',{screen:'stats',theme:'dark'}],['N2 · three tabs, Stats section on Today (scrolled) · dark',{screen:'today',nav:3,sig:'a',theme:'dark',scroll:430,stats:1}],['N1 · light',{screen:'today',nav:4,sig:'a',theme:'light'}],['N2 · light (scrolled)',{screen:'today',nav:3,sig:'a',theme:'light',scroll:430,stats:1}]].map(x=>[x[0],{bar:'solid',...x[1]}]),
+ nav:[['N1 · Stats as a fourth tab · dark (rejected)',{screen:'today',nav:4,sig:'a',theme:'dark'}],['N1 · Stats tab opened · dark',{screen:'stats',theme:'dark'}],['N2 · three tabs, Stats section on Today (scrolled) · dark',{screen:'today',nav:3,sig:'a',theme:'dark',scroll:430,stats:1}],['N1 · light',{screen:'today',nav:4,sig:'a',theme:'light'}],['N2 · light (scrolled)',{screen:'today',nav:3,sig:'a',theme:'light',scroll:430,stats:1}]].map(x=>[x[0],{bar:'solid',...x[1]}]),
  bar:[['Solid bar · dark (content ends above the bar)',{bar:'solid',theme:'dark'}],['Frosted bar · dark (content scrolls beneath)',{bar:'frost',theme:'dark'}],['Solid bar · light',{bar:'solid',theme:'light'}],['Frosted bar · light',{bar:'frost',theme:'light'}]].map(x=>[x[0],{screen:'today',nav:3,sig:'a',scroll:150,stats:1,...x[1]}]),
  stats:[['Statistics · dark',{theme:'dark'}],['Statistics · light',{theme:'light'}]].map(x=>[x[0],{screen:'stats',bar:'solid',...x[1]}]),
  country:[['Country detail (Germany) · dark',{theme:'dark'}],['Country detail · light',{theme:'light'}]].map(x=>[x[0],{screen:'country',nav:3,bar:'solid',...x[1]}]),
  settings:[['Settings, grouped · dark',{theme:'dark'}],['Settings, grouped · light',{theme:'light'}]].map(x=>[x[0],{screen:'settings',nav:3,bar:'solid',...x[1]}])};
+const T2=(list)=>['dark','light'].flatMap(t=>list.map(x=>[x[0]+' · '+t,{theme:t,bar:'solid',nav:3,sig:'a',...x[1]}]));
+Object.assign(S,{
+ 'r2-today-data':T2([['Today · enough data',{screen:'today',data:'full'}],['Today · day 9, little data',{screen:'today',data:'little'}],['Today · day 1, empty',{screen:'today',data:'empty'}]]),
+ 'r2-stats-data':T2([['Statistics · enough data',{screen:'stats',data:'full'}],['Statistics · 9 days',{screen:'stats',data:'little'}],['Statistics · empty',{screen:'stats',data:'empty'}]]),
+ 'r2-forecast':T2([['Forecast: if you keep staying',{screen:'today',data:'full',fc:'on'}],['No forecast: outside Schengen',{screen:'today',data:'full',fc:'outside'}]]),
+ 'r2-badges':T2([['Statistics, neutral badges',{screen:'stats',data:'full'}],['Country detail, 56 dp badge',{screen:'country'}],['Statistics, colour per country (demo, not proposed)',{screen:'stats',data:'full',bc:'color'}]]),
+ 'r2-profile':T2([['Profile (Statistics lives here)',{screen:'profile'}],['Settings (liked, unchanged)',{screen:'settings'}]])});
+const GRID={'r2-today-data':'g3','r2-stats-data':'g3','r2-badges':'g3','r2-forecast':'g2','r2-profile':'g2'};
 const root=document.getElementById('root');
-function sheetView(name){root.innerHTML=`<div class="sheet">${S[name].map(x=>col(x[0],x[1])).join('')}</div>`}
-const st={screen:'today',theme:'both',sig:'a',nav:'3',bar:'solid',scroll:'0'};
+function sheetView(name){root.innerHTML=`<div class="sheet ${GRID[name]||''}">${S[name].map(x=>col(x[0],x[1])).join('')}</div>`}
+const st={screen:'today',theme:'both',data:'full',fc:'on',bc:'neutral',sig:'a',nav:'3',bar:'solid',scroll:'0'};
 function ctl(label,key,opts){return `<label>${label} <select data-k="${key}">${opts.map(o=>`<option value="${o[0]}" ${st[key]==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
 function live(){const ths=st.theme=='both'?['dark','light']:[st.theme];
- root.innerHTML=`<div id="ctl">${ctl('Screen','screen',[['today','Today'],['stats','Statistics'],['country','Country detail'],['settings','Settings']])}
+ root.innerHTML=`<div id="ctl">${ctl('Screen','screen',[['today','Today'],['stats','Statistics (from Profile)'],['country','Country detail'],['profile','Profile'],['settings','Settings']])}
  ${ctl('Theme','theme',[['both','Dark + light'],['dark','Dark'],['light','Light']])}
- ${ctl('Signature move','sig',[['a','A · one loud figure'],['b','B · summary first']])}
- ${ctl('Navigation','nav',[['3','3 tabs + Stats section on Today'],['4','Stats as 4th tab']])}
- ${ctl('Bottom bar','bar',[['solid','Solid'],['frost','Frosted']])}
- ${ctl('Scroll','scroll',[['0','Top'],['150','150 px'],['430','430 px (Stats section)']])}
- <span class="pre">Presets: ${Object.keys(S).map(k=>`<a href="?sheet=${k}">${k}</a>`).join(' · ')}</span></div>
- <div class="sheet">${ths.map(t=>col(t,{screen:st.screen,theme:t,sig:st.sig,nav:+st.nav,bar:st.bar,scroll:+st.scroll,stats:st.nav=='3'&&st.screen=='today'})).join('')}</div>`;
+ ${ctl('Data','data',[['full','Enough data'],['little','Day 9, little data'],['empty','Day 1, empty']])}
+ ${ctl('Forecast','fc',[['on','If you keep staying'],['outside','No forecast (outside Schengen)']])}
+ ${ctl('Country badge','bc',[['neutral','Neutral (proposed)'],['color','Colour per country (demo)']])}
+ ${ctl('Bottom bar','bar',[['solid','Solid (default)'],['frost','Frosted (reopened)']])}
+ ${ctl('Scroll','scroll',[['0','Top'],['150','150 px']])}
+ ${ctl('Round 1 · signature','sig',[['a','A · one loud figure (chosen)'],['b','B · summary first (not chosen)']])}
+ ${ctl('Round 1 · navigation','nav',[['3','3 tabs (chosen)'],['4','Stats as 4th tab (rejected)']])}
+ <span class="pre">Sheets: ${Object.keys(S).map(k=>`<a href="?sheet=${k}">${k}</a>`).join(' · ')}</span></div>
+ <div class="sheet">${ths.map(t=>col(t,{screen:st.screen,theme:t,data:st.data,fc:st.fc,bc:st.bc,sig:st.sig,nav:+st.nav,bar:st.bar,scroll:+st.scroll})).join('')}</div>`;
  root.querySelectorAll('select').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.value;live()})}
 if(P.get('sheet'))sheetView(P.get('sheet'));else live();
 </script></body></html>
