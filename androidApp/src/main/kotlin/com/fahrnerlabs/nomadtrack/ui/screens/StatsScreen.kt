@@ -44,6 +44,9 @@ import com.fahrnerlabs.nomadtrack.ui.components.StatCard
 import com.fahrnerlabs.nomadtrack.ui.components.SkeletonRows
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusCheck
+import com.fahrnerlabs.nomadtrack.domain.usecase.statusLevel
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
@@ -205,10 +208,18 @@ private fun SchengenCard(schengen: SchengenUi) {
     } else {
         windowLabel
     }
+    val status = statusLevel(
+        StatusCheck.Limit(
+            kind = LimitKind.SCHENGEN,
+            limitDays = schengen.threshold,
+            daysUsed = schengen.daysInWindow,
+        ),
+    )
     StatCard(
         title = stringResource(R.string.stats_schengen_title),
         valueLabel = "${schengen.daysInWindow} / ${schengen.threshold}",
         ratio = schengen.ratio,
+        status = status,
         caption = caption,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
     )

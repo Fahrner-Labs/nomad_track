@@ -65,6 +65,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.personalDocumentStatusLevel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -393,27 +395,21 @@ private fun DocumentRow(doc: PersonalDocumentUi, modifier: Modifier = Modifier) 
 @Composable
 private fun ExpiryPill(doc: PersonalDocumentUi) {
     val days = doc.daysRemaining
-    val (container, onContainer, label) = when {
-        days == null -> Triple(
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            stringResource(R.string.profile_no_expiry),
-        )
-        doc.isExpired -> Triple(
-            MaterialTheme.colorScheme.surfaceVariant,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            stringResource(R.string.profile_expired_pill),
-        )
-        days <= URGENT_THRESHOLD -> Triple(
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
-            stringResource(R.string.profile_days_left, days),
-        )
-        else -> Triple(
-            MaterialTheme.colorScheme.secondaryContainer,
-            MaterialTheme.colorScheme.onSecondaryContainer,
-            stringResource(R.string.profile_days_left, days),
-        )
+    val status = personalDocumentStatusLevel(type = doc.type, daysRemaining = days)
+    val (container, onContainer) = when {
+        days == null -> MaterialTheme.colorScheme.surfaceVariant to
+            MaterialTheme.colorScheme.onSurfaceVariant
+        status == StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer to
+            MaterialTheme.colorScheme.onErrorContainer
+        status == StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiaryContainer to
+            MaterialTheme.colorScheme.onTertiaryContainer
+        else -> MaterialTheme.colorScheme.secondaryContainer to
+            MaterialTheme.colorScheme.onSecondaryContainer
+    }
+    val label = when {
+        days == null -> stringResource(R.string.profile_no_expiry)
+        doc.isExpired -> stringResource(R.string.profile_expired_pill)
+        else -> stringResource(R.string.profile_days_left, days)
     }
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -429,7 +425,6 @@ private fun ExpiryPill(doc: PersonalDocumentUi) {
     }
 }
 
-private const val URGENT_THRESHOLD = 90
 
 /**
  * Transparency card, not a setting: citizenship derives from the valid
