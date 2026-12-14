@@ -12,7 +12,6 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason.TOO_FE
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -25,7 +24,6 @@ import kotlin.time.Instant
  *
  * Today is 2026-12-14 and "now" is 12:00 UTC that day, so open stays reach today in every European zone.
  */
-@Ignore // Spec written first (FAH-662); FAH-671 makes it pass and removes this line.
 class SchengenForecastTest {
 
     private val today = LocalDate(2026, 12, 14)

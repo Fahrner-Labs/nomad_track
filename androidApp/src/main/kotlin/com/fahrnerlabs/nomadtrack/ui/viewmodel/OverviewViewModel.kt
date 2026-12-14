@@ -23,6 +23,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.SchengenForecast
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_HORIZON_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_MIN_RECORDED_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_THRESHOLD_DAYS
@@ -37,6 +38,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.computePendingStay
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.countRecordedDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.countryCumulativeHistory
+import com.fahrnerlabs.nomadtrack.domain.usecase.forecastSchengenLimit
 import com.fahrnerlabs.nomadtrack.domain.usecase.detectGaps
 import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
@@ -54,6 +56,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayForecastUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayLimitsUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
@@ -273,6 +276,7 @@ class OverviewViewModel(
             taxWindow = taxWindow,
             recordedDays = recordedDays,
             current = current,
+            schengenApplies = schengenApplies,
             visas = visas,
             documents = documents,
         )
@@ -333,6 +337,29 @@ class OverviewViewModel(
         is TodayCandidate.Limit -> {
             val historyReady = context.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS
             val limitCountry = countryCode
+            val forecast = if (limitKind == TodayLimitKind.SCHENGEN) {
+                forecastSchengenLimit(
+                    stays = context.all,
+                    today = context.today,
+                    schengenApplies = context.schengenApplies,
+                    now = context.now,
+                )
+            } else {
+                null
+            }
+            val forecastUi = forecast?.let { result ->
+                when (result) {
+                    is SchengenForecast.Estimate -> TodayForecastUi.Estimate(
+                        limitDate = result.limitDate,
+                        straightLineDate = result.straightLineDate,
+                        today = context.today,
+                    )
+                    is SchengenForecast.Unavailable -> TodayForecastUi.Unavailable(
+                        reason = result.reason,
+                        recordedDays = result.recordedDays,
+                    )
+                }
+            }
             val chart = when {
                 !historyReady -> null
                 limitKind == TodayLimitKind.SCHENGEN -> TodayChartUi(
@@ -342,6 +369,10 @@ class OverviewViewModel(
                     windowStart = context.today.minus(89, DateTimeUnit.DAY),
                     windowEnd = context.today.plus(SCHENGEN_FORECAST_HORIZON_DAYS, DateTimeUnit.DAY),
                     today = context.today,
+                    forecastPoints = (forecast as? SchengenForecast.Estimate)
+                        ?.projection
+                        ?.map { point -> TodayChartPointUi(point.date, point.count) }
+                        .orEmpty(),
                 )
                 limitKind == TodayLimitKind.RULE_183 && limitCountry != null -> TodayChartUi(
                     points = countryCumulativeHistory(
@@ -373,6 +404,7 @@ class OverviewViewModel(
                     null
                 },
                 chart = chart,
+                forecast = forecastUi,
             )
         }
 
@@ -423,6 +455,7 @@ class OverviewViewModel(
         val taxWindow: ClosedRange<LocalDate>,
         val recordedDays: Int,
         val current: CountryStay?,
+        val schengenApplies: Boolean,
         val visas: List<Visa>,
         val documents: List<PersonalDocument>,
     )

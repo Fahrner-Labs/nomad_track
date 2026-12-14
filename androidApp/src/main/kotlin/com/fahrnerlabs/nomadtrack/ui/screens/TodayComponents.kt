@@ -44,13 +44,18 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayDocumentKind
@@ -64,6 +69,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.DocumentCardUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayForecastUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -147,6 +153,11 @@ private fun TodayHeroContent(
 ) {
     val colors = MaterialTheme.nomadColors
     val loud = palette.loud
+    val forecastNote = if (item is TodayItemUi.Limit && item.forecast != null) {
+        forecastText(item.forecast)
+    } else {
+        null
+    }
     Column(modifier = Modifier.padding(20.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -194,15 +205,29 @@ private fun TodayHeroContent(
         when {
             item is TodayItemUi.Limit && item.chart != null && recordedDays >= 14 -> {
                 Spacer(Modifier.height(12.dp))
+                val chartDescription = stringResource(
+                    R.string.today_chart_description,
+                    item.daysUsed,
+                    item.limitDays,
+                )
                 TodayChart(
                     chart = item.chart,
                     loud = loud,
-                    description = stringResource(
-                        R.string.today_chart_description,
-                        item.daysUsed,
-                        item.limitDays,
-                    ),
+                    description = if (forecastNote != null) {
+                        "$chartDescription. ${forecastNote.text}"
+                    } else {
+                        chartDescription
+                    },
                 )
+                if (forecastNote != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = forecastNote,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.supporting,
+                        modifier = Modifier.testTag("today_forecast_note"),
+                    )
+                }
             }
             item is TodayItemUi.Limit -> {
                 Spacer(Modifier.height(12.dp))
@@ -213,9 +238,17 @@ private fun TodayHeroContent(
                 if (recordedDays < 14) {
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        text = stringResource(R.string.today_little_data_sentence, recordedDays),
+                        text = stringResource(R.string.schengen_forecast_none_little_data, recordedDays),
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.supporting,
+                    )
+                } else if (forecastNote != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = forecastNote,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.supporting,
+                        modifier = Modifier.testTag("today_forecast_note"),
                     )
                 }
             }
@@ -282,6 +315,22 @@ internal fun TodayQuietItemRow(
                     ratio = if (item.limitDays > 0) item.daysUsed.toFloat() / item.limitDays else 0f,
                     level = item.level,
                 )
+                val forecast = item.forecast
+                if (
+                    forecast is TodayForecastUi.Unavailable &&
+                    forecast.reason != NoSchengenForecastReason.NOT_APPLICABLE &&
+                    forecast.reason != NoSchengenForecastReason.TOO_FEW_RECORDED_DAYS
+                ) {
+                    forecastText(forecast)?.let { note ->
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.muted,
+                            modifier = Modifier.testTag("today_forecast_note"),
+                        )
+                    }
+                }
             }
         }
     }
@@ -790,6 +839,8 @@ internal fun TodayChart(
     val lineColor = if (loud) colors.supportingOnLoudFill else colors.muted
     val axisColor = if (loud) colors.supportingOnLoudFill else colors.muted
     val dotColor = colors.ink
+    val forecastLineColor = if (loud) colors.supportingOnLoudFill else colors.ink
+    val forecastLabelColor = axisColor
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = TextStyle(
         color = axisColor,
@@ -797,6 +848,7 @@ internal fun TodayChart(
         fontWeight = FontWeight.Medium,
     )
     val todayLabel = stringResource(R.string.today_chart_today_label)
+    val forecastLabel = stringResource(R.string.schengen_forecast_label)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -806,7 +858,8 @@ internal fun TodayChart(
     ) {
         val left = 34.dp.toPx()
         val right = size.width - 6.dp.toPx()
-        val top = 8.dp.toPx()
+        val hasForecast = chart.forecastPoints.isNotEmpty()
+        val top = if (hasForecast) 26.dp.toPx() else 8.dp.toPx()
         val bottom = size.height - 24.dp.toPx()
         val plotWidth = (right - left).coerceAtLeast(1f)
         val plotHeight = (bottom - top).coerceAtLeast(1f)
@@ -874,8 +927,8 @@ internal fun TodayChart(
         }
 
         drawSeries(chart.points, lineColor, 2.dp.toPx(), dashed = false, dotAtToday = true)
-        if (chart.forecastPoints.isNotEmpty()) {
-            drawSeries(chart.forecastPoints, colors.warning, 2.5.dp.toPx(), dashed = true, dotAtToday = false)
+        if (hasForecast) {
+            drawSeries(chart.forecastPoints, forecastLineColor, 2.5.dp.toPx(), dashed = true, dotAtToday = false)
         }
 
         fun drawLabel(text: String, x: Float, y: Float, alignRight: Boolean = false, center: Boolean = false) {
@@ -886,6 +939,32 @@ internal fun TodayChart(
                 else -> x
             }
             drawText(layout, topLeft = androidx.compose.ui.geometry.Offset(offsetX, y))
+        }
+
+        if (hasForecast) {
+            val forecastLabelLayout = textMeasurer.measure(
+                forecastLabel,
+                labelStyle.copy(color = forecastLabelColor),
+            )
+            drawText(forecastLabelLayout, topLeft = androidx.compose.ui.geometry.Offset(left, 4.dp.toPx()))
+            val end = chart.forecastPoints.last()
+            val endX = xOf(end.date)
+            val endY = yOf(end.count)
+            drawCircle(
+                color = forecastLineColor,
+                radius = 3.dp.toPx(),
+                center = androidx.compose.ui.geometry.Offset(endX, endY),
+            )
+            val dateLabel = formatForecastDate(end.date, chart.today)
+            val dateLayout = textMeasurer.measure(dateLabel, labelStyle.copy(color = forecastLabelColor))
+            val dateY = (endY - 16.dp.toPx()).coerceAtLeast(4.dp.toPx())
+            drawText(
+                dateLayout,
+                topLeft = androidx.compose.ui.geometry.Offset(
+                    (endX - 6.dp.toPx() - dateLayout.size.width).coerceAtLeast(left),
+                    dateY,
+                ),
+            )
         }
 
         drawLabel(chart.limit.toString(), left - 6.dp.toPx(), limitY - 6.dp.toPx(), alignRight = true)
@@ -1034,12 +1113,7 @@ private fun todayQuietRowLine(item: TodayItemUi): String = when (item) {
             } else {
                 stringResource(R.string.today_row_rule183_normal, item.daysUsed, item.limitDays)
             }
-            TodayLimitKind.SCHENGEN -> stringResource(
-                R.string.today_row_schengen,
-                item.daysUsed,
-                item.limitDays,
-                item.daysLeft.coerceAtLeast(0),
-            )
+            TodayLimitKind.SCHENGEN -> schengenRowLine(item)
             TodayLimitKind.STAY_PERMISSION -> if (item.level.isLoud) {
                 stringResource(
                     R.string.today_row_stay_permission_loud,
@@ -1068,6 +1142,21 @@ private fun todayQuietRowLine(item: TodayItemUi): String = when (item) {
 }
 
 @Composable
+private fun schengenRowLine(item: TodayItemUi.Limit): String = when (val forecast = item.forecast) {
+    is TodayForecastUi.Estimate -> stringResource(
+        R.string.schengen_forecast_row,
+        item.daysLeft.coerceAtLeast(0),
+        formatForecastDate(forecast.limitDate, forecast.today),
+    )
+    else -> stringResource(
+        R.string.today_row_schengen,
+        item.daysUsed,
+        item.limitDays,
+        item.daysLeft.coerceAtLeast(0),
+    )
+}
+
+@Composable
 private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
     StatusLevel.WARNING -> Icons.Outlined.WarningAmber
     StatusLevel.DANGER -> Icons.Outlined.Dangerous
@@ -1077,6 +1166,52 @@ private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
 
 private fun formatChartDate(date: LocalDate): String =
     formatDayMonth(LocalDateTime(date, LocalTime(0, 0)))
+
+private fun formatForecastDate(date: LocalDate, today: LocalDate): String {
+    val dateTime = LocalDateTime(date, LocalTime(0, 0))
+    return if (date.year == today.year) formatDayMonth(dateTime) else formatFullDate(dateTime)
+}
+
+@Composable
+private fun forecastText(forecast: TodayForecastUi): AnnotatedString? = when (forecast) {
+    is TodayForecastUi.Estimate -> {
+        val limit = formatForecastDate(forecast.limitDate, forecast.today)
+        val text = if (forecast.straightLineDate < forecast.limitDate) {
+            stringResource(
+                R.string.schengen_forecast_estimate_window,
+                limit,
+                formatForecastDate(forecast.straightLineDate, forecast.today),
+            )
+        } else {
+            stringResource(R.string.schengen_forecast_estimate, limit)
+        }
+        boldLead(text, " · ", includeMarker = false)
+    }
+    is TodayForecastUi.Unavailable -> when (forecast.reason) {
+        NoSchengenForecastReason.NOT_APPLICABLE,
+        NoSchengenForecastReason.TOO_FEW_RECORDED_DAYS -> null
+        NoSchengenForecastReason.NO_CURRENT_STAY ->
+            boldLead(stringResource(R.string.schengen_forecast_none_no_current_stay), ". ", includeMarker = true)
+        NoSchengenForecastReason.OUTSIDE_AREA ->
+            boldLead(stringResource(R.string.schengen_forecast_none_outside), ". ", includeMarker = true)
+        NoSchengenForecastReason.LIMIT_ALREADY_REACHED ->
+            boldLead(stringResource(R.string.schengen_forecast_none_limit_reached), ". ", includeMarker = true)
+        NoSchengenForecastReason.NOT_WITHIN_HORIZON ->
+            AnnotatedString(stringResource(R.string.schengen_forecast_none_not_near))
+    }
+}
+
+private fun boldLead(text: String, marker: String, includeMarker: Boolean): AnnotatedString {
+    val index = text.indexOf(marker)
+    if (index <= 0) return AnnotatedString(text)
+    val leadEnd = if (includeMarker) index + 1 else index
+    return buildAnnotatedString {
+        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
+            append(text.substring(0, leadEnd))
+        }
+        append(text.substring(leadEnd))
+    }
+}
 
 private data class HeroPalette(
     val loud: Boolean,
