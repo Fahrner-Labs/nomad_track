@@ -27,6 +27,7 @@
     <string name="settings_interval_weekly">wöchentlich</string>
     <string name="settings_interval_monthly">monatlich</string>
     <string name="settings_interval_every_days">alle %1$d Tage</string>
+    <string name="settings_interval_unit_days">Tage</string>
     <string name="settings_interval_picker_title">Auto-Backup-Intervall</string>
     <string name="settings_backup_folder_title">Backup-Ordner</string>
     <string name="settings_backup_folder_pick">Tippen, um einen Ordner zu wählen</string>

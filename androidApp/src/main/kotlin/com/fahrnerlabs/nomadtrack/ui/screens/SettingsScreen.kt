@@ -69,9 +69,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+
+private const val AUTO_BACKUP_INTERVAL_MIN_DAYS = 1
+private const val AUTO_BACKUP_INTERVAL_MAX_DAYS = 90
+private const val AUTO_BACKUP_INTERVAL_DEFAULT_DAYS = 7
 
 /** The values the settings screen renders. */
 data class SettingsUi(
@@ -286,21 +292,22 @@ fun SettingsScreen(
     }
 
     if (showAutoBackupIntervalPicker) {
-        // labelOf is a plain (non-composable) lambda — resolve the labels at
-        // composition time and look them up inside it.
-        val intervalOptions = listOf(1, 7, 30)
-        val intervalLabels = mapOf(
-            1 to autoBackupIntervalLabel(1),
-            7 to autoBackupIntervalLabel(7),
-            30 to autoBackupIntervalLabel(30),
-        )
-        OptionsBottomSheet(
-            title = stringResource(R.string.settings_interval_picker_title),
-            options = intervalOptions,
-            selected = ui.autoBackupIntervalDays.coerceAtLeast(1),
-            labelOf = { intervalLabels.getValue(it) },
-            onDismiss = { showAutoBackupIntervalPicker = false },
-            onSelect = actions.onAutoBackupIntervalChange,
+        NumericSelector(
+            label = stringResource(R.string.settings_interval_picker_title),
+            unit = stringResource(R.string.settings_interval_unit_days),
+            min = AUTO_BACKUP_INTERVAL_MIN_DAYS.toDouble(),
+            max = AUTO_BACKUP_INTERVAL_MAX_DAYS.toDouble(),
+            step = 1.0,
+            value = ui.autoBackupIntervalDays.coerceIn(
+                AUTO_BACKUP_INTERVAL_MIN_DAYS,
+                AUTO_BACKUP_INTERVAL_MAX_DAYS,
+            ).toDouble(),
+            defaultValue = AUTO_BACKUP_INTERVAL_DEFAULT_DAYS.toDouble(),
+            onConfirm = { days ->
+                showAutoBackupIntervalPicker = false
+                actions.onAutoBackupIntervalChange(days.roundToInt())
+            },
+            onCancel = { showAutoBackupIntervalPicker = false },
         )
     }
 }
