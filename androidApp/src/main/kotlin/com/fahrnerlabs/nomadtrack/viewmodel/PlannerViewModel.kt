@@ -3,12 +3,15 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
+import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaStatus
@@ -24,7 +27,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -58,29 +63,40 @@ class PlannerViewModel(
         preferences,
     ) { trips, stays, visas, citizenships, prefs ->
         val (taxYearStartMonth, warningLeads) = prefs
-        val now = clock.now()
-        val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date
-        val simulation = simulateTrips(
-            realStays = stays,
-            plannedTrips = trips,
+        PlannerInputs(
+            trips = trips,
+            stays = stays,
             visas = visas,
             citizenships = citizenships,
-            today = today,
             taxYearStartMonth = taxYearStartMonth,
-            now = now,
-            thresholds = warningLeads,
-        )
-        // Upcoming/ongoing first (soonest next trip at the top), past trips below
-        // (most recent first). The repo returns start-ascending, which otherwise
-        // buries the next trip under old ones.
-        val (past, upcoming) = trips.partition { it.endDate < today }
-        val ordered = upcoming.sortedBy { it.startDate } + past.sortedByDescending { it.startDate }
-        PlannerUiState(
-            isLoading = false,
-            trips = ordered.map { trip -> trip.toUi(simulation) },
-            loud = selectTripLoudElement(simulation.projections)?.toLoudUi(ordered),
+            warningLeads = warningLeads,
         )
     }
+        .distinctUntilChanged()
+        .map { inputs ->
+            val now = clock.now()
+            val today = now.toLocalDateTime(TimeZone.currentSystemDefault()).date
+            val simulation = simulateTrips(
+                realStays = inputs.stays,
+                plannedTrips = inputs.trips,
+                visas = inputs.visas,
+                citizenships = inputs.citizenships,
+                today = today,
+                taxYearStartMonth = inputs.taxYearStartMonth,
+                now = now,
+                thresholds = inputs.warningLeads,
+            )
+            // Upcoming/ongoing first (soonest next trip at the top), past trips below
+            // (most recent first). The repo returns start-ascending, which otherwise
+            // buries the next trip under old ones.
+            val (past, upcoming) = inputs.trips.partition { it.endDate < today }
+            val ordered = upcoming.sortedBy { it.startDate } + past.sortedByDescending { it.startDate }
+            PlannerUiState(
+                isLoading = false,
+                trips = ordered.map { trip -> trip.toUi(simulation) },
+                loud = selectTripLoudElement(simulation.projections)?.toLoudUi(ordered),
+            )
+        }
         .flowOn(Dispatchers.Default)
         .stateIn(
             scope = viewModelScope,
@@ -164,3 +180,12 @@ class PlannerViewModel(
         endDate = endDate,
     )
 }
+
+private data class PlannerInputs(
+    val trips: List<PlannedTrip>,
+    val stays: List<CountryStay>,
+    val visas: List<Visa>,
+    val citizenships: Set<String>,
+    val taxYearStartMonth: Int,
+    val warningLeads: StatusThresholds,
+)

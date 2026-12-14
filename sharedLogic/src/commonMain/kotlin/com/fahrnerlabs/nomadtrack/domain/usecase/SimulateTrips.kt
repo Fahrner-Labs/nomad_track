@@ -73,7 +73,10 @@ enum class TripVisaStatus {
     /** A visa is required and none on file covers the trip. */
     NEEDS_VISA,
 
-    /** A visa on file for this country expires before the trip starts. */
+    /**
+     * Every visa on file for this country expires before the trip starts; the
+     * match points at the latest-expiring one.
+     */
     EXPIRES_BEFORE_TRIP,
 }
 
@@ -143,7 +146,17 @@ fun simulateTrips(
         realStays, projectedStays, plannedTrips, today, taxYearStartMonth, now, thresholds,
     )
     val visaChecks = plannedTrips.map { visaCheck(it, visas, citizenships) }
-    val projections = buildTripProjections(plannedTrips, schengen, residency, visaChecks, today)
+    val projections = buildTripProjections(
+        realStays = realStays,
+        plannedTrips = plannedTrips,
+        schengen = schengen,
+        residency = residency,
+        visaChecks = visaChecks,
+        today = today,
+        taxYearStartMonth = taxYearStartMonth,
+        now = now,
+        thresholds = thresholds,
+    )
 
     return TripSimulation(
         schengen = schengen,
@@ -256,17 +269,22 @@ private fun residencyImpact(
     }
 }
 
+@Suppress("LongParameterList")
 private fun buildTripProjections(
+    realStays: List<CountryStay>,
     plannedTrips: List<PlannedTrip>,
     schengen: SchengenImpact?,
     residency: List<ResidencyImpact>,
     visaChecks: List<TripVisaCheck>,
     today: LocalDate,
+    taxYearStartMonth: Int,
+    now: Instant,
+    thresholds: StatusThresholds,
 ): List<TripProjection> {
     val schengenByTrip = schengen?.trips?.associateBy { it.tripId }.orEmpty()
     val visaByTrip = visaChecks.associateBy { it.tripId }
     val projections = mutableListOf<TripProjection>()
-    plannedTrips.forEach { trip ->
+    plannedTrips.filter { it.endDate >= today }.forEach { trip ->
         visaByTrip[trip.id]?.takeIf { it.status != TripVisaStatus.NO_VISA_NEEDED }?.let { visa ->
             val level = when (visa.status) {
                 TripVisaStatus.EXPIRES_BEFORE_TRIP -> StatusLevel.DANGER
@@ -298,22 +316,57 @@ private fun buildTripProjections(
         }
     }
     residency.filter { it.level.isLoud }.forEach { impact ->
-        val countryTrip = plannedTrips
-            .filter { it.countryCode == impact.countryCode }
-            .maxByOrNull { it.endDate }
-        if (countryTrip != null) {
+        val anchor = residencyProjectionAnchor(
+            impact = impact,
+            plannedTrips = plannedTrips,
+            realStays = realStays,
+            today = today,
+            taxYearStartMonth = taxYearStartMonth,
+            now = now,
+            thresholds = thresholds,
+        )
+        if (anchor != null) {
             projections += TripProjection.Residency(
-                tripId = countryTrip.id,
+                tripId = anchor.id,
                 countryCode = impact.countryCode,
                 projectedDays = impact.projectedDays,
                 threshold = impact.threshold,
                 daysLeft = impact.daysLeft,
                 level = impact.level,
-                consequenceDate = countryTrip.endDate,
+                consequenceDate = anchor.endDate,
             )
         }
     }
     return projections
+}
+
+@Suppress("LongParameterList")
+private fun residencyProjectionAnchor(
+    impact: ResidencyImpact,
+    plannedTrips: List<PlannedTrip>,
+    realStays: List<CountryStay>,
+    today: LocalDate,
+    taxYearStartMonth: Int,
+    now: Instant,
+    thresholds: StatusThresholds,
+): PlannedTrip? {
+    // The plan didn't cause a limit that was already reached before any trip.
+    if (impact.baselineDays >= impact.threshold) return null
+    val countryTrips = plannedTrips
+        .filter { it.countryCode == impact.countryCode && it.endDate >= today }
+        .sortedWith(compareBy({ it.startDate }, { it.endDate }, { it.id }))
+    if (countryTrips.isEmpty()) return null
+    val window = taxYearWindow(today, taxYearStartMonth)
+    var firstLoud: PlannedTrip? = null
+    for (i in countryTrips.indices) {
+        val prefixStays = realStays + countryTrips.take(i + 1).map { it.toSyntheticStay() }
+        val days = calculateDaysInCountries(prefixStays, window, now)[impact.countryCode] ?: 0
+        if (days >= impact.threshold) return countryTrips[i]
+        if (firstLoud == null && taxLimitStatusLevel(days, impact.threshold, thresholds).isLoud) {
+            firstLoud = countryTrips[i]
+        }
+    }
+    return firstLoud
 }
 
 private data class VisaMatch(val status: TripVisaStatus, val visa: Visa?)
@@ -334,10 +387,10 @@ private fun matchVisa(
         .filter { it.validFrom <= start && it.validUntil >= end }
         .maxByOrNull { it.validUntil }
     if (covering != null) return VisaMatch(TripVisaStatus.COVERED, covering)
-    val expiringBefore = countryVisas
-        .filter { it.expiryDate < trip.startDate }
-        .maxByOrNull { it.validUntil }
-    if (expiringBefore != null) return VisaMatch(TripVisaStatus.EXPIRES_BEFORE_TRIP, expiringBefore)
+    val latest = countryVisas.maxByOrNull { it.expiryDate }
+    if (latest != null && countryVisas.all { it.expiryDate < trip.startDate }) {
+        return VisaMatch(TripVisaStatus.EXPIRES_BEFORE_TRIP, latest)
+    }
     return VisaMatch(TripVisaStatus.NEEDS_VISA, null)
 }
 
@@ -361,8 +414,9 @@ private fun visaCheck(
  * Shared by the what-if simulation and the trip-visa reminder scanner.
  * "Covered" requires a visa on file that spans the whole trip window — so a
  * visa expiring mid-trip reads as [TripVisaStatus.NEEDS_VISA], which is what
- * the user needs to act on. A visa on file that expires before the trip starts
- * is [TripVisaStatus.EXPIRES_BEFORE_TRIP].
+ * the user needs to act on. [TripVisaStatus.EXPIRES_BEFORE_TRIP] applies only
+ * when every visa on file for the country expires before the trip starts, and
+ * points at the latest-expiring one.
  */
 fun tripVisaStatus(
     trip: PlannedTrip,

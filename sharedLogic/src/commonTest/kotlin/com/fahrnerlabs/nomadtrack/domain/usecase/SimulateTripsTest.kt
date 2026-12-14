@@ -182,6 +182,7 @@ class SimulateTripsTest {
         id: Long,
         country: String,
         validUntil: LocalDate,
+        validFrom: LocalDate = LocalDate(2026, 1, 1),
     ) = Visa(
         id = id,
         countryCode = country,
@@ -189,7 +190,7 @@ class SimulateTripsTest {
         scope = VisaScope.SINGLE,
         documentNumber = null,
         issuedAt = null,
-        validFrom = LocalDate(2026, 1, 1).atStartOfDayIn(TimeZone.UTC),
+        validFrom = validFrom.atStartOfDayIn(TimeZone.UTC),
         validUntil = validUntil.atStartOfDayIn(TimeZone.UTC),
         maxStayDays = 90,
         multiEntry = true,
@@ -400,6 +401,133 @@ class SimulateTripsTest {
             consequenceDate = sameDay,
         )
         assertEquals(limit, selectTripLoudElement(listOf(document, limit)))
+    }
+
+    @Test
+    fun `an ended trip produces no projections and no loud element`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val pastTrip = trip(1, "JP", LocalDate(2025, 3, 1), LocalDate(2025, 3, 10))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(pastTrip),
+            visas = emptyList(),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        assertTrue(sim.projections.isEmpty())
+        assertNull(selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `residency projection anchors on the trip that crosses the limit`() {
+        val referenceToday = LocalDate(2026, 6, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        // 85 recorded days in TH (Jan 1 - Mar 26), then 100 planned Jul 1 - Oct 8 = 185,
+        // then 5 more in Dec = 190. The limit is crossed during the first trip.
+        val baseline = realStay(1, "TH", LocalDate(2026, 1, 1), LocalDate(2026, 3, 26))
+        val firstTrip = trip(2, "TH", LocalDate(2026, 7, 1), LocalDate(2026, 10, 8))
+        val secondTrip = trip(3, "TH", LocalDate(2026, 12, 1), LocalDate(2026, 12, 5))
+        val sim = simulateTrips(
+            realStays = listOf(baseline),
+            plannedTrips = listOf(firstTrip, secondTrip),
+            visas = emptyList(),
+            citizenships = setOf("TH"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val th = sim.residency.single { it.countryCode == "TH" }
+        assertEquals(85, th.baselineDays)
+        assertEquals(190, th.projectedDays)
+        val projections = sim.projections.filterIsInstance<TripProjection.Residency>()
+        assertEquals(listOf(firstTrip.id), projections.map { it.tripId })
+        assertEquals(projections.single(), selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `baseline already over the residency limit gets no trip projection`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val baseline = realStay(1, "TH", LocalDate(2026, 1, 1), LocalDate(2026, 7, 20))
+        val upcoming = trip(2, "TH", LocalDate(2026, 12, 10), LocalDate(2026, 12, 14))
+        val sim = simulateTrips(
+            realStays = listOf(baseline),
+            plannedTrips = listOf(upcoming),
+            visas = emptyList(),
+            citizenships = setOf("TH"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val th = sim.residency.single { it.countryCode == "TH" }
+        assertEquals(201, th.baselineDays)
+        assertTrue(th.projectedDays >= th.threshold)
+        assertTrue(sim.projections.filterIsInstance<TripProjection.Residency>().isEmpty())
+        assertNull(selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `expired history plus a mid-trip expiring visa is still needs visa`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val japanTrip = trip(1, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val expiredHistory = visa(
+            id = 1,
+            country = "JP",
+            validUntil = LocalDate(2023, 12, 31),
+            validFrom = LocalDate(2023, 1, 1),
+        )
+        val midTrip = visa(
+            id = 2,
+            country = "JP",
+            validUntil = LocalDate(2027, 2, 1),
+            validFrom = LocalDate(2026, 6, 1),
+        )
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(japanTrip),
+            visas = listOf(expiredHistory, midTrip),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val check = sim.visas.single { it.tripId == 1L }
+        assertEquals(TripVisaStatus.NEEDS_VISA, check.status)
+        assertNull(check.visaId)
+        val projection = sim.projections.filterIsInstance<TripProjection.Visa>().single()
+        assertEquals(TripVisaStatus.NEEDS_VISA, projection.status)
+        assertEquals(StatusLevel.WARNING, projection.level)
+    }
+
+    @Test
+    fun `expires before trip picks the latest-expiring visa on file`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val japanTrip = trip(1, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val older = visa(1, "JP", LocalDate(2026, 11, 1))
+        val newer = visa(2, "JP", LocalDate(2027, 1, 4))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(japanTrip),
+            visas = listOf(older, newer),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val check = sim.visas.single { it.tripId == 1L }
+        assertEquals(TripVisaStatus.EXPIRES_BEFORE_TRIP, check.status)
+        assertEquals(newer.id, check.visaId)
+        assertEquals(LocalDate(2027, 1, 4), check.visaValidUntil)
     }
 
     @Test
