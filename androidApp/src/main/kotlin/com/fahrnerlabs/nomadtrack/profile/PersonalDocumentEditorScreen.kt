@@ -113,7 +113,7 @@ fun PersonalDocumentEditorScreen(
         EditorForm(
             initial = ready,
             saving = result is SaveResult.Saving,
-            errorMessage = (result as? SaveResult.InvalidInput)?.message,
+            errorMessage = (result as? SaveResult.Failed)?.message,
             onSave = viewModel::save,
             innerPadding = innerPadding,
         )
