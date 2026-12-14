@@ -265,7 +265,7 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 |---|---|---|---|
 | Status-colour semantics and thresholds (what warning and danger mean, at which ratio they switch, non-ratio cases such as expiring documents) | **reopened** | Here, a new decision, not an ADR change. Incumbent: One Meaning Rule; `StatCard.kt` 0.8 / 0.95; `BannerSeverity`. Constrained by Rules 2 and 3 | Design brief with mockups; thresholds and the non-colour signal per level |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
-| Colour tokens (palette, surface ladder, accent) | **open** | Proposal below (Palette proposal). Incumbent: Quiet Ledger in `Color.kt`. Rules 1 and 2 apply | Owner picks from mockups; no dynamic colour (fixed) |
+| Colour tokens (palette, surface ladder, accent) | **open** | Proposal above (Palette proposal). Incumbent: Quiet Ledger in `Color.kt`. Rules 1 and 2 apply | Owner picks from mockups; no dynamic colour (fixed) |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
 | Components, shapes and screens | **open** | Incumbent: `ui/components/` | Per screen brief |
 | Navigation structure | **fixed** | Owner, 2026-12-14: Today, Trips, Visas fixed at the bottom edge, nothing overlaid (Rule 6); Profile and Settings behind the avatar; Statistics from Profile | none |
