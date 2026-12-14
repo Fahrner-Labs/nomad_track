@@ -223,7 +223,7 @@ Calm, clear, modern, trustworthy.
 5. Borders and pills only for things you tap, not for displays.
 6. Navigation is fixed at the bottom edge: it does not float and overlays nothing. At most five destinations.
 7. No advertising or upgrade banners in content. Empty states name the next action.
-8. Images only when they carry information, and behind a readable surface. **Content imagery** (an image that identifies something, such as a country flag) may use colour, but it must never outweigh the loud element: if on any screen the loud element is no longer the first thing seen (squint test on the mockup: blur it until text is unreadable and see what stands out), the imagery is reduced to its neutral variant on that screen.
+8. Images only when they carry information, and behind a readable surface. **Content imagery** (an image that identifies something, such as a country flag) may use colour, but it must never outweigh the loud element, and it is **muted, never swapped**: the same component, at the same size, on every screen. If on any screen the loud element is no longer the first thing seen (squint test on the mockup: blur it until text is unreadable and see what stands out), first strengthen the loud element, then, only if that is not enough, mute the imagery (reduce saturation or add a slight overlay) by only as much as needed. A neutral replacement is used only where the imagery cannot be shown at its minimum size.
 9. Settings in groups with a heading: one card per group, rows with icon, title, subtitle, chevron.
 10. Charts have axes and a reference line. A change shows the old value struck through next to the new one.
 11. A short summary on top: three to four key figures in one card, one small-caps label each (Today: days per country in the current period).
@@ -236,10 +236,10 @@ Calm, clear, modern, trustworthy.
 
 - **Little data.** Numbers from day 1; charts and forecasts only after **14 recorded days** (a 180-day window with fewer points is noise). Before that: no chart, a progress bar and one sentence ("Charts and forecasts appear after 14 days of recording. Today is day 9."). With nothing recorded, an empty state names the next action ("Add a past stay", "Check tracking").
 - **Forecast (decided by the owner, 2026-12-14; to be specified and built in separate issues).** Schengen counts days present in a rolling 180-day window, so a straight line at today's pace is wrong: days leaving the window on the way lower the count. The estimate replays the window forward one day at a time, assuming the user stays in the area every day from today, and drops the days that age out of the 180-day window as it goes. The first day the count reaches 90 is the forecast date. It is labelled **Estimate** and says "if you keep staying". In the sample, a straight line from today says 26 Dec; the window says 11 Jan, because older days leave from 24 Dec. No forecast is shown when the user is outside the area, when there are fewer than 14 recorded days, or when the limit is never reached in the horizon; then one sentence says why.
-- **Country badge (decided by the owner, 2026-12-14): real flags, round, no code caption.** Artwork drawn for a circle, not a 4:3 flag cropped round. Minimum **40 dp** for a flag; below that, the neutral code badge (ISO code on one calm neutral tint, no colour per country). Name or code always stays as text next to the flag (accessibility; the flag is decorative). Sizes in the mockup: 56 dp country detail header, 40 dp Statistics rows, 44 dp current stay on Today. The code caption under the flag is rejected (taller, uneven rows); colour per country is rejected.
+- **Country badge (decided by the owner, 2026-12-14): real flags, round, no code caption.** Artwork drawn for a circle, not a 4:3 flag cropped round. The flag is the same component at the same size on every screen (56 dp country detail header, 44 dp current stay, 40 dp rows and summary). Minimum **40 dp** for a flag; below that, the neutral code badge (ISO code on one calm neutral tint, no colour per country). Name or code always stays as text next to the flag (accessibility; the flag is decorative). The code caption and colour per country are rejected. Round 5: the owner rejected switching to code badges on screens with a loud element (it looks like a different UI and could read as a bug); flags stay everywhere, muted only if needed (rule 8).
 - **Statistics page.** With the badges the page reads as a ledger: figures, badges, bars. The quiet look is intended; colour appears on Statistics only if a figure becomes a warning.
 - **Flag artwork and licence.** The mockup embeds **circle-flags by HatScripts** (MIT, copyright 2026 HatScripts, https://github.com/HatScripts/circle-flags, files read from its `gh-pages` branch) for every badge. **flag-icons by lipis** (MIT, https://github.com/lipis/flag-icons) is embedded only in the crop-comparison sheet (`?sheet=r3-flag-crop`), to show what a plain 4:3 flag looks like cropped round (Portugal's shield cut, Nepal's pennant garbled); it is not the artwork the app would ship. **Attribution:** the MIT licence requires the copyright notice and licence text in copies or substantial portions, so the app's licences screen lists circle-flags with its notice. **Legal:** the MIT licence covers the files as files; a few national flags have statutory use rules in some countries, so a legal read comes before release. Not used: Twemoji flags (CC-BY 4.0, attribution), OpenMoji (CC BY-SA 4.0, share-alike), Noto Emoji (font OFL 1.1, images Apache 2.0, flag artwork from region-flags with its own licence).
-- **Squint test on the flag badge (2026-12-14, repeated in round 4).** Light themes: the tinted loud card is first on every screen. Dark themes: bright flag discs (Spain, Portugal, Japan, Germany) pulled the eye ahead of the dim tinted card on Today and Trips, and the Portugal flag was close on Visas. Applying the rule from rule 8: **on any screen that has a loud element, badges use the neutral code badge; flags appear on screens without one** (Statistics, country detail, and the all-clear state of Today, Visas and Trips). Flags also contain red and green, the danger and good colours, which is one more reason to keep them away from status rows. The mockup applies this automatically.
+- **Squint test on the flag badge (round 5, 2026-12-14).** Light themes: with the stronger loud fills below, the tinted card is first on Today, Visas and Trips at full-colour flags. Dark themes: with the old loud fills (`#2B2414`, `#2E1916`) the bright flag discs pulled the eye ahead of the card; with the stronger fills (`#46370F`, `#4C2520`) the card is first at full colour. **Recommendation: full-colour flags with the stronger loud fills; no muting.** Muting stays available as a fallback (level 1: saturation 75 %, brightness 92 %; level 2: saturation 50 %, brightness 85 %) if a device test shows the card is not first. Flags carry red and green, the danger and good colours; text and icons carry the meaning there, so this is not a failure.
 
 ### Palette proposal (round 2, open)
 
@@ -252,51 +252,76 @@ A neutral cool-grey ground, one accent for actions, one warning tone for the lou
 | Text | `#ECEEF2` | `#14171C` | 14.8 / 18.0 on card |
 | Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
 | Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
-| Warning (the one loud figure) | `#EDB84F` on `#2B2414` | `#8F5B00` on `#FFF1CF` | 8.5 / 5.1 |
-| Danger | `#F2766B` | `#B3261E` | 6.22 / 6.54 on card (see Status levels) |
+| Warning (the one loud figure) | text and icon `#EDB84F` on fill `#46370F` | icon and bar `#8F5B00` on fill `#FFD98A`, text ink | see Status levels |
+| Danger | `#F2766B` on fill `#4C2520` | icon and bar `#B3261E` on fill `#FFC5BD`, text ink in the loud card | see Status levels |
 | Good | `#5DB892` | `#1B7A55` | 7.18 / 5.30 on card (see Status levels) |
-| Country badge | `#2A303A` | `#E4E7EE` | text 11.4 / 14.5 |
+| Country badge | **fixed** | Owner, 2026-12-14: real flags (circle-flags, MIT), round, no code caption, same component everywhere, minimum 40 dp (neutral code badge below that), name or code always as text. Rule 8: muted, never swapped. Legal read of national-flag use rules before release; attribution on the licences screen | Spec in the badge component ticket |
 
 Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
 
-### Status levels, colours and thresholds (round 4, proposal for the owner to confirm)
+### Status levels, colours and thresholds (round 5)
 
 **Levels.** Every status carries an icon, text and colour; colour is never the only signal. The shapes differ so the levels stay apart without colour.
 
 | Level | Meaning | Icon | Text example | Where it shows |
 |---|---|---|---|---|
-| Good | A check the user may doubt came out fine | circle with check | "Valid · 2 years 10 months left" | Visas tab, detail screens, the all-clear row on Today. Not in Today lists: valid documents there are plain text (colour only for meaning) |
+| Good | A check the user may doubt came out fine | circle with check | "Valid · 2 years 10 months left" | Visas tab, detail screens, the all-clear row on Today. Not in Today lists |
 | Normal | Nothing to act on | none | "41 of 90 days · 49 left" | Everywhere; neutral muted text and bar |
 | Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
 | Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "5 days over the limit" | Same as warning |
 
-**Tokens and contrast** (text at least 4.5:1, non-text at least 3:1; measured with the WCAG relative-luminance formula; no pair failed, so none was changed):
+**Round 5 colour changes (owner feedback: light mode too quiet).**
+- **Stronger loud fills in light:** warning `#FFF1CF` to `#FFD98A`, danger `#FDE7E4` to `#FFC5BD`.
+- **Neutral text on the loud card and in warning rows in light:** the big number, label and level text use the ink colour; the amber or red lives in the icon, the bar, the chart line and the card fill. The dark amber text read muddy. Danger text on a plain card stays red in light (6.54:1); Good text stays green.
+- **Dark themes follow the same idea with coloured text kept:** loud fills strengthened, warning `#2B2414` to `#46370F`, danger `#2E1916` to `#4C2520`, secondary text on a tint `#B4BAC6`. This was needed for the squint test (flags would otherwise outweigh the card), not asked for.
+- `before and after` for light is in `?sheet=r6-light`.
 
-| Token | Dark | Light | Text on card | Text on page | Text on its tint | Bar fill on track |
-|---|---|---|---|---|---|---|
-| Good | `#5DB892` | `#1B7A55` | 7.18 / 5.30 | 7.86 / 4.74 | n/a (never tinted) | 5.59 / 4.24 |
-| Warning | `#EDB84F`, tint `#2B2414` | `#8F5B00`, tint `#FFF1CF` | 9.50 / 5.73 | 10.41 / 5.12 | 8.48 / 5.11 | 7.41 / 4.58 |
-| Danger | `#F2766B`, tint `#2E1916` | `#B3261E`, tint `#FDE7E4` | 6.22 / 6.54 | 6.82 / 5.84 | 5.98 / 5.52 | 4.85 / 5.23 |
+**Tokens and contrast, re-measured** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula; values are dark / light):
 
-Muted text on the warning and danger tints: 5.84 / 5.32 and 6.29 / 5.03; normal bar fill on track 5.10 / 4.77. The tints themselves are only 1.04 to 1.18 against the card, so they are decoration; the icon, the text and the bar carry the signal.
+| Pair | Dark | Light |
+|---|---|---|
+| Warning loud card: ink on fill | 9.97 | 13.30 |
+| Warning loud card: secondary text on fill | 5.94 | 5.83 |
+| Warning icon, bar and chart line on fill (non-text) | 6.38 | 4.24 |
+| Warning bar on track (non-text) | 7.41 | 4.58 |
+| Danger loud card: ink on fill | 11.35 | 11.95 |
+| Danger loud card: secondary text on fill | 6.77 | 5.24 |
+| Danger icon and bar on fill (non-text) | 4.76 | 4.35 |
+| Danger bar on track (non-text) | 4.85 | 5.23 |
+| Danger text on a plain card (quiet row) | 6.22 | 6.54 |
+| Warning text on a plain card (quiet row): amber in dark, ink in light | 9.50 | 17.96 |
+| Good text on card / on page | 7.18 / 7.86 | 5.30 / 4.74 |
+| Good bar on track (non-text) | 5.59 | 4.24 |
 
-**Thresholds (proposal).** Limits are measured in days left, so a 30-day stay and a 182-day count behave sensibly:
+*Where AA forces a compromise:* in light the amber and the red on the stronger fills reach only 4.24:1 and 4.35:1, which passes for icons and bars (3:1) but would fail as text (4.5:1). That is exactly why the loud-card text is neutral in light. The fills themselves are only 1.3 to 1.5:1 against the card, so they are decoration; icon, text and bar carry the signal.
 
-| Level | Limit bar rule | Schengen 90 | 183-day rule (limit reached at 183, so 182 allowed) | A 30-day stay |
-|---|---|---|---|---|
-| Normal | more than 20 % left | up to 71 used | up to 145 used | up to 22 used |
-| Warning | 20 % left or less, but at least 7 days of floor | 72 to 85 used (18 to 5 left) | 146 to 172 used (36 to 10 left) | 23 to 27 used (7 to 3 left) |
-| Danger | 5 % left or less (minimum 2 days), or over | 86 or more used (4 left or fewer), over at 91 | 173 or more used (9 left or fewer), breach at 183 | 28 or more used (2 left or fewer) |
+**Limit thresholds: approved by the owner as the starting point.** One rule for every limit and stay permission of length L days: warning when days left is at most `max(floor(20 % of L), min(7, floor(L / 3)))`, danger when at most `max(floor(5 % of L), min(2, max(1, floor(L / 10))))` or when over. Schengen 90: warning from 72 used (18 left), danger from 86 used (4 left). 183-day rule (reached at 183, so L = 182): warning from 146, danger from 173. A 30-day stay: warning from day 23 (7 left), danger from day 28 (2 left). A 14-day stay: warning from day 11 (4 left), danger at 1 left.
 
-Expiry thresholds, in days until the document ends: **passport** warning at 180 days or less, danger at 90 days or less or expired. **Visas, permits and other documents** warning at 90 days or less, danger at 30 days or less or expired. The audit started at 80 % / 95 % for bars and 90 / 30 for documents; the changes are the days-left form for bars (the 80 % ratio is kept, with a floor for short limits) and the longer passport window.
+**Document thresholds by type (round 5; owner approved the passport, the rest is my proposal).**
 
-*What is fixed and what is ours.* Fixed by law or authority: the Schengen limit of 90 days in any 180 (EU rules; glossary: Schengen 90/180), the 183-day rule's existence and its counting (varies by country and tax treaty; the app counts a simplified tax year, see the glossary), and every visa or permit date (set by the issuing authority). Passport validity needed for entry is set by each destination (the Schengen area asks for at least 3 months beyond departure, many other states ask for 6 months), which is why 180 and 90 days are proposed for passports. **No ADR defines any threshold**; the percentages and days above are our proposal. The code today has five different values for the same idea: 0.8 and 0.95 for stat cards, 30 days for visas on Today and in the tab badge and detail, 14 days in the Visas list, 90 days on Profile and 180 days on a document's detail screen. The proposal collapses them into two profiles.
+| Type | How the app knows it | Rule | Law, authority or proposal |
+|---|---|---|---|
+| **Passport** | `PersonalDocumentType.PASSPORT` | Warning at 180 days or less, danger at 90 or less or expired | Approved by the owner. Entry rules ask for 3 to 6 months of validity (Schengen: 3 months beyond departure; many states: 6 months); the numbers are ours |
+| **Residence permit, long-term visa** | `PersonalDocumentType.RESIDENCE_PERMIT`, or a `Visa` of type RESIDENCE, WORK or STUDENT | Warning at 90 days or less, danger at **45** or less or expired | Expiry date is set by the authority. 90 / 45 is my proposal: the owner's starting point was 90 / 30; I suggest 45 because renewals often need an appointment weeks ahead. Renewal windows differ per country and I have not verified any, so this is judgement |
+| **Stay permission** (visa on arrival, visa-free stay, short-stay visa) | A `Visa` of type TOURIST, BUSINESS, TRANSIT, NO_VISA_REQUIRED or OTHER **with `maxStayDays` set** | Counts down the stay like a limit bar (L = `maxStayDays`, days used in the country from the stays), so a 30-day stay is calm for the first days | Length and counting rule are set by the authority; the levels are the limit rule above. If the visa also has an expiry date, the row also shows that line with the permit rule (90 / 45), and the worse level drives the row |
+| Other documents (ID card, driving licence, other) | `PersonalDocumentType` ID_CARD, DRIVERS_LICENSE, OTHER | Warning at 90 or less, danger at 30 or less or expired | Proposal |
 
-*Confidence.* A level is computed on the count that includes Weak Days (Low Day Confidence), the cautious reading. The screen says so in text ("includes 3 low-confidence days"); there is no separate level for uncertainty.
+*How the app knows the type, and existing entries.* No schema change is needed: the types derive from fields the app already has (`PersonalDocumentType`, `VisaType`, `maxStayDays`). Existing entries get their type automatically on the first launch after the change, because it is computed, not stored. A visa the rule classifies wrongly needs an override field, which is a new column and so a migration the owner decides; I would not add it until a real misclassification shows up. A new entry shows the derived type and lets the user see which rule applies.
 
-*Open wording.* The glossary defines **Breach** as a projected violation produced only by Planned Trips. A recorded count over the limit has no glossary term yet; the mockup says "over the limit". The owner decides the term.
+*The visa on arrival problem.* Under "danger at 30 days or less" a 30-day stay permission would be danger from day one. In the mockup (`?sheet=r6-types`) the 30-day stay is Normal at day 1, Warning at day 24 (6 left) and Danger at day 29 (1 left).
 
-**One loud element when several exist.** Danger beats warning. Within the same level the item with the earliest consequence wins: the earliest expiry date, or the earliest day a limit is reached. If still tied, a limit beats a document. The loud item gets the tinted card (and the chart, if it has one). Every other item keeps its icon, text and colour in a quiet row: no tint, no chart. On Today with a visa expiring in 21 days (danger) and Schengen at 12 days left (warning): the visa is loud, Schengen becomes a quiet amber row. The Visas and Trips tabs choose their loud item among the items on that tab by the same rule.
+**Configurable thresholds (shown, not decided).** Mocked in Settings as a "Reminders and warnings" group and a detail screen (`?sheet=r6-settings`). My suggestion:
+- *Configurable:* the **warning lead** per kind: days left for Schengen 90/180 (default 18) and the 183-day rule (36), a percentage for stay permissions (20 %, at least 7 days), and days before expiry for passport (180), residence permit (90) and other documents (90). The proposed values are the defaults, with Reset to defaults.
+- *Not configurable:* the legal limits (data, not settings), how days are counted (never changes), and the **danger** level. A warning can never be set later than danger, and the minimum lead is bounded.
+- *Cost:* a settings screen plus storage in user preferences, not in the database, so **no migration** and no owner-only schema file. The threshold function takes the lead values as parameters, so tests add table-driven cases for defaults, custom values, the bounds and the fallback when a stored value is missing. The notification scheduling for document reminders must recompute when a value changes. About 8 new strings in English and German and one or two new goldens. *Empty-state risk:* a user who sets a warning to its minimum sees no early warning; the bounds, and keeping danger fixed, limit this, but in an evidence app a late warning is a real cost, which is the argument for configuring only the warning and for clear "default" markers.
+
+**Confidence.** A level is computed on the count that includes Weak Days (Low Day Confidence), the cautious reading, and the screen says so in text ("includes 3 low-confidence days").
+
+**Open wording.** The glossary's **Breach** covers only planned trips. A recorded count over a limit has no term; the owner is choosing one. The mockup keeps "over the limit".
+
+**One loud element when several exist.** Approved by the owner: danger beats warning. Within the same level the item with the earliest consequence wins (earliest expiry, or earliest day a limit is reached); if still tied, a limit beats a document. The loud item gets the tinted card (and the chart, if it has one). Every other item keeps its icon, text and colour in a quiet row: no tint, no chart. The Visas and Trips tabs choose their loud item among the items on that tab by the same rule.
+
+**What is law and what is ours.** Fixed by law or authority: the Schengen 90 in 180, the 183-day rule's existence and counting (varies by country; the app counts a simplified tax year, see the glossary), every visa and permit date, the length of a stay permission. **No ADR defines any threshold.** The code today has five different values for the same idea (0.8 and 0.95 for stat cards, 30 days for visas on Today and in the tab badge and detail, 14 days in the Visas list, 90 days on Profile, 180 days on a document's detail screen); the proposal collapses them into the rules above.
 
 ## Decisions
 
@@ -304,7 +329,10 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
-| Status-colour semantics and thresholds | **reopened** (proposal ready) | Proposal in Status levels, colours and thresholds above, mocked on Today, Visas, Trips (`?sheet=r5-levels`, `r5-today`, `r5-visas`, `r5-trips`). Constrained by Rules 2, 3, 8 | Owner checks the values and confirms; then a tokens-in-code ticket |
+| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours and contrast in Status levels | Status levels in code ticket |
+| Document thresholds by type | **reopened** (proposal ready) | Passport 180 / 90 approved. Permit 90 / 45 and the stay-permission rule are proposals; see Document thresholds by type | Owner checks the permit lead (45 or 30) and confirms the type derivation |
+| Configurable warnings | **open** (shown, not decided) | Mocked in Settings, `?sheet=r6-settings`; my suggestion and costs in Configurable thresholds | Owner decides |
+| Term for a recorded count over a limit | **open** | Glossary; the owner is choosing; the mockup says "over the limit" | Owner |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
 | Colour palette | **fixed** (working palette) | Owner, 2026-12-14: the Palette proposal above is the working palette. Final token names and values are set when it is built into the Compose theme; Danger and Good are not yet shown in a mockup | Tokens-in-code ticket |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
