@@ -77,22 +77,9 @@ class ScreenScreenshotTest {
     @Test
     fun overviewLight() = capture("overview_light", darkTheme = false) {
         OverviewScreen(
-            state = OverviewSampleData.state,
+            state = OverviewSampleData.insideState,
             busy = false,
-            actions = OverviewScreenActions(
-                onSeeAllStaysClick = {},
-                on183DayCardClick = {},
-                onSchengenCardClick = {},
-                onStayClick = {},
-                onCountryClick = {},
-                onAddVisaClick = {},
-                onBackupStatusClick = {},
-                onWeakDaysClick = {},
-                onVisaExpiryClick = {},
-                onProfileClick = {},
-                onSettingsClick = {},
-                onFillGap = { _, _, _, _, _ -> },
-            ),
+            actions = overviewActions(),
             clock = OverviewSampleData.clock,
         )
     }
@@ -100,25 +87,129 @@ class ScreenScreenshotTest {
     @Test
     fun overviewDark() = capture("overview_dark", darkTheme = true) {
         OverviewScreen(
-            state = OverviewSampleData.state,
+            state = OverviewSampleData.insideState,
             busy = false,
-            actions = OverviewScreenActions(
-                onSeeAllStaysClick = {},
-                on183DayCardClick = {},
-                onSchengenCardClick = {},
-                onStayClick = {},
-                onCountryClick = {},
-                onAddVisaClick = {},
-                onBackupStatusClick = {},
-                onWeakDaysClick = {},
-                onVisaExpiryClick = {},
-                onProfileClick = {},
-                onSettingsClick = {},
-                onFillGap = { _, _, _, _, _ -> },
-            ),
+            actions = overviewActions(),
             clock = OverviewSampleData.clock,
         )
     }
+
+    @Test
+    fun overviewOutsideLight() = capture("overview_outside_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.outsideState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewOutsideDark() = capture("overview_outside_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.outsideState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewClearLight() = capture("overview_clear_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.clearState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewClearDark() = capture("overview_clear_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.clearState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewLittleDataLight() = capture("overview_little_data_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.littleDataState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewLittleDataDark() = capture("overview_little_data_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.littleDataState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewEmptyLight() = capture("overview_empty_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.emptyState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewEmptyDark() = capture("overview_empty_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.emptyState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewLoadingLight() = capture("overview_loading_light", darkTheme = false) {
+        OverviewScreen(
+            state = OverviewSampleData.loadingState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    @Test
+    fun overviewLoadingDark() = capture("overview_loading_dark", darkTheme = true) {
+        OverviewScreen(
+            state = OverviewSampleData.loadingState,
+            busy = false,
+            actions = overviewActions(),
+            clock = OverviewSampleData.clock,
+        )
+    }
+
+    private fun overviewActions() = OverviewScreenActions(
+        onSeeAllStaysClick = {},
+        on183DayCardClick = {},
+        onSchengenCardClick = {},
+        onStayClick = {},
+        onCountryClick = {},
+        onAddVisaClick = {},
+        onBackupStatusClick = {},
+        onWeakDaysClick = {},
+        onVisaExpiryClick = {},
+        onPersonalDocumentClick = {},
+        onProfileClick = {},
+        onSettingsClick = {},
+        onCheckTrackingClick = {},
+        onAddStay = { _, _, _, _, _ -> },
+    )
 
     @Test
     fun staysLight() = capture("stays_light", darkTheme = false) {

@@ -44,4 +44,84 @@
     <string name="overview_schengen_next_full">Nächste 90 T: %1$s</string>
     <string name="overview_no_visa_on_file">Kein Visum für %1$s hinterlegt</string>
     <string name="overview_no_visa_caption">Tippen, um Visumsdetails hinzuzufügen, oder \"kein Visum nötig\" markieren, um diesen Hinweis auszublenden.</string>
+    <string name="today_header_tracking_on">%1$s · Tracking an</string>
+    <string name="today_header_tracking_off">%1$s · Tracking aus</string>
+    <string name="today_header_day_one">%1$s · Tag 1</string>
+    <string name="status_level_good">Gut</string>
+    <string name="status_level_normal">Normal</string>
+    <string name="status_level_warning">Warnung</string>
+    <string name="status_level_danger">Gefahr</string>
+    <string name="today_title_schengen">Schengen 90/180</string>
+    <string name="today_title_rule183_country">183-Tage-Regel · %1$s</string>
+    <string name="today_title_rule183">183-Tage-Regel</string>
+    <string name="today_title_stay_permission">%1$s · Aufenthaltsberechtigung</string>
+    <string name="today_title_visa">%1$s-Visum</string>
+    <string name="today_title_document">%1$s · %2$s</string>
+    <plurals name="today_days_left_unit">
+        <item quantity="one">Tag übrig</item>
+        <item quantity="other">Tage übrig</item>
+    </plurals>
+    <plurals name="today_days_over_unit">
+        <item quantity="one">Tag überschritten</item>
+        <item quantity="other">Tage überschritten</item>
+    </plurals>
+    <plurals name="today_days_until_expiry_unit">
+        <item quantity="one">Tag bis zum Ablauf</item>
+        <item quantity="other">Tage bis zum Ablauf</item>
+    </plurals>
+    <plurals name="today_days_ago_unit">
+        <item quantity="one">Tag her</item>
+        <item quantity="other">Tage her</item>
+    </plurals>
+    <string name="today_days_unit">Tage</string>
+    <plurals name="today_overstay_line">
+        <item quantity="one">Überschreitung · %1$d Tag überschritten</item>
+        <item quantity="other">Überschreitung · %1$d Tage überschritten</item>
+    </plurals>
+    <string name="today_overstay_sub">Überschreitung · %1$d von %2$d Tagen genutzt</string>
+    <string name="today_limit_reached">Limit erreicht · %1$d Tage in %2$s</string>
+    <string name="today_schengen_sub">%1$d von %2$d Tagen in den letzten 180 genutzt</string>
+    <string name="today_rule183_sub">%1$d von %2$d Tagen</string>
+    <string name="today_stay_permission_sub">Tag %1$d von %2$d · eingereist am %3$s</string>
+    <string name="today_stay_permission_sub_no_date">Tag %1$d von %2$d</string>
+    <string name="today_valid_until">Gültig bis %1$s</string>
+    <string name="today_expires_today">Läuft heute ab</string>
+    <plurals name="today_expired_days_ago">
+        <item quantity="one">Vor %1$d Tag abgelaufen</item>
+        <item quantity="other">Vor %1$d Tagen abgelaufen</item>
+    </plurals>
+    <string name="today_row_schengen">%1$d von %2$d Tagen · %3$d übrig</string>
+    <string name="today_row_rule183_loud">%1$d Tage übrig · %2$d von %3$d Tagen</string>
+    <string name="today_row_rule183_normal">%1$d von %2$d Tagen</string>
+    <string name="today_row_stay_permission_loud">%1$d Tage übrig für diesen Aufenthalt</string>
+    <string name="today_row_stay_permission_normal">%1$d von %2$d Tagen</string>
+    <string name="today_little_data_sentence">Diagramme und Prognosen erscheinen nach 14 Aufzeichnungstagen. Heute ist Tag %1$d.</string>
+    <string name="today_all_clear">Alle Limits und Dokumente sind in Ordnung</string>
+    <string name="today_days_per_country">Tage pro Land</string>
+    <string name="today_days_per_country_period">Tage pro Land · %1$s</string>
+    <string name="today_summary_unit">T</string>
+    <string name="today_current_stay_label">Aktueller Aufenthalt</string>
+    <string name="today_current_stay_title">%1$s · Tag %2$d</string>
+    <string name="today_add_stay">Aufenthalt hinzufügen</string>
+    <string name="today_current_stay_since">seit %1$s</string>
+    <string name="today_current_stay_since_city">seit %1$s · %2$s</string>
+    <string name="today_empty_title">Noch nichts aufgezeichnet</string>
+    <string name="today_empty_body">NomadTrack zeichnet Aufenthalte automatisch auf, sobald das Tracking eine erste Position hat. Wenn du vorher woanders warst, füge diesen Aufenthalt hinzu, damit deine Zählung am richtigen Punkt beginnt.</string>
+    <string name="today_empty_add_past_stay">Vergangenen Aufenthalt hinzufügen</string>
+    <string name="today_empty_check_tracking">Tracking prüfen</string>
+    <string name="today_tracking_on">Tracking ist an</string>
+    <string name="today_tracking_off">Tracking ist aus</string>
+    <string name="today_tracking_waiting">Warten auf die erste Position</string>
+    <string name="today_tracking_off_caption">Aktiviere das Tracking in den Einstellungen, um Aufenthalte automatisch aufzuzeichnen</string>
+    <string name="today_documents_label">Dokumente</string>
+    <string name="today_document_valid_until">Gültig bis %1$s</string>
+    <string name="today_document_expired">Abgelaufen am %1$s</string>
+    <string name="today_document_no_expiry">Kein Ablaufdatum</string>
+    <string name="today_chart_description">Diagramm · %1$d von %2$d Tagen</string>
+    <plurals name="today_row_expires_in">
+        <item quantity="one">Läuft in %1$d Tag ab · %2$s</item>
+        <item quantity="other">Läuft in %1$d Tagen ab · %2$s</item>
+    </plurals>
+    <string name="today_row_expires_in_no_date">Läuft in %1$d Tagen ab</string>
+    <string name="today_chart_today_label">Heute</string>
 </resources>

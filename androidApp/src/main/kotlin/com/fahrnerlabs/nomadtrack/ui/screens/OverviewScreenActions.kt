@@ -13,12 +13,14 @@ data class OverviewScreenActions(
     val onBackupStatusClick: () -> Unit,
     val onWeakDaysClick: () -> Unit,
     val onVisaExpiryClick: (visaId: Long) -> Unit,
+    val onPersonalDocumentClick: (Long) -> Unit,
     val onProfileClick: () -> Unit,
     val onSettingsClick: () -> Unit,
-    val onFillGap: (
+    val onCheckTrackingClick: () -> Unit,
+    val onAddStay: (
         countryCode: String,
         entryAt: Instant,
-        exitAt: Instant,
+        exitAt: Instant?,
         notes: String?,
         onResult: (Result<Unit>) -> Unit,
     ) -> Unit,
