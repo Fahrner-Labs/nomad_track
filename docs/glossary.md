@@ -106,6 +106,11 @@ _Avoid_: stay score
 A day of presence whose **Day Confidence** is Low.
 _Avoid_: bad day, low day
 
+**Recorded Day**:
+A calendar day on or before today that a recorded **Stay** covers, in any **Country**; days in a gap between
+**Stays** are not Recorded Days. Charts and forecasts need 14 of them.
+_Avoid_: tracked day, day of recording
+
 ## Rules and limits
 
 **Tax Year**:
