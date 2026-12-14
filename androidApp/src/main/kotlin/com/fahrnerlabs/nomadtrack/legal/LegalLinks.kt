@@ -36,4 +36,9 @@ val OPEN_SOURCE_COMPONENTS = listOf(
     OpenSourceComponent("MapLibre Native", "BSD-2-Clause", "https://github.com/maplibre/maplibre-native"),
     OpenSourceComponent("Haze", "Apache-2.0", "https://github.com/chrisbanes/haze"),
     OpenSourceComponent("Natural Earth (country boundary data)", "Public domain", "https://www.naturalearthdata.com"),
+    OpenSourceComponent(
+        "circle-flags (HatScripts)",
+        "MIT · Copyright (c) 2026 HatScripts",
+        "https://github.com/HatScripts/circle-flags",
+    ),
 )

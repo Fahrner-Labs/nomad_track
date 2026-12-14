@@ -28,6 +28,7 @@ Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate 
 | `stats_light.png`, `stats_dark.png` | Stats |
 | `profile_light.png`, `profile_dark.png` | Profile and personal documents |
 | `settings_light.png`, `settings_dark.png` | Settings |
+| `country_badge_light.png`, `country_badge_dark.png` | Country badge component (three sizes, neutral fallback) |
 
 They are rendered with `OverviewSampleData` and `ScreenshotSampleData` — the sample countries, dates, visas and
 documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light and dark `NomadTrackTheme`. The sample
