@@ -60,11 +60,11 @@ class VisaEditorViewModel(
         val validFrom = fields.validFromEpochMs
         val validUntil = fields.validUntilEpochMs
         if (countryCode == null || validFrom == null || validUntil == null) {
-            _result.value = SaveResult.InvalidInput(R.string.visadetail_country_dates_required)
+            _result.value = SaveResult.Failed(R.string.visadetail_country_dates_required)
             return
         }
         if (validUntil < validFrom) {
-            _result.value = SaveResult.InvalidInput(R.string.visadetail_valid_until_before_valid_from)
+            _result.value = SaveResult.Failed(R.string.visadetail_valid_until_before_valid_from)
             return
         }
         viewModelScope.launch {
@@ -106,7 +106,7 @@ class VisaEditorViewModel(
                 },
                 onFailure = { error ->
                     log.e(error) { "Save visa failed" }
-                    _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
+                    _result.value = SaveResult.Failed(R.string.comp_save_failed)
                 },
             )
         }
@@ -149,5 +149,5 @@ sealed interface SaveResult {
     data object Idle : SaveResult
     data object Saving : SaveResult
     data object Saved : SaveResult
-    data class InvalidInput(@StringRes val message: Int) : SaveResult
+    data class Failed(@StringRes val message: Int) : SaveResult
 }

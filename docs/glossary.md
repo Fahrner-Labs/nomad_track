@@ -106,6 +106,11 @@ _Avoid_: stay score
 A day of presence whose **Day Confidence** is Low.
 _Avoid_: bad day, low day
 
+**Recorded Day**:
+A calendar day on or before today that a recorded **Stay** covers, in any **Country**; days in a gap between
+**Stays** are not Recorded Days. Charts and forecasts need 14 of them.
+_Avoid_: tracked day, day of recording
+
 ## Rules and limits
 
 **Tax Year**:
@@ -114,8 +119,11 @@ The twelve months for which residency days are counted, starting on the first da
 approximated by the 1st of that month.
 _Avoid_: fiscal year, calendar year
 
+<a id="183-day-rule"></a>
 **183-day Rule**:
-The common tax-residency threshold: 183 or more days in one **Country** within a **Tax Year**.
+The common tax-residency threshold: 183 or more days in one **Country** within a **Tax Year**. On Today, the 183-day
+card and hero count the current **Country** ([DESIGN.md](../DESIGN.md#today-the-hero-block-decided-round-6)).
+Reaching 183 days is **Limit reached** at Warning, not an **Overstay**.
 _Avoid_: residency rule, half-year rule
 
 **Schengen 90/180**:
@@ -123,14 +131,33 @@ The Schengen short-stay limit: at most 90 days of presence in the Schengen area 
 apply to EU, EEA or Swiss citizens.
 _Avoid_: Schengen rule, 90-day rule
 
-**Breach**:
-A projected violation of a limit: more than 90 days under **Schengen 90/180**, or reaching 183 days under the
-**183-day Rule**. Only **Planned Trips** can produce one.
-_Avoid_: violation, overstay
+<a id="overstay"></a>
+**Overstay**:
+A stay beyond what a visa, permit or the Schengen rule allows (recorded days over the permitted stay). Shown at
+Danger with the days over, for example "Overstay · 5 days over". See
+[DESIGN.md](../DESIGN.md#status-levels-colours-and-thresholds-palette-fixed).
+_Avoid_: breach, violation
 
+<a id="limit-reached"></a>
+**Limit reached**:
+A threshold such as the 183-day tax rule, where reaching it is not a violation but the point from which something
+applies. Shown at Warning; tax-type limits are capped at Warning. For example "Limit reached · 183 days in Germany".
+See [DESIGN.md](../DESIGN.md#status-levels-colours-and-thresholds-palette-fixed).
+_Avoid_: breach, overstay, violation
+
+<a id="breach"></a>
+**Breach**:
+A projected violation of a limit; only **Planned Trips** can produce one
+([ADR 0015](decisions/0015-planned-trips-behind-the-wall.md)). The term stays for planned trips, for example
+"Breach · 3 days over (projection)". See
+[DESIGN.md](../DESIGN.md#status-levels-colours-and-thresholds-palette-fixed).
+_Avoid_: overstay, violation
+
+<a id="home-country"></a>
 **Home Country**:
-The **Country** the user names as their base; it suppresses visa prompts and is the fallback for the 183-day view.
-NomadTrack does not determine tax residence.
+The **Country** the user names as their base; it suppresses visa prompts. The 183-day card and hero on Today use the
+current **Country** instead ([DESIGN.md](../DESIGN.md#today-the-hero-block-decided-round-6)). NomadTrack does not
+determine tax residence.
 _Avoid_: tax residence, residence country
 
 **Citizenship**:
