@@ -188,9 +188,18 @@ object ScreenshotSampleData {
     val profileState = ProfileUiState(
         documents = documents,
         citizenships = listOf("DE"),
-        totalDaysTracked = 106,
-        countriesVisited = 5,
-        statsPeriod = StatsPeriod.CalendarYear(2024),
+        borderCrossingsThisYear = 11,
+    )
+
+    val profileEmptyState = ProfileUiState(
+        documents = emptyList(),
+        citizenships = emptyList(),
+        borderCrossingsThisYear = 0,
+    )
+
+    val profileLoadingState = ProfileUiState(
+        documents = emptyList(),
+        isLoading = true,
     )
 
     val appLockTimeout = AppLockTimeout.AFTER_5_MINUTES
