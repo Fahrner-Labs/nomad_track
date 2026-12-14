@@ -98,6 +98,8 @@ components:
 
 Scanned from `androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/theme/` (`Color.kt`, `Type.kt`, `NomadTrackTheme.kt`), `res/values*/colors.xml`, `themes.xml`, and the shared components in `ui/components/`. Compose has no CSS custom properties: the Material 3 `ColorScheme`, `Typography` and `Shapes` objects are the tokens, and the values above mirror them. The frontmatter lists the roles the app actually uses (the scheme has more; `Color.kt` is the full source). Dark values carry a `-dark` suffix.
 
+> **Style guide:** [docs/design/styleguide.html](docs/design/styleguide.html) is a one-file cheat sheet (colours generated from `Color.kt`, status levels, type, shapes and the component templates with when / when not / how many). It is the design reference, not the truth: `Color.kt`, this file and the Roborazzi goldens win. `python3 scripts/styleguide.py` regenerates it; `StyleguideTest` in `./gradlew gate` fails when it drifts.
+
 ## Overview
 
 **Creative North Star: "The Quiet Ledger"**
