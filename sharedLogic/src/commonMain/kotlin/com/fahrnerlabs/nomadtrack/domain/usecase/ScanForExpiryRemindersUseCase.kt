@@ -16,10 +16,13 @@ import kotlin.time.Clock
  * step (e.g. 5 days left), we fire the 7-day step and skip the missed wider ones.
  *
  * The warning point comes from [thresholds]. When it changes, the stored marker
- * for that item is discarded so the new warning step is neither duplicated nor
- * missed. Store markers written before the alignment (no stored warning lead) are
- * mapped by their old 0/1/7/30 bucket value as long as the warning lead is still
- * default.
+ * is discarded only if it was the old warning step, so the new warning step is
+ * neither duplicated nor missed. A tighter step (7 days, danger, day) that has
+ * already fired is kept and only the stored lead is updated. Store markers written
+ * before the alignment (no stored warning lead) are mapped by their old 0/1/7/30
+ * bucket value as long as the warning lead is still default; a legacy warning-step
+ * marker resets when the lead is already custom, while a tighter legacy marker is
+ * kept.
  *
  * The Android worker calls this and dispatches notifications for each returned
  * [ExpiryReminder].
@@ -46,9 +49,16 @@ class ScanForExpiryRemindersUseCase(
             val warningDays = expiryWarningDays(kind, currentThresholds)
             val steps = expiryReminderSteps(kind, currentThresholds)
             var lastFired = store.lastFiredBucket(visa.id)
-            if (lastFired != null && !markerMatchesWarningLead(visa.id, kind, warningDays)) {
-                store.clearForVisa(visa.id)
-                lastFired = null
+            if (lastFired != null) {
+                val storedLead = store.lastFiredWarningLead(visa.id)
+                if (storedLead != warningDays) {
+                    if (isStaleWarningMarker(kind, lastFired, storedLead, warningDays)) {
+                        store.clearForVisa(visa.id)
+                        lastFired = null
+                    } else {
+                        store.setLastFiredWarningLead(visa.id, warningDays)
+                    }
+                }
             }
             val bucket = steps.firstOrNull { daysLeft <= it } ?: continue
             if (lastFired != null && lastFired <= bucket) continue
@@ -63,15 +73,15 @@ class ScanForExpiryRemindersUseCase(
         return reminders
     }
 
-    private suspend fun markerMatchesWarningLead(
-        visaId: Long,
+    private fun isStaleWarningMarker(
         kind: DocumentKind,
+        lastFired: Int,
+        storedLead: Int?,
         warningDays: Int,
     ): Boolean {
-        val storedLead = store.lastFiredWarningLead(visaId)
-        if (storedLead != null) return storedLead == warningDays
+        if (storedLead != null) return lastFired == storedLead
         val defaultWarningDays = expiryWarningDays(kind, StatusThresholds.Default)
-        return warningDays == defaultWarningDays
+        return warningDays != defaultWarningDays && lastFired == defaultWarningDays
     }
 
     companion object {

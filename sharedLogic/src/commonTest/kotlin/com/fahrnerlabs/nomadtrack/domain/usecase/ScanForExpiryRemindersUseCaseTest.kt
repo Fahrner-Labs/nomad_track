@@ -281,6 +281,62 @@ class ScanForExpiryRemindersUseCaseTest {
         assertEquals(120, store.lastFiredBucket(1))
     }
 
+    @Test
+    fun warningLeadChangeKeepsATighterSevenDayMarkerWithoutReplayingIt() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val visa = visa(id = 1, validUntilDaysFromNow = 5, now = now, type = VisaType.RESIDENCE)
+        val store = InMemoryReminderStore()
+        store.setLastFiredBucket(1, 7)
+        store.setLastFiredWarningLead(1, 90)
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            thresholds = { StatusThresholds(residencePermitWarningDays = 120) },
+        )()
+        assertTrue(reminders.isEmpty(), "the 7-day step already fired and must not replay")
+        assertEquals(7, store.lastFiredBucket(1))
+        assertEquals(120, store.lastFiredWarningLead(1))
+    }
+
+    @Test
+    fun warningLeadChangeKeepsATighterDangerMarkerWithoutReplayingIt() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val visa = visa(id = 1, validUntilDaysFromNow = 40, now = now, type = VisaType.RESIDENCE)
+        val store = InMemoryReminderStore()
+        store.setLastFiredBucket(1, 45)
+        store.setLastFiredWarningLead(1, 90)
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            thresholds = { StatusThresholds(residencePermitWarningDays = 120) },
+        )()
+        assertTrue(reminders.isEmpty(), "the danger step already fired and must not replay")
+        assertEquals(45, store.lastFiredBucket(1))
+        assertEquals(120, store.lastFiredWarningLead(1))
+    }
+
+    @Test
+    fun legacySevenDayMarkerIsKeptWithACustomWarningLead() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val visa = visa(id = 1, validUntilDaysFromNow = 5, now = now, type = VisaType.RESIDENCE)
+        val store = InMemoryReminderStore()
+        store.setLastFiredBucket(1, 7)
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            thresholds = { StatusThresholds(residencePermitWarningDays = 120) },
+        )()
+        assertTrue(reminders.isEmpty(), "a tighter legacy step must not replay")
+        assertEquals(7, store.lastFiredBucket(1))
+        assertEquals(120, store.lastFiredWarningLead(1))
+    }
+
     private fun harness(
         visas: List<Visa>,
         now: Instant,

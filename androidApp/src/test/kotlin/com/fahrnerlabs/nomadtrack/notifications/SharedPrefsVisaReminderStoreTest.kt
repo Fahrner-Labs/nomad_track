@@ -40,4 +40,15 @@ class SharedPrefsVisaReminderStoreTest {
         assertNull(store.lastFiredBucket(4))
         assertNull(store.lastFiredWarningLead(4))
     }
+
+    @Test
+    fun `clearing all removes both the bucket and warning lead keys`() = runTest {
+        val store = SharedPrefsVisaReminderStore(context)
+        store.setLastFiredBucket(4, 7)
+        store.setLastFiredWarningLead(4, 90)
+
+        store.clearAll()
+        assertNull(store.lastFiredBucket(4))
+        assertNull(store.lastFiredWarningLead(4))
+    }
 }
