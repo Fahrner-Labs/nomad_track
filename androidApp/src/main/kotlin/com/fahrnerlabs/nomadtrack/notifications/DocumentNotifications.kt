@@ -91,6 +91,16 @@ object DocumentNotifications {
             .setContentText(body)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL_EXPIRY)
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(context.getString(R.string.notif_doc_expiry_private_title))
+                    .setContentText(context.getString(R.string.notif_doc_expiry_private_text))
+                    .setContentIntent(pendingIntent)
+                    .setAutoCancel(true)
+                    .build(),
+            )
             .build()
         manager.notify(
             NOTIFICATION_TAG_EXPIRY,

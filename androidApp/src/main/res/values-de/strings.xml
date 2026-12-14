@@ -8,7 +8,7 @@
     <string name="visa_new_country_channel_name">Visa-Hinweis für neues Land</string>
     <string name="visa_new_country_channel_description">Erscheint einmal, wenn du ein Land ohne hinterlegtes Visum betrittst.</string>
     <string name="visa_expiry_channel_name">Visa-Ablauferinnerungen</string>
-    <string name="visa_expiry_channel_description">Erinnerungen 30, 7 und 1 Tage vor Ablauf eines Visums.</string>
+    <string name="visa_expiry_channel_description">Erinnerungen, wenn ein Visum sich Warn- und Gefahrenpunkt sowie dem Ablauf nähert.</string>
     <string name="document_expiry_channel_name">Dokument-Ablauferinnerungen</string>
     <string name="document_expiry_channel_description">Erinnerungen 180, 90 und 30 Tage vor Ablauf eines Reisepasses oder anderen Ausweisdokuments.</string>
     <string name="trip_visa_channel_name">Visa-Erinnerungen für Reisen</string>
@@ -28,6 +28,8 @@
         <item quantity="other">Visum läuft in %1$d Tagen ab — %2$s</item>
     </plurals>
     <string name="notif_visa_expiry_text">Tippen zum Prüfen oder Verlängern.</string>
+    <string name="notif_visa_expiry_private_title">Visum-Erinnerung</string>
+    <string name="notif_visa_expiry_private_text">Tippen, um das Visum zu prüfen oder zu verlängern.</string>
 
     <!-- Dokument-Ablauf -->
     <string name="notif_doc_expiry_today">%1$s läuft heute ab — %2$s</string>
@@ -42,6 +44,8 @@
     </plurals>
     <string name="notif_doc_expiry_text_passport">Viele Länder verlangen bei Einreise sechs Monate Gültigkeit — starte die Verlängerung.</string>
     <string name="notif_doc_expiry_text_generic">Tippen zum Prüfen oder Aktualisieren des Dokuments.</string>
+    <string name="notif_doc_expiry_private_title">Dokument-Erinnerung</string>
+    <string name="notif_doc_expiry_private_text">Tippen, um das Dokument zu prüfen oder zu aktualisieren.</string>
 
     <!-- Visa-Erinnerungen für Reisen -->
     <string name="notif_trip_visa_today">Reise nach %1$s beginnt heute — Visum nötig</string>
@@ -51,6 +55,8 @@
         <item quantity="other">Reise nach %2$s in %1$d Tagen — Visum nötig</item>
     </plurals>
     <string name="notif_trip_visa_text">Tippen, um die Reise zu prüfen und rechtzeitig ein Visum zu klären.</string>
+    <string name="notif_trip_visa_private_title">Reise-Visum-Erinnerung</string>
+    <string name="notif_trip_visa_private_text">Tippen, um die Reise und ihr Visum zu prüfen.</string>
 
     <!-- Dokumenttyp-Bezeichnungen für Benachrichtigungen -->
     <string name="notif_doc_type_passport">Reisepass</string>

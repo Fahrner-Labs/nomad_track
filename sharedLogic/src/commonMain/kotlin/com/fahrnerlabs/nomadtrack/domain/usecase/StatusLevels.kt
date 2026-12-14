@@ -279,17 +279,23 @@ private fun resolveLimitWarningDays(
     return maxOf(base, dangerLead)
 }
 
-private fun expiryStatus(
-    check: StatusCheck.Expiry,
-    thresholds: StatusThresholds,
-): StatusLevel {
+fun expiryDangerDays(kind: DocumentKind): Int = when (kind) {
+    DocumentKind.PASSPORT -> StatusThresholdDefaults.PASSPORT_DANGER_DAYS
+    DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+    DocumentKind.STAY_PERMISSION,
+    -> StatusThresholdDefaults.RESIDENCE_PERMIT_DANGER_DAYS
+    DocumentKind.OTHER_DOCUMENT -> StatusThresholdDefaults.OTHER_DOCUMENT_DANGER_DAYS
+}
+
+fun expiryWarningDays(
+    kind: DocumentKind,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): Int {
     val defaultWarning: Int
-    val dangerDays: Int
     val storedWarning: Int?
-    when (check.kind) {
+    when (kind) {
         DocumentKind.PASSPORT -> {
             defaultWarning = StatusThresholdDefaults.PASSPORT_WARNING_DAYS
-            dangerDays = StatusThresholdDefaults.PASSPORT_DANGER_DAYS
             storedWarning = thresholds.passportWarningDays
         }
 
@@ -297,17 +303,40 @@ private fun expiryStatus(
         DocumentKind.STAY_PERMISSION,
         -> {
             defaultWarning = StatusThresholdDefaults.RESIDENCE_PERMIT_WARNING_DAYS
-            dangerDays = StatusThresholdDefaults.RESIDENCE_PERMIT_DANGER_DAYS
             storedWarning = thresholds.residencePermitWarningDays
         }
 
         DocumentKind.OTHER_DOCUMENT -> {
             defaultWarning = StatusThresholdDefaults.OTHER_DOCUMENT_WARNING_DAYS
-            dangerDays = StatusThresholdDefaults.OTHER_DOCUMENT_DANGER_DAYS
             storedWarning = thresholds.otherDocumentWarningDays
         }
     }
-    val warningDays = resolveDocumentWarningDays(storedWarning, defaultWarning, dangerDays)
+    return resolveDocumentWarningDays(storedWarning, defaultWarning, expiryDangerDays(kind))
+}
+
+/** Expiry reminder steps in days left, tightest first: day, 7 days, danger, warning. */
+fun expiryReminderSteps(
+    kind: DocumentKind,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): List<Int> = listOf(
+    0,
+    7,
+    expiryDangerDays(kind),
+    expiryWarningDays(kind, thresholds),
+).distinct().sorted()
+
+fun visaReminderSteps(
+    type: VisaType,
+    maxStayDays: Int?,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): List<Int> = expiryReminderSteps(type.documentKind(maxStayDays), thresholds)
+
+private fun expiryStatus(
+    check: StatusCheck.Expiry,
+    thresholds: StatusThresholds,
+): StatusLevel {
+    val warningDays = expiryWarningDays(check.kind, thresholds)
+    val dangerDays = expiryDangerDays(check.kind)
     return when {
         check.daysLeft < 0 || check.daysLeft <= dangerDays -> StatusLevel.DANGER
         check.daysLeft <= warningDays -> StatusLevel.WARNING

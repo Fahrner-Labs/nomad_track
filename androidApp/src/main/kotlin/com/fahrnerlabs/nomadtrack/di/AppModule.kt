@@ -76,7 +76,14 @@ val appModule = module {
     single { ShareIntakeHolder() }
     single { NewCountryPromptCoordinator(androidContext(), get(), get()) }
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
-    single { ScanForExpiryRemindersUseCase(get(), get()) }
+    single {
+        val preferences = get<UserPreferences>()
+        ScanForExpiryRemindersUseCase(
+            visaRepository = get(),
+            store = get(),
+            thresholds = { preferences.warningLeads.value },
+        )
+    }
     single { VisaReminderTriggers(androidContext(), get()) }
     single<TripVisaReminderStore> { SharedPrefsTripVisaReminderStore(androidContext()) }
     single { ScanForTripVisaRemindersUseCase(get(), get(), get(), get()) }

@@ -8,7 +8,7 @@
     <string name="visa_new_country_channel_name">New-country visa prompt</string>
     <string name="visa_new_country_channel_description">Fires once when you enter a country without a visa on file.</string>
     <string name="visa_expiry_channel_name">Visa expiry reminders</string>
-    <string name="visa_expiry_channel_description">Reminders 30, 7, and 1 days before a visa expires.</string>
+    <string name="visa_expiry_channel_description">Reminders as a visa nears its warning and danger points and expiry.</string>
     <string name="document_expiry_channel_name">Document expiry reminders</string>
     <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
     <string name="trip_visa_channel_name">Trip visa reminders</string>
@@ -28,6 +28,8 @@
         <item quantity="other">Visa expires in %1$d days — %2$s</item>
     </plurals>
     <string name="notif_visa_expiry_text">Tap to review or renew.</string>
+    <string name="notif_visa_expiry_private_title">Visa expiry reminder</string>
+    <string name="notif_visa_expiry_private_text">Tap to review or renew your visa.</string>
 
     <!-- Document expiry -->
     <string name="notif_doc_expiry_today">%1$s expires today — %2$s</string>
@@ -42,6 +44,8 @@
     </plurals>
     <string name="notif_doc_expiry_text_passport">Many countries require six months\' validity on entry — start the renewal.</string>
     <string name="notif_doc_expiry_text_generic">Tap to review or update the document.</string>
+    <string name="notif_doc_expiry_private_title">Document expiry reminder</string>
+    <string name="notif_doc_expiry_private_text">Tap to review or update your document.</string>
 
     <!-- Trip visa reminders -->
     <string name="notif_trip_visa_today">Trip to %1$s starts today — visa needed</string>
@@ -51,6 +55,8 @@
         <item quantity="other">Trip to %2$s in %1$d days — visa needed</item>
     </plurals>
     <string name="notif_trip_visa_text">Tap to review the trip and sort out a visa in time.</string>
+    <string name="notif_trip_visa_private_title">Trip visa reminder</string>
+    <string name="notif_trip_visa_private_text">Tap to review the trip and its visa.</string>
 
     <!-- Document type labels used in notifications (classic-res twin of the in-app labels) -->
     <string name="notif_doc_type_passport">Passport</string>

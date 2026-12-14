@@ -93,6 +93,16 @@ object VisaNotifications {
             .setContentText(context.getString(R.string.notif_trip_visa_text))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                publicReminder(
+                    context = context,
+                    channelId = CHANNEL_TRIP_VISA,
+                    contentIntent = pendingIntent,
+                    titleRes = R.string.notif_trip_visa_private_title,
+                    textRes = R.string.notif_trip_visa_private_text,
+                ),
+            )
             .build()
         manager.notify(NOTIFICATION_TAG_TRIP_VISA, tripId.hashCode(), notification)
     }
@@ -147,9 +157,33 @@ object VisaNotifications {
             .setContentText(context.getString(R.string.notif_visa_expiry_text))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                publicReminder(
+                    context = context,
+                    channelId = CHANNEL_EXPIRY,
+                    contentIntent = pendingIntent,
+                    titleRes = R.string.notif_visa_expiry_private_title,
+                    textRes = R.string.notif_visa_expiry_private_text,
+                ),
+            )
             .build()
         manager.notify(NOTIFICATION_TAG_EXPIRY, ("$visaId-$daysUntilExpiry").hashCode(), notification)
     }
+
+    private fun publicReminder(
+        context: Context,
+        channelId: String,
+        contentIntent: PendingIntent,
+        titleRes: Int,
+        textRes: Int,
+    ): android.app.Notification = NotificationCompat.Builder(context, channelId)
+        .setSmallIcon(android.R.drawable.ic_dialog_info)
+        .setContentTitle(context.getString(titleRes))
+        .setContentText(context.getString(textRes))
+        .setContentIntent(contentIntent)
+        .setAutoCancel(true)
+        .build()
 
     private fun deeplinkPendingIntent(
         context: Context,

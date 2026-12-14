@@ -112,6 +112,16 @@ class RemindersAndWarningsScreenTest {
     }
 
     @Test
+    fun `visa reminder steps follow the warning and danger points`() {
+        setContent()
+        composeRule.onNodeWithText("At the warning point, the danger point, 7 days and on the day")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("At 180, 90, 30 days and on the day").assertExists()
+        composeRule.onNodeWithText("At 60, 30 and 14 days before the trip").assertExists()
+    }
+
+    @Test
     fun `reset to defaults raises the reset action`() {
         var reset = false
         setContent(actions = actions(onResetWarningLeads = { reset = true }))

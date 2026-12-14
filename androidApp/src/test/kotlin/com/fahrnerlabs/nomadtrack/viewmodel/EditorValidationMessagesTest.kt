@@ -258,6 +258,8 @@ private object NoopDocumentReminderStore : DocumentReminderStore {
 private object NoopVisaReminderStore : VisaReminderStore {
     override suspend fun lastFiredBucket(visaId: Long): Int? = null
     override suspend fun setLastFiredBucket(visaId: Long, bucket: Int): Unit = Unit
+    override suspend fun lastFiredWarningLead(visaId: Long): Int? = null
+    override suspend fun setLastFiredWarningLead(visaId: Long, warningLead: Int): Unit = Unit
     override suspend fun clearForVisa(visaId: Long): Unit = Unit
     override suspend fun clearAll(): Unit = Unit
 }
