@@ -20,10 +20,10 @@ class ScanForExpiryRemindersUseCaseTest {
     @Test
     fun visaFarFromExpiryProducesNoReminder() = runTest {
         val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
-        val visas = listOf(visa(id = 1, validUntilDaysFromNow = 60, now = now))
+        val visas = listOf(visa(id = 1, validUntilDaysFromNow = 100, now = now))
         val (scan, store) = harness(visas, now)
         val reminders = scan()
-        assertTrue(reminders.isEmpty(), "60 days out is outside all buckets")
+        assertTrue(reminders.isEmpty(), "100 days out is outside all buckets")
         assertEquals(null, store.lastFiredBucket(1))
     }
 
@@ -99,7 +99,7 @@ class ScanForExpiryRemindersUseCaseTest {
         val visas = listOf(
             visa(id = 1, validUntilDaysFromNow = 25, now = now),
             visa(id = 2, validUntilDaysFromNow = 3, now = now),
-            visa(id = 3, validUntilDaysFromNow = 60, now = now),
+            visa(id = 3, validUntilDaysFromNow = 100, now = now),
         )
         val (scan, store) = harness(visas, now)
         val reminders = scan()
@@ -118,6 +118,167 @@ class ScanForExpiryRemindersUseCaseTest {
         store.clearForVisa(1)
         val again = scan()
         assertEquals(1, again.size)
+    }
+
+    @Test
+    fun residencePermitVisaUsesWarningDangerSevenAndDaySteps() = runTest {
+        val start = Instant.parse("2026-06-18T00:00:00Z")
+        val visa = visa(id = 1, validUntilDaysFromNow = 80, now = start, type = VisaType.RESIDENCE)
+        val store = InMemoryReminderStore()
+        suspend fun scanAt(daysLater: Int): List<ExpiryReminder> = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(start + daysLater.days),
+            timeZone = { TimeZone.UTC },
+        )()
+
+        val warning = scanAt(0)
+        assertEquals(1, warning.size)
+        assertEquals(80, warning[0].daysUntilExpiry)
+        assertEquals(90, store.lastFiredBucket(1))
+        assertEquals(90, store.lastFiredWarningLead(1))
+        assertTrue(scanAt(0).isEmpty())
+
+        val stillWarning = scanAt(30)
+        assertTrue(stillWarning.isEmpty(), "50 days left is still inside the warning point")
+
+        val danger = scanAt(35)
+        assertEquals(1, danger.size)
+        assertEquals(45, danger[0].daysUntilExpiry)
+        assertEquals(45, store.lastFiredBucket(1))
+
+        assertTrue(scanAt(36).isEmpty())
+        val seven = scanAt(73)
+        assertEquals(1, seven.size)
+        assertEquals(7, seven[0].daysUntilExpiry)
+        assertEquals(7, store.lastFiredBucket(1))
+
+        val day = scanAt(80)
+        assertEquals(1, day.size)
+        assertEquals(0, day[0].daysUntilExpiry)
+        assertEquals(0, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun stayPermissionVisaUsesPermitExpirySteps() = runTest {
+        val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
+        val visa = visa(
+            id = 1,
+            validUntilDaysFromNow = 80,
+            now = now,
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+        )
+        val (scan, store) = harness(listOf(visa), now)
+        val reminders = scan()
+        assertEquals(1, reminders.size)
+        assertEquals(90, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun warningLeadIncreaseResetsLastStepSentAndFiresTheNewWarningPoint() = runTest {
+        val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
+        val visas = listOf(visa(id = 1, validUntilDaysFromNow = 60, now = now, type = VisaType.RESIDENCE))
+        val store = InMemoryReminderStore()
+        suspend fun scanWith(thresholds: StatusThresholds): List<ExpiryReminder> =
+            ScanForExpiryRemindersUseCase(
+                visaRepository = StubVisaRepository(visas),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+                thresholds = { thresholds },
+            )()
+
+        assertEquals(1, scanWith(StatusThresholds.Default).size)
+        assertEquals(90, store.lastFiredBucket(1))
+        assertEquals(90, store.lastFiredWarningLead(1))
+
+        val changed = scanWith(StatusThresholds(residencePermitWarningDays = 120))
+        assertEquals(1, changed.size, "the new 120-day warning point must not be swallowed")
+        assertEquals(120, store.lastFiredBucket(1))
+        assertEquals(120, store.lastFiredWarningLead(1))
+        assertTrue(scanWith(StatusThresholds(residencePermitWarningDays = 120)).isEmpty())
+    }
+
+    @Test
+    fun warningLeadChangeResetsOnlyAffectedItems() = runTest {
+        val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
+        val visas = listOf(
+            visa(id = 1, validUntilDaysFromNow = 60, now = now, type = VisaType.RESIDENCE),
+            visa(id = 2, validUntilDaysFromNow = 60, now = now, type = VisaType.TOURIST),
+        )
+        val store = InMemoryReminderStore()
+        suspend fun scanWith(thresholds: StatusThresholds): List<ExpiryReminder> =
+            ScanForExpiryRemindersUseCase(
+                visaRepository = StubVisaRepository(visas),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+                thresholds = { thresholds },
+            )()
+
+        assertEquals(2, scanWith(StatusThresholds.Default).size)
+        val changed = scanWith(StatusThresholds(residencePermitWarningDays = 120))
+        assertEquals(listOf(1L), changed.map { it.visaId })
+        assertEquals(120, store.lastFiredBucket(1))
+        assertEquals(90, store.lastFiredBucket(2))
+    }
+
+    @Test
+    fun legacyMarkerMapsOntoNewStepsWithoutDuplicates() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        data class Case(
+            val oldBucket: Int,
+            val daysLeft: Int,
+            val expectedFiredBucket: Int?,
+        )
+
+        val cases = listOf(
+            // old 0/1/7/30 markers already covered the tighter new point.
+            Case(oldBucket = 0, daysLeft = 0, expectedFiredBucket = null),
+            Case(oldBucket = 1, daysLeft = 1, expectedFiredBucket = null),
+            Case(oldBucket = 7, daysLeft = 7, expectedFiredBucket = null),
+            Case(oldBucket = 30, daysLeft = 20, expectedFiredBucket = null),
+            // The next new step below the legacy marker still fires.
+            Case(oldBucket = 30, daysLeft = 6, expectedFiredBucket = 7),
+            Case(oldBucket = 7, daysLeft = 0, expectedFiredBucket = 0),
+        )
+
+        cases.forEach { case ->
+            val visa = visa(id = 1, validUntilDaysFromNow = case.daysLeft, now = now)
+            val store = InMemoryReminderStore()
+            store.setLastFiredBucket(1, case.oldBucket)
+            val reminders = ScanForExpiryRemindersUseCase(
+                visaRepository = StubVisaRepository(listOf(visa)),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+            )()
+            if (case.expectedFiredBucket == null) {
+                assertTrue(reminders.isEmpty(), "$case")
+                assertEquals(case.oldBucket, store.lastFiredBucket(1), "$case")
+            } else {
+                assertEquals(1, reminders.size, "$case")
+                assertEquals(case.expectedFiredBucket, store.lastFiredBucket(1), "$case")
+            }
+        }
+    }
+
+    @Test
+    fun legacyMarkerResetsWhenTheWarningLeadIsAlreadyCustom() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val visa = visa(id = 1, validUntilDaysFromNow = 80, now = now, type = VisaType.RESIDENCE)
+        val store = InMemoryReminderStore()
+        store.setLastFiredBucket(1, 90)
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            thresholds = { StatusThresholds(residencePermitWarningDays = 120) },
+        )()
+        assertEquals(1, reminders.size, "a custom lead means the old marker cannot be trusted")
+        assertEquals(120, store.lastFiredBucket(1))
     }
 
     private fun harness(
@@ -157,20 +318,26 @@ class ScanForExpiryRemindersUseCaseTest {
         )()
         assertEquals(1, reminders.size)
         assertEquals(2, reminders[0].daysUntilExpiry)
-        // 2 days left → 7-day bucket fires (not the 1-day bucket).
+        // 2 days left → 7-day step fires.
         assertEquals(7, store.lastFiredBucket(1))
     }
 
-    private fun visa(id: Long, validUntilDaysFromNow: Int, now: Instant): Visa = Visa(
+    private fun visa(
+        id: Long,
+        validUntilDaysFromNow: Int,
+        now: Instant,
+        type: VisaType = VisaType.TOURIST,
+        maxStayDays: Int? = null,
+    ): Visa = Visa(
         id = id,
         countryCode = "DE",
-        type = VisaType.TOURIST,
+        type = type,
         scope = VisaScope.SINGLE,
         documentNumber = null,
         issuedAt = null,
         validFrom = now - 30.days,
         validUntil = now + validUntilDaysFromNow.days,
-        maxStayDays = null,
+        maxStayDays = maxStayDays,
         multiEntry = true,
         notes = null,
         createdAt = now - 30.days,
@@ -225,16 +392,23 @@ class ScanForExpiryRemindersUseCaseTest {
     }
 
     private class InMemoryReminderStore : VisaReminderStore {
-        private val map = mutableMapOf<Long, Int>()
-        override suspend fun lastFiredBucket(visaId: Long): Int? = map[visaId]
+        private val buckets = mutableMapOf<Long, Int>()
+        private val warningLeads = mutableMapOf<Long, Int>()
+        override suspend fun lastFiredBucket(visaId: Long): Int? = buckets[visaId]
         override suspend fun setLastFiredBucket(visaId: Long, bucket: Int) {
-            map[visaId] = bucket
+            buckets[visaId] = bucket
+        }
+        override suspend fun lastFiredWarningLead(visaId: Long): Int? = warningLeads[visaId]
+        override suspend fun setLastFiredWarningLead(visaId: Long, warningLead: Int) {
+            warningLeads[visaId] = warningLead
         }
         override suspend fun clearForVisa(visaId: Long) {
-            map.remove(visaId)
+            buckets.remove(visaId)
+            warningLeads.remove(visaId)
         }
         override suspend fun clearAll() {
-            map.clear()
+            buckets.clear()
+            warningLeads.clear()
         }
     }
 }

@@ -81,6 +81,30 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
         assertEquals(90, store.lastFiredBucket(1))
     }
 
+    @Test
+    fun legacyDocumentMarkersKeepThe180_90_30_0StepsWithoutRefiring() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val cases = listOf(
+            0 to 0,
+            30 to 30,
+            90 to 90,
+            180 to 180,
+            30 to 20,
+        )
+        cases.forEach { (lastFired, daysLeft) ->
+            val store = InMemoryStore()
+            store.setLastFiredBucket(1, lastFired)
+            val reminders = ScanForDocumentExpiryRemindersUseCase(
+                documentRepository = StubRepo(listOf(doc(1, daysLeft, now))),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+            )()
+            assertTrue(reminders.isEmpty(), "lastFired=$lastFired daysLeft=$daysLeft")
+            assertEquals(lastFired, store.lastFiredBucket(1))
+        }
+    }
+
     private fun harness(
         docs: List<PersonalDocument>,
         now: Instant,
