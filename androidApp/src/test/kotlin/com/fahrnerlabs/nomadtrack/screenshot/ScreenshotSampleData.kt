@@ -2,15 +2,29 @@ package com.fahrnerlabs.nomadtrack.screenshot
 
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
+import com.fahrnerlabs.nomadtrack.domain.usecase.countRecordedDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryCumulativeHistory
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryDetailChartsAvailable
+import com.fahrnerlabs.nomadtrack.domain.usecase.countryDetailLimitStatus
+import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.projectResidencyThreshold
+import com.fahrnerlabs.nomadtrack.domain.usecase.stayDateChanges
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsUi
+import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailStayUi
+import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
+import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
@@ -18,10 +32,15 @@ import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
+import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasSectionUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlin.time.Instant
 
 /**
  * UI states for the screenshot goldens. The stays mirror [OverviewSampleData]
@@ -200,5 +219,163 @@ object ScreenshotSampleData {
         documentRemindersEnabled = true,
         visaRemindersEnabled = true,
         tripVisaRemindersEnabled = true,
+    )
+
+    private val countryNow = Instant.parse("2026-10-15T12:00:00Z")
+    private val countryToday = LocalDate(2026, 10, 15)
+    private val countryZone = TimeZone.UTC
+
+    private fun countryStay(
+        id: Long,
+        entry: String,
+        exit: String?,
+        previousExit: String? = null,
+        source: StaySource = StaySource.AUTO,
+    ): CountryStay = CountryStay(
+        id = id,
+        countryCode = "DE",
+        entryAt = Instant.parse("${entry}T12:00:00Z"),
+        exitAt = exit?.let { Instant.parse("${it}T12:00:00Z") },
+        entryLat = null,
+        entryLng = null,
+        exitLat = null,
+        exitLng = null,
+        confidence = StayConfidence.VERIFIED,
+        notes = null,
+        source = source,
+        previousExitAt = previousExit?.let { Instant.parse("${it}T12:00:00Z") },
+    )
+
+    private val countryOpenStay = countryStay(4, "2026-10-01", null)
+    private val countryEditedStay = countryStay(
+        id = 3,
+        entry = "2026-09-14",
+        exit = "2026-09-28",
+        previousExit = "2026-09-27",
+        source = StaySource.EDITED,
+    )
+    private val countryClosedStay = countryStay(3, "2026-09-14", "2026-09-28")
+    private val countrySummerStay = countryStay(2, "2026-02-22", "2026-06-13")
+    private val countryWarningStay = countryStay(2, "2026-02-22", "2026-06-21")
+    private val countryLimitReachedStay = countryStay(2, "2026-02-22", "2026-07-24")
+    private val countryLittleStay = countryStay(1, "2026-10-07", null)
+
+    private val countryVisa = CountryVisaSummaryUi(
+        id = 1,
+        type = VisaType.RESIDENCE,
+        isSchengenScope = false,
+        validFromEpochMs = Instant.parse("2026-01-01T00:00:00Z").toEpochMilliseconds(),
+        validUntilEpochMs = Instant.parse("2028-09-01T12:00:00Z").toEpochMilliseconds(),
+        isActiveNow = true,
+        daysRemaining = 690,
+    )
+
+    private fun countryDetailState(
+        stays: List<CountryStay>,
+        withExtras: Boolean = true,
+    ): CountryDetailUiState {
+        val sorted = stays.sortedByDescending { it.entryAt }
+        val stats = computePeriodStats(
+            stays = sorted,
+            taxYearStartMonth = 1,
+            now = countryNow,
+            todayZone = countryZone,
+        )
+        val days = stats.daysByCountry["DE"] ?: 0
+        val recordedDays = countRecordedDays(sorted, countryToday, countryNow)
+        val chartsAvailable = countryDetailChartsAvailable(recordedDays)
+        val chart = if (chartsAvailable) {
+            TodayChartUi(
+                points = countryCumulativeHistory(
+                    stays = sorted,
+                    countryCode = "DE",
+                    window = stats.window,
+                    today = countryToday,
+                    now = countryNow,
+                ).map { (date, count) -> TodayChartPointUi(date, count) },
+                limit = RESIDENCY_THRESHOLD_DAYS,
+                windowStart = stats.window.start,
+                windowEnd = stats.window.endInclusive,
+                today = countryToday,
+            )
+        } else {
+            null
+        }
+        val projection = if (chartsAvailable) {
+            projectResidencyThreshold(
+                stays = sorted,
+                countryCode = "DE",
+                today = countryToday,
+                taxYearWindow = stats.window,
+                now = countryNow,
+                simplified = true,
+            )
+        } else {
+            null
+        }
+        return CountryDetailUiState(
+            citizenships = setOf("DE"),
+            countryCode = "DE",
+            countryName = "Germany",
+            daysThisPeriod = days,
+            daysLifetime = days,
+            period = stats.period,
+            projection = projection,
+            limitStatus = countryDetailLimitStatus(days),
+            chart = chart,
+            recordedDays = recordedDays,
+            isSchengen = true,
+            schengenDaysInWindow = stats.schengenDays,
+            schengenNextFullAllowanceEpochMs = null,
+            activeVisa = if (withExtras) countryVisa else null,
+            pastVisas = emptyList(),
+            stays = sorted.map { stay ->
+                CountryDetailStayUi(
+                    id = stay.id,
+                    entryEpochMs = stay.entryAt.toEpochMilliseconds(),
+                    exitEpochMs = stay.exitAt?.toEpochMilliseconds(),
+                    durationDays = inclusiveStayDays(stay, countryNow),
+                    confidence = stay.confidence,
+                    changes = stayDateChanges(stay, countryZone),
+                    isEdited = stay.source == StaySource.EDITED || stayDateChanges(stay, countryZone).isNotEmpty(),
+                )
+            },
+            evidenceCount = if (withExtras) 14 else 0,
+            isLoading = false,
+        )
+    }
+
+    val countryDetailState = countryDetailState(
+        stays = listOf(countryOpenStay, countryClosedStay, countrySummerStay),
+    )
+
+    val countryDetailEditedState = countryDetailState(
+        stays = listOf(countryOpenStay, countryEditedStay, countrySummerStay),
+    )
+
+    val countryDetailWarningState = countryDetailState(
+        stays = listOf(countryOpenStay, countryClosedStay, countryWarningStay),
+    )
+
+    val countryDetailLimitReachedState = countryDetailState(
+        stays = listOf(countryOpenStay, countryClosedStay, countryLimitReachedStay),
+    )
+
+    val countryDetailLittleDataState = countryDetailState(
+        stays = listOf(countryLittleStay),
+        withExtras = false,
+    )
+
+    val countryDetailEmptyState = CountryDetailUiState(
+        countryCode = "DE",
+        countryName = "Germany",
+        period = StatsPeriod.CalendarYear(2026),
+        isLoading = false,
+    )
+
+    val countryDetailLoadingState = CountryDetailUiState(
+        countryCode = "DE",
+        countryName = "Germany",
+        isLoading = true,
     )
 }

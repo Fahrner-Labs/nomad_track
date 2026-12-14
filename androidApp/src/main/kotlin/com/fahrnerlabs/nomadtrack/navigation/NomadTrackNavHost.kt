@@ -55,6 +55,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.LocalSharedTransitionScope
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsActions
@@ -422,16 +423,23 @@ fun NomadTrackNavHost(
                 parameters = { org.koin.core.parameter.parametersOf(route.countryCode) },
             )
             val state by viewModel.state.collectAsStateWithLifecycle()
+            val busy by viewModel.busy.collectAsStateWithLifecycle()
             CountryDetailScreen(
                 state = state,
-                onBack = { navController.popBackStack() },
-                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
-                onAddVisaClick = { countryCode ->
-                    navController.navigate(
-                        NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
-                    )
-                },
+                busy = busy,
+                actions = CountryDetailScreenActions(
+                    onBack = { navController.popBackStack() },
+                    onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
+                    onAddVisaClick = { countryCode ->
+                        navController.navigate(
+                            NomadTrackRoute.VisaEditor(initialCountryCode = countryCode),
+                        )
+                    },
+                    onAddStay = { country, entry, exit, notes, onResult ->
+                        viewModel.addManualStay(country, entry, exit, notes, onResult)
+                    },
+                ),
                 contentPadding = contentPadding,
             )
         }

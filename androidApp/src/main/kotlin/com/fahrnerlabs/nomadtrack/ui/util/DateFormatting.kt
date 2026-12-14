@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
 import com.fahrnerlabs.nomadtrack.R
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import androidx.compose.ui.res.stringResource
@@ -28,6 +30,9 @@ fun formatDayMonth(dt: LocalDateTime): String {
     val day = dt.day.toString().padStart(2, '0')
     return "$day ${shortMonth(dt)}"
 }
+
+fun formatDayMonth(date: LocalDate): String =
+    formatDayMonth(LocalDateTime(date, LocalTime(0, 0)))
 
 /** Full date — "26 May 2026". Use this anywhere the year matters (validity, evidence timestamps). */
 fun formatFullDate(epochMs: Long, zone: TimeZone = TimeZone.currentSystemDefault()): String {
