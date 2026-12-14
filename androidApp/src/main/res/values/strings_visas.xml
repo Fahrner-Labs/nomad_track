@@ -2,15 +2,68 @@
 <resources>
     <!-- Visas screen -->
     <string name="visas_title">Visas</string>
-    <plurals name="visas_on_file">
-        <item quantity="one">%1$d on file</item>
-        <item quantity="other">%1$d on file</item>
+    <plurals name="visas_document_count">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documents</item>
     </plurals>
     <string name="visas_add">Add visa</string>
-    <string name="visas_empty_title">No visas yet</string>
-    <string name="visas_empty_caption">Log a visa you’ve been issued or applied for. We’ll warn you when one’s about to expire.</string>
-    <string name="visas_section_active">Active</string>
-    <string name="visas_section_expired">Expired</string>
-    <string name="visas_expired_pill">Expired</string>
-    <string name="visas_days_left">%1$dd left</string>
+    <string name="visas_loading">Loading</string>
+    <string name="visas_empty_title">No documents yet</string>
+    <string name="visas_empty_caption">Add a visa you’ve been issued or applied for, or store your passport and permits in Profile. We’ll warn you before one expires.</string>
+    <string name="visas_section_stay_permission">Stay permission</string>
+    <string name="visas_section_residence">Residence permit, long-term visa</string>
+    <string name="visas_section_passport">Passport</string>
+    <string name="visas_section_other">Other documents</string>
+    <string name="visas_document_title">%1$s · %2$s</string>
+    <string name="visas_subtitle_stay_permission">%1$d days per stay · valid until %2$s</string>
+    <string name="visas_subtitle_stay_permission_expired">%1$d days per stay · expired %2$s</string>
+    <string name="visas_subtitle_valid_until">Valid until %1$s</string>
+    <string name="visas_subtitle_expires">Expires %1$s</string>
+    <string name="visas_subtitle_expired">Expired %1$s</string>
+    <string name="visas_subtitle_no_expiry">No expiry</string>
+    <plurals name="visas_days_left_stay">
+        <item quantity="one">%1$d day left on this stay</item>
+        <item quantity="other">%1$d days left on this stay</item>
+    </plurals>
+    <plurals name="visas_days_left_stay_unit">
+        <item quantity="one">day left on this stay</item>
+        <item quantity="other">days left on this stay</item>
+    </plurals>
+    <plurals name="visas_days_until_expiry_unit">
+        <item quantity="one">day until it expires</item>
+        <item quantity="other">days until it expires</item>
+    </plurals>
+    <plurals name="visas_days_ago_unit">
+        <item quantity="one">day ago</item>
+        <item quantity="other">days ago</item>
+    </plurals>
+    <plurals name="visas_days_over_unit">
+        <item quantity="one">day over</item>
+        <item quantity="other">days over</item>
+    </plurals>
+    <plurals name="visas_expires_in">
+        <item quantity="one">Expires in %1$d day</item>
+        <item quantity="other">Expires in %1$d days</item>
+    </plurals>
+    <string name="visas_expires_today">Expires today</string>
+    <plurals name="visas_expired_days_ago">
+        <item quantity="one">Expired %1$d day ago</item>
+        <item quantity="other">Expired %1$d days ago</item>
+    </plurals>
+    <plurals name="visas_valid_days_left">
+        <item quantity="one">Valid · %1$d day left</item>
+        <item quantity="other">Valid · %1$d days left</item>
+    </plurals>
+    <string name="visas_valid_no_expiry">No expiry</string>
+    <plurals name="visas_overstay">
+        <item quantity="one">Overstay · %1$d day over</item>
+        <item quantity="other">Overstay · %1$d days over</item>
+    </plurals>
+    <string name="visas_supporting_overstay">Overstay · %1$d of %2$d days used</string>
+    <string name="visas_supporting_stay">Day %1$d of %2$d, entered %3$s. A stay permission counts down like a limit: calm in the first weeks, warning in the last days.</string>
+    <string name="visas_supporting_stay_no_date">Day %1$d of %2$d. A stay permission counts down like a limit: calm in the first weeks, warning in the last days.</string>
+    <string name="visas_supporting_valid_until">Valid until %1$s.</string>
+    <string name="visas_supporting_expired_at">Expired %1$s.</string>
+    <string name="visas_open_visa">Open visa</string>
+    <string name="visas_open_document">Open document</string>
 </resources>
