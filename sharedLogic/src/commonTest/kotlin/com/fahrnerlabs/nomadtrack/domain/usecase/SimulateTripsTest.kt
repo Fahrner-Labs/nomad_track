@@ -177,4 +177,249 @@ class SimulateTripsTest {
         )
         assertEquals(11, days["PT"], "10th..20th inclusive is 11 days")
     }
+
+    private fun visa(
+        id: Long,
+        country: String,
+        validUntil: LocalDate,
+    ) = Visa(
+        id = id,
+        countryCode = country,
+        type = VisaType.TOURIST,
+        scope = VisaScope.SINGLE,
+        documentNumber = null,
+        issuedAt = null,
+        validFrom = LocalDate(2026, 1, 1).atStartOfDayIn(TimeZone.UTC),
+        validUntil = validUntil.atStartOfDayIn(TimeZone.UTC),
+        maxStayDays = 90,
+        multiEntry = true,
+        notes = null,
+        createdAt = now,
+    )
+
+    private fun realStay(
+        id: Long,
+        country: String,
+        entry: LocalDate,
+        exit: LocalDate,
+    ) = CountryStay(
+        id = id,
+        countryCode = country,
+        entryAt = entry.atStartOfDayIn(TimeZone.UTC),
+        exitAt = exit.atStartOfDayIn(TimeZone.UTC),
+        entryLat = null,
+        entryLng = null,
+        exitLat = null,
+        exitLng = null,
+        confidence = StayConfidence.HIGH,
+        notes = null,
+        source = StaySource.MANUAL,
+        tz = null,
+    )
+
+    @Test
+    fun `visa expiring before a planned trip is a danger projection`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val japanTrip = trip(1, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(japanTrip),
+            visas = listOf(visa(7, "JP", LocalDate(2027, 1, 4))),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val check = sim.visas.single { it.tripId == 1L }
+        assertEquals(TripVisaStatus.EXPIRES_BEFORE_TRIP, check.status)
+        assertEquals(7L, check.visaId)
+        assertEquals(LocalDate(2027, 1, 4), check.visaValidUntil)
+
+        val projection = sim.projections.filterIsInstance<TripProjection.Visa>().single()
+        assertEquals(StatusLevel.DANGER, projection.level)
+        assertEquals(TripVisaStatus.EXPIRES_BEFORE_TRIP, projection.status)
+        assertEquals(16, projection.daysTooLate)
+        assertEquals(LocalDate(2027, 1, 4), projection.consequenceDate)
+        assertEquals(projection, selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `covering visa is a normal projection carrying its expiry date`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val japanTrip = trip(1, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(japanTrip),
+            visas = listOf(visa(7, "JP", LocalDate(2027, 7, 4))),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val check = sim.visas.single { it.tripId == 1L }
+        assertEquals(TripVisaStatus.COVERED, check.status)
+        assertEquals(7L, check.visaId)
+        assertEquals(LocalDate(2027, 7, 4), check.visaValidUntil)
+
+        val projection = sim.projections.filterIsInstance<TripProjection.Visa>().single()
+        assertEquals(StatusLevel.NORMAL, projection.level)
+        assertNull(selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `a Schengen trip that leaves five days is a warning projection`() {
+        val referenceToday = LocalDate(2027, 2, 20)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        // 78 recorded Schengen days before the trip, then 7 planned days = 85 of 90.
+        val baseline = realStay(1, "FR", LocalDate(2026, 12, 1), LocalDate(2027, 2, 16))
+        val spainTrip = trip(2, "ES", LocalDate(2027, 3, 3), LocalDate(2027, 3, 9))
+        val sim = simulateTrips(
+            realStays = listOf(baseline),
+            plannedTrips = listOf(spainTrip),
+            visas = listOf(visa(3, "ES", LocalDate(2027, 3, 9))),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val impact = requireNotNull(sim.schengen).trips.single()
+        assertEquals(2L, impact.tripId)
+        assertEquals(85, impact.projectedDays)
+        assertEquals(90, impact.limit)
+        assertEquals(5, impact.daysLeft)
+        assertEquals(0, impact.daysOver)
+        assertEquals(StatusLevel.WARNING, impact.level)
+
+        val projection = sim.projections.filterIsInstance<TripProjection.Schengen>().single()
+        assertEquals(StatusLevel.WARNING, projection.level)
+        assertEquals(5, projection.daysLeft)
+        assertEquals(projection, selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `a Schengen trip over the limit is a breach danger projection with days over`() {
+        val referenceToday = LocalDate(2027, 2, 20)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        // 78 recorded Schengen days, then 15 planned days = 93 of 90, 3 days over.
+        val baseline = realStay(1, "FR", LocalDate(2026, 12, 1), LocalDate(2027, 2, 16))
+        val spainTrip = trip(2, "ES", LocalDate(2027, 3, 3), LocalDate(2027, 3, 17))
+        val sim = simulateTrips(
+            realStays = listOf(baseline),
+            plannedTrips = listOf(spainTrip),
+            visas = listOf(visa(3, "ES", LocalDate(2027, 3, 17))),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val projection = sim.projections.filterIsInstance<TripProjection.Schengen>().single()
+        assertEquals(StatusLevel.DANGER, projection.level)
+        assertEquals(93, projection.projectedDays)
+        assertEquals(-3, projection.daysLeft)
+        assertEquals(3, projection.daysOver)
+        assertTrue(projection.consequenceDate <= LocalDate(2027, 3, 17))
+        assertEquals(projection, selectTripLoudElement(sim.projections))
+    }
+
+    @Test
+    fun `loud selection prefers danger over warning and earliest consequence within a level`() {
+        val referenceToday = LocalDate(2026, 12, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        // Two Schengen trips sum to 85 of 90, while the Japan visa expires before its trip.
+        val franceTrip = trip(1, "FR", LocalDate(2027, 1, 1), LocalDate(2027, 2, 28))
+        val spainTrip = trip(2, "ES", LocalDate(2027, 3, 1), LocalDate(2027, 3, 26))
+        val japanTrip = trip(3, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(franceTrip, spainTrip, japanTrip),
+            visas = listOf(
+                visa(7, "JP", LocalDate(2027, 1, 4)),
+                visa(8, "ES", LocalDate(2027, 3, 26)),
+            ),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val schengenWarning = sim.projections
+            .filterIsInstance<TripProjection.Schengen>()
+            .single { it.tripId == spainTrip.id }
+        assertEquals(StatusLevel.WARNING, schengenWarning.level)
+        val danger = selectTripLoudElement(sim.projections)
+        assertTrue(danger is TripProjection.Visa)
+        assertEquals(japanTrip.id, danger.tripId)
+
+        val earlierVisa = TripProjection.Visa(
+            tripId = 1,
+            countryCode = "JP",
+            status = TripVisaStatus.EXPIRES_BEFORE_TRIP,
+            visaId = 1,
+            visaValidUntil = LocalDate(2027, 1, 4),
+            tripStartDate = LocalDate(2027, 1, 20),
+            daysUntilStart = 50,
+            level = StatusLevel.DANGER,
+        )
+        val laterVisa = earlierVisa.copy(
+            tripId = 2,
+            countryCode = "TH",
+            visaId = 2,
+            visaValidUntil = LocalDate(2027, 1, 10),
+            tripStartDate = LocalDate(2027, 2, 1),
+        )
+        assertEquals(earlierVisa, selectTripLoudElement(listOf(laterVisa, earlierVisa)))
+    }
+
+    @Test
+    fun `loud selection breaks a level and date tie in favour of a limit`() {
+        val sameDay = LocalDate(2027, 1, 4)
+        val document = TripProjection.Visa(
+            tripId = 2,
+            countryCode = "JP",
+            status = TripVisaStatus.EXPIRES_BEFORE_TRIP,
+            visaId = 1,
+            visaValidUntil = sameDay,
+            tripStartDate = LocalDate(2027, 1, 20),
+            daysUntilStart = 50,
+            level = StatusLevel.DANGER,
+        )
+        val limit = TripProjection.Schengen(
+            tripId = 1,
+            countryCode = "ES",
+            projectedDays = 93,
+            limit = 90,
+            daysLeft = -3,
+            daysOver = 3,
+            level = StatusLevel.DANGER,
+            consequenceDate = sameDay,
+        )
+        assertEquals(limit, selectTripLoudElement(listOf(document, limit)))
+    }
+
+    @Test
+    fun `tax-type residency projection stays Limit reached at warning`() {
+        val longTrip = trip(1, "TH", LocalDate(2026, 1, 1), LocalDate(2026, 12, 31))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(longTrip),
+            visas = emptyList(),
+            citizenships = setOf("US"),
+            today = today,
+            taxYearStartMonth = 1,
+            now = now,
+        )
+
+        val residency = sim.residency.single { it.countryCode == "TH" }
+        assertEquals(365, residency.projectedDays)
+        assertEquals(StatusLevel.WARNING, residency.level)
+        val projection = sim.projections.filterIsInstance<TripProjection.Residency>().single()
+        assertEquals(StatusLevel.WARNING, projection.level)
+        assertTrue(projection.projectedDays >= projection.threshold)
+    }
 }

@@ -36,7 +36,10 @@ class ScanForTripVisaRemindersUseCase(
         for (trip in plannedTripRepository.getAll()) {
             val daysUntilStart = today.daysUntil(trip.startDate)
             if (daysUntilStart < 0) continue // already under way or past
-            if (tripVisaStatus(trip, visas, citizenships) != TripVisaStatus.NEEDS_VISA) continue
+            val visaStatus = tripVisaStatus(trip, visas, citizenships)
+            if (visaStatus != TripVisaStatus.NEEDS_VISA && visaStatus != TripVisaStatus.EXPIRES_BEFORE_TRIP) {
+                continue
+            }
             val bucket = BUCKETS.firstOrNull { daysUntilStart <= it } ?: continue
             val lastFired = store.lastFiredBucket(trip.id)
             if (lastFired != null && lastFired <= bucket) continue

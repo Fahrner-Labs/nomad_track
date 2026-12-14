@@ -87,6 +87,20 @@ class ScanForTripVisaRemindersUseCaseTest {
     }
 
     @Test
+    fun visaExpiringBeforeTheTripStillReminds() = runTest {
+        val visa = Visa(
+            id = 1, countryCode = "VN", type = VisaType.TOURIST, scope = VisaScope.SINGLE,
+            documentNumber = null, issuedAt = null,
+            validFrom = now,
+            validUntil = LocalDate(2026, 1, 20).atStartOfDayIn(TimeZone.UTC),
+            maxStayDays = null, multiEntry = true, notes = null, createdAt = now,
+        )
+        // Trip starts 50 days out; the visa on file expired before the trip.
+        val (scan, _) = harness(listOf(trip(1, "VN", startDaysOut = 50)), visas = listOf(visa))
+        assertEquals(1, scan().size, "a visa expiring before the trip still needs a reminder")
+    }
+
+    @Test
     fun exemptCitizenGetsNoSchengenTripReminder() = runTest {
         // A German planning France needs no visa → no reminder.
         val germanPassport = PersonalDocument(
