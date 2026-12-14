@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
@@ -157,6 +161,7 @@ fun PlannedTripEditorScreen(
                 initial = ready,
                 isEditing = viewModel.isEditing,
                 saving = result is SaveResult.Saving,
+                errorMessage = (result as? SaveResult.Failed)?.message,
                 evidence = evidence,
                 evidenceBusy = busy,
                 graduation = graduation,
@@ -219,17 +224,18 @@ fun PlannedTripEditorScreen(
     }
 }
 
-private data class PlannedTripEditorState(
+internal data class PlannedTripEditorState(
     val initial: PlannedTripInitial,
     val isEditing: Boolean,
     val saving: Boolean,
+    @StringRes val errorMessage: Int?,
     val evidence: List<PlannedTripEvidence>,
     val evidenceBusy: Boolean,
     val graduation: GraduationInfo?,
     val fileStore: EvidenceFileStore,
 )
 
-private data class PlannedTripEditorActions(
+internal data class PlannedTripEditorActions(
     val onGraduate: () -> Unit,
     val onSave: (String, LocalDate, LocalDate, PlannedTripStatus, String) -> Unit,
     val onAddPhoto: () -> Unit,
@@ -240,7 +246,7 @@ private data class PlannedTripEditorActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditorForm(
+internal fun EditorForm(
     state: PlannedTripEditorState,
     actions: PlannedTripEditorActions,
     innerPadding: PaddingValues,
@@ -266,12 +272,9 @@ private fun EditorForm(
 
     var showCountryPicker by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<DateField?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var validationError by remember { mutableStateOf<Int?>(null) }
     val haptic = LocalHapticFeedback.current
-
-    val invalidCountry = stringResource(R.string.planner_invalid_country)
-    val invalidDates = stringResource(R.string.planner_invalid_dates)
-    val invalidRange = stringResource(R.string.planner_invalid_range)
+    val error = validationError ?: state.errorMessage
 
     Column(
         modifier = Modifier
@@ -294,9 +297,10 @@ private fun EditorForm(
 
         error?.let {
             Text(
-                text = it,
+                text = stringResource(it),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -306,15 +310,12 @@ private fun EditorForm(
             onClick = {
                 val start = startMs?.let(::pickerMillisToLocalDate)
                 val end = endMs?.let(::pickerMillisToLocalDate)
-                error = validatePlannedTrip(
+                validationError = validatePlannedTrip(
                     countryCode = countryCode,
                     startMs = startMs,
                     endMs = endMs,
-                    invalidCountry = invalidCountry,
-                    invalidDates = invalidDates,
-                    invalidRange = invalidRange,
                 )
-                if (error == null) {
+                if (validationError == null) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onSave(countryCode, start!!, end!!, status, notes)
                 }
@@ -469,20 +470,18 @@ private fun PlannedTripSaveButton(saving: Boolean, onClick: () -> Unit) {
     }
 }
 
+@StringRes
 private fun validatePlannedTrip(
     countryCode: String,
     startMs: Long?,
     endMs: Long?,
-    invalidCountry: String,
-    invalidDates: String,
-    invalidRange: String,
-): String? {
+): Int? {
     val start = startMs?.let(::pickerMillisToLocalDate)
     val end = endMs?.let(::pickerMillisToLocalDate)
     return when {
-        countryCode.isBlank() -> invalidCountry
-        start == null || end == null -> invalidDates
-        end < start -> invalidRange
+        countryCode.isBlank() -> R.string.planner_invalid_country
+        start == null || end == null -> R.string.planner_invalid_dates
+        end < start -> R.string.planner_invalid_range
         else -> null
     }
 }

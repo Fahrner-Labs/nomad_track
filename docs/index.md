@@ -12,6 +12,7 @@ Durable product knowledge lives here; work state (tasks, plans, discussion) live
 
 - [../PRODUCT.md](../PRODUCT.md) and [../DESIGN.md](../DESIGN.md): the design contract (users and principles; tokens, direction, decisions with status).
 - [spec/architecture.md](spec/architecture.md): modules, layers, the tracking pipeline and where the data model lives.
+- [spec/schengen-forecast.md](spec/schengen-forecast.md): the Schengen forecast (Estimate · if you keep staying), its no-forecast cases and spec tests.
 - [glossary.md](glossary.md): domain language. Tests and interfaces use its terms.
 - [decisions/](decisions/template.md): ADRs, numbered `NNNN-title.md`, copied from `template.md`. Only decisions that
   are hard to reverse, surprising and a real trade-off.

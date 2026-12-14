@@ -56,6 +56,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.visaStatusLevel
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
@@ -315,17 +317,17 @@ private fun HeaderCard(visa: Visa) {
     val now = Clock.System.now()
     val daysRemaining = visa.daysRemaining(now)
     val isExpired = daysRemaining < 0
-    val isUrgent = !isExpired && daysRemaining <= URGENT_DAYS
+    val status = visaStatusLevel(visa.type, visa.maxStayDays, daysRemaining)
 
-    val container = when {
-        isExpired -> MaterialTheme.colorScheme.errorContainer
-        isUrgent -> MaterialTheme.colorScheme.tertiaryContainer
-        else -> MaterialTheme.colorScheme.primaryContainer
+    val container = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.errorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.tertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.primaryContainer
     }
-    val onContainer = when {
-        isExpired -> MaterialTheme.colorScheme.onErrorContainer
-        isUrgent -> MaterialTheme.colorScheme.onTertiaryContainer
-        else -> MaterialTheme.colorScheme.onPrimaryContainer
+    val onContainer = when (status) {
+        StatusLevel.DANGER -> MaterialTheme.colorScheme.onErrorContainer
+        StatusLevel.WARNING -> MaterialTheme.colorScheme.onTertiaryContainer
+        StatusLevel.GOOD, StatusLevel.NORMAL -> MaterialTheme.colorScheme.onPrimaryContainer
     }
 
     HeroCard(
@@ -374,7 +376,6 @@ private fun HeaderCard(visa: Visa) {
     )
 }
 
-private const val URGENT_DAYS = 30
 
 @Composable
 private fun DetailRow(label: String, value: String) {

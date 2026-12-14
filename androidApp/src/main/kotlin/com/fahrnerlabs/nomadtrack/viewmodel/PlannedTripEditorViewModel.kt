@@ -182,7 +182,7 @@ class PlannedTripEditorViewModel(
                 _result.value = SaveResult.Saved
             }.onFailure { error ->
                 log.e(error) { "planned-trip save failed" }
-                _result.value = SaveResult.InvalidInput(R.string.comp_save_failed)
+                _result.value = SaveResult.Failed(R.string.comp_save_failed)
             }
         }
     }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.usecase.ResidencyProjection
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatsPeriod
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -48,6 +49,7 @@ data class ExpiringVisaUi(
     val countryName: String,
     val daysRemaining: Int,
     val moreCount: Int,
+    val level: StatusLevel,
 )
 
 @Immutable
