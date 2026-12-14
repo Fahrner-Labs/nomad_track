@@ -321,7 +321,7 @@ Object.assign(S,{
  'r7-light':T6([['Round 5 · Today, warning + danger',{theme:'light1',screen:'today',lv:'both'}],['Aligned with Dive Hub · Today, warning + danger',{theme:'light',screen:'today',lv:'both'}],['Round 5 · Visas, warning + danger',{theme:'light1',screen:'visas',lv:'both'}],['Aligned with Dive Hub · Visas, warning + danger',{theme:'light',screen:'visas',lv:'both'}],['Round 5 · Today, warning only',{theme:'light1',screen:'today',lv:'warn'}],['Aligned with Dive Hub · Today, warning only',{theme:'light',screen:'today',lv:'warn'}]]),
  'r7-dark':T6([['Aligned with Dive Hub · Today, warning + danger · dark',{theme:'dark',screen:'today',lv:'both'}],['Aligned with Dive Hub · Visas, warning + danger · dark',{theme:'dark',screen:'visas',lv:'both'}],['Aligned with Dive Hub · Today, warning only · dark',{theme:'dark',screen:'today',lv:'warn'}]])});
 Object.assign(GRID,{'r7-light':'g2','r7-dark':'g3'});
-['inside','outside','clear'].forEach(sc=>{S['r8-hero-'+sc]=T6(['dark','light'].flatMap(t=>[['rule','1 · hero by rule + compact rows'],['carousel','2 · carousel, loud card first'],['schengen','3 · Schengen-only hero']].map(x=>[x[1]+' · '+t,{theme:t,screen:'today',sc,hero:x[0]}])));GRID['r8-hero-'+sc]='g3'});
+['inside','outside','clear'].forEach(sc=>{S['r8-hero-'+sc]=T6(['dark','light'].flatMap(t=>[['rule','1 · hero by rule + compact rows (decided)'],['carousel','2 · carousel (rejected)'],['schengen','3 · Schengen-only hero (rejected)']].map(x=>[x[1]+' · '+t,{theme:t,screen:'today',sc,hero:x[0]}])));GRID['r8-hero-'+sc]='g3'});
 function levelsSheet(){const box=t=>{CUR=t;BC='neutral';
  const ex=(k,txt)=>lv(k,txt);
  const doc=(l,k,txt)=>`<div class="row" style="margin:8px 0"><div class="sub" style="width:150px">${l}</div>${k=='normal'?`<span class="ln">${txt}</span>`:lv(k,txt)}</div>`;
@@ -398,7 +398,7 @@ const SEL_FIELDS=[
  {id:'rem',label:'Reminders per document',unit:'',min:1,max:5,step:1,def:3,note:'5 values: plus and minus only.'}];
 function selectorDemo(){const q=new URLSearchParams(location.search);const variant=q.get('variant')||'A',theme=q.get('theme')||'dark',open=q.get('open');
  const vals={lead:18,pct:20,pass:240,rem:3};
- const draw=(openId)=>{root.innerHTML=`<div class="dtabs">Variant: ${['A','B','C'].map(x=>`<a class="${x==variant?'on':''}" href="?demo=selector&variant=${x}&theme=${theme}">${x} · ${x=='A'?'ruler':x=='B'?'edge-zone pad':'plus/minus + picks'}</a>`).join('')}<a href="?demo=selector&variant=${variant}&theme=${theme=='dark'?'light':'dark'}">${theme=='dark'?'light':'dark'} theme</a></div>
+ const draw=(openId)=>{root.innerHTML=`<div class="dtabs">Variant: ${['A','B','C'].map(x=>`<a class="${x==variant?'on':''}" href="?demo=selector&variant=${x}&theme=${theme}">${x=='A'?'A · ruler (selected)':x=='B'?'B · edge-zone pad (not selected)':'C · plus/minus + picks (not selected)'}</a>`).join('')}<a href="?demo=selector&variant=${variant}&theme=${theme=='dark'?'light':'dark'}">${theme=='dark'?'light':'dark'} theme</a></div>
   <div class="demo ${theme}"><div style="padding:18px 16px"><div class="top"><h1 style="font-size:22px">Reminders and warnings</h1></div>
   <div class="card sep">${SEL_FIELDS.map(f=>`<div class="row" style="gap:12px" data-f="${f.id}" role="button" tabindex="0"><div class="grow"><div class="mid">${f.label}</div><div class="sub">Default ${f.def}${f.unit?' '+f.unit:''} · ${f.note}</div></div><div class="mid" style="min-width:70px;text-align:right">${vals[f.id]}<span class="unit">${f.unit}</span></div></div>`).join('')}</div>
   <div class="sub" style="margin-top:12px;line-height:1.5">Tap a row. Which control opens depends on the number of values: up to ${TUNE.SMALL_RANGE_MAX_VALUES} plus/minus only, up to ${TUNE.MEDIUM_RANGE_MAX_VALUES} plus quick picks, above that the variant chosen above. Tuning constants are at the top of this file.</div></div></div>`;
@@ -410,24 +410,23 @@ function selectorDemo(){const q=new URLSearchParams(location.search);const varia
  draw(open)}
 
 const root=document.getElementById('root');
-function sheetView(name){root.innerHTML=`<div class="sheet ${GRID[name]||''}">${S[name].map(x=>col(x[0],x[1])).join('')}</div>`}
-const st={sc:'',hero:'rule',fm:'0',lvl:'warn',screen:'today',theme:'both',data:'full',fc:'on',bc:'flag',sig:'a',nav:'3',bar:'solid',scroll:'0'};
+const SUPERSEDED=['signature','nav','bar','stats','country','settings','r2-badges','r3-flags-stats','r3-flags-country','r3-flags-today','r3-flag-crop','r4-final','r6-light','r6-flags-today','r6-flags-visas','r6-flags-trips'];
+const REFERENCE={'r7-light':'Reference: the round 5 colours (left) against the approved Dive Hub-aligned colours (right). Only the right-hand colours are part of the design.'};
+function sheetView(name){const ban=SUPERSEDED.includes(name)?'SUPERSEDED: kept only for reference, not part of the approved design.':REFERENCE[name]||'';root.innerHTML=(ban?`<div class="cap" style="margin-bottom:10px;font-size:16px">${ban}</div>`:'')+`<div class="sheet ${GRID[name]||''}">${S[name].map(x=>col(x[0],x[1])).join('')}</div>`}
+const st={sc:'inside',hero:'rule',fm:'0',lvl:'warn',screen:'today',theme:'both',data:'full',fc:'on',bc:'flag',sig:'a',nav:'3',bar:'solid',scroll:'0'};
 function ctl(label,key,opts){return `<label>${label} <select data-k="${key}">${opts.map(o=>`<option value="${o[0]}" ${st[key]==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`}
 function live(){const ths=st.theme=='both'?['dark','light']:[st.theme];
  root.innerHTML=`<div id="ctl">${ctl('Screen','screen',[['today','Today'],['stats','Statistics (from Profile)'],['country','Country detail'],['trips','Trips'],['visas','Visas'],['reminders','Reminders and warnings'],['profile','Profile'],['settings','Settings']])}
  ${ctl('Theme','theme',[['both','Dark + light'],['dark','Dark'],['light','Light']])}
  ${ctl('Status case','lvl',[['warn','Warning only'],['both','Warning + danger'],['clear','All clear'],['types','Visas: one of each document type (switches to Visas)']])}
- ${ctl('Today situation','sc',[['','Round 5 sample'],['inside','Inside Schengen, two limits near'],['outside','Outside Schengen, visa on arrival'],['clear','All clear']])}
- ${ctl('Today hero','hero',[['rule','1 · hero by rule + compact rows'],['carousel','2 · carousel, loud card first'],['schengen','3 · Schengen-only hero']])}
+ ${ctl('Today situation','sc',[['','Earlier sample (Schengen-only, superseded)'],['inside','Inside Schengen, two limits near'],['outside','Outside Schengen, visa on arrival'],['clear','All clear']])}
+ ${ctl('Today hero','hero',[['rule','1 · hero by rule + compact rows (decided)'],['carousel','2 · carousel (rejected)'],['schengen','3 · Schengen-only hero (rejected)']])}
  ${ctl('Data','data',[['full','Enough data'],['little','Day 9, little data'],['empty','Day 1, empty']])}
  ${ctl('Forecast','fc',[['on','If you keep staying'],['outside','No forecast (outside Schengen)']])}
- ${ctl('Country badge','bc',[['flag','Flag, round crop (decided)'],['neutral','Neutral code badge (below 40 dp)'],['flagcode','Flag + code caption (rejected)'],['color','Code, colour per country (rejected demo)']])}
- ${ctl('Flag muting','fm',[['0','Full colour'],['1','Muted, level 1'],['2','Muted, level 2']])}
+ ${ctl('Country badge','bc',[['flag','Flag, round crop (decided)'],['neutral','Neutral code badge (below 40 dp only)'],['flagcode','Flag + code caption (rejected)'],['color','Code, colour per country (rejected)']])}
  ${ctl('Bottom bar','bar',[['solid','Solid (decided)'],['frost','Frosted (rejected)']])}
  ${ctl('Scroll','scroll',[['0','Top'],['150','150 px']])}
- ${ctl('Round 1 · signature','sig',[['a','A · one loud figure (chosen)'],['b','B · summary first (not chosen)']])}
- ${ctl('Round 1 · navigation','nav',[['3','3 tabs (chosen)'],['4','Stats as 4th tab (rejected)']])}
- <span class="pre">Sheets: <a href="?sheet=r5-levels">r5-levels</a> · <a href="?sheet=r3-flag-crop">r3-flag-crop</a> · ${Object.keys(S).map(k=>`<a href="?sheet=${k}">${k}</a>`).join(' · ')}</span></div>
+ <span class="pre"><b>Current sheets:</b> ${["r5-levels","r5-today","r5-visas","r5-trips","r6-types","r6-settings","r8-hero-inside","r8-hero-outside","r8-hero-clear","r7-light","r7-dark","r2-today-data","r2-stats-data","r2-forecast","r2-profile"].map(k=>`<a href="?sheet=${k}">${k}</a>`).join(" · ")} · <a href="?demo=selector">selector prototype</a><br><b>Superseded, kept for reference:</b> ${SUPERSEDED.map(k=>`<a href="?sheet=${k}">${k}</a>`).join(" · ")}</span></div>
  <div class="sheet">${ths.map(t=>col(t,{screen:st.screen,theme:t,data:st.data,lv:st.lvl,sc:st.sc,hero:st.hero,fm:+st.fm,fc:st.fc,bc:st.bc,sig:st.sig,nav:+st.nav,bar:st.bar,scroll:+st.scroll})).join('')}</div>`;
  root.querySelectorAll('select').forEach(e=>e.onchange=()=>{st[e.dataset.k]=e.value;if(e.dataset.k=='lvl'&&e.value=='types')st.screen='visas';live()})}
 if(P.get('demo')=='selector')selectorDemo();else if(P.get('sheet')=='r5-levels')levelsSheet();else if(P.get('sheet')=='r3-flag-crop')cropSheet();else if(P.get('sheet'))sheetView(P.get('sheet'));else live();

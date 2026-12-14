@@ -259,7 +259,7 @@ A neutral cool-grey ground, one accent for actions, one warning tone for the lou
 
 Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
 
-### Status levels, colours and thresholds (round 5)
+### Status levels, colours and thresholds (palette fixed)
 
 **Levels.** Every status carries an icon, text and colour; colour is never the only signal. The shapes differ so the levels stay apart without colour.
 
@@ -269,6 +269,24 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 | Normal | Nothing to act on | none | "41 of 90 days · 49 left" | Everywhere; neutral muted text and bar |
 | Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
 | Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "Overstay · 5 days over" | Same as warning |
+
+**The palette is fixed (owner, 2026-12-14): the Dive Hub-aligned palette is the only palette.** It is the right-hand side of `?sheet=r7-light` for light and the `.dark` values (round 5b, shown in `?sheet=r7-dark`) for dark; `r7-light` covers light only. Every current sheet and switch in the mockup uses it. Older variants (round 4 colours, the round 5 "before", flag muting levels) are marked superseded in the file.
+
+| Token | Dark | Light | Dive Hub round 3 (dark / light) |
+|---|---|---|---|
+| Warning text, icon, bar | `#F2B44A` | `#8A5300` | same |
+| Warning calm tint / loud fill | `#3A2B10` / `#5E4207` | `#FFF1D6` / `#FFD98A` | same |
+| Danger text, icon, bar | `#FF8A97` | `#B3122B` | same |
+| Danger calm tint / loud fill | `#3D151C` / `#661A26` | `#FDEAED` / `#F9C3CB` | same |
+| Good text, icon, bar | `#5FC58A` | `#1F7A4A` | same |
+| Good tint | `#14301F` | `#E4F4EB` | same |
+| Ink (text) | `#ECEEF2` | `#14171C` | `#EAEFF2` / `#141A1F` (differs slightly) |
+| Muted text | `#98A0AD` | `#5C6472` | `#9AA8B3` / `#5D6B76` (differs slightly) |
+| Supporting text on a loud fill | `#D2D7DF` | `#44505B` | Dive Hub uses ink |
+| Page, card | `#0F1115`, `#181B21` | `#F1F2F5`, `#FFFFFF` | `#12171B`, `#1B2229` / `#F2F4F6`, `#FFFFFF` (the neutrals differ; open) |
+| Accent (actions only) | `#8FA8FF` | `#3550D6` | `#5EAEE0` / `#1F78B4` (a different accent) |
+
+The status colours (warning, danger, good, their tints and fills) are identical to Dive Hub round 3. The ink, muted text, neutrals and accent are NomadTrack's own and still differ; aligning them is open.
 
 **Round 5 colour changes (owner: light mode too quiet; Dive Hub round 3 is the reference).** The first round-5 attempt (stronger fill, neutral text) is superseded by aligning with the Dive Hub round 3 notices (FAH-657, `dive-hub-mockups.html`), which the owner prefers. Side by side in light mode, Dive Hub against NomadTrack round 5, these were the differences:
 
@@ -333,7 +351,7 @@ The warning and danger text in the loud card is coloured again, so the rule is: 
 
 **What is law and what is ours.** Fixed by law or authority: the Schengen 90 in 180, the 183-day rule's existence and counting (varies by country; the app counts a simplified tax year, see the glossary), every visa and permit date, the length of a stay permission. **No ADR defines any threshold.** The code today has five different values for the same idea (0.8 and 0.95 for stat cards, 30 days for visas on Today and in the tab badge and detail, 14 days in the Visas list, 90 days on Profile, 180 days on a document's detail screen); the proposal collapses them into the rules above.
 
-### Warn and remind (round 6)
+### Warn and remind (decided, round 6)
 
 *Working definition from the owner, checked against the app.* **Warn** is the status level shown in the app: it is computed from the thresholds each time a screen is drawn and keeps no state. **Remind** is a notification that the app sends, also when it is closed. Iris's definition is right, with these corrections from the code:
 - The app **already has reminders**, but only for expiry and trips: visa expiry at 30, 7, 1 and 0 days (`ScanForExpiryRemindersUseCase`, `BUCKETS = 0, 1, 7, 30`), document expiry at 180, 90, 30 and 0 days (`ScanForDocumentExpiryRemindersUseCase`), and planned trips that need a visa at 60, 30 and 14 days before the trip (`ScanForTripVisaRemindersUseCase`). They run from WorkManager scanners, with two notification channels (visa expiry, document expiry) that the user can tune in the system settings, and the `POST_NOTIFICATIONS` permission is declared.
@@ -341,25 +359,27 @@ The warning and danger text in the loud card is coloured again, so the rule is: 
 - There are **no reminders for limits** (Schengen, 183-day, stay permissions) today.
 - Today the steps are **not tied to the levels**: visas remind at 30 / 7 / 1 / 0 but would now warn at 90 and go danger at 45; documents remind at 180 / 90 / 30 / 0 for every type.
 
-*Proposal: two settings, tied by default.*
+*Decided by the owner (2026-12-14): two settings, tied by default.*
 - **Warn me** drives the level: one lead per kind (the steppers), defaults as in Document types and Limit thresholds. Cost: low; it is a parameter of the pure threshold function, stored in user preferences, no migration.
 - **Remind me** is an on/off switch per kind with steps; the default steps are the warning point, the danger point, 7 days and the day itself (expiries), so the first reminder arrives when the level turns Warning. Existing documents keep 180 / 90 / 30 / 0. A reminder for **limits** is new and defaults to off. Cost: higher. A new scanner and a dedupe store for limit crossings, a channel, strings in English and German, and tests. Changing a lead means the "last step sent" store for the affected items must be reset, or the user gets a duplicate or misses a step. The notification text shows days left on a lock screen, which is sensitive for this app; use a private lock-screen visibility.
-- Not decided: whether the steps themselves are user-editable (a list of lead times) or only the on/off switch. I would start with on/off only.
+- **Decided:** reminder steps are **not editable for now** (on/off only). Reminders for limits are **wanted and decided, default off, as separate new work**. The lock-screen visibility of reminders is **private**. Aligning the existing visa reminders (30 / 7 / 1 / 0) with the new warning point (90) and danger point (45) is a follow-up.
 
-### Numeric selector (component template, round 6)
+### Numeric selector (component template; variant A selected, round 6)
 
 A generic, product-neutral component for choosing a number in a range: `NumericSelector(label, unit, min, max, step, value, default)`. Dive Hub reuses it (depth, ppO2, GF limits). Working prototype: `mockup.html?demo=selector` (variants A, B, C by link; light and dark; tuning constants at the top of the file).
 - **Shape:** a bottom sheet fixed to the bottom edge (it does not float; a scrim covers the page): label and Cancel, the current value large and in the middle (also a text field), a line "Was 18 days · Reset · Default 18", the control, plus and minus, a hint with the range and step, Done. The old value stays visible until Done; Reset returns to it; Cancel discards.
 - **A, ruler (Apple Photos "Adjust" feel):** a tick ruler slides under a fixed marker; position control with inertia.
-- **B, edge-zone pad (the owner's idea):** a pad below the value. The middle zone is **position control**: small movements map directly to steps (`B_FINE_PX_PER_STEP`). The two edge zones (`B_EDGE_FRACTION` of the width each) are **rate control**: holding the thumb there keeps changing the value until release, faster the further out (`B_RATE_MIN` to `B_RATE_MAX` steps per second, capped by the size of the range). Coming back to the middle re-bases the fine control, so the value does not jump. The edge zones are labelled "« fast" and "fast »", highlight while active, and the hint says "Hold a thumb at the edge to keep changing".
-- **C, plus and minus with quick picks:** chips (minimum, default, previous value, quarter points, maximum), press and hold on plus and minus repeats and speeds up (`C_HOLD_DELAY_MS`, `C_REPEAT_MS`, `C_ACCEL_AFTER`, `C_ACCEL_MULT`), and the value can be typed.
+- **Selected by the owner (2026-12-14): A, the ruler.** The component is the ruler **plus** plus/minus, typing, keyboard and screen-reader input, mouse drag and wheel, and a haptic tick. The size rule is kept: up to 10 values plus/minus only, 11 to 30 plus quick picks, above 30 the ruler. B and C are **not selected**; see Considered.
+- **B, edge-zone pad (the owner's idea, considered, not selected):** a pad below the value. The middle zone is **position control**: small movements map directly to steps (`B_FINE_PX_PER_STEP`). The two edge zones (`B_EDGE_FRACTION` of the width each) are **rate control**: holding the thumb there keeps changing the value until release, faster the further out (`B_RATE_MIN` to `B_RATE_MAX` steps per second, capped by the size of the range). Coming back to the middle re-bases the fine control, so the value does not jump. The edge zones are labelled "« fast" and "fast »", highlight while active, and the hint says "Hold a thumb at the edge to keep changing".
+- **C, plus and minus with quick picks (not selected as a variant; it is the 11 to 30 values form):** chips (minimum, default, previous value, quarter points, maximum), press and hold on plus and minus repeats and speeds up (`C_HOLD_DELAY_MS`, `C_REPEAT_MS`, `C_ACCEL_AFTER`, `C_ACCEL_MULT`), and the value can be typed.
 - **Never the only input.** Every variant also has plus and minus (hold to repeat), typing, keyboard (`role=slider`, arrows ±step, PageUp and PageDown ±10 steps, Home and End), mouse drag and wheel on desktop, a live region that announces the value, and `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` with the unit. The field owns min, max and step; typed values are snapped and clamped. A short haptic tick runs where `navigator.vibrate` exists (Android Chrome; on Compose use `HapticFeedback`).
 - **Where the line is.** Up to **10 values**: plus and minus only (a ruler or pad adds nothing). **11 to 30 values**: plus and minus with quick picks. **More than 30**: the chosen variant. These are constants (`SMALL_RANGE_MAX_VALUES`, `MEDIUM_RANGE_MAX_VALUES`). The demo fields: warning lead in days (5 to 45, 41 values), share in percent (10 to 50, 41 values), passport reminder (60 to 365 step 5, 62 values), reminders per document (1 to 5, plain plus and minus).
 - **Verified with a headless browser (mouse):** the ruler drag moves the value and glides; the pad's middle zone moves it directly (+45 px gave +5 steps); holding the pad's right edge climbs to the maximum and the left edge descends; coming back to the middle stops it; plus held for 1.2 s repeats; arrows, PageDown, wheel, typing (clamped at the maximum) and Reset work; a 5-value field shows plus and minus only.
 - **Not judged without a device:** how the drag speed, inertia and edge rates feel under a thumb (all the numbers are first guesses), whether the edge zone is reachable one-handed at the screen edge (gesture-navigation edges may swallow a thumb that close to the border), vibration strength, and real TalkBack and screen-reader behaviour (the roles and values are set, not tested with a screen reader). In Compose the pad would use `pointerInput` and `detectDragGestures`, and the ruler `Modifier.draggable` with a fling.
+- **Considered, kept for the device test:** B's idea of **rate control at the edges** (holding the thumb at an edge keeps changing the value, faster further out) stays on file in case the ruler proves too slow for long ranges (the passport reminder, 62 values, is the test case). It is not part of the component today. The ruler's feel constants (pixels per step, inertia, friction) and the haptic tick need a **device pass** in the component issue.
 - **When to use, how many:** use for any bounded number where the user may need to travel far. Do not use for a choice among named options or for under 10 values. One selector sheet at a time.
 
-### Today: the hero block (round 6)
+### Today: the hero block (decided, round 6)
 
 *Is it fixed to Schengen?* In the mockups, yes: the hero always showed the Schengen chart, and the "outside Schengen" state was a **mockup state only** (it removes the forecast); it was not a design decision. In the app today the Today screen shows two stat cards, the 183-day rule (home or current country window) and Schengen, the latter only `if (state.schengenApplies)` (it does not apply to EU, EEA or Swiss citizens). So the app is not Schengen-only either, and the Schengen-only hero is not the right content outside Schengen.
 
@@ -367,12 +387,14 @@ A generic, product-neutral component for choosing a number in a range: `NumericS
 
 *Assumptions about what applies (to be confirmed; not legal logic):* inside the Schengen area (and Schengen applies to the user): Schengen 90/180, the 183-day rule of the current country, and a stay permission of the current country if the user has one; outside the area: the stay permission of the current country (visa on arrival or visa-free stay, often the tightest) and the 183-day rule of the current country. Which country counts for the 183-day rule outside the home country, and whether the app shows more than one country, is not settled by the glossary (it names a home country and a tax year).
 
-*Three variants* (`?sheet=r8-hero-inside`, `r8-hero-outside`, `r8-hero-clear`; both themes):
+*Three variants shown* (`?sheet=r8-hero-inside`, `r8-hero-outside`, `r8-hero-clear`; both themes):
 1. **Hero by rule plus compact rows.**
 2. **Carousel, loud card first,** with a visible pager header (each tab carries its level icon) and a peek of the next card.
 3. **Schengen-only hero,** as in the earlier mockups.
 
-*Recommendation: variant 1.* Everything stays visible, so nothing important hides behind a swipe; the layout never changes; the same rule serves inside and outside the area. Variant 3 fails outside Schengen: the mockup shows a calm Schengen card while the visa-on-arrival stay with 5 days left is not on the screen at all. Variant 2 is acceptable only with the loud card always first and the pager always visible, but a second card can still be a warning the user does not see without swiping, and the two cards differ in height. The owner's drawback (different information inside and outside) is real but is the point: the rule shows what is pressing where the user is, and the content change is announced by the card title.
+*Decided by the owner (2026-12-14): variant 1.* Variants 2 and 3 are rejected (marked so in the mockup). Everything stays visible, so nothing important hides behind a swipe; the layout never changes; the same rule serves inside and outside the area. Variant 3 fails outside Schengen: the mockup shows a calm Schengen card while the visa-on-arrival stay with 5 days left is not on the screen at all. Variant 2 is acceptable only with the loud card always first and the pager always visible, but a second card can still be a warning the user does not see without swiping, and the two cards differ in height. The owner's drawback (different information inside and outside) is real but is the point: the rule shows what is pressing where the user is, and the content change is announced by the card title.
+
+*Decided (owner, 2026-12-14):* the **183-day hero and row use the current country**. The glossary currently names a home country as the fallback for the 183-day view; it should say that the current country is the subject of the 183-day card on Today (glossary follow-up).
 
 ## Decisions
 
@@ -382,13 +404,18 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 |---|---|---|---|
 | Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours aligned with Dive Hub round 3 (owner preference); contrast in Status levels | Status levels in code ticket |
 | Document types and thresholds | **fixed** (owner-confirmed 2026-12-14) | Owner, 2026-12-14: passport 180 / 90; residence permit and long-term visa 90 / 45 (my proposal, approved); stay permission relative to its length with floors. Type derived from `PersonalDocumentType`, `VisaType` and `maxStayDays`, no migration; an override column waits for a real misclassification; see Document thresholds by type | Status levels in code ticket |
-| Configurable warnings and reminders | **fixed** (wanted; defaults are proposals) | Owner, 2026-12-14: wanted. Warn and Remind are separate settings; see Warn and remind. Mocked in Settings (`?sheet=r6-settings`); numeric selector component below | Settings ticket and the selector component ticket |
+| Warn me and Remind me | **fixed** | Owner, 2026-12-14: two settings. Warn me sets the level (a lead per kind). Remind me is an on/off switch per kind; default steps are the warning point, the danger point, 7 days and the day; existing documents keep 180 / 90 / 30 / 0; steps not editable for now; lock-screen visibility private; see Warn and remind | Settings ticket |
+| Reminders for limits | **fixed** (decided, default off) | Owner, 2026-12-14: wanted; new work with its own scanner, dedupe store and channel; separate follow-up. Aligning visa reminders (30 / 7 / 1 / 0) with the new warning and danger points is also a follow-up | Reminders tickets |
+| Numeric selector | **fixed** (variant A, the ruler) | Owner, 2026-12-14: the ruler with plus/minus, typing, keyboard and screen-reader input, mouse drag and wheel, haptic tick; up to 10 values plus/minus only, 11 to 30 plus quick picks, above that the ruler; B's edge rate control kept as a note; feel constants need a device pass | Numeric selector component ticket |
+| Today hero | **fixed** (variant 1) | Owner, 2026-12-14: hero by rule (the most pressing limit that applies where the user is now, by the loud-element rule) plus compact rows; carousel and Schengen-only hero rejected | Compose redesign of Today |
+| 183-day hero subject | **fixed** | Owner, 2026-12-14: the current country; the glossary should say so | Glossary ticket |
 | Terms Overstay, Limit reached, Breach | **fixed** | Owner, 2026-12-14; see Status levels, Terms. Glossary update is a follow-up | Glossary ticket |
 | Level of a tax-type limit (183-day) | **fixed** | Owner, 2026-12-14: capped at Warning; Danger only for Overstay and expired documents | Status levels in code ticket |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
-| Colour palette | **fixed** (working palette) | Owner, 2026-12-14: the Palette proposal above is the working palette. Final token names and values are set when it is built into the Compose theme; Danger and Good are not yet shown in a mockup | Tokens-in-code ticket |
+| Colour palette | **fixed** | Owner, 2026-12-14: the Dive Hub-aligned palette is the only palette (values and contrast in Status levels, colours and thresholds). Neutrals, ink and accent alignment with Dive Hub is open | Tokens in code ticket |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
-| Components, shapes and screens | **open** | Incumbent: `ui/components/`. Trips and Visas screens are not yet mocked | Per screen brief |
+| Components, shapes and screens | **open** | Incumbent: `ui/components/`. Mocked and approved: Today, Statistics, country detail, Visas, Trips, Settings and the Reminders screen. Components beyond these are open | Per screen brief |
+| NomadTrack neutrals, ink, muted text and accent aligned with Dive Hub | **open** | See the palette table: the status colours match Dive Hub exactly, the neutrals, ink and accent differ | Tokens in code ticket |
 | Navigation structure | **fixed** | Owner, 2026-12-14: Today, Trips, Visas fixed at the bottom edge, nothing overlaid (Rule 6); Profile and Settings behind the avatar; Statistics from Profile | none |
 | Settings layout | **fixed** | Owner, 2026-12-14: grouped cards (Rule 9) as in the round 1 mockup | Build when scheduled |
 | Bottom bar | **fixed** (solid) | Owner, 2026-12-14: solid, fixed at the bottom edge, overlays nothing (Rule 6). Frosted is rejected. This replaces the incumbent Haze bar in `NomadTrackApp.kt` when the redesign is built | none |
