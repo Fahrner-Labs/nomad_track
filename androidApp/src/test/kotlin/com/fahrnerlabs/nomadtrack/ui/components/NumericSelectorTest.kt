@@ -5,6 +5,7 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -202,21 +204,40 @@ class NumericSelectorTest {
     }
 
     @Test
-    fun `ruler bounds are excluded from system back gestures`() {
+    fun `ruler bounds and both screen edges are excluded from system back gestures`() {
         setContent(passport, initialValue = 240.0)
         composeRule.waitForIdle()
         val bounds = composeRule
             .onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
             .fetchSemanticsNode()
             .boundsInRoot
+        val root = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
         val rects = collectExclusionRects(composeRule.activity.window.decorView)
         assertTrue(
-            "No system gesture exclusion rect covers $bounds; rects were $rects",
+            "Ruler bounds $bounds do not reach the screen edges $root",
+            bounds.left <= root.left && bounds.right >= root.right,
+        )
+        assertTrue(
+            "No system gesture exclusion rect covers $bounds to the screen edges $root; rects were $rects",
             rects.any {
-                it.left <= bounds.left && it.top <= bounds.top &&
-                    it.right >= bounds.right && it.bottom >= bounds.bottom
+                it.left <= root.left && it.top <= bounds.top &&
+                    it.right >= root.right && it.bottom >= bounds.bottom
             },
         )
+    }
+
+    @Test
+    fun `dragging the ruler from the outer edge margin changes the value`() {
+        setContent(passport, initialValue = 240.0)
+        val slider = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+        slider.performTouchInput {
+            down(Offset(right - 4f, centerY))
+            moveBy(Offset(-120f, 0f), delayMillis = 100)
+            up()
+        }
+        composeRule.waitForIdle()
+        val text = valueField().fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        assertTrue("Expected the drag from the right edge margin to change 240, was $text", text != "240")
     }
 
     @Test

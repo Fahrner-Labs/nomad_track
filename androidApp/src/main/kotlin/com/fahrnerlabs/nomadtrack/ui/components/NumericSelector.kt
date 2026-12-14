@@ -182,38 +182,39 @@ fun NumericSelectorContent(
         modifier = modifier
             .fillMaxWidth()
             .onPreviewKeyEvent(editor::handleNavigationKey)
-            .padding(horizontal = 16.dp)
             .padding(top = 10.dp, bottom = 16.dp),
     ) {
-        GrabHandle()
-        Spacer(Modifier.height(10.dp))
-        SheetHeader(label = spec.label, onCancel = onCancel)
-        Spacer(Modifier.height(6.dp))
-        ValueRow(
-            spec = spec,
-            ui = ValueFieldUi(
-                fieldValue = editor.fieldValue,
-                focused = editor.fieldFocused,
-                displayedValue = editor.draft.value,
-            ),
-            onFieldValueChange = editor::onFieldValueChange,
-            onFocusChanged = editor::onFieldFocusChanged,
-            onDoneIme = {
-                editor.commitTextField()
-                focusManager.clearFocus()
-            },
-            onKey = { event ->
-                val handled = editor.handleFieldKey(event)
-                if (handled) focusManager.clearFocus()
-                handled
-            },
-        )
-        WasRow(
-            spec = spec,
-            originalValue = editor.draft.originalValue,
-            onReset = { editor.update(editor.draft.reset()) },
-            onDefault = { editor.update(editor.draft.restoreDefault()) },
-        )
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            GrabHandle()
+            Spacer(Modifier.height(10.dp))
+            SheetHeader(label = spec.label, onCancel = onCancel)
+            Spacer(Modifier.height(6.dp))
+            ValueRow(
+                spec = spec,
+                ui = ValueFieldUi(
+                    fieldValue = editor.fieldValue,
+                    focused = editor.fieldFocused,
+                    displayedValue = editor.draft.value,
+                ),
+                onFieldValueChange = editor::onFieldValueChange,
+                onFocusChanged = editor::onFieldFocusChanged,
+                onDoneIme = {
+                    editor.commitTextField()
+                    focusManager.clearFocus()
+                },
+                onKey = { event ->
+                    val handled = editor.handleFieldKey(event)
+                    if (handled) focusManager.clearFocus()
+                    handled
+                },
+            )
+            WasRow(
+                spec = spec,
+                originalValue = editor.draft.originalValue,
+                onReset = { editor.update(editor.draft.reset()) },
+                onDefault = { editor.update(editor.draft.restoreDefault()) },
+            )
+        }
         when (mode) {
             NumericSelectorMode.Ruler -> RulerControl(
                 spec = spec,
@@ -231,37 +232,41 @@ fun NumericSelectorContent(
                     decLabel = stringResource(R.string.comp_numeric_decrease, spec.formatNumber(spec.step)),
                 ),
             )
-            NumericSelectorMode.QuickPicks -> QuickPicks(
-                spec = spec,
-                oldValue = editor.draft.originalValue,
-                selected = editor.draft.value,
-                onPick = { pick -> editor.update(editor.draft.set(pick)) },
-            )
+            NumericSelectorMode.QuickPicks -> Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                QuickPicks(
+                    spec = spec,
+                    oldValue = editor.draft.originalValue,
+                    selected = editor.draft.value,
+                    onPick = { pick -> editor.update(editor.draft.set(pick)) },
+                )
+            }
             NumericSelectorMode.PlusMinus -> Unit
         }
-        PlusMinusRow(
-            spec = spec,
-            mode = mode,
-            tuning = tuning,
-            onAdjust = { direction, multiplier ->
-                editor.update(editor.draft.adjust(direction, multiplier))
-            },
-        )
-        Spacer(Modifier.height(4.dp))
-        Button(
-            onClick = {
-                val confirmed = editor.commitTextField()
-                focusManager.clearFocus()
-                onConfirm(confirmed)
-            },
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        ) {
-            Text(stringResource(R.string.comp_numeric_done), fontWeight = FontWeight.SemiBold)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            PlusMinusRow(
+                spec = spec,
+                mode = mode,
+                tuning = tuning,
+                onAdjust = { direction, multiplier ->
+                    editor.update(editor.draft.adjust(direction, multiplier))
+                },
+            )
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = {
+                    val confirmed = editor.commitTextField()
+                    focusManager.clearFocus()
+                    onConfirm(confirmed)
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+            ) {
+                Text(stringResource(R.string.comp_numeric_done), fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -581,8 +586,6 @@ private fun RulerControl(
         modifier = Modifier
             .fillMaxWidth()
             .height(84.dp)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.background)
             .systemGestureExclusion()
             .draggable(
                 state = draggableState,
@@ -636,16 +639,24 @@ private fun RulerControl(
                 )
             },
     ) {
-        RulerCanvas(spec = spec, visualValue = visualValue, tuning = tuning)
-        RulerEdgeFades()
         Box(
             modifier = Modifier
-                .align(Alignment.Center)
-                .width(2.dp)
-                .height(72.dp)
-                .clip(RoundedCornerShape(1.dp))
-                .background(MaterialTheme.colorScheme.primary),
-        )
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            RulerCanvas(spec = spec, visualValue = visualValue, tuning = tuning)
+            RulerEdgeFades()
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .width(2.dp)
+                    .height(72.dp)
+                    .clip(RoundedCornerShape(1.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
     }
 }
 
