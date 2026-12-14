@@ -172,10 +172,10 @@ class TokenPaletteTest {
         const val NON_TEXT_MINIMUM = 3.0
 
         val LIGHT_EXPECTED = mapOf(
-            "page" to 0xFFF1F2F5,
+            "page" to 0xFFF2F4F6,
             "card" to 0xFFFFFFFF,
-            "ink" to 0xFF14171C,
-            "muted" to 0xFF5C6472,
+            "ink" to 0xFF141A1F,
+            "muted" to 0xFF5A6873,
             "accent" to 0xFF3550D6,
             "onAccent" to 0xFFFFFFFF,
             "line" to 0xFFE6E8ED,
@@ -194,10 +194,10 @@ class TokenPaletteTest {
         )
 
         val DARK_EXPECTED = mapOf(
-            "page" to 0xFF0F1115,
-            "card" to 0xFF181B21,
-            "ink" to 0xFFECEEF2,
-            "muted" to 0xFF98A0AD,
+            "page" to 0xFF12171B,
+            "card" to 0xFF1B2229,
+            "ink" to 0xFFEAEFF2,
+            "muted" to 0xFF9AA8B3,
             "accent" to 0xFF8FA8FF,
             "onAccent" to 0xFF0B1226,
             "line" to 0xFF262A32,

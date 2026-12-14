@@ -5,10 +5,10 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 val LightNomadColors = NomadTrackColors(
-    page = Color(0xFFF1F2F5),
+    page = Color(0xFFF2F4F6),
     card = Color(0xFFFFFFFF),
-    ink = Color(0xFF14171C),
-    muted = Color(0xFF5C6472),
+    ink = Color(0xFF141A1F),
+    muted = Color(0xFF5A6873),
     accent = Color(0xFF3550D6),
     onAccent = Color(0xFFFFFFFF),
     line = Color(0xFFE6E8ED),
@@ -27,10 +27,10 @@ val LightNomadColors = NomadTrackColors(
 )
 
 val DarkNomadColors = NomadTrackColors(
-    page = Color(0xFF0F1115),
-    card = Color(0xFF181B21),
-    ink = Color(0xFFECEEF2),
-    muted = Color(0xFF98A0AD),
+    page = Color(0xFF12171B),
+    card = Color(0xFF1B2229),
+    ink = Color(0xFFEAEFF2),
+    muted = Color(0xFF9AA8B3),
     accent = Color(0xFF8FA8FF),
     onAccent = Color(0xFF0B1226),
     line = Color(0xFF262A32),
