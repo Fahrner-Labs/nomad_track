@@ -268,7 +268,7 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 | Good | A check the user may doubt came out fine | circle with check | "Valid · 2 years 10 months left" | Visas tab, detail screens, the all-clear row on Today. Not in Today lists |
 | Normal | Nothing to act on | none | "41 of 90 days · 49 left" | Everywhere; neutral muted text and bar |
 | Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
-| Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "5 days over the limit" | Same as warning |
+| Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "Overstay · 5 days over" | Same as warning |
 
 **Round 5 colour changes (owner: light mode too quiet; Dive Hub round 3 is the reference).** The first round-5 attempt (stronger fill, neutral text) is superseded by aligning with the Dive Hub round 3 notices (FAH-657, `dive-hub-mockups.html`), which the owner prefers. Side by side in light mode, Dive Hub against NomadTrack round 5, these were the differences:
 
