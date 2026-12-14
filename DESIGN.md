@@ -252,9 +252,9 @@ A neutral cool-grey ground, one accent for actions, one warning tone for the lou
 | Text | `#ECEEF2` | `#14171C` | 14.8 / 18.0 on card |
 | Muted text | `#98A0AD` | `#5C6472` | 6.5 / 6.0 on card |
 | Accent (actions only) | `#8FA8FF` | `#3550D6` | button text 8.2 / 6.4 |
-| Warning (the one loud figure) | text and icon `#EDB84F` on fill `#46370F` | icon and bar `#8F5B00` on fill `#FFD98A`, text ink | see Status levels |
-| Danger | `#F2766B` on fill `#4C2520` | icon and bar `#B3261E` on fill `#FFC5BD`, text ink in the loud card | see Status levels |
-| Good | `#5DB892` | `#1B7A55` | 7.18 / 5.30 on card (see Status levels) |
+| Warning | `#F2B44A`, loud fill `#5E4207`, calm tint `#3A2B10` | `#8A5300`, loud fill `#FFD98A`, calm tint `#FFF1D6` | see Status levels |
+| Danger | `#FF8A97`, loud fill `#661A26`, calm tint `#3D151C` | `#B3122B`, loud fill `#F9C3CB`, calm tint `#FDEAED` | see Status levels |
+| Good | `#5FC58A` | `#1F7A4A` | see Status levels |
 | Country badge | **fixed** | Owner, 2026-12-14: real flags (circle-flags, MIT), round, no code caption, same component everywhere, minimum 40 dp (neutral code badge below that), name or code always as text. Rule 8: muted, never swapped. Legal read of national-flag use rules before release; attribution on the licences screen | Spec in the badge component ticket |
 
 Selected navigation is shown by weight and text colour, not by the accent (anti-reference: accent on navigation).
@@ -270,30 +270,40 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 | Warning | Act soon | triangle with ! | "12 days left" | Level line, bar fill and, when it is the one loud element, the tinted card |
 | Danger | Act now, or already over | octagon with ! | "Expires in 21 days", "5 days over the limit" | Same as warning |
 
-**Round 5 colour changes (owner feedback: light mode too quiet).**
-- **Stronger loud fills in light:** warning `#FFF1CF` to `#FFD98A`, danger `#FDE7E4` to `#FFC5BD`.
-- **Neutral text on the loud card and in warning rows in light:** the big number, label and level text use the ink colour; the amber or red lives in the icon, the bar, the chart line and the card fill. The dark amber text read muddy. Danger text on a plain card stays red in light (6.54:1); Good text stays green.
-- **Dark themes follow the same idea with coloured text kept:** loud fills strengthened, warning `#2B2414` to `#46370F`, danger `#2E1916` to `#4C2520`, secondary text on a tint `#B4BAC6`. This was needed for the squint test (flags would otherwise outweigh the card), not asked for.
-- `before and after` for light is in `?sheet=r6-light`.
+**Round 5 colour changes (owner: light mode too quiet; Dive Hub round 3 is the reference).** The first round-5 attempt (stronger fill, neutral text) is superseded by aligning with the Dive Hub round 3 notices (FAH-657, `dive-hub-mockups.html`), which the owner prefers. Side by side in light mode, Dive Hub against NomadTrack round 5, these were the differences:
 
-**Tokens and contrast, re-measured** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula; values are dark / light):
+| | Dive Hub round 3 | NomadTrack round 5 (first attempt) | Decision |
+|---|---|---|---|
+| **Fill strength** | Two tiers: a calm tint on every warning or danger notice (`#FFF1D6`, `#FDEAED`) and a stronger fill only for the one loud notice (`#FFD98A`, `#F9C3CB`) | One tier: the strong fill on the loud card; other warnings as plain white rows without tint | Adopt the two tiers: the quiet row gets the calm tint, the loud card the strong fill |
+| **Text colour** | The title in the status colour, semi-bold; the body in ink | Neutral ink for everything in warnings | Adopt: title and level line in the status colour at weight 600, body in ink-like text |
+| **Icon** | Status-colour icon, 22 px, 26 px on the loud notice; same shapes (triangle, octagon, circle with check) | Same shapes at 18 px | Keep 18 px in lists; the loud card keeps its icon at 18 px for now (size is a component detail for the Compose redesign) |
+| **Amber hue** | `#8A5300` text and icon; dark `#F2B44A` | `#8F5B00`; dark `#EDB84F` | Adopt `#8A5300` and `#F2B44A`. It is slightly darker: `#8F5B00` on the strong fill was 4.24:1 as text and failed, `#8A5300` is 4.68:1 |
+| **Danger hue** | Crimson `#B3122B` on `#F9C3CB` (pinker); dark `#FF8A97` on `#661A26` | Red-orange `#B3261E` on `#FFC5BD` | Adopt the Dive Hub crimson; it reads as one family and `#B3122B` is 4.51:1 on the strong fill |
+| **Good** | `#1F7A4A`, tint `#E4F4EB`; dark `#5FC58A` | `#1B7A55` (a little teal) | Adopt the Dive Hub green |
+| **Dark loud fills** | `#5E4207`, `#661A26` (stronger) | `#46370F`, `#4C2520` | Adopt; the flag squint test still passes, with a larger margin |
+| Neutrals | Cooler: light `#F2F4F6`, dark `#12171B` / `#1B2229` | `#F1F2F5`, dark `#0F1115` / `#181B21` | Not changed here; the NomadTrack neutrals were approved with the palette. Worth aligning when the tokens go into code |
+| Type | Poppins | System Roboto | Not part of this change; typeface is still open |
+| Tag chips ("NOTE", "CAUTION") | Filled labels | none | Not adopted: rule 5 reserves pills and borders for things you tap |
+
+The warning and danger text in the loud card is coloured again, so the rule is: **title, number and level line carry the status colour; the supporting sentence is ink-like** (`#44505B` light, `#D2D7DF` dark; the muted text fails on the strong fills, 4.06 and 3.58 in Dive Hub's values). `?sheet=r7-light` shows round 5 against the aligned version; `?sheet=r7-dark` the aligned dark; the Dive Hub reference crop is attached to FAH-658 as `dive-hub-reference-light.png`.
+
+**Tokens and contrast, aligned with Dive Hub** (text at least 4.5:1, non-text at least 3:1; WCAG relative-luminance formula, NomadTrack neutrals; dark / light):
 
 | Pair | Dark | Light |
 |---|---|---|
-| Warning loud card: ink on fill | 9.97 | 13.30 |
-| Warning loud card: secondary text on fill | 5.94 | 5.83 |
-| Warning icon, bar and chart line on fill (non-text) | 6.38 | 4.24 |
-| Warning bar on track (non-text) | 7.41 | 4.58 |
-| Danger loud card: ink on fill | 11.35 | 11.95 |
-| Danger loud card: secondary text on fill | 6.77 | 5.24 |
-| Danger icon and bar on fill (non-text) | 4.76 | 4.35 |
-| Danger bar on track (non-text) | 4.85 | 5.23 |
-| Danger text on a plain card (quiet row) | 6.22 | 6.54 |
-| Warning text on a plain card (quiet row): amber in dark, ink in light | 9.50 | 17.96 |
-| Good text on card / on page | 7.18 / 7.86 | 5.30 / 4.74 |
-| Good bar on track (non-text) | 5.59 | 4.24 |
+| Warning text and icon on the strong fill | 5.05 | 4.68 |
+| Warning text on the calm tint | 7.44 | 5.67 |
+| Warning text on a plain card | 9.37 | 6.33 |
+| Warning bar on track (non-text) | 7.30 | 5.06 |
+| Danger text and icon on the strong fill | 5.36 | 4.51 |
+| Danger text on the calm tint | 7.06 | 5.98 |
+| Danger text on a plain card | 7.67 | 6.91 |
+| Danger bar on track (non-text) | 5.98 | 5.53 |
+| Supporting text on the warning / danger strong fill | 6.43 / 8.34 | 6.11 / 5.38 |
+| Good text on card / on page | 8.08 / 8.85 | 5.33 / 4.76 |
+| Good bar on track (non-text) | 6.30 | 4.26 |
 
-*Where AA forces a compromise:* in light the amber and the red on the stronger fills reach only 4.24:1 and 4.35:1, which passes for icons and bars (3:1) but would fail as text (4.5:1). That is exactly why the loud-card text is neutral in light. The fills themselves are only 1.3 to 1.5:1 against the card, so they are decoration; icon, text and bar carry the signal.
+*Where AA is tight:* light danger on the strong fill is 4.51:1 and light warning on it 4.68:1; both pass, with little margin, so the strong fills must not get any darker or the text any lighter. The fills against the card are only 1.3 to 1.6:1, so they are decoration; icon, text and bar carry the signal.
 
 **Limit thresholds: approved by the owner as the starting point.** One rule for every limit and stay permission of length L days: warning when days left is at most `max(floor(20 % of L), min(7, floor(L / 3)))`, danger when at most `max(floor(5 % of L), min(2, max(1, floor(L / 10))))` or when over. Schengen 90: warning from 72 used (18 left), danger from 86 used (4 left). 183-day rule (reached at 183, so L = 182): warning from 146, danger from 173. A 30-day stay: warning from day 23 (7 left), danger from day 28 (2 left). A 14-day stay: warning from day 11 (4 left), danger at 1 left.
 
@@ -317,7 +327,7 @@ Selected navigation is shown by weight and text colour, not by the accent (anti-
 
 **Confidence.** A level is computed on the count that includes Weak Days (Low Day Confidence), the cautious reading, and the screen says so in text ("includes 3 low-confidence days").
 
-**Open wording.** The glossary's **Breach** covers only planned trips. A recorded count over a limit has no term; the owner is choosing one. The mockup keeps "over the limit".
+**Terms (owner decision, 2026-12-14).** **Overstay** is a stay beyond what a visa, permit or the Schengen rule allows (recorded days over the permitted stay). **Limit reached** is for thresholds such as the 183-day tax rule, where reaching it is not a violation but the point from which something applies. **Breach** stays for planned trips (ADR 0015). The mockup text uses them: "Overstay · 5 days over", "Limit reached · 183 days in Germany", "Breach · 3 days over (projection)". The glossary change itself is a follow-up for the repo docs. *Proposal for the owner:* because reaching the 183-day limit is not a violation, show **Limit reached** at the Warning level (amber) and cap tax-type limits at Warning, keeping Danger for overstay and expired documents; the approved danger point at 173 used would then show as Warning. Not applied; the mockup shows Limit reached in amber to illustrate it.
 
 **One loud element when several exist.** Approved by the owner: danger beats warning. Within the same level the item with the earliest consequence wins (earliest expiry, or earliest day a limit is reached); if still tied, a limit beats a document. The loud item gets the tinted card (and the chart, if it has one). Every other item keeps its icon, text and colour in a quiet row: no tint, no chart. The Visas and Trips tabs choose their loud item among the items on that tab by the same rule.
 
@@ -329,10 +339,11 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 
 | Decision | Status | Where it lives | Next |
 |---|---|---|---|
-| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours and contrast in Status levels | Status levels in code ticket |
+| Status colours and limit thresholds | **fixed** (starting point) | Owner, 2026-12-14: limit rule (warning 20 % left with a floor, danger 5 % left with a floor, or over), danger beats warning, earliest consequence wins. Colours aligned with Dive Hub round 3 (owner preference); contrast in Status levels | Status levels in code ticket |
 | Document thresholds by type | **reopened** (proposal ready) | Passport 180 / 90 approved. Permit 90 / 45 and the stay-permission rule are proposals; see Document thresholds by type | Owner checks the permit lead (45 or 30) and confirms the type derivation |
 | Configurable warnings | **open** (shown, not decided) | Mocked in Settings, `?sheet=r6-settings`; my suggestion and costs in Configurable thresholds | Owner decides |
-| Term for a recorded count over a limit | **open** | Glossary; the owner is choosing; the mockup says "over the limit" | Owner |
+| Terms Overstay, Limit reached, Breach | **fixed** | Owner, 2026-12-14; see Status levels, Terms. Glossary update is a follow-up | Glossary ticket |
+| Level of a tax-type limit (183-day) | **open** | Proposal: cap at Warning, because reaching it is not a violation; see Terms | Owner |
 | Stats as a navigation tab | **fixed** (rejected) | Owner, 2026-12-14: three tabs (Today, Trips, Visas); Statistics is reached from Profile; the days-per-country summary stays on Today. Mockup round 1 variant N1 rejected | none |
 | Colour palette | **fixed** (working palette) | Owner, 2026-12-14: the Palette proposal above is the working palette. Final token names and values are set when it is built into the Compose theme; Danger and Good are not yet shown in a mockup | Tokens-in-code ticket |
 | Typeface and type scale | **open** | Incumbent: system Roboto, tabular numerals | Compare in mockups; tabular numerals for figures stay a requirement |
