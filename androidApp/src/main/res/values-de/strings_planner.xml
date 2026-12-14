@@ -1,11 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="planner_title">Reiseplaner</string>
-    <string name="planner_stats_entry">Reise planen</string>
+    <string name="planner_title">Reisen</string>
     <string name="planner_add">Reise hinzufügen</string>
+    <string name="planner_plan_trip">Reise planen</string>
     <string name="planner_empty_title">Keine geplanten Reisen</string>
     <string name="planner_empty_body">Plane eine künftige Reise und hänge ihre Buchungsbestätigungen an.</string>
     <string name="planner_wall_note">Geplante Tage beeinflussen deine erfassten Tageszählungen und Exporte nicht.</string>
+    <string name="planner_header_subtitle">%1$d geplant · nur Prognosen</string>
+    <string name="planner_planned_label">Geplant</string>
+    <string name="planner_footer_note">Geplante Reisen sind Prognosen. Sie zählen nie zu deinen erfassten Tagen.</string>
+    <string name="planner_loading">Wird geladen</string>
+    <plurals name="planner_trip_length">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <string name="planner_line_visa_valid_until">Visum gültig bis %1$s</string>
+    <string name="planner_line_visa_expires_before">Visum läuft vor dieser Reise ab</string>
+    <string name="planner_line_visa_needed">Visum nötig</string>
+    <string name="planner_line_schengen">Schengen nach dieser Reise: %1$d von %2$d</string>
+    <string name="planner_line_schengen_left">Schengen nach dieser Reise: %1$d von %2$d · %3$d übrig</string>
+    <plurals name="planner_line_schengen_breach">
+        <item quantity="one">Verstoß · %1$d Tag zu viel (Prognose)</item>
+        <item quantity="other">Verstoß · %1$d Tage zu viel (Prognose)</item>
+    </plurals>
+    <string name="planner_line_residency_warning">183-Tage-Regel: %1$d von %2$d Tagen</string>
+    <string name="planner_line_residency_limit">Limit erreicht · %1$d Tage in %2$s</string>
+    <string name="planner_loud_visa_title">%1$s-Visum · vor deiner Reise</string>
+    <plurals name="planner_loud_visa_unit">
+        <item quantity="one">Tag zu spät</item>
+        <item quantity="other">Tage zu spät</item>
+    </plurals>
+    <string name="planner_loud_visa_sub">Dein Visum läuft am %1$s ab, deine Reise beginnt am %2$s.</string>
+    <string name="planner_loud_visa_needed_title">%1$s · Visum nötig</string>
+    <string name="planner_loud_visa_needed_sub">Kein hinterlegtes Visum deckt diese Reise ab.</string>
+    <plurals name="planner_loud_days_until_trip_unit">
+        <item quantity="one">Tag bis zu deiner Reise</item>
+        <item quantity="other">Tage bis zu deiner Reise</item>
+    </plurals>
+    <string name="planner_loud_schengen_title">Schengen 90/180 · nach geplanten Reisen</string>
+    <plurals name="planner_loud_schengen_unit">
+        <item quantity="one">Tag übrig nach %1$s</item>
+        <item quantity="other">Tage übrig nach %1$s</item>
+    </plurals>
+    <string name="planner_loud_schengen_sub">%1$s, %2$s, bringt den Stand auf %3$d von %4$d.</string>
+    <plurals name="planner_loud_days_over_unit">
+        <item quantity="one">Tag zu viel</item>
+        <item quantity="other">Tage zu viel</item>
+    </plurals>
+    <string name="planner_loud_residency_title">183-Tage-Regel · %1$s</string>
+    <string name="planner_loud_residency_sub">%1$d von %2$d Tagen</string>
+    <plurals name="planner_loud_days_left_unit">
+        <item quantity="one">Tag übrig</item>
+        <item quantity="other">Tage übrig</item>
+    </plurals>
+    <string name="planner_days_unit">Tage</string>
+    <string name="planner_open_visa">Visum öffnen</string>
+    <string name="planner_open_trip">Reise öffnen</string>
 
     <string name="planner_status_tentative">Vorläufig</string>
     <string name="planner_status_booked">Gebucht</string>
@@ -55,6 +105,7 @@
     <string name="planner_residency_ok">%1$s — %2$d / %3$d Tage</string>
     <string name="planner_projection_visas">Visa</string>
     <string name="planner_visa_needs">%1$s — Visum nötig</string>
+    <string name="planner_visa_expires_before">%1$s — Visum läuft vor der Reise ab</string>
     <string name="planner_visa_covered">%1$s — Visum deckt ab</string>
     <string name="planner_visa_none">%1$s — kein Visum nötig</string>
 

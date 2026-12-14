@@ -1,11 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="planner_title">Trip planner</string>
-    <string name="planner_stats_entry">Plan a trip</string>
+    <string name="planner_title">Trips</string>
     <string name="planner_add">Add trip</string>
+    <string name="planner_plan_trip">Plan a trip</string>
     <string name="planner_empty_title">No planned trips</string>
     <string name="planner_empty_body">Plan a future trip and attach its booking confirmations.</string>
     <string name="planner_wall_note">Planned days don’t affect your recorded day counts or exports.</string>
+    <string name="planner_header_subtitle">%1$d planned · projections only</string>
+    <string name="planner_planned_label">Planned</string>
+    <string name="planner_footer_note">Planned trips are projections. They never count in your recorded days.</string>
+    <string name="planner_loading">Loading</string>
+    <plurals name="planner_trip_length">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="planner_line_visa_valid_until">Visa valid until %1$s</string>
+    <string name="planner_line_visa_expires_before">Visa expires before this trip</string>
+    <string name="planner_line_visa_needed">Visa needed</string>
+    <string name="planner_line_schengen">Schengen after this trip: %1$d of %2$d</string>
+    <string name="planner_line_schengen_left">Schengen after this trip: %1$d of %2$d · %3$d left</string>
+    <plurals name="planner_line_schengen_breach">
+        <item quantity="one">Breach · %1$d day over (projection)</item>
+        <item quantity="other">Breach · %1$d days over (projection)</item>
+    </plurals>
+    <string name="planner_line_residency_warning">183-day rule: %1$d of %2$d days</string>
+    <string name="planner_line_residency_limit">Limit reached · %1$d days in %2$s</string>
+    <string name="planner_loud_visa_title">%1$s visa · before your trip</string>
+    <plurals name="planner_loud_visa_unit">
+        <item quantity="one">day too late</item>
+        <item quantity="other">days too late</item>
+    </plurals>
+    <string name="planner_loud_visa_sub">Your visa expires %1$s, your trip starts %2$s.</string>
+    <string name="planner_loud_visa_needed_title">%1$s · visa needed</string>
+    <string name="planner_loud_visa_needed_sub">No visa on file covers this trip.</string>
+    <plurals name="planner_loud_days_until_trip_unit">
+        <item quantity="one">day until your trip</item>
+        <item quantity="other">days until your trip</item>
+    </plurals>
+    <string name="planner_loud_schengen_title">Schengen 90/180 · after planned trips</string>
+    <plurals name="planner_loud_schengen_unit">
+        <item quantity="one">day left after %1$s</item>
+        <item quantity="other">days left after %1$s</item>
+    </plurals>
+    <string name="planner_loud_schengen_sub">%1$s, %2$s, brings the count to %3$d of %4$d.</string>
+    <plurals name="planner_loud_days_over_unit">
+        <item quantity="one">day over</item>
+        <item quantity="other">days over</item>
+    </plurals>
+    <string name="planner_loud_residency_title">183-day rule · %1$s</string>
+    <string name="planner_loud_residency_sub">%1$d of %2$d days</string>
+    <plurals name="planner_loud_days_left_unit">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <string name="planner_days_unit">days</string>
+    <string name="planner_open_visa">Open visa</string>
+    <string name="planner_open_trip">Open trip</string>
 
     <string name="planner_status_tentative">Tentative</string>
     <string name="planner_status_booked">Booked</string>
@@ -55,6 +105,7 @@
     <string name="planner_residency_ok">%1$s — %2$d / %3$d days</string>
     <string name="planner_projection_visas">Visas</string>
     <string name="planner_visa_needs">%1$s — visa needed</string>
+    <string name="planner_visa_expires_before">%1$s — visa expires before the trip</string>
     <string name="planner_visa_covered">%1$s — visa covers it</string>
     <string name="planner_visa_none">%1$s — no visa needed</string>
 

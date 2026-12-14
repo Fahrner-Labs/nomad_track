@@ -7,5 +7,6 @@ data class ProfileScreenActions(
     val onDocumentClick: (Long) -> Unit,
     val onAddDocumentClick: () -> Unit,
     val onStatsClick: () -> Unit,
+    val onSettingsClick: () -> Unit,
     val onBack: () -> Unit,
 )

@@ -25,11 +25,11 @@ import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
+import com.fahrnerlabs.nomadtrack.ui.model.MonthStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
-import com.fahrnerlabs.nomadtrack.ui.model.SchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
@@ -154,18 +154,69 @@ object ScreenshotSampleData {
 
     val visasLoadingState = VisasUiState(isLoading = true)
 
+    private val statsCountries = listOf(
+        CountryStatUi("DE", "Germany", days = 142),
+        CountryStatUi("PT", "Portugal", days = 58),
+        CountryStatUi("ES", "Spain", days = 41),
+        CountryStatUi("IT", "Italy", days = 33),
+        CountryStatUi("FR", "France", days = 12),
+    )
+
+    private fun statsMonths(days: List<Int>): List<MonthStatUi> =
+        days.mapIndexed { index, value -> MonthStatUi(month = index + 1, days = value) }
+
     val statsState = StatsUiState(
         period = StatsPeriod.CalendarYear(2024),
-        totalDaysTracked = 106,
+        recordedDays = 286,
+        totalDaysTracked = 286,
         countriesVisited = 5,
-        schengen = SchengenUi(daysInWindow = 28),
+        borderCrossings = 11,
+        longestStayDays = 61,
+        countries = statsCountries,
+        daysByMonth = statsMonths(listOf(18, 20, 16, 22, 26, 24, 22, 28, 24, 30, 28, 28)),
+        averageDaysByMonth = 24,
+    )
+
+    val statsWarningState = StatsUiState(
+        period = StatsPeriod.CalendarYear(2024),
+        recordedDays = 286,
+        totalDaysTracked = 286,
+        countriesVisited = 5,
+        borderCrossings = 11,
+        longestStayDays = 150,
         countries = listOf(
-            CountryStatUi("DE", "Germany", days = 42),
-            CountryStatUi("PT", "Portugal", days = 22),
-            CountryStatUi("ES", "Spain", days = 16),
-            CountryStatUi("IT", "Italy", days = 13),
-            CountryStatUi("FR", "France", days = 13),
+            CountryStatUi(
+                "DE",
+                "Germany",
+                days = 150,
+                level = StatusLevel.WARNING,
+                isLoud = true,
+            ),
+            CountryStatUi("PT", "Portugal", days = 58),
+            CountryStatUi("ES", "Spain", days = 41),
+            CountryStatUi("IT", "Italy", days = 33),
+            CountryStatUi("FR", "France", days = 4),
         ),
+        daysByMonth = statsMonths(listOf(24, 26, 22, 28, 30, 25, 27, 24, 22, 20, 18, 20)),
+        averageDaysByMonth = 24,
+    )
+
+    val statsLittleDataState = StatsUiState(
+        period = StatsPeriod.CalendarYear(2024),
+        recordedDays = 9,
+        totalDaysTracked = 9,
+        countriesVisited = 1,
+        borderCrossings = 1,
+        longestStayDays = 9,
+        countries = listOf(CountryStatUi("DE", "Germany", days = 9)),
+    )
+
+    val statsEmptyState = StatsUiState(
+        period = StatsPeriod.CalendarYear(2024),
+    )
+
+    val statsLoadingState = StatsUiState(
+        isLoading = true,
     )
 
     val documents = listOf(
@@ -207,9 +258,18 @@ object ScreenshotSampleData {
     val profileState = ProfileUiState(
         documents = documents,
         citizenships = listOf("DE"),
-        totalDaysTracked = 106,
-        countriesVisited = 5,
-        statsPeriod = StatsPeriod.CalendarYear(2024),
+        borderCrossingsThisYear = 11,
+    )
+
+    val profileEmptyState = ProfileUiState(
+        documents = emptyList(),
+        citizenships = emptyList(),
+        borderCrossingsThisYear = 0,
+    )
+
+    val profileLoadingState = ProfileUiState(
+        documents = emptyList(),
+        isLoading = true,
     )
 
     val appLockTimeout = AppLockTimeout.AFTER_5_MINUTES

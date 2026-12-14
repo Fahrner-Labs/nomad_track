@@ -12,7 +12,7 @@
     <string name="document_expiry_channel_name">Dokument-Ablauferinnerungen</string>
     <string name="document_expiry_channel_description">Erinnerungen 180, 90 und 30 Tage vor Ablauf eines Reisepasses oder anderen Ausweisdokuments.</string>
     <string name="trip_visa_channel_name">Visa-Erinnerungen für Reisen</string>
-    <string name="trip_visa_channel_description">Hinweis vor einer geplanten Reise, für die du noch ein Visum brauchst.</string>
+    <string name="trip_visa_channel_description">Hinweis vor einer geplanten Reise, wenn ein Visum fehlt oder zu früh abläuft.</string>
 
     <string name="share_receiver_label">An Aufenthalt anhängen</string>
 
@@ -48,13 +48,13 @@
     <string name="notif_doc_expiry_private_text">Tippen, um das Dokument zu prüfen oder zu aktualisieren.</string>
 
     <!-- Visa-Erinnerungen für Reisen -->
-    <string name="notif_trip_visa_today">Reise nach %1$s beginnt heute — Visum nötig</string>
-    <string name="notif_trip_visa_tomorrow">Reise nach %1$s beginnt morgen — Visum nötig</string>
+    <string name="notif_trip_visa_today">Reise nach %1$s beginnt heute — Visum prüfen</string>
+    <string name="notif_trip_visa_tomorrow">Reise nach %1$s beginnt morgen — Visum prüfen</string>
     <plurals name="notif_trip_visa_in_days">
-        <item quantity="one">Reise nach %2$s in %1$d Tag — Visum nötig</item>
-        <item quantity="other">Reise nach %2$s in %1$d Tagen — Visum nötig</item>
+        <item quantity="one">Reise nach %2$s in %1$d Tag — Visum prüfen</item>
+        <item quantity="other">Reise nach %2$s in %1$d Tagen — Visum prüfen</item>
     </plurals>
-    <string name="notif_trip_visa_text">Tippen, um die Reise zu prüfen und rechtzeitig ein Visum zu klären.</string>
+    <string name="notif_trip_visa_text">Tippen, um die Reise und ihr Visum rechtzeitig zu prüfen.</string>
     <string name="notif_trip_visa_private_title">Reise-Visum-Erinnerung</string>
     <string name="notif_trip_visa_private_text">Tippen, um die Reise und ihr Visum zu prüfen.</string>
 

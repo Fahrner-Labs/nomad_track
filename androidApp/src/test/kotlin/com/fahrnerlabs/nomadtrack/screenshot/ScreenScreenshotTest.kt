@@ -5,11 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
+import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
-import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
+import com.fahrnerlabs.nomadtrack.ui.model.PlannerSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
-import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreen
-import com.fahrnerlabs.nomadtrack.ui.screens.CountryDetailScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreen
@@ -20,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
@@ -257,6 +259,65 @@ class ScreenScreenshotTest {
     )
 
     @Test
+    fun tripsCalmLight() = capture("trips_calm_light", darkTheme = false) {
+        PlannerScreen(state = PlannerSampleData.calmState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsCalmDark() = capture("trips_calm_dark", darkTheme = true) {
+        PlannerScreen(state = PlannerSampleData.calmState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsWarningLight() = capture("trips_warning_light", darkTheme = false) {
+        PlannerScreen(state = PlannerSampleData.warningState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsWarningDark() = capture("trips_warning_dark", darkTheme = true) {
+        PlannerScreen(state = PlannerSampleData.warningState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsDangerLight() = capture("trips_danger_light", darkTheme = false) {
+        PlannerScreen(state = PlannerSampleData.dangerState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsDangerDark() = capture("trips_danger_dark", darkTheme = true) {
+        PlannerScreen(state = PlannerSampleData.dangerState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsEmptyLight() = capture("trips_empty_light", darkTheme = false) {
+        PlannerScreen(state = PlannerSampleData.emptyState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsEmptyDark() = capture("trips_empty_dark", darkTheme = true) {
+        PlannerScreen(state = PlannerSampleData.emptyState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsLoadingLight() = capture("trips_loading_light", darkTheme = false) {
+        PlannerScreen(state = PlannerSampleData.loadingState, actions = plannerActions())
+    }
+
+    @Test
+    fun tripsLoadingDark() = capture("trips_loading_dark", darkTheme = true) {
+        PlannerScreen(state = PlannerSampleData.loadingState, actions = plannerActions())
+    }
+
+    private fun plannerActions() = PlannerScreenActions(
+        onAddTrip = {},
+        onTripClick = {},
+        onWhatIfClick = {},
+        onVisaClick = {},
+        onProfileClick = {},
+        onSettingsClick = {},
+    )
+
+    @Test
     fun staysLight() = capture("stays_light", darkTheme = false) {
         StaysScreen(
             state = ScreenshotSampleData.staysState,
@@ -332,21 +393,64 @@ class ScreenScreenshotTest {
 
     @Test
     fun statsLight() = capture("stats_light", darkTheme = false) {
-        StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
-        )
+        statsScreen(ScreenshotSampleData.statsState)
     }
 
     @Test
     fun statsDark() = capture("stats_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsState)
+    }
+
+    @Test
+    fun statsLittleDataLight() = capture("stats_little_data_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsLittleDataDark() = capture("stats_little_data_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsEmptyLight() = capture("stats_empty_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsEmptyDark() = capture("stats_empty_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsLoadingLight() = capture("stats_loading_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsLoadingDark() = capture("stats_loading_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsWarningLight() = capture("stats_warning_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Test
+    fun statsWarningDark() = capture("stats_warning_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Composable
+    private fun statsScreen(state: StatsUiState) {
         StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
+            state = state,
+            busy = false,
+            actions = StatsScreenActions(
+                onBack = {},
+                onCheckTrackingClick = {},
+                onAddStay = { _, _, _, _, _ -> },
+            ),
         )
     }
 
@@ -362,6 +466,7 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
@@ -379,6 +484,79 @@ class ScreenScreenshotTest {
                 onDocumentClick = {},
                 onAddDocumentClick = {},
                 onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyLight() = capture("profile_empty_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileEmptyDark() = capture("profile_empty_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileEmptyState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingLight() = capture("profile_loading_light", darkTheme = false) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
+                onBack = {},
+            ),
+        )
+    }
+
+    @Test
+    fun profileLoadingDark() = capture("profile_loading_dark", darkTheme = true) {
+        ProfileScreen(
+            state = ScreenshotSampleData.profileLoadingState,
+            homeCountryCode = null,
+            taxYearStartMonth = 1,
+            actions = ProfileScreenActions(
+                onHomeCountryChange = {},
+                onTaxYearStartMonthChange = {},
+                onDocumentClick = {},
+                onAddDocumentClick = {},
+                onStatsClick = {},
+                onSettingsClick = {},
                 onBack = {},
             ),
         )
@@ -507,91 +685,6 @@ class ScreenScreenshotTest {
         )
     }
 
-
-    @Test
-    fun countryDetailLight() = capture("country_detail_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailState)
-    }
-
-    @Test
-    fun countryDetailDark() = capture("country_detail_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailState)
-    }
-
-    @Test
-    fun countryDetailEditedLight() = capture("country_detail_edited_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailEditedState)
-    }
-
-    @Test
-    fun countryDetailEditedDark() = capture("country_detail_edited_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailEditedState)
-    }
-
-    @Test
-    fun countryDetailWarningLight() = capture("country_detail_warning_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailWarningState)
-    }
-
-    @Test
-    fun countryDetailWarningDark() = capture("country_detail_warning_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailWarningState)
-    }
-
-    @Test
-    fun countryDetailLimitReachedLight() = capture("country_detail_limit_reached_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLimitReachedState)
-    }
-
-    @Test
-    fun countryDetailLimitReachedDark() = capture("country_detail_limit_reached_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLimitReachedState)
-    }
-
-    @Test
-    fun countryDetailLittleDataLight() = capture("country_detail_little_data_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLittleDataState)
-    }
-
-    @Test
-    fun countryDetailLittleDataDark() = capture("country_detail_little_data_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLittleDataState)
-    }
-
-    @Test
-    fun countryDetailEmptyLight() = capture("country_detail_empty_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailEmptyState)
-    }
-
-    @Test
-    fun countryDetailEmptyDark() = capture("country_detail_empty_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailEmptyState)
-    }
-
-    @Test
-    fun countryDetailLoadingLight() = capture("country_detail_loading_light", darkTheme = false) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLoadingState)
-    }
-
-    @Test
-    fun countryDetailLoadingDark() = capture("country_detail_loading_dark", darkTheme = true) {
-        countryDetailScreen(ScreenshotSampleData.countryDetailLoadingState)
-    }
-
-    @Composable
-    private fun countryDetailScreen(state: CountryDetailUiState) {
-        CountryDetailScreen(
-            state = state,
-            busy = false,
-            actions = CountryDetailScreenActions(
-                onBack = {},
-                onStayClick = {},
-                onVisaClick = {},
-                onAddVisaClick = {},
-                onAddStay = { _, _, _, _, _ -> },
-            ),
-        )
-    }
 
     private fun capture(
         name: String,
