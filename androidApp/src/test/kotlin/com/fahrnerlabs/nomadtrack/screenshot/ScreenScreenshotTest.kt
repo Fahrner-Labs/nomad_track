@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreenActions
@@ -17,6 +18,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
 import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
@@ -329,21 +331,64 @@ class ScreenScreenshotTest {
 
     @Test
     fun statsLight() = capture("stats_light", darkTheme = false) {
-        StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
-        )
+        statsScreen(ScreenshotSampleData.statsState)
     }
 
     @Test
     fun statsDark() = capture("stats_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsState)
+    }
+
+    @Test
+    fun statsLittleDataLight() = capture("stats_little_data_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsLittleDataDark() = capture("stats_little_data_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLittleDataState)
+    }
+
+    @Test
+    fun statsEmptyLight() = capture("stats_empty_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsEmptyDark() = capture("stats_empty_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsEmptyState)
+    }
+
+    @Test
+    fun statsLoadingLight() = capture("stats_loading_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsLoadingDark() = capture("stats_loading_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsLoadingState)
+    }
+
+    @Test
+    fun statsWarningLight() = capture("stats_warning_light", darkTheme = false) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Test
+    fun statsWarningDark() = capture("stats_warning_dark", darkTheme = true) {
+        statsScreen(ScreenshotSampleData.statsWarningState)
+    }
+
+    @Composable
+    private fun statsScreen(state: StatsUiState) {
         StatsScreen(
-            state = ScreenshotSampleData.statsState,
-            onMapClick = {},
-            onPlanTripClick = {},
-            onBack = {},
+            state = state,
+            busy = false,
+            actions = StatsScreenActions(
+                onBack = {},
+                onCheckTrackingClick = {},
+                onAddStay = { _, _, _, _, _ -> },
+            ),
         )
     }
 

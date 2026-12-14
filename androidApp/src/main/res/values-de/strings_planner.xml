@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="planner_title">Reiseplaner</string>
-    <string name="planner_stats_entry">Reise planen</string>
     <string name="planner_add">Reise hinzufügen</string>
     <string name="planner_empty_title">Keine geplanten Reisen</string>
     <string name="planner_empty_body">Plane eine künftige Reise und hänge ihre Buchungsbestätigungen an.</string>
