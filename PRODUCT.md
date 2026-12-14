@@ -14,7 +14,6 @@ Kotlin Multiplatform for shared logic (`sharedLogic`), native UI per platform ([
 
 People whose tax residence, visa status or banking depends on proving where they were: digital nomads, long-term travellers and expats who move between countries. They open the app to check a limit (183 days, Schengen 90/180, a visa end date), to correct a stay, or to export evidence for a tax authority, a bank or a border official. Most visits are short and answer one question; the stakes of a wrong answer are high.
 
-_Inferred from AGENTS.md and the glossary; the owner confirms on the issue._
 
 ## Product Purpose
 
@@ -64,4 +63,3 @@ The name NomadTrack and its icon are not covered by the AGPL-3.0 licence ([LICEN
 
 Targets WCAG 2.2 AA contrast in light and dark. Touch targets are at least 48 dp. Status is never conveyed by colour alone. English and German; text must survive German string length and system font scaling.
 
-_The WCAG target and the scaling requirement are proposed here; the owner confirms._
