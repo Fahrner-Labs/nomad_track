@@ -105,9 +105,14 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     if (showSchengen) {
         val limit = SCHENGEN_THRESHOLD_DAYS
         val used = inputs.schengenDays
+        val level = if (inSchengenArea) {
+            statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), inputs.thresholds)
+        } else {
+            StatusLevel.NORMAL
+        }
         candidates += TodayCandidate.Limit(
             limitKind = TodayLimitKind.SCHENGEN,
-            level = statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), inputs.thresholds),
+            level = level,
             limitDays = limit,
             daysUsed = used,
             daysLeft = limit - used,

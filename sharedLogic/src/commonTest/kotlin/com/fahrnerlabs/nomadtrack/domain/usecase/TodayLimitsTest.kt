@@ -179,6 +179,40 @@ class TodayLimitsTest {
     }
 
     @Test
+    fun `outside Schengen keeps a near Schengen count calm so the stay permission stays hero`() {
+        val stay = stay(1, "TH", "2026-11-20", null)
+        val visa = visa(
+            id = 3,
+            country = "TH",
+            type = VisaType.NO_VISA_REQUIRED,
+            maxStayDays = 30,
+            validUntil = "2027-01-31",
+        )
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay,
+                daysInCurrentCountry = 25,
+                schengenDays = 86,
+                recordedDays = 30,
+                schengenApplies = true,
+                visas = listOf(visa),
+                personalDocuments = emptyList(),
+            ),
+        )
+        val schengen = assertIs<TodayCandidate.Limit>(
+            candidates.single { it is TodayCandidate.Limit && it.limitKind == TodayLimitKind.SCHENGEN },
+        )
+        assertEquals(StatusLevel.NORMAL, schengen.level)
+        assertEquals(86, schengen.daysUsed)
+        val selection = selectTodayHero(candidates)!!
+        val hero = assertIs<TodayCandidate.Limit>(selection.hero)
+        assertEquals(TodayLimitKind.STAY_PERMISSION, hero.limitKind)
+        assertEquals(StatusLevel.WARNING, hero.level)
+    }
+
+    @Test
     fun `outside Schengen before 14 recorded days has no Schengen candidate yet`() {
         val candidates = buildTodayCandidates(
             TodayLimitInputs(
