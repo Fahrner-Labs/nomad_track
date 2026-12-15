@@ -51,6 +51,10 @@ class AndroidBackupSettingsStore(
             autoBackupEnabled = userPreferences.autoBackupEnabled.value,
             autoBackupIntervalDays = userPreferences.autoBackupIntervalDays.value,
             trackingEnabled = trackingController.isTracking.value,
+            homeCountryCode = userPreferences.homeCountryCode.value,
+            homeCountryCodePresent = true,
+            taxYearStartMonth = userPreferences.taxYearStartMonth.value,
+            useSimplifiedProjection = userPreferences.useSimplifiedProjection.value,
         )
     }
 
@@ -92,5 +96,17 @@ class AndroidBackupSettingsStore(
 
     override fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
+    }
+
+    override fun setHomeCountryCode(code: String?) {
+        userPreferences.setHomeCountryCode(code)
+    }
+
+    override fun setTaxYearStartMonth(month: Int) {
+        userPreferences.setTaxYearStartMonth(month)
+    }
+
+    override fun setUseSimplifiedProjection(enabled: Boolean) {
+        userPreferences.setUseSimplifiedProjection(enabled)
     }
 }

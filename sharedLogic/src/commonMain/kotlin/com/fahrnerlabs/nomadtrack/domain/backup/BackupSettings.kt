@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
@@ -12,12 +13,14 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 internal const val BACKUP_SETTINGS_FORMAT_VERSION = 9
 
 private val AUTO_BACKUP_INTERVAL_DAYS_RANGE = 1..90
+private val TAX_YEAR_START_MONTH_RANGE = 1..12
 private val SUPPORTED_APP_LANGUAGES = PdfExportLanguage.entries.map { it.languageTag }.toSet()
 
 /**
@@ -42,6 +45,10 @@ data class BackupSettings(
     val autoBackupEnabled: Boolean? = null,
     val autoBackupIntervalDays: Int? = null,
     val trackingEnabled: Boolean? = null,
+    val homeCountryCode: String? = null,
+    val homeCountryCodePresent: Boolean = homeCountryCode != null,
+    val taxYearStartMonth: Int? = null,
+    val useSimplifiedProjection: Boolean? = null,
 )
 
 interface BackupSettingsTarget {
@@ -55,6 +62,9 @@ interface BackupSettingsTarget {
     fun setAutoBackupEnabled(enabled: Boolean)
     fun setAutoBackupIntervalDays(days: Int)
     fun setTrackingEnabled(enabled: Boolean)
+    fun setHomeCountryCode(code: String?)
+    fun setTaxYearStartMonth(month: Int)
+    fun setUseSimplifiedProjection(enabled: Boolean)
 }
 
 interface BackupSettingsStore : BackupSettingsTarget {
@@ -92,6 +102,18 @@ fun BackupSettings.applyTo(target: BackupSettingsTarget?) {
         if (days in AUTO_BACKUP_INTERVAL_DAYS_RANGE) target.setAutoBackupIntervalDays(days)
     }
     trackingEnabled?.let(target::setTrackingEnabled)
+    if (homeCountryCodePresent) {
+        val code = homeCountryCode
+        if (code == null) {
+            target.setHomeCountryCode(null)
+        } else if (code in CountryCatalog) {
+            target.setHomeCountryCode(code.uppercase())
+        }
+    }
+    taxYearStartMonth?.let { month ->
+        if (month in TAX_YEAR_START_MONTH_RANGE) target.setTaxYearStartMonth(month)
+    }
+    useSimplifiedProjection?.let(target::setUseSimplifiedProjection)
 }
 
 private fun applyWarningLead(target: BackupSettingsTarget, kind: WarningLeadKind, value: Int) {
@@ -105,21 +127,28 @@ object BackupSettingsSerializer : KSerializer<BackupSettings> {
         val jsonEncoder = encoder as? JsonEncoder
             ?: error("BackupSettings is only serialized as JSON")
         val obj = buildJsonObject {
-            value.appLanguage?.let { put("app_language", JsonPrimitive(it)) }
-            value.pdfExportLanguage?.let { put("pdf_export_language", JsonPrimitive(it)) }
-            value.warningSchengenDays?.let { put("warning_schengen_days", JsonPrimitive(it)) }
-            value.warningTaxDays?.let { put("warning_tax_days", JsonPrimitive(it)) }
-            value.warningStayPermissionPercent?.let { put("warning_stay_permission_percent", JsonPrimitive(it)) }
-            value.warningPassportDays?.let { put("warning_passport_days", JsonPrimitive(it)) }
-            value.warningResidencePermitDays?.let { put("warning_residence_permit_days", JsonPrimitive(it)) }
-            value.warningOtherDocumentDays?.let { put("warning_other_document_days", JsonPrimitive(it)) }
-            value.documentRemindersEnabled?.let { put("document_reminders_enabled", JsonPrimitive(it)) }
-            value.visaRemindersEnabled?.let { put("visa_reminders_enabled", JsonPrimitive(it)) }
-            value.tripVisaRemindersEnabled?.let { put("trip_visa_reminders_enabled", JsonPrimitive(it)) }
-            value.limitRemindersEnabled?.let { put("limit_reminders_enabled", JsonPrimitive(it)) }
-            value.autoBackupEnabled?.let { put("auto_backup_enabled", JsonPrimitive(it)) }
-            value.autoBackupIntervalDays?.let { put("auto_backup_interval_days", JsonPrimitive(it)) }
-            value.trackingEnabled?.let { put("tracking_enabled", JsonPrimitive(it)) }
+            putIfNotNull("app_language", value.appLanguage)
+            putIfNotNull("pdf_export_language", value.pdfExportLanguage)
+            putIfNotNull("warning_schengen_days", value.warningSchengenDays)
+            putIfNotNull("warning_tax_days", value.warningTaxDays)
+            putIfNotNull("warning_stay_permission_percent", value.warningStayPermissionPercent)
+            putIfNotNull("warning_passport_days", value.warningPassportDays)
+            putIfNotNull("warning_residence_permit_days", value.warningResidencePermitDays)
+            putIfNotNull("warning_other_document_days", value.warningOtherDocumentDays)
+            putIfNotNull("document_reminders_enabled", value.documentRemindersEnabled)
+            putIfNotNull("visa_reminders_enabled", value.visaRemindersEnabled)
+            putIfNotNull("trip_visa_reminders_enabled", value.tripVisaRemindersEnabled)
+            putIfNotNull("limit_reminders_enabled", value.limitRemindersEnabled)
+            putIfNotNull("auto_backup_enabled", value.autoBackupEnabled)
+            putIfNotNull("auto_backup_interval_days", value.autoBackupIntervalDays)
+            putIfNotNull("tracking_enabled", value.trackingEnabled)
+            putNullableIfPresent(
+                "home_country_code",
+                value.homeCountryCode,
+                value.homeCountryCodePresent,
+            )
+            putIfNotNull("tax_year_start_month", value.taxYearStartMonth)
+            putIfNotNull("use_simplified_projection", value.useSimplifiedProjection)
         }
         jsonEncoder.encodeJsonElement(obj)
     }
@@ -144,8 +173,35 @@ object BackupSettingsSerializer : KSerializer<BackupSettings> {
             autoBackupEnabled = obj.booleanOrNull("auto_backup_enabled"),
             autoBackupIntervalDays = obj.intOrNull("auto_backup_interval_days"),
             trackingEnabled = obj.booleanOrNull("tracking_enabled"),
+            homeCountryCode = obj.stringOrNull("home_country_code"),
+            homeCountryCodePresent = obj.homeCountryKeyPresent(),
+            taxYearStartMonth = obj.intOrNull("tax_year_start_month"),
+            useSimplifiedProjection = obj.booleanOrNull("use_simplified_projection"),
         )
     }
+}
+
+private fun JsonObjectBuilder.putIfNotNull(key: String, value: String?) {
+    if (value != null) put(key, JsonPrimitive(value))
+}
+
+private fun JsonObjectBuilder.putIfNotNull(key: String, value: Int?) {
+    if (value != null) put(key, JsonPrimitive(value))
+}
+
+private fun JsonObjectBuilder.putIfNotNull(key: String, value: Boolean?) {
+    if (value != null) put(key, JsonPrimitive(value))
+}
+
+private fun JsonObjectBuilder.putNullableIfPresent(key: String, value: String?, present: Boolean) {
+    if (!present) return
+    put(key, value?.let(::JsonPrimitive) ?: JsonNull)
+}
+
+private fun JsonObject.homeCountryKeyPresent(): Boolean {
+    val element = this["home_country_code"] ?: return false
+    if (element is JsonNull) return true
+    return element is JsonPrimitive && element.isString
 }
 
 private fun JsonObject.stringOrNull(key: String): String? {

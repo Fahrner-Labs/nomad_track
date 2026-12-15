@@ -42,6 +42,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForLimitRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsDocumentReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsLimitReminderStore
@@ -116,6 +117,9 @@ class BackupControllerTest {
         preferences.setAutoBackupEnabled(true)
         preferences.setAutoBackupIntervalDays(14)
         preferences.setPdfExportLanguage(PdfExportLanguage.GERMAN)
+        preferences.setHomeCountryCode("DE")
+        preferences.setTaxYearStartMonth(4)
+        preferences.setUseSimplifiedProjection(false)
         val tracking = FakeTracking(enabled = true)
         val appLanguage = FakeAppLanguage("de")
         val settings = AndroidBackupSettingsStore(preferences, tracking, appLanguage)
@@ -136,6 +140,10 @@ class BackupControllerTest {
             assertEquals(14, manifest.settings?.autoBackupIntervalDays)
             assertEquals(true, manifest.settings?.autoBackupEnabled)
             assertEquals(true, manifest.settings?.trackingEnabled)
+            assertEquals("DE", manifest.settings?.homeCountryCode)
+            assertEquals(true, manifest.settings?.homeCountryCodePresent)
+            assertEquals(4, manifest.settings?.taxYearStartMonth)
+            assertEquals(false, manifest.settings?.useSimplifiedProjection)
         }
 
         preferences.setWarningLead(WarningLeadKind.SCHENGEN, 30)
@@ -144,6 +152,9 @@ class BackupControllerTest {
         preferences.setAutoBackupEnabled(false)
         preferences.setAutoBackupIntervalDays(7)
         preferences.setPdfExportLanguage(PdfExportLanguage.ENGLISH)
+        preferences.setHomeCountryCode(null)
+        preferences.setTaxYearStartMonth(1)
+        preferences.setUseSimplifiedProjection(true)
         tracking.set(false)
         appLanguage.tag = "en"
 
@@ -157,6 +168,88 @@ class BackupControllerTest {
         assertEquals(PdfExportLanguage.GERMAN, preferences.pdfExportLanguage.value)
         assertTrue(tracking.isTracking.value)
         assertEquals("de", appLanguage.tag)
+        assertEquals("DE", preferences.homeCountryCode.value)
+        assertEquals(4, preferences.taxYearStartMonth.value)
+        assertFalse(preferences.useSimplifiedProjection.value)
+    }
+
+    @Test
+    fun restoreWithNonDefaultTaxYearStartMonthKeepsTodayAndStatsCounts() = runBlocking {
+        val now = Instant.parse("2026-12-14T12:00:00Z")
+        val clock = MutableClock(now)
+        val preferences = AndroidUserPreferences(context)
+        val settings = AndroidBackupSettingsStore(preferences, FakeTracking(false), FakeAppLanguage(null))
+        val harness = Harness(preferences, settings, clock)
+        val baseline = Instant.parse("2026-03-01T00:00:00Z")
+        val toThailand = Instant.parse("2026-06-01T00:00:00Z")
+        val backToGermany = Instant.parse("2026-09-01T00:00:00Z")
+        harness.crossings.insert(
+            departureAt = baseline,
+            arrivalAt = baseline,
+            fromCountryCode = null,
+            toCountryCode = "DE",
+            source = CrossingSource.BASELINE,
+            createdAt = baseline,
+        )
+        harness.crossings.insert(
+            departureAt = toThailand,
+            arrivalAt = toThailand,
+            fromCountryCode = "DE",
+            toCountryCode = "TH",
+            source = CrossingSource.MANUAL,
+            createdAt = toThailand,
+        )
+        harness.crossings.insert(
+            departureAt = backToGermany,
+            arrivalAt = backToGermany,
+            fromCountryCode = "TH",
+            toCountryCode = "DE",
+            source = CrossingSource.MANUAL,
+            createdAt = backToGermany,
+        )
+        preferences.setTaxYearStartMonth(4)
+
+        val staysBefore = harness.stays.getAll()
+        val todayBefore = computePeriodStats(
+            stays = staysBefore,
+            taxYearStartMonth = preferences.taxYearStartMonth.value,
+            now = now,
+            todayZone = TimeZone.UTC,
+        )
+        val januaryCounts = computePeriodStats(
+            stays = staysBefore,
+            taxYearStartMonth = 1,
+            now = now,
+            todayZone = TimeZone.UTC,
+        ).daysByCountry
+        assertTrue(todayBefore.daysByCountry != januaryCounts)
+
+        val uri = Uri.fromFile(file)
+        assertTrue(harness.controller.export(uri).isSuccess)
+
+        clearPrefs()
+        val resetPreferences = AndroidUserPreferences(context)
+        val resetSettings = AndroidBackupSettingsStore(
+            resetPreferences,
+            FakeTracking(false),
+            FakeAppLanguage(null),
+        )
+        val resetHarness = Harness(resetPreferences, resetSettings, clock)
+        assertEquals(1, resetPreferences.taxYearStartMonth.value)
+
+        assertTrue(resetHarness.controller.import(uri).isSuccess)
+        assertEquals(4, resetPreferences.taxYearStartMonth.value)
+
+        val todayAfter = computePeriodStats(
+            stays = resetHarness.stays.getAll(),
+            taxYearStartMonth = resetPreferences.taxYearStartMonth.value,
+            now = now,
+            todayZone = TimeZone.UTC,
+        )
+        assertEquals(todayBefore.window, todayAfter.window)
+        assertEquals(todayBefore.daysByCountry, todayAfter.daysByCountry)
+        assertEquals(todayBefore.schengenDays, todayAfter.schengenDays)
+        assertEquals(todayBefore.schengenReentry, todayAfter.schengenReentry)
     }
 
     @Test
