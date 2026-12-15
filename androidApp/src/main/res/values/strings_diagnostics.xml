@@ -23,8 +23,6 @@
     <string name="diag_pings_counts">%1$d in last 24 h · %2$d in 7 d · %3$d total</string>
     <string name="diag_evidence_integrity">Evidence integrity</string>
     <string name="diag_integrity_verifying">Verifying chain…</string>
-    <string name="diag_integrity_broken">CHAIN BROKEN at %1$s (%2$s)</string>
-    <string name="diag_integrity_verified">Verified · %1$d days · head %2$s…</string>
     <string name="diag_integrity_sealed_through">Sealed through %1$s · %2$d days</string>
     <string name="diag_integrity_none_sealed">No days sealed yet</string>
     <string name="diag_verify">Verify</string>

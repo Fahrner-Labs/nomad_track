@@ -38,8 +38,11 @@
     <string name="comp_backup_evidence_missing">Evidence files: %1$d of %2$d present — %3$d missing</string>
     <string name="comp_backup_chain_none">Integrity chain: none (pre-v6 backup)</string>
     <string name="comp_backup_chain_empty">Integrity chain: empty</string>
-    <string name="comp_backup_chain_verified">Integrity chain: VERIFIED · %1$d days through %2$s · head %3$s…</string>
-    <string name="comp_backup_chain_broken">Integrity chain: BROKEN at %1$s (%2$s)</string>
+    <string name="comp_backup_chain_heading">Integrity chain</string>
+    <string name="chain_verified_day">Pings on %1$s are unchanged since sealing · head %2$s…</string>
+    <string name="chain_verified_range">Pings from %1$s to %2$s are unchanged since sealing · head %3$s…</string>
+    <string name="chain_broken_day">Pings on %1$s could not be verified (%2$s).</string>
+    <string name="chain_broken_range">Pings from %1$s to %2$s could not be verified (%3$s).</string>
     <string name="comp_restore_title">Restore from backup?</string>
     <string name="comp_restore_checking">Checking the backup…</string>
     <string name="comp_restore_warning">This permanently replaces ALL data on this device with:</string>

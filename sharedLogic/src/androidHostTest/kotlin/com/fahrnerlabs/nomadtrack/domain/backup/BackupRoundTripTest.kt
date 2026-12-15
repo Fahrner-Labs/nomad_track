@@ -18,12 +18,18 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
+import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
+import com.fahrnerlabs.nomadtrack.domain.integrity.VerifyPingChainUseCase
+import com.fahrnerlabs.nomadtrack.data.integrity.MessageDigestHasher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.test.assertNotNull
 import kotlin.time.Clock
@@ -512,7 +518,7 @@ class BackupRoundTripTest {
         assertEquals(1, ok.evidenceFilesPresent)
         assertEquals(0, ok.evidenceFilesMissing)
         assertTrue(ok.chainDays > 0)
-        assertTrue(ok.chain is com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification.Verified)
+        assertTrue(assertIs<ChainVerification.Segments>(ok.chain).allVerified)
 
         // Same archive, files gone: still restorable, but flagged.
         val missing = inspector.inspect(manifest, newDb().database) { false }
@@ -525,7 +531,55 @@ class BackupRoundTripTest {
             pings = manifest.pings.map { it.copy(countryCode = "AT") },
         )
         val broken = inspector.inspect(tampered, newDb().database) { true }
-        assertTrue(broken.chain is com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification.Broken)
+        val brokenResult = assertIs<ChainVerification.Segments>(broken.chain)
+        assertFalse(brokenResult.allVerified)
+        assertTrue(brokenResult.segments.any { it is ChainSegment.Broken && it.reason.name == "DATA" })
+    }
+
+    @Test
+    fun equalTimestampTiePingsKeepRelativeIdOrderThroughBackupAndRestore() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        // Same timestamp, same weight, same bucket, different coordinates. The canonical
+        // selection tie-breaks by lower id, so reversing relative ids flips the sealed digest.
+        source.pings.insert(
+            timestamp = Instant.fromEpochMilliseconds(day(399) + 1_000),
+            latitude = 48.2,
+            longitude = 16.3,
+            accuracyMeters = 10.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+        source.pings.insert(
+            timestamp = Instant.fromEpochMilliseconds(day(399) + 1_000),
+            latitude = 49.2,
+            longitude = 17.3,
+            accuracyMeters = 10.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+        val hasher = MessageDigestHasher()
+        SealPingChainUseCase(
+            pingRepository = source.pings,
+            chainRepository = source.chain,
+            hasher = hasher,
+            clock = fixedClock,
+            minInterval = kotlin.time.Duration.ZERO,
+        )()
+        assertTrue(assertIs<ChainVerification.Segments>(VerifyPingChainUseCase(source.pings, source.chain, hasher)()).allVerified)
+
+        val manifest = builder(source).build()
+        val target = repos(newDb(), fixedClock)
+        restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, e -> e.filePath },
+            visaEvidenceFileResolver = { _, e -> e.filePath },
+            personalDocumentEvidenceFileResolver = { _, e -> e.filePath },
+        )
+
+        val restored = assertIs<ChainVerification.Segments>(
+            VerifyPingChainUseCase(target.pings, target.chain, hasher)(),
+        )
+        assertTrue(restored.allVerified)
     }
 
     @Test

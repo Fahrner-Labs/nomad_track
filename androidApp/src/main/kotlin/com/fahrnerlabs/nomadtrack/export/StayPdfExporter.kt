@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
@@ -125,16 +127,46 @@ object StayPdfExporter {
                 canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT
             }
-            val sealedThrough = data.integritySealedThrough
-            val head = data.integrityHead
-            if (sealedThrough != null && head != null) {
-                canvas.drawText(
-                    res.getString(R.string.pdf_integrity, sealedThrough.toString(), head),
-                    MARGIN, y, body,
-                )
-                y += LINE_HEIGHT
+            when (val integrity = data.integrityChain) {
+                is ChainVerification.Empty -> {
+                    canvas.drawText(res.getString(R.string.pdf_integrity_empty), MARGIN, y, body)
+                    y += LINE_HEIGHT
+                }
+                is ChainVerification.Segments -> {
+                    for (segment in integrity.segments) {
+                        canvas.drawText(integrityLine(segment), MARGIN, y, body)
+                        y += LINE_HEIGHT
+                    }
+                }
             }
             y += 6
+        }
+
+        private fun integrityLine(segment: ChainSegment): String = when (segment) {
+            is ChainSegment.Verified -> {
+                val head = segment.headHash.take(16)
+                if (segment.fromDay == segment.toDay) {
+                    res.getString(R.string.pdf_integrity_verified_day, segment.fromDay.toString(), head)
+                } else {
+                    res.getString(
+                        R.string.pdf_integrity_verified_range,
+                        segment.fromDay.toString(),
+                        segment.toDay.toString(),
+                        head,
+                    )
+                }
+            }
+            is ChainSegment.Broken -> {
+                if (segment.fromDay == segment.toDay) {
+                    res.getString(R.string.pdf_integrity_broken_day, segment.fromDay.toString())
+                } else {
+                    res.getString(
+                        R.string.pdf_integrity_broken_range,
+                        segment.fromDay.toString(),
+                        segment.toDay.toString(),
+                    )
+                }
+            }
         }
 
         fun drawCountryBreakdown(data: PdfExportData) {

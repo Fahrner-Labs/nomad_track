@@ -57,7 +57,9 @@ class BackupBuilder(
                 crossingId = it.crossingId,
             )
         }
-        val pings = pingRepository.getAll().map {
+        // Ascending id order so restore's fresh AUTOINCREMENT ids preserve the relative
+        // order of equal-timestamp pings that canonical selection tie-breaks by id.
+        val pings = pingRepository.getAll().sortedBy { it.id }.map {
             BackupPing(
                 id = it.id,
                 timestampEpochMs = it.timestamp.toEpochMilliseconds(),

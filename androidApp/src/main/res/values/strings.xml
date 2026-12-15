@@ -94,7 +94,11 @@
     <string name="pdf_summary_period">Reporting year: %1$s</string>
     <string name="pdf_summary_schengen">Schengen (rolling 180 days): %1$d / 90 days</string>
     <string name="pdf_summary_schengen_na">Schengen 90/180: not applicable (EU/EEA/CH citizen)</string>
-    <string name="pdf_integrity">Integrity: ping chain sealed through %1$s — head %2$s</string>
+    <string name="pdf_integrity_empty">Integrity: no days sealed yet.</string>
+    <string name="pdf_integrity_verified_day">Integrity: pings on %1$s are unchanged since sealing — head %2$s</string>
+    <string name="pdf_integrity_verified_range">Integrity: pings from %1$s to %2$s are unchanged since sealing — head %3$s</string>
+    <string name="pdf_integrity_broken_day">Integrity: pings on %1$s could not be verified.</string>
+    <string name="pdf_integrity_broken_range">Integrity: pings from %1$s to %2$s could not be verified.</string>
     <string name="pdf_section_days_by_country">Days by country (%1$s)</string>
     <string name="pdf_no_stays_window">No stays in window.</string>
     <plurals name="pdf_country_days">

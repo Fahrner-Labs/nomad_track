@@ -23,8 +23,6 @@
     <string name="diag_pings_counts">%1$d in den letzten 24 h · %2$d in 7 Tagen · %3$d gesamt</string>
     <string name="diag_evidence_integrity">Nachweis-Integrität</string>
     <string name="diag_integrity_verifying">Kette wird geprüft…</string>
-    <string name="diag_integrity_broken">KETTE GEBROCHEN bei %1$s (%2$s)</string>
-    <string name="diag_integrity_verified">Verifiziert · %1$d Tage · Head %2$s…</string>
     <string name="diag_integrity_sealed_through">Versiegelt bis %1$s · %2$d Tage</string>
     <string name="diag_integrity_none_sealed">Noch keine Tage versiegelt</string>
     <string name="diag_verify">Prüfen</string>

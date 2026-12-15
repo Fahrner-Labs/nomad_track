@@ -94,7 +94,11 @@
     <string name="pdf_summary_period">Berichtszeitraum: %1$s</string>
     <string name="pdf_summary_schengen">Schengen (rollierende 180 Tage): %1$d / 90 Tage</string>
     <string name="pdf_summary_schengen_na">Schengen 90/180: nicht anwendbar (EU-/EWR-/CH-Bürger)</string>
-    <string name="pdf_integrity">Integrität: Ping-Kette versiegelt bis %1$s — Kopf %2$s</string>
+    <string name="pdf_integrity_empty">Integrität: noch keine Tage versiegelt.</string>
+    <string name="pdf_integrity_verified_day">Integrität: Pings am %1$s sind seit der Versiegelung unverändert — Head %2$s</string>
+    <string name="pdf_integrity_verified_range">Integrität: Pings vom %1$s bis %2$s sind seit der Versiegelung unverändert — Head %3$s</string>
+    <string name="pdf_integrity_broken_day">Integrität: Pings am %1$s konnten nicht verifiziert werden.</string>
+    <string name="pdf_integrity_broken_range">Integrität: Pings vom %1$s bis %2$s konnten nicht verifiziert werden.</string>
     <string name="pdf_section_days_by_country">Tage nach Land (%1$s)</string>
     <string name="pdf_no_stays_window">Keine Aufenthalte im Zeitraum.</string>
     <plurals name="pdf_country_days">

@@ -13,6 +13,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -93,9 +94,14 @@ class PingChainTest {
         sealer()()
 
         val result = verifier()()
-        val verified = assertIs<ChainVerification.Verified>(result)
-        assertEquals(3, verified.sealedDays)
-        assertEquals(64, verified.headHash.length)
+        val segments = assertIs<ChainVerification.Segments>(result)
+        assertTrue(segments.allVerified)
+        val only = assertIs<ChainSegment.Verified>(segments.segments.single())
+        assertEquals(37, only.fromDay.toEpochDays().toInt())
+        assertEquals(39, only.toDay.toEpochDays().toInt())
+        assertEquals(3, only.sealedDays)
+        assertEquals(64, only.headHash.length)
+        assertEquals(chain.getAll().last().chainHash, only.headHash)
     }
 
     @Test
@@ -105,10 +111,7 @@ class PingChainTest {
 
         driver.execute(null, "UPDATE location_pings SET country_code = 'AT'", 0)
 
-        val result = verifier()()
-        val broken = assertIs<ChainVerification.Broken>(result)
-        assertEquals(ChainVerification.Broken.Reason.DATA, broken.reason)
-        assertEquals(37, broken.atDay.toEpochDays())
+        assertSummary(verifier()(), "B#37-37:DATA", "V#38-39")
     }
 
     @Test
@@ -118,39 +121,79 @@ class PingChainTest {
 
         insertPing(atMs = day(37) + 20 * HOUR_MS, country = "DE")
 
-        assertIs<ChainVerification.Broken>(verifier()()).let {
-            assertEquals(ChainVerification.Broken.Reason.DATA, it.reason)
-        }
+        assertSummary(verifier()(), "B#37-37:DATA", "V#38-39")
+    }
+
+    @Test
+    fun dataBreakKeepsLaterSealedDaysVerified() = runBlocking {
+        insertThreeDayChain()
+        driver.execute(
+            null,
+            "UPDATE location_pings SET country_code = 'US' WHERE timestamp >= ${day(38)} AND timestamp < ${day(39)}",
+            0,
+        )
+
+        val result = verifier()()
+        assertSummary(result, "V#37-37", "B#38-38:DATA", "V#39-39")
+        val segments = assertIs<ChainVerification.Segments>(result)
+        assertEquals(2, segments.verifiedDays)
+        assertEquals(1, segments.brokenDays)
+        assertFalse(segments.allVerified)
+    }
+
+    @Test
+    fun everyBrokenDayIsReportedAndVerifiedRangesStayAroundThem() = runBlocking {
+        insertThreeDayChain()
+        driver.execute(null, "UPDATE location_pings SET country_code = 'AT' WHERE timestamp >= ${day(37)} AND timestamp < ${day(38)}", 0)
+        driver.execute(null, "UPDATE location_pings SET country_code = 'AT' WHERE timestamp >= ${day(39)} AND timestamp < ${day(40)}", 0)
+
+        assertSummary(verifier()(), "B#37-37:DATA", "V#38-38", "B#39-39:DATA")
     }
 
     @Test
     fun `deleting a sealed day's row breaks the chain with GAP`() = runBlocking {
-        insertPing(atMs = day(37) + HOUR_MS, country = "DE")
-        insertPing(atMs = day(39) + HOUR_MS, country = "DE")
-        sealer()()
+        insertThreeDayChain()
 
         driver.execute(null, "DELETE FROM ping_chain WHERE day_epoch = 38", 0)
 
-        assertIs<ChainVerification.Broken>(verifier()()).let {
-            assertEquals(ChainVerification.Broken.Reason.GAP, it.reason)
-            assertEquals(38, it.atDay.toEpochDays())
-        }
+        val result = verifier()()
+        assertSummary(result, "V#37-37", "B#38-38:GAP", "V#39-39")
+        val last = assertIs<ChainSegment.Verified>(
+            assertIs<ChainVerification.Segments>(result).segments.last(),
+        )
+        assertEquals(chain.getAll().last().chainHash, last.headHash)
+    }
+
+    @Test
+    fun multiDayGapIsOneBrokenRangeAndNextRowStartsVerifiedRange() = runBlocking {
+        insertPing(atMs = day(36) + HOUR_MS, country = "DE")
+        insertPing(atMs = day(39) + HOUR_MS, country = "DE")
+        sealer()() // seals 36, 37, 38, 39
+
+        driver.execute(null, "DELETE FROM ping_chain WHERE day_epoch IN (37, 38)", 0)
+
+        assertSummary(verifier()(), "V#36-36", "B#37-38:GAP", "V#39-39")
     }
 
     @Test
     fun `editing a chain row breaks the chain with LINK or ROW`() = runBlocking {
-        insertPing(atMs = day(37) + HOUR_MS, country = "DE")
-        insertPing(atMs = day(38) + HOUR_MS, country = "AT")
-        sealer()()
+        insertThreeDayChain()
 
         driver.execute(null, "UPDATE ping_chain SET chain_hash = 'forged' WHERE day_epoch = 37", 0)
 
-        assertIs<ChainVerification.Broken>(verifier()()).let {
-            assertTrue(
-                it.reason == ChainVerification.Broken.Reason.LINK ||
-                    it.reason == ChainVerification.Broken.Reason.ROW,
-            )
-        }
+        // 37 ROW (its stored hash no longer matches its own fields); 38 LINK (its prev_hash
+        // points to the original head of 37); 39 still verifies from its own intact link.
+        assertSummary(verifier()(), "B#37-37:ROW", "B#38-38:LINK", "V#39-39")
+    }
+
+    @Test
+    fun editingPrevHashReportsLinkAndLaterRowsContinueFromStoredHash() = runBlocking {
+        insertThreeDayChain()
+
+        driver.execute(null, "UPDATE ping_chain SET prev_hash = 'forged' WHERE day_epoch = 37", 0)
+
+        // 37 LINK wins over ROW; 38 links to 37's unchanged stored chain_hash, so it verifies.
+        assertSummary(verifier()(), "B#37-37:LINK", "V#38-39")
     }
 
     // ---- the load-bearing interplays ----
@@ -161,7 +204,7 @@ class PingChainTest {
         insertPing(atMs = day(37) + HOUR_MS, country = "DE", accuracy = 10.0)
         insertPing(atMs = day(37) + HOUR_MS + 60_000, country = "DE", accuracy = 500.0)
         sealer()()
-        assertIs<ChainVerification.Verified>(verifier()())
+        assertTrue(assertIs<ChainVerification.Segments>(verifier()()).allVerified)
 
         val thinner = ThinOldPingsUseCase(
             pingRepository = pings,
@@ -171,7 +214,7 @@ class PingChainTest {
         )
         assertEquals(1, thinner())
 
-        assertIs<ChainVerification.Verified>(verifier()())
+        assertTrue(assertIs<ChainVerification.Segments>(verifier()()).allVerified)
         Unit
     }
 
@@ -184,7 +227,7 @@ class PingChainTest {
         // Restore re-inserts pings with fresh AUTOINCREMENT ids.
         driver.execute(null, "UPDATE location_pings SET id = id + 1000", 0)
 
-        assertIs<ChainVerification.Verified>(verifier()())
+        assertTrue(assertIs<ChainVerification.Segments>(verifier()()).allVerified)
         Unit
     }
 
@@ -219,6 +262,26 @@ class PingChainTest {
         countryCode = country,
         source = PingSource.GPS,
     )
+
+    private suspend fun insertThreeDayChain() {
+        insertPing(atMs = day(37) + HOUR_MS, country = "DE")
+        insertPing(atMs = day(38) + HOUR_MS, country = "AT")
+        insertPing(atMs = day(39) + HOUR_MS, country = "FR")
+        sealer()()
+    }
+
+    private fun assertSummary(result: ChainVerification, vararg expected: String) {
+        assertEquals(expected.toList(), summary(result))
+    }
+
+    private fun summary(result: ChainVerification): List<String> =
+        assertIs<ChainVerification.Segments>(result).segments.map { segment ->
+            val range = "${segment.fromDay.toEpochDays()}-${segment.toDay.toEpochDays()}"
+            when (segment) {
+                is ChainSegment.Verified -> "V#$range"
+                is ChainSegment.Broken -> "B#$range:${segment.reason}"
+            }
+        }
 
     private companion object {
         const val HOUR_MS = 3_600_000L
