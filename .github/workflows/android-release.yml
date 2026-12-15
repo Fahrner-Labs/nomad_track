@@ -203,15 +203,18 @@ jobs:
         run: |
           set -euo pipefail
           tag="${{ needs.verify.outputs.tag }}"
+          title="NomadTrack ${{ needs.verify.outputs.versionName }}"
           if [ "${{ needs.verify.outputs.prerelease }}" = "true" ]; then
             if gh release view "$tag" >/dev/null 2>&1; then
-              gh release edit "$tag" --title "$tag" --prerelease --latest=false
+              gh release edit "$tag" --title "$title" --prerelease --latest=false
             else
-              gh release create "$tag" --verify-tag --generate-notes --title "$tag" --prerelease --latest=false
+              gh release create "$tag" --verify-tag --generate-notes --title "$title" --prerelease --latest=false
             fi
           elif gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --title "$tag" --latest --prerelease=false
+            gh release edit "$tag" --title "$title" --latest --prerelease=false
           else
-            gh release create "$tag" --verify-tag --generate-notes --title "$tag" --latest
+            gh release create "$tag" --verify-tag --generate-notes --title "$title" --latest
           fi
-          gh release upload "$tag" dist/*.apk dist/*.aab --clobber
+          # upload-artifact strips the shared androidApp/build/outputs ancestor, so download-artifact keeps
+          # the apk/release and bundle/release directories under dist.
+          gh release upload "$tag" dist/apk/release/*.apk dist/bundle/release/*.aab --clobber
