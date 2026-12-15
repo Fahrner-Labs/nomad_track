@@ -110,6 +110,20 @@ html.squint #frame{filter:blur(6px)}
 .app .prog i{display:block;height:100%;width:38%;border-radius:4px;background:var(--accent);animation:ind 1.4s ease-in-out infinite}
 @keyframes ind{0%{margin-left:-38%}100%{margin-left:100%}}
 @media (prefers-reduced-motion:reduce){.app .prog i{animation:none;margin-left:31%}}
+.app .badge.warn,.app .badge.warning{background:var(--warn-bg);color:var(--warn)}
+.app .badge.danger{background:var(--danger-bg);color:var(--danger)}
+.app .badge.info{background:var(--badge);color:var(--text-2)}
+.app .kv>div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.app .kv p+p{margin-top:2px}
+.app .tech{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.app .tech summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 16px;cursor:pointer;font-size:calc(14px*var(--fs));font-weight:500}
+.app .tech summary::-webkit-details-marker{display:none}
+.app .tech summary svg{transition:transform .15s ease-out;color:var(--text-2)}
+.app .tech[open] summary svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.app .tech summary svg{transition:none}}
+.app .tech pre{margin:0 16px 10px;padding:10px 12px;background:var(--bg);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;
+  font:calc(12px*var(--fs))/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
+.app .tech .copy{width:auto;min-height:48px;margin:0 16px 14px;font-size:calc(14px*var(--fs))}
 .app .fileline{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:calc(13px*var(--fs));overflow-wrap:anywhere}
 .app .fileline svg{width:18px;height:18px;flex:none}
 .app .sq{font-size:calc(13px*var(--fs));color:var(--text-2);text-align:center;padding:0 20px 10px}
@@ -128,11 +142,12 @@ const MOCK={
   langs:['en','de'], longestLang:'de',
   // welcome: states default | has-data (re-entered from Today with data: no restore choice)
   // summary: default | warning | checking | restoring        done: default
-  // problem: default (failed part way) | invalid | newer | empty-file | no-data
-  states:['default','has-data','warning','checking','restoring','invalid','newer','empty-file','no-data'],
+  // problem: default (storage) | access | invalid | newer | empty-file | no-data | unknown; variants *-open show the technical details expanded
+  // summary and done also have state no-settings (a backup made before format 9)
+  states:['default','has-data','warning','no-settings','checking','restoring','access','invalid','newer','empty-file','no-data','unknown'],
   // a = two equal choices (proposed), b = filled Start fresh + outlined Restore (alternative),
   // a-f200 = font scale 200 %, a-d = display size largest + font scale 130 %
-  variants:['a','b','a-f200','a-d'],
+  variants:['a','b','a-f200','a-d','a-open','a-f200-open'],
   pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],
     ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','non-text'],['--outline','--bg','non-text'],
     ['--outline','--surface','non-text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text','--good-bg','text'],
@@ -151,19 +166,19 @@ const MOCK={
       restoreTitle:'Restore from a backup', back:'Back',
       file:'nomadtrack-backup-2026-12-15.zip',
       checkingT:'Checking the backup…', checkingB:'Nothing is changed while NomadTrack reads the file.', cancel:'Cancel',
-      readable:'Readable backup', fmt:'Format v8 · exported 15 Dec 2026', covers:'Covers 19 Sep 2026 – 3 Dec 2026',
+      readable:'Readable backup', fmt:'Format v9 · exported 15 Dec 2026', covers:'Covers 19 Sep 2026 – 3 Dec 2026',
       empty:'This phone has no data yet, so nothing is overwritten.',
       contains:'In this backup',
       stays:'Stays', crossings:'Border crossings', pings:'Pings', visas:'Visas', docs:'Documents', trips:'Planned trips', evid:'Evidence files',
       evidOk:(a,b)=>`${a} of ${b} present`, chainNone:'Integrity chain: none (backup before v6)', chainBroken:'Integrity chain: broken',
       notIncT:'Not part of a backup',
-      notIncB:'Your settings (warning leads, reminders, auto-backup, app lock) and permissions. You set these up again afterwards.',
+      notIncB:'The auto-backup folder, app lock (PIN or biometrics), permissions, and a few preferences: home country, tax-year start, simplified projection, detailed logging. Set these up again.',
       doRestore:'Restore', another:'Choose another file',
       warnEvidT:'2 evidence files are missing', warnEvidB:'The records come back without those files.',
       warnChainT:'Integrity chain broken from 14 Oct 2026', warnChainB:'You can still restore. Pings after that date cannot be shown as unchanged.',
       restoringT:'Restoring…', restoringB:'Keep the app open. This takes a few seconds.', restoringSum:'12 stays, 17 crossings, 2 documents, 1 planned trip',
       doneT:'Backup restored', doneB:'Your records are back on this phone.',
-      trackT:'Tracking is off on this phone', trackB:'NomadTrack records nothing new until you set it up. It needs location, notification and battery permissions again.',
+      trackT:'Tracking needs permission again', trackB:'NomadTrack records nothing new until you allow location, notifications and battery use on this phone.',
       openToday:'Open Today', setupTracking:'Set up tracking',
       failT:'Restore did not finish', failB:'Nothing was kept: this phone is empty again. Your backup file was not changed.', failD:'Detail: No space left on device',
       retry:'Try again', toStart:'Back to start',
@@ -171,7 +186,18 @@ const MOCK={
       newerT:'Made by a newer version', newerB:'This backup uses format v99. This version of NomadTrack reads up to v8. Update NomadTrack, then try again.',
       emptyFT:'The file is empty', emptyFB:'It has 0 bytes. Choose the complete file; a cloud app may have left an empty copy.',
       noDataT:'This backup holds no data', noDataB:'It was made on a phone with no stays, documents or trips, so there is nothing to restore.',
-      loading:'Loading', sample:'Sample data, invented'
+      loading:'Loading', sample:'Sample data, invented',
+      setInT:'Settings come back too', setInB:'Warning leads, reminders, auto-backup (on or off, interval), PDF language, app language and your tracking choice.',
+      setOldT:'This backup has no settings', setOldB:'It was made before backups included settings. Your records come back; set your settings up again.',
+      lblData:'Your data', lblFile:'Your backup file', lblDo:'What to do', tech:'Technical details', copy:'Copy', fileOk:'Your backup file is untouched.',
+      dataNone:'Nothing was changed. This phone still has no data.', dataUndone:'The restore was undone. This phone still has no data.',
+      pk:{storage:['Not enough storage','NomadTrack stopped because this phone ran out of space.','Free up some space (delete photos, videos or apps you no longer need), then try again.','java.io.IOException: No space left on device (ENOSPC)','Try again'],
+        access:['The file can’t be opened','It may have been moved or deleted, or NomadTrack lost permission to read it.','Choose the file again from the file picker. If it is in a cloud app, download it to this phone first.','java.io.FileNotFoundException: content://…/nomadtrack-backup-2026-12-15.zip: open failed: ENOENT','Choose the file again'],
+        invalid:['This is not a readable backup','The file is damaged or is not a NomadTrack backup.','Choose the ZIP file that NomadTrack saved. If you have another copy, try that one.','java.util.zip.ZipException: zip END header not found','Choose another file'],
+        'empty-file':['The file is empty','It has 0 bytes, so there is nothing in it.','Choose the complete file. A cloud app may have left an empty copy; download it again.','java.util.zip.ZipException: zip file is empty','Choose another file'],
+        newer:['Made by a newer version','This backup uses format v99. This version of NomadTrack reads up to v9.','Update NomadTrack, then try again.','Format v99 is newer than this app understands (up to v9)','Choose another file'],
+        'no-data':['This backup holds no data','It was made on a phone with no stays, documents or trips.','Choose another backup, or start fresh.','','Choose another file'],
+        unknown:['Something went wrong','The restore stopped before it finished, and NomadTrack does not recognise the cause.','Try again. If it keeps happening, share the technical details with support.','java.lang.IllegalStateException: stay 14 references unknown crossing 31','Try again']}
     },
     de:{
       welcomeTitle:'Deine Reisehistorie – vollautomatisch',
@@ -185,19 +211,19 @@ const MOCK={
       restoreTitle:'Aus Backup wiederherstellen', back:'Zurück',
       file:'nomadtrack-backup-2026-12-15.zip',
       checkingT:'Backup wird geprüft…', checkingB:'Beim Lesen der Datei wird nichts verändert.', cancel:'Abbrechen',
-      readable:'Lesbares Backup', fmt:'Format v8 · exportiert am 15. Dez. 2026', covers:'Umfasst 19. Sept. 2026 – 3. Dez. 2026',
+      readable:'Lesbares Backup', fmt:'Format v9 · exportiert am 15. Dez. 2026', covers:'Umfasst 19. Sept. 2026 – 3. Dez. 2026',
       empty:'Auf diesem Gerät sind noch keine Daten, es wird also nichts überschrieben.',
       contains:'Inhalt des Backups',
       stays:'Aufenthalte', crossings:'Grenzübertritte', pings:'Pings', visas:'Visa', docs:'Dokumente', trips:'Geplante Reisen', evid:'Nachweisdateien',
       evidOk:(a,b)=>`${a} von ${b} vorhanden`, chainNone:'Integritätskette: keine (Backup vor v6)', chainBroken:'Integritätskette: unterbrochen',
       notIncT:'Nicht Teil eines Backups',
-      notIncB:'Deine Einstellungen (Warnvorlauf, Erinnerungen, Auto-Backup, App-Sperre) und Berechtigungen. Richte sie danach neu ein.',
+      notIncB:'Der Auto-Backup-Ordner, die App-Sperre (PIN oder Biometrie), Berechtigungen und einige Einstellungen: Heimatland, Beginn des Steuerjahres, vereinfachte Prognose, ausführliche Protokollierung. Richte sie neu ein.',
       doRestore:'Wiederherstellen', another:'Andere Datei wählen',
       warnEvidT:'2 Nachweisdateien fehlen', warnEvidB:'Die Einträge kommen ohne diese Dateien zurück.',
       warnChainT:'Integritätskette ab 14. Okt. 2026 unterbrochen', warnChainB:'Du kannst trotzdem wiederherstellen. Pings nach diesem Datum lassen sich nicht als unverändert belegen.',
       restoringT:'Wird wiederhergestellt…', restoringB:'Lass die App geöffnet. Das dauert wenige Sekunden.', restoringSum:'12 Aufenthalte, 17 Grenzübertritte, 2 Dokumente, 1 geplante Reise',
       doneT:'Backup wiederhergestellt', doneB:'Deine Einträge sind wieder auf diesem Gerät.',
-      trackT:'Tracking ist auf diesem Gerät aus', trackB:'NomadTrack erfasst nichts Neues, bis du es einrichtest. Dafür braucht es Standort-, Benachrichtigungs- und Akku-Berechtigungen erneut.',
+      trackT:'Tracking braucht wieder Berechtigungen', trackB:'NomadTrack erfasst nichts Neues, bis du Standort, Benachrichtigungen und Akku-Nutzung auf diesem Gerät erlaubst.',
       openToday:'Heute öffnen', setupTracking:'Tracking einrichten',
       failT:'Wiederherstellung nicht abgeschlossen', failB:'Es wurde nichts übernommen: Dieses Gerät ist wieder leer. Deine Backup-Datei wurde nicht verändert.', failD:'Detail: Kein Speicherplatz mehr auf dem Gerät',
       retry:'Erneut versuchen', toStart:'Zurück zum Start',
@@ -205,7 +231,18 @@ const MOCK={
       newerT:'Von einer neueren Version erstellt', newerB:'Dieses Backup nutzt Format v99. Diese Version von NomadTrack liest bis v8. Aktualisiere NomadTrack und versuche es erneut.',
       emptyFT:'Die Datei ist leer', emptyFB:'Sie hat 0 Byte. Wähle die vollständige Datei; eine Cloud-App hat evtl. eine leere Kopie hinterlassen.',
       noDataT:'Dieses Backup enthält keine Daten', noDataB:'Es stammt von einem Gerät ohne Aufenthalte, Dokumente oder Reisen, es gibt also nichts wiederherzustellen.',
-      loading:'Wird geladen', sample:'Beispieldaten, erfunden'
+      loading:'Wird geladen', sample:'Beispieldaten, erfunden',
+      setInT:'Einstellungen kommen mit zurück', setInB:'Warnvorlauf, Erinnerungen, Auto-Backup (an oder aus, Intervall), PDF-Sprache, App-Sprache und deine Tracking-Wahl.',
+      setOldT:'Dieses Backup enthält keine Einstellungen', setOldB:'Es wurde erstellt, bevor Backups Einstellungen enthielten. Deine Einträge kommen zurück; richte deine Einstellungen neu ein.',
+      lblData:'Deine Daten', lblFile:'Deine Backup-Datei', lblDo:'Was du tun kannst', tech:'Technische Details', copy:'Kopieren', fileOk:'Deine Backup-Datei ist unverändert.',
+      dataNone:'Nichts wurde verändert. Dieses Gerät hat weiterhin keine Daten.', dataUndone:'Die Wiederherstellung wurde rückgängig gemacht. Dieses Gerät hat weiterhin keine Daten.',
+      pk:{storage:['Nicht genug Speicherplatz','NomadTrack wurde angehalten, weil auf diesem Gerät der Speicher voll ist.','Schaffe Platz (Fotos, Videos oder nicht benötigte Apps löschen) und versuche es dann erneut.','java.io.IOException: No space left on device (ENOSPC)','Erneut versuchen'],
+        access:['Die Datei lässt sich nicht öffnen','Sie wurde vielleicht verschoben oder gelöscht, oder NomadTrack darf sie nicht mehr lesen.','Wähle die Datei erneut in der Dateiauswahl. Liegt sie in einer Cloud-App, lade sie zuerst auf dieses Gerät herunter.','java.io.FileNotFoundException: content://…/nomadtrack-backup-2026-12-15.zip: open failed: ENOENT','Datei erneut wählen'],
+        invalid:['Das ist kein lesbares Backup','Die Datei ist beschädigt oder kein NomadTrack-Backup.','Wähle die ZIP-Datei, die NomadTrack gespeichert hat. Hast du eine weitere Kopie, probiere diese.','java.util.zip.ZipException: zip END header not found','Andere Datei wählen'],
+        'empty-file':['Die Datei ist leer','Sie hat 0 Byte, es ist also nichts darin.','Wähle die vollständige Datei. Eine Cloud-App hat evtl. eine leere Kopie hinterlassen; lade sie erneut herunter.','java.util.zip.ZipException: zip file is empty','Andere Datei wählen'],
+        newer:['Von einer neueren Version erstellt','Dieses Backup nutzt Format v99. Diese Version von NomadTrack liest bis v9.','Aktualisiere NomadTrack und versuche es dann erneut.','Format v99 is newer than this app understands (up to v9)','Andere Datei wählen'],
+        'no-data':['Dieses Backup enthält keine Daten','Es stammt von einem Gerät ohne Aufenthalte, Dokumente oder Reisen.','Wähle ein anderes Backup oder starte neu.','','Andere Datei wählen'],
+        unknown:['Etwas ist schiefgelaufen','Die Wiederherstellung wurde vor dem Ende angehalten; NomadTrack erkennt die Ursache nicht.','Versuche es erneut. Tritt es wieder auf, teile die technischen Details mit dem Support.','java.lang.IllegalStateException: stay 14 references unknown crossing 31','Erneut versuchen']}
     }
   },
   screens:{
@@ -241,11 +278,13 @@ const MOCK={
       const rows=[[t.stays,n.st],[t.crossings,n.cr],[t.pings,n.pi],[t.visas,n.vi],[t.docs,n.dc],[t.trips,n.tr],[t.evid,warn?t.evidOk(7,9):t.evidOk(0,0)]];
       const notices=(warn?`<div class="notice warning" role="status">${v.icon('warning')}<div><strong>${t.warnEvidT}</strong>${t.warnEvidB}</div></div>
         <div class="notice warning" role="status">${v.icon('warning')}<div><strong>${t.warnChainT}</strong>${t.warnChainB}</div></div>`:'')
+        +(v.state==='no-settings'?`<div class="notice info">${v.icon('info')}<div><strong>${t.setOldT}</strong>${t.setOldB}</div></div>`
+          :`<div class="notice info">${v.icon('info')}<div><strong>${t.setInT}</strong>${t.setInB}</div></div>`)
         +`<div class="notice info">${v.icon('info')}<div><strong>${t.notIncT}</strong>${t.notIncB}</div></div>`;
       return `${tall(v)}<div class="app ${k}"><div class="sb"></div>${bar(false)}
         <main class="scroll">${file}
           <div class="card pad"><div class="lv good">${v.icon('check')}<span>${t.readable}</span></div>
-            <p class="t-label" style="margin-top:6px">${t.fmt}<br>${t.covers}</p></div>
+            <p class="t-label" style="margin-top:6px">${v.state==='no-settings'?t.fmt.replace('v9','v8'):t.fmt}<br>${t.covers}</p></div>
           <p class="t-body muted" style="margin:0 4px">${t.empty}</p>
           <h2 class="t-sec">${t.contains}</h2>
           <div class="card">${rows.map(([a,b],i)=>`<div class="row"><span>${a}</span><span class="v ${(b==='0')?'zero':''}">${b}</span></div>`).join('')}
@@ -260,24 +299,32 @@ const MOCK={
           <h1 class="t-head" role="status">${t.doneT}</h1><p class="t-body muted">${t.doneB}</p>
           <div class="card" style="width:100%;text-align:left">${rows.map(([a,b])=>`<div class="row"><span>${a}</span><span class="v">${b}</span></div>`).join('')}</div>
           <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${t.trackT}</strong>${t.trackB}</div></div>
+          <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${v.state==='no-settings'?t.setOldT:t.setInT}</strong>${v.state==='no-settings'?t.setOldB:t.setInB}</div></div>
           <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${t.notIncT}</strong>${t.notIncB}</div></div></main>
         <div class="actions"><button class="btn">${t.openToday}</button><button class="btn out">${t.setupTracking}</button></div></div>`; },
 
-    problem(v){ ext(); if(!SUP.problem.includes(v.state)) return na(v); const t=v.t, k=cls(v), s=v.state;
-      const M={default:['danger',t.failT,t.failB,t.failD,t.retry],invalid:['warning',t.invalidT,t.invalidB,t.invalidD,t.another],
-        newer:['warning',t.newerT,t.newerB,'',t.another],'empty-file':['warning',t.emptyFT,t.emptyFB,'',t.another],'no-data':['info',t.noDataT,t.noDataB,'',t.another]};
-      const [lvl,ti,bo,de,pr]=M[M[s]?s:'default'];
+    problem(v){ ext(); if(!SUP.problem.includes(v.state)) return na(v); const t=v.t, k=cls(v), s=v.state, key=s==='default'?'storage':s;
+      const [ti,bo,doo,tech,pr]=t.pk[key];
+      const lvl=key==='unknown'?'danger':key==='no-data'?'info':'warning';
+      const dataTxt=(key==='storage'||key==='unknown')?t.dataUndone:t.dataNone;
+      const open=v.variant.endsWith('open')?' open':'';
       return `${tall(v)}<div class="app ${k}"><div class="sb"></div>
         <header class="bar"><button class="ibtn" aria-label="${t.back}">${v.icon('back')}</button><h1>${t.restoreTitle}</h1></header>
-        <main class="scroll"><div class="fileline">${v.icon('file')}<span>${s==='empty-file'?'nomadtrack-backup.zip (0 B)':t.file}</span></div>
-          <div class="notice ${lvl}" role="${lvl==='danger'?'alert':'status'}">${v.icon(lvl)}<div><strong>${ti}</strong>${bo}${de?`<span class="mono">${de}</span>`:''}</div></div></main>
+        <main class="scroll center" style="padding-top:16px"><div class="badge ${lvl}">${v.icon(lvl)}</div>
+          <h1 class="t-head" role="${lvl==='danger'?'alert':'status'}">${ti}</h1><p class="t-body muted">${bo}</p>
+          <div class="card pad kv" style="width:100%;text-align:left">
+            <div><p class="t-label">${t.lblData}</p><p class="t-body">${dataTxt}</p></div>
+            <div><p class="t-label">${t.lblFile}</p><p class="t-body">${t.fileOk}</p></div>
+            <div><p class="t-label">${t.lblDo}</p><p class="t-body">${doo}</p></div></div>
+          ${tech?`<details class="tech"${open}><summary role="button" aria-expanded="${open?'true':'false'}"><span>${t.tech}</span>${v.icon('chev')}</summary>
+            <pre class="mono" tabindex="0">${tech}</pre><button class="btn out copy">${t.copy}</button></details>`:''}</main>
         <div class="actions"><button class="btn">${pr}</button><button class="btn out">${t.toStart}</button></div></div>`; }
   }
 };
-const SUP={welcome:['default','has-data'],summary:['default','warning','checking','restoring'],done:['default'],problem:['default','invalid','newer','empty-file','no-data']};
+const SUP={welcome:['default','has-data'],summary:['default','warning','no-settings','checking','restoring'],done:['default','no-settings'],problem:['default','access','invalid','newer','empty-file','no-data','unknown']};
 function na(v){ return `<div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px">n/a: this state does not exist on the ${v.screen} screen</div>`; }
-function cls(v){ const x=v.variant; return x==='a-f200'?'fs200':x==='a-d'?'fs130 disp':''; }
-function tall(v){ return (v.variant==='a-f200'||v.variant==='a-d')?'<style>#frame{height:auto!important;min-height:915px}</style>':''; }
+function cls(v){ const x=v.variant; return x.includes('f200')?'fs200':x==='a-d'?'fs130 disp':''; }
+function tall(v){ return (v.variant.includes('f200')||v.variant==='a-d')?'<style>#frame{height:auto!important;min-height:915px}</style>':''; }
 let _ext=false; function ext(){ if(_ext) return; _ext=true; Object.assign(ICONS,{
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
