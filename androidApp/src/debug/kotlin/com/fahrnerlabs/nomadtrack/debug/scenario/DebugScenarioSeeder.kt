@@ -41,7 +41,17 @@ class DebugScenarioSeeder(
         val scenario = DebugScenario.fromKey(normalized) ?: return false
         if (!dataGuard.canReplaceData()) return false
         clearAllData()
-        seed(ScenarioSampleData.fixture(scenario))
+        try {
+            seed(ScenarioSampleData.fixture(scenario))
+        } catch (error: Throwable) {
+            state.clear()
+            try {
+                clearAllData()
+            } catch (cleanup: Throwable) {
+                error.addSuppressed(cleanup)
+            }
+            throw error
+        }
         state.set(scenario)
         return true
     }

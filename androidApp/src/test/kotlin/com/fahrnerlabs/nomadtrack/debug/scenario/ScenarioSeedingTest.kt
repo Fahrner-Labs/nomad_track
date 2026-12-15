@@ -472,6 +472,10 @@ class ScenarioSeedingTest {
 
         assertTrue(result.isFailure)
         assertNull(state.active)
+        assertTrue(load().stays.isEmpty())
+        assertEquals(0L, database.database.visasQueries.countAll().executeAsOne())
+        assertTrue(seeder.apply("inside-schengen-warning"))
+        assertEquals(DebugScenario.INSIDE_SCHENGEN_WARNING, state.active)
     }
 
     private suspend fun load(): Loaded = Loaded(
