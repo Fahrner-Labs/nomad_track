@@ -16,6 +16,10 @@ import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
 import com.fahrnerlabs.nomadtrack.data.database.InMemoryDatabase
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
+import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -34,18 +38,33 @@ private const val PERSONAL_DOCUMENT_EVIDENCE_PREFIX = "personal_document_evidenc
 private const val PLANNED_TRIP_EVIDENCE_PREFIX = "planned_trip_evidence/"
 private const val BUFFER_SIZE = 8 * 1024
 
-class BackupController @Suppress("LongParameterList") constructor(
+data class BackupOperations(
+    val backupBuilder: BackupBuilder,
+    val backupRestorer: BackupRestorer,
+    val inspectBackup: InspectBackup,
+    val evidenceFileStore: EvidenceFileStore,
+)
+
+class ReminderStoresCleanup(
+    private val visaReminderStore: VisaReminderStore,
+    private val documentReminderStore: DocumentReminderStore,
+    private val tripVisaReminderStore: TripVisaReminderStore,
+    private val limitReminderStore: LimitReminderStore,
+) {
+    suspend fun clearAll() {
+        visaReminderStore.clearAll()
+        documentReminderStore.clearAll()
+        tripVisaReminderStore.clearAll()
+        limitReminderStore.clearAll()
+    }
+}
+
+class BackupController(
     private val context: Context,
     private val contentResolver: ContentResolver,
-    private val backupBuilder: BackupBuilder,
-    private val backupRestorer: BackupRestorer,
-    private val inspectBackup: InspectBackup,
-    private val evidenceFileStore: EvidenceFileStore,
+    private val operations: BackupOperations,
     private val userPreferences: UserPreferences,
-    private val visaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore,
-    private val documentReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore,
-    private val tripVisaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore,
-    private val limitReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore,
+    private val reminderStores: ReminderStoresCleanup,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -54,7 +73,7 @@ class BackupController @Suppress("LongParameterList") constructor(
 
     suspend fun export(uri: Uri): Result<BackupSummary> = withContext(ioDispatcher) {
         runCatching {
-            val manifest = backupBuilder.build()
+            val manifest = operations.backupBuilder.build()
             val stream = contentResolver.openOutputStream(uri)
                 ?: error("Could not open output stream for $uri")
             stream.use { output ->
@@ -101,7 +120,7 @@ class BackupController @Suppress("LongParameterList") constructor(
                         it.readBytes().toString(Charsets.UTF_8)
                     }
                     val manifest: BackupManifest = json.decodeFromString(manifestText)
-                    val result = backupRestorer.restore(
+                    val result = operations.backupRestorer.restore(
                         manifest = manifest,
                         stayEvidenceFileResolver = { newStayId, backupEvidence ->
                             extractStayEvidence(zipFile, backupEvidence, newStayId)
@@ -120,10 +139,7 @@ class BackupController @Suppress("LongParameterList") constructor(
                     // per-id "last fired bucket" entries are stale: old keys leak
                     // forever and restored records would re-notify buckets the user
                     // already acknowledged. Start clean.
-                    visaReminderStore.clearAll()
-                    documentReminderStore.clearAll()
-                    tripVisaReminderStore.clearAll()
-                    limitReminderStore.clearAll()
+                    reminderStores.clearAll()
                     result
                 }
             } finally {
@@ -150,7 +166,7 @@ class BackupController @Suppress("LongParameterList") constructor(
                     }
                     val manifest: BackupManifest = json.decodeFromString(manifestText)
                     InMemoryDatabase(context).use { scratch ->
-                        inspectBackup.inspect(manifest, scratch.database) { path ->
+                        operations.inspectBackup.inspect(manifest, scratch.database) { path ->
                             zipFile.getEntry(path) != null
                         }
                     }
@@ -174,7 +190,7 @@ class BackupController @Suppress("LongParameterList") constructor(
     }
 
     private fun addFileEntry(zip: ZipOutputStream, relativePath: String) {
-        val file = evidenceFileStore.fileFor(relativePath)
+        val file = operations.evidenceFileStore.fileFor(relativePath)
         if (!file.exists()) return
         zip.putNextEntry(ZipEntry(relativePath))
         file.inputStream().use { it.copyTo(zip) }

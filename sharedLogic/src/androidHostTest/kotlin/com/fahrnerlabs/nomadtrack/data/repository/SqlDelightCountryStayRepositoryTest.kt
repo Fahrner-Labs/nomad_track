@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.data.repository
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -466,6 +467,55 @@ class SqlDelightCountryStayRepositoryTest {
         insertCrossing(dep = day(1), to = "DE")
         repo.applyMutations(emptyList())
         assertEquals(1, repo.count())
+    }
+
+    @Test
+    fun insertOpenStayAndDeleteByIdNotifyStayChangeListener() = runBlocking {
+        var changes = 0
+        val observed = SqlDelightCountryStayRepository(
+            database = db,
+            crossingsRepository = SqlDelightBorderCrossingRepository(db, Dispatchers.Unconfined),
+            ioDispatcher = Dispatchers.Unconfined,
+            clock = fixedClock,
+            stayChangeListener = StayChangeListener { changes++ },
+        )
+        val id = observed.insertOpenStay(
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(1)),
+            entryLat = null,
+            entryLng = null,
+            confidence = StayConfidence.HIGH,
+            source = com.fahrnerlabs.nomadtrack.domain.model.StaySource.MANUAL,
+            notes = null,
+        )
+        assertEquals(1, changes)
+
+        observed.deleteById(id)
+        assertEquals(2, changes)
+    }
+
+    @Test
+    fun applyMutationsDoesNotNotifyStayChangeListener() = runBlocking {
+        var changes = 0
+        val observed = SqlDelightCountryStayRepository(
+            database = db,
+            crossingsRepository = SqlDelightBorderCrossingRepository(db, Dispatchers.Unconfined),
+            ioDispatcher = Dispatchers.Unconfined,
+            clock = fixedClock,
+            stayChangeListener = StayChangeListener { changes++ },
+        )
+        observed.applyMutations(
+            listOf(
+                StayMutation.OpenStay(
+                    countryCode = "DE",
+                    entryAt = Instant.fromEpochMilliseconds(day(1)),
+                    entryLat = null,
+                    entryLng = null,
+                    confidence = StayConfidence.HIGH,
+                ),
+            ),
+        )
+        assertEquals(0, changes)
     }
 
     // ---- shared derived flow (§3.6) ----

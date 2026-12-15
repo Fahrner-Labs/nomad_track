@@ -6,7 +6,6 @@ import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
-import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
@@ -33,7 +32,6 @@ class StaysViewModel(
     private val addManualStayUseCase: AddManualStayUseCase,
     private val pingRepository: LocationPingRepository,
     private val evidenceRepository: EvidenceRepository,
-    private val limitReminderTriggers: LimitReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -85,7 +83,6 @@ class StaysViewModel(
         viewModelScope.launch {
             _busy.value = true
             val result = addManualStayUseCase(countryCode, entryAt, exitAt, notes)
-            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }

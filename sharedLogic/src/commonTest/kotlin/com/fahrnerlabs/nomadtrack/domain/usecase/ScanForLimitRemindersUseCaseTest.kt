@@ -301,6 +301,31 @@ class ScanForLimitRemindersUseCaseTest {
         assertEquals(LimitReminderStepKind.WARNING, again.single().stepKind)
     }
 
+    @Test
+    fun `failed post leaves the marker unacknowledged so retry redelivers only the unsent reminder`() = runTest {
+        // Entry 24 Mar 2026 on 1 Sep: both Schengen and 183-day warnings are due.
+        val stays = listOf(stay(1, "DE", "2026-03-24"))
+        val store = InMemoryLimitReminderStore()
+        val at = Instant.parse("2026-09-01T12:00:00Z")
+
+        val (useCase, first) = scanPending(stays = stays, now = at, store = store)
+        assertEquals(
+            setOf(LimitReminderKind.SCHENGEN, LimitReminderKind.TAX_183),
+            first.map { it.reminder.kind }.toSet(),
+        )
+        assertNull(store.marker(first.first().limitKey), "nothing is consumed before a post succeeds")
+
+        // First post succeeds; the second post throws and is never acknowledged.
+        useCase.acknowledge(first.first())
+        val (_, retry) = scanPending(stays = stays, now = at, store = store)
+        assertEquals(listOf(first.last().reminder), retry.map { it.reminder })
+        assertNull(store.marker(first.last().limitKey))
+        assertEquals(first.first().marker, store.marker(first.first().limitKey))
+
+        useCase.acknowledge(retry.single())
+        assertTrue(scan(stays = stays, now = at, store = store).isEmpty())
+    }
+
     private suspend fun scan(
         stays: List<CountryStay>,
         visas: List<Visa> = emptyList(),
@@ -310,6 +335,28 @@ class ScanForLimitRemindersUseCaseTest {
         thresholds: StatusThresholds = StatusThresholds.Default,
         taxYearStartMonth: Int = 1,
     ): List<LimitReminder> {
+        val (useCase, pending) = scanPending(
+            stays = stays,
+            visas = visas,
+            documents = documents,
+            store = store,
+            now = now,
+            thresholds = thresholds,
+            taxYearStartMonth = taxYearStartMonth,
+        )
+        pending.forEach { useCase.acknowledge(it) }
+        return pending.map { it.reminder }
+    }
+
+    private suspend fun scanPending(
+        stays: List<CountryStay>,
+        visas: List<Visa> = emptyList(),
+        documents: List<PersonalDocument> = emptyList(),
+        store: InMemoryLimitReminderStore = InMemoryLimitReminderStore(),
+        now: Instant = this.now,
+        thresholds: StatusThresholds = StatusThresholds.Default,
+        taxYearStartMonth: Int = 1,
+    ): Pair<ScanForLimitRemindersUseCase, List<PendingLimitReminder>> {
         val clock = object : Clock {
             override fun now(): Instant = now
         }
@@ -322,7 +369,7 @@ class ScanForLimitRemindersUseCaseTest {
             clock = clock,
             timeZone = { TimeZone.UTC },
         )
-        return useCase()
+        return useCase to useCase()
     }
 
     private fun stay(id: Long, country: String, entry: String, exit: String? = null): CountryStay =

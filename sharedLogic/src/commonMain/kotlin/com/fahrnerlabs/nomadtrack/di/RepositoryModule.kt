@@ -18,6 +18,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentEvidenceRepo
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PingChainRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
@@ -33,7 +34,14 @@ import org.koin.dsl.module
 val repositoryModule = module {
     single<Clock> { Clock.System }
     single<BorderCrossingRepository> { SqlDelightBorderCrossingRepository(get()) }
-    single<CountryStayRepository> { SqlDelightCountryStayRepository(get(), get(), clock = get()) }
+    single<CountryStayRepository> {
+        SqlDelightCountryStayRepository(
+            get(),
+            get(),
+            stayChangeListener = get<StayChangeListener>(),
+            clock = get(),
+        )
+    }
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
     single<VisaRepository> { SqlDelightVisaRepository(get(), clock = get()) }

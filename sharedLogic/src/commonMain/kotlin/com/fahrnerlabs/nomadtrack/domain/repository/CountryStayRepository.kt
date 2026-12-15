@@ -7,6 +7,11 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
 
+/** Notified after a user-initiated stay mutation so features like limit reminders can rescan. */
+fun interface StayChangeListener {
+    fun onStaysChanged()
+}
+
 interface CountryStayRepository {
     /**
      * Apply one detector pass's mutations as a unit. Implementations should run
