@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NomadTrack FAH-690 mockup</title>
+<!--
+  Mockup shell from pc-design-brief (templates/mockup.html). Copy it to docs/design/<ticket>/mockup.html
+  and edit only the three marked blocks: TOKENS, SCREEN CSS and MOCK. It must stay self-contained:
+  no network, no other files. Fonts go in as data: URIs or fall back to the stack in --font.
+  Opened by double click it shows a toolbar. render.mjs drives it through the URL:
+    ?screen= &device= &theme= &lang= &state= &variant= &squint=1 &bare=1
+-->
+<style>
+/* ===== TOKENS: the project's own token names and values (Color.kt: DarkNomadColors / LightNomadColors). Dark first. ===== */
+:root[data-theme=dark]{
+  --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
+  --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --danger:#FF8A97; --danger-bg:#3D151C;
+  --good:#5FC58A; --good-bg:#14301F;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
+  --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --danger:#B3122B; --danger-bg:#FDEAED;
+  --good:#1F7A4A; --good-bg:#E4F4EB;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+
+/* ===== Shell (leave as is) ===== */
+*{box-sizing:border-box} html,body{margin:0}
+body{font:15px/1.4 var(--font);background:#0000;color:var(--text)}
+html:not(.bare) body{background:#888 linear-gradient(45deg,#8a8a8a 25%,#0000 25% 75%,#8a8a8a 75%) 0 0/24px 24px;min-height:100vh}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;
+  background:#1d1d1f;color:#f2f2f2;font:13px/1.2 system-ui,sans-serif}
+#bar label{display:flex;gap:4px;align-items:center} #bar select{font:inherit}
+#bar .note{margin-left:auto;background:#ffd54a;color:#222;padding:2px 8px;border-radius:4px;font-weight:600}
+#stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#frame{background:var(--bg);color:var(--text);container:frame/inline-size;overflow:auto;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 2px 24px #0006;border-radius:12px}
+#frame>*{flex:1 0 auto}
+#caption{font:12px system-ui,sans-serif;color:#111;background:#fffc;padding:2px 8px;border-radius:4px}
+html.bare #bar,html.bare #caption{display:none} html.bare #stage{padding:0}
+html.bare #frame{box-shadow:none;border-radius:0;height:auto!important;min-height:100vh;overflow:visible}
+html.squint #frame{filter:blur(6px)}
+/* Touch targets on coarse pointers: 44 px (web), 48 dp (android). */
+[data-pointer=coarse] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:44px;min-width:44px}
+[data-device=android] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:48px;min-width:48px}
+/* Loading: grey blocks for dynamic values only, silent to screen readers, static under reduced motion. */
+.sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Notice levels: three distinct components, each with icon and text. */
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
+.notice svg{flex:none;width:20px;height:20px}
+.notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
+
+/* ===== SCREEN CSS: sizes are dp-like px times --fs (font scale); display size is CSS zoom on .app ===== */
+.app{--fs:1;display:flex;flex-direction:column;min-height:100%;font-variant-numeric:tabular-nums}
+.app.fs130{--fs:1.3} .app.fs200{--fs:2} .app.disp{zoom:1.3}
+.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600;margin:0}
+.app .t-title{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;margin:0}
+.app .t-body{font-size:calc(14px*var(--fs));line-height:1.4;margin:0}
+.app .t-label{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2);margin:0}
+.app .t-sec{font-size:calc(12px*var(--fs));line-height:1.3;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2);margin:8px 4px 0}
+.app .muted{color:var(--text-2)}
+.app .scroll{flex:1;padding:8px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.app .scroll.center{align-items:center;text-align:center;padding-top:32px}
+.app .sb{height:24px;flex:none}
+.app .bar{display:flex;align-items:center;gap:4px;padding:0 8px;min-height:56px}
+.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500}
+.app .ibtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;color:var(--text);border-radius:24px;padding:0}
+.app .ibtn[disabled]{opacity:.38}
+.app .badge{width:72px;height:72px;border-radius:50%;background:var(--badge);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.app .badge svg{width:34px;height:34px}
+.app .badge.good{background:var(--good-bg);color:var(--good)}
+.app .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.app .card.pad{padding:14px 16px}
+.app .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs));line-height:1.3}
+.app .row:first-child{border-top:0}
+.app .row .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.app .row .v.zero{font-weight:400;color:var(--text-2)}
+.app .lv{display:flex;align-items:center;gap:8px;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.3}
+.app .lv svg{width:20px;height:20px;flex:none}
+.app .lv.good{color:var(--good)}
+.app .lv.good span{color:var(--text)}
+.app .notice{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .notice strong{display:block;font-weight:600}
+.app .notice.info{border-color:var(--line)}
+.app .notice .mono{display:block;margin-top:6px;font:calc(12px*var(--fs))/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--text-2);overflow-wrap:anywhere}
+.app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-weight:600;min-height:52px;width:100%;font-size:calc(16px*var(--fs));line-height:1.2;border-radius:14px;padding:10px 18px;text-align:center}
+.app .btn.out{background:none;color:var(--accent);border:1px solid var(--outline)}
+.app .btn.txt{background:none;color:var(--accent);border:0}
+/* the two start choices (variant a: equal cards) */
+.app .choices{display:flex;flex-direction:column;gap:12px;padding:0 20px 24px;flex:none}
+.app .choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);
+  background:var(--surface);border:1px solid var(--outline);border-radius:16px;padding:14px 14px 14px 16px;min-height:76px}
+.app .choice .ic{width:44px;height:44px;border-radius:12px;background:var(--badge);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.app .choice .tx{flex:1;min-width:0}
+.app .choice .tx b{display:block;font-size:calc(16px*var(--fs));font-weight:500;line-height:1.25}
+.app .choice .tx span{display:block;font-size:calc(14px*var(--fs));line-height:1.35;color:var(--text-2);margin-top:2px}
+.app .choice .chev{color:var(--text-2);flex:none}
+/* progress: long measurable job; indeterminate because BackupController reports no progress */
+.app .prog{height:8px;border-radius:4px;background:var(--track);overflow:hidden;width:100%}
+.app .prog i{display:block;height:100%;width:38%;border-radius:4px;background:var(--accent);animation:ind 1.4s ease-in-out infinite}
+@keyframes ind{0%{margin-left:-38%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.app .prog i{animation:none;margin-left:31%}}
+.app .badge.warn,.app .badge.warning{background:var(--warn-bg);color:var(--warn)}
+.app .badge.danger{background:var(--danger-bg);color:var(--danger)}
+.app .badge.info{background:var(--badge);color:var(--text-2)}
+.app .kv>div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.app .kv p+p{margin-top:2px}
+.app .tech{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.app .tech summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 16px;cursor:pointer;font-size:calc(14px*var(--fs));font-weight:500}
+.app .tech summary::-webkit-details-marker{display:none}
+.app .tech summary svg{transition:transform .15s ease-out;color:var(--text-2)}
+.app .tech[open] summary svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.app .tech summary svg{transition:none}}
+.app .tech pre{margin:0 16px 10px;padding:10px 12px;background:var(--bg);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;
+  font:calc(12px*var(--fs))/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
+.app .tech .copy{width:auto;min-height:48px;margin:0 16px 14px;font-size:calc(14px*var(--fs))}
+.app .fileline{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:calc(13px*var(--fs));overflow-wrap:anywhere}
+.app .fileline svg{width:18px;height:18px;flex:none}
+.app .sq{font-size:calc(13px*var(--fs));color:var(--text-2);text-align:center;padding:0 20px 10px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="frame"></div><div id="caption"></div></div>
+<script>
+/* ===== MOCK: what this mockup shows. Edit freely; render.mjs reads it. ===== */
+const MOCK={
+  ticket:'FAH-690',
+  sampleNote:'Sample data, invented',
+  devices:['android'],
+  themes:['dark','light'],
+  langs:['en','de'], longestLang:'de',
+  // welcome: states default | has-data (re-entered from Today with data: no restore choice)
+  // summary: default | warning | checking | restoring        done: default
+  // problem: default (storage) | access | invalid | newer | empty-file | no-data | unknown; variants *-open show the technical details expanded
+  // summary and done also have state no-settings (a backup made before format 9)
+  states:['default','has-data','warning','no-settings','checking','restoring','access','invalid','newer','empty-file','no-data','unknown'],
+  // a = two equal choices (proposed), b = filled Start fresh + outlined Restore (alternative),
+  // a-f200 = font scale 200 %, a-d = display size largest + font scale 130 %
+  variants:['a','b','a-f200','a-d','a-open','a-f200-open'],
+  pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],
+    ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','non-text'],['--outline','--bg','non-text'],
+    ['--outline','--surface','non-text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text','--good-bg','text'],
+    ['--warn','--warn-bg','non-text'],['--danger','--danger-bg','non-text'],['--good','--good-bg','non-text'],['--good','--surface','non-text'],
+    ['--text-2','--warn-bg','text'],['--text-2','--danger-bg','text']],
+  strings:{
+    en:{
+      welcomeTitle:'Your travel history, on autopilot',
+      welcomeBody:'NomadTrack quietly records which country you are in each day — battery-light and fully offline — so you always have proof of your days for banks and tax authorities.',
+      privacy:'Your location data stays on this device. Cloud sync is optional and off by default.',
+      disclaimer:'Not tax or legal advice — always keep your own supporting evidence.',
+      begin:'How do you want to begin?',
+      fresh:'Start fresh', freshSub:'Set up tracking on this phone',
+      restore:'Restore from a backup', restoreSub:'Bring back stays, documents and trips from a NomadTrack backup file',
+      getStarted:'Get started',
+      restoreTitle:'Restore from a backup', back:'Back',
+      file:'nomadtrack-backup-2026-12-15.zip',
+      checkingT:'Checking the backup…', checkingB:'Nothing is changed while NomadTrack reads the file.', cancel:'Cancel',
+      readable:'Readable backup', fmt:'Format v9 · exported 15 Dec 2026', covers:'Covers 19 Sep 2026 – 3 Dec 2026',
+      empty:'This phone has no data yet, so nothing is overwritten.',
+      contains:'In this backup',
+      stays:'Stays', crossings:'Border crossings', pings:'Pings', visas:'Visas', docs:'Documents', trips:'Planned trips', evid:'Evidence files',
+      evidOk:(a,b)=>`${a} of ${b} present`, chainNone:'Integrity chain: none (backup before v6)', chainBroken:'Integrity chain: broken',
+      notIncT:'Not part of a backup',
+      notIncB:'The auto-backup folder, app lock (PIN or biometrics) and permissions. Set these up again.',
+      doRestore:'Restore', another:'Choose another file',
+      warnEvidT:'2 evidence files are missing', warnEvidB:'The records come back without those files.',
+      warnChainT:'Integrity chain broken from 14 Oct 2026', warnChainB:'You can still restore. Pings after that date cannot be shown as unchanged.',
+      restoringT:'Restoring…', restoringB:'Keep the app open. This takes a few seconds.', restoringSum:'12 stays, 17 crossings, 2 documents, 1 planned trip',
+      doneT:'Backup restored', doneB:'Your records are back on this phone.',
+      trackT:'Tracking needs permission again', trackB:'NomadTrack records nothing new until you allow location, notifications and battery use on this phone.',
+      openToday:'Open Today', setupTracking:'Set up tracking',
+      failT:'Restore did not finish', failB:'Nothing was kept: this phone is empty again. Your backup file was not changed.', failD:'Detail: No space left on device',
+      retry:'Try again', toStart:'Back to start',
+      invalidT:'This is not a readable backup', invalidB:'The file is damaged or is not a NomadTrack backup. Choose the ZIP file NomadTrack saved.', invalidD:'Detail: zip END header not found',
+      newerT:'Made by a newer version', newerB:'This backup uses format v99. This version of NomadTrack reads up to v8. Update NomadTrack, then try again.',
+      emptyFT:'The file is empty', emptyFB:'It has 0 bytes. Choose the complete file; a cloud app may have left an empty copy.',
+      noDataT:'This backup holds no data', noDataB:'It was made on a phone with no stays, documents or trips, so there is nothing to restore.',
+      loading:'Loading', sample:'Sample data, invented',
+      setInT:'Settings come back too', setInB:'Home country, tax-year start, warning leads, reminders, auto-backup (on or off, interval), languages and your tracking choice.',
+      setOldT:'This backup has no settings', setOldB:'It was made before backups included settings. Your records come back; set your settings up again.',
+      lblData:'Your data', lblFile:'Your backup file', lblDo:'What to do', tech:'Technical details', copy:'Copy', fileOk:'Your backup file is untouched.',
+      dataNone:'Nothing was changed. This phone still has no data.', dataUndone:'The restore was undone. This phone still has no data.',
+      pk:{storage:['Not enough storage','NomadTrack stopped because this phone ran out of space.','Free up some space (delete photos, videos or apps you no longer need), then try again.','java.io.IOException: No space left on device (ENOSPC)','Try again'],
+        access:['The file can’t be opened','It may have been moved or deleted, or NomadTrack lost permission to read it.','Choose the file again from the file picker. If it is in a cloud app, download it to this phone first.','java.io.FileNotFoundException: content://…/nomadtrack-backup-2026-12-15.zip: open failed: ENOENT','Choose the file again'],
+        invalid:['This is not a readable backup','The file is damaged or is not a NomadTrack backup.','Choose the ZIP file that NomadTrack saved. If you have another copy, try that one.','java.util.zip.ZipException: zip END header not found','Choose another file'],
+        'empty-file':['The file is empty','It has 0 bytes, so there is nothing in it.','Choose the complete file. A cloud app may have left an empty copy; download it again.','java.util.zip.ZipException: zip file is empty','Choose another file'],
+        newer:['Made by a newer version','This backup uses format v99. This version of NomadTrack reads up to v9.','Update NomadTrack, then try again.','Format v99 is newer than this app understands (up to v9)','Choose another file'],
+        'no-data':['This backup holds no data','It was made on a phone with no stays, documents or trips.','Choose another backup, or start fresh.','','Choose another file'],
+        unknown:['Something went wrong','The restore stopped before it finished, and NomadTrack does not recognise the cause.','Try again. If it keeps happening, share the technical details with support.','java.lang.IllegalStateException: stay 14 references unknown crossing 31','Try again']}
+    },
+    de:{
+      welcomeTitle:'Deine Reisehistorie – vollautomatisch',
+      welcomeBody:'NomadTrack erfasst unauffällig, in welchem Land du dich an welchem Tag befindest – akkuschonend und komplett offline – damit du jederzeit einen Nachweis deiner Aufenthaltstage für Banken und Finanzbehörden hast.',
+      privacy:'Deine Standortdaten bleiben auf diesem Gerät. Cloud-Sync ist optional und standardmäßig aus.',
+      disclaimer:'Keine Steuer- oder Rechtsberatung – bewahre immer eigene Nachweise auf.',
+      begin:'Wie möchtest du beginnen?',
+      fresh:'Neu starten', freshSub:'Tracking auf diesem Gerät einrichten',
+      restore:'Aus Backup wiederherstellen', restoreSub:'Aufenthalte, Dokumente und Reisen aus einer NomadTrack-Backup-Datei zurückholen',
+      getStarted:'Los geht’s',
+      restoreTitle:'Aus Backup wiederherstellen', back:'Zurück',
+      file:'nomadtrack-backup-2026-12-15.zip',
+      checkingT:'Backup wird geprüft…', checkingB:'Beim Lesen der Datei wird nichts verändert.', cancel:'Abbrechen',
+      readable:'Lesbares Backup', fmt:'Format v9 · exportiert am 15. Dez. 2026', covers:'Umfasst 19. Sept. 2026 – 3. Dez. 2026',
+      empty:'Auf diesem Gerät sind noch keine Daten, es wird also nichts überschrieben.',
+      contains:'Inhalt des Backups',
+      stays:'Aufenthalte', crossings:'Grenzübertritte', pings:'Pings', visas:'Visa', docs:'Dokumente', trips:'Geplante Reisen', evid:'Nachweisdateien',
+      evidOk:(a,b)=>`${a} von ${b} vorhanden`, chainNone:'Integritätskette: keine (Backup vor v6)', chainBroken:'Integritätskette: unterbrochen',
+      notIncT:'Nicht Teil eines Backups',
+      notIncB:'Der Auto-Backup-Ordner, die App-Sperre (PIN oder Biometrie) und Berechtigungen. Richte sie neu ein.',
+      doRestore:'Wiederherstellen', another:'Andere Datei wählen',
+      warnEvidT:'2 Nachweisdateien fehlen', warnEvidB:'Die Einträge kommen ohne diese Dateien zurück.',
+      warnChainT:'Integritätskette ab 14. Okt. 2026 unterbrochen', warnChainB:'Du kannst trotzdem wiederherstellen. Pings nach diesem Datum lassen sich nicht als unverändert belegen.',
+      restoringT:'Wird wiederhergestellt…', restoringB:'Lass die App geöffnet. Das dauert wenige Sekunden.', restoringSum:'12 Aufenthalte, 17 Grenzübertritte, 2 Dokumente, 1 geplante Reise',
+      doneT:'Backup wiederhergestellt', doneB:'Deine Einträge sind wieder auf diesem Gerät.',
+      trackT:'Tracking braucht wieder Berechtigungen', trackB:'NomadTrack erfasst nichts Neues, bis du Standort, Benachrichtigungen und Akku-Nutzung auf diesem Gerät erlaubst.',
+      openToday:'Heute öffnen', setupTracking:'Tracking einrichten',
+      failT:'Wiederherstellung nicht abgeschlossen', failB:'Es wurde nichts übernommen: Dieses Gerät ist wieder leer. Deine Backup-Datei wurde nicht verändert.', failD:'Detail: Kein Speicherplatz mehr auf dem Gerät',
+      retry:'Erneut versuchen', toStart:'Zurück zum Start',
+      invalidT:'Das ist kein lesbares Backup', invalidB:'Die Datei ist beschädigt oder kein NomadTrack-Backup. Wähle die ZIP-Datei, die NomadTrack gespeichert hat.', invalidD:'Detail: zip END header not found',
+      newerT:'Von einer neueren Version erstellt', newerB:'Dieses Backup nutzt Format v99. Diese Version von NomadTrack liest bis v8. Aktualisiere NomadTrack und versuche es erneut.',
+      emptyFT:'Die Datei ist leer', emptyFB:'Sie hat 0 Byte. Wähle die vollständige Datei; eine Cloud-App hat evtl. eine leere Kopie hinterlassen.',
+      noDataT:'Dieses Backup enthält keine Daten', noDataB:'Es stammt von einem Gerät ohne Aufenthalte, Dokumente oder Reisen, es gibt also nichts wiederherzustellen.',
+      loading:'Wird geladen', sample:'Beispieldaten, erfunden',
+      setInT:'Einstellungen kommen mit zurück', setInB:'Heimatland, Beginn des Steuerjahres, Warnvorlauf, Erinnerungen, Auto-Backup (an oder aus, Intervall), Sprachen und deine Tracking-Wahl.',
+      setOldT:'Dieses Backup enthält keine Einstellungen', setOldB:'Es wurde erstellt, bevor Backups Einstellungen enthielten. Deine Einträge kommen zurück; richte deine Einstellungen neu ein.',
+      lblData:'Deine Daten', lblFile:'Deine Backup-Datei', lblDo:'Was du tun kannst', tech:'Technische Details', copy:'Kopieren', fileOk:'Deine Backup-Datei ist unverändert.',
+      dataNone:'Nichts wurde verändert. Dieses Gerät hat weiterhin keine Daten.', dataUndone:'Die Wiederherstellung wurde rückgängig gemacht. Dieses Gerät hat weiterhin keine Daten.',
+      pk:{storage:['Nicht genug Speicherplatz','NomadTrack wurde angehalten, weil auf diesem Gerät der Speicher voll ist.','Schaffe Platz (Fotos, Videos oder nicht benötigte Apps löschen) und versuche es dann erneut.','java.io.IOException: No space left on device (ENOSPC)','Erneut versuchen'],
+        access:['Die Datei lässt sich nicht öffnen','Sie wurde vielleicht verschoben oder gelöscht, oder NomadTrack darf sie nicht mehr lesen.','Wähle die Datei erneut in der Dateiauswahl. Liegt sie in einer Cloud-App, lade sie zuerst auf dieses Gerät herunter.','java.io.FileNotFoundException: content://…/nomadtrack-backup-2026-12-15.zip: open failed: ENOENT','Datei erneut wählen'],
+        invalid:['Das ist kein lesbares Backup','Die Datei ist beschädigt oder kein NomadTrack-Backup.','Wähle die ZIP-Datei, die NomadTrack gespeichert hat. Hast du eine weitere Kopie, probiere diese.','java.util.zip.ZipException: zip END header not found','Andere Datei wählen'],
+        'empty-file':['Die Datei ist leer','Sie hat 0 Byte, es ist also nichts darin.','Wähle die vollständige Datei. Eine Cloud-App hat evtl. eine leere Kopie hinterlassen; lade sie erneut herunter.','java.util.zip.ZipException: zip file is empty','Andere Datei wählen'],
+        newer:['Von einer neueren Version erstellt','Dieses Backup nutzt Format v99. Diese Version von NomadTrack liest bis v9.','Aktualisiere NomadTrack und versuche es dann erneut.','Format v99 is newer than this app understands (up to v9)','Andere Datei wählen'],
+        'no-data':['Dieses Backup enthält keine Daten','Es stammt von einem Gerät ohne Aufenthalte, Dokumente oder Reisen.','Wähle ein anderes Backup oder starte neu.','','Andere Datei wählen'],
+        unknown:['Etwas ist schiefgelaufen','Die Wiederherstellung wurde vor dem Ende angehalten; NomadTrack erkennt die Ursache nicht.','Versuche es erneut. Tritt es wieder auf, teile die technischen Details mit dem Support.','java.lang.IllegalStateException: stay 14 references unknown crossing 31','Erneut versuchen']}
+    }
+  },
+  screens:{
+    welcome(v){ ext(); if(!SUP.welcome.includes(v.state)) return na(v); const t=v.t, k=cls(v), b=v.variant[0]==='b';
+      const hasData=v.state==='has-data';
+      const choices = hasData
+        ? `<div class="actions"><button class="btn">${t.getStarted}</button></div>`
+        : b
+        ? `<div class="actions"><h2 class="t-sec" style="margin:0 4px">${t.begin}</h2>
+            <button class="btn">${t.fresh}</button><button class="btn out">${t.restore}</button>
+            <p class="t-label" style="text-align:center">${t.restoreSub}</p></div>`
+        : `<div class="choices"><h2 class="t-sec" style="margin:0 4px">${t.begin}</h2>
+            <button class="choice"><span class="ic">${v.icon('play')}</span><span class="tx"><b>${t.fresh}</b><span>${t.freshSub}</span></span><span class="chev">${v.icon('chev')}</span></button>
+            <button class="choice"><span class="ic">${v.icon('restore')}</span><span class="tx"><b>${t.restore}</b><span>${t.restoreSub}</span></span><span class="chev">${v.icon('chev')}</span></button></div>`;
+      return `${tall(v)}<div class="app ${k}"><div class="sb"></div>
+        <main class="scroll center"><div class="badge">${v.icon('globe')}</div>
+          <h1 class="t-head">${t.welcomeTitle}</h1><p class="t-body muted">${t.welcomeBody}</p>
+          <p class="t-body muted">${t.privacy}</p><p class="t-label">${t.disclaimer}</p></main>${choices}</div>`; },
+
+    summary(v){ ext(); if(!SUP.summary.includes(v.state)) return na(v); const t=v.t, k=cls(v), s=v.state, warn=s==='warning';
+      const n=warn?{st:'31',cr:'44',pi:'1,204',vi:'2',dc:'3',tr:'2'}:{st:'12',cr:'17',pi:'0',vi:'0',dc:'2',tr:'1'};
+      if(v.lang==='de'&&warn) n.pi='1.204';
+      const bar=(dis)=>`<header class="bar"><button class="ibtn" aria-label="${t.back}" ${dis?'disabled':''}>${v.icon('back')}</button><h1>${t.restoreTitle}</h1></header>`;
+      const file=`<div class="fileline">${v.icon('file')}<span>${t.file}</span></div>`;
+      if(s==='checking') return `${tall(v)}<div class="app ${k}"><div class="sb"></div>${bar(false)}
+        <main class="scroll" aria-busy="true"><span class="vh">${t.loading}</span>${file}
+          <div class="card pad" role="status"><p class="t-title">${t.checkingT}</p><p class="t-body muted" style="margin:4px 0 14px">${t.checkingB}</p><div class="prog" role="progressbar" aria-label="${t.checkingT}"><i></i></div></div></main>
+        <div class="actions"><button class="btn out">${t.cancel}</button></div></div>`;
+      if(s==='restoring') return `${tall(v)}<div class="app ${k}"><div class="sb"></div>${bar(true)}
+        <main class="scroll" aria-busy="true"><span class="vh">${t.loading}</span>${file}
+          <div class="card pad" role="status"><p class="t-title">${t.restoringT}</p><p class="t-body muted" style="margin:4px 0 14px">${t.restoringB}</p><div class="prog" role="progressbar" aria-label="${t.restoringT}"><i></i></div>
+          <p class="t-label" style="margin-top:12px">${t.restoringSum}</p></div></main></div>`;
+      const rows=[[t.stays,n.st],[t.crossings,n.cr],[t.pings,n.pi],[t.visas,n.vi],[t.docs,n.dc],[t.trips,n.tr],[t.evid,warn?t.evidOk(7,9):t.evidOk(0,0)]];
+      const notices=(warn?`<div class="notice warning" role="status">${v.icon('warning')}<div><strong>${t.warnEvidT}</strong>${t.warnEvidB}</div></div>
+        <div class="notice warning" role="status">${v.icon('warning')}<div><strong>${t.warnChainT}</strong>${t.warnChainB}</div></div>`:'')
+        +(v.state==='no-settings'?`<div class="notice info">${v.icon('info')}<div><strong>${t.setOldT}</strong>${t.setOldB}</div></div>`
+          :`<div class="notice info">${v.icon('info')}<div><strong>${t.setInT}</strong>${t.setInB}</div></div>`)
+        +`<div class="notice info">${v.icon('info')}<div><strong>${t.notIncT}</strong>${t.notIncB}</div></div>`;
+      return `${tall(v)}<div class="app ${k}"><div class="sb"></div>${bar(false)}
+        <main class="scroll">${file}
+          <div class="card pad"><div class="lv good">${v.icon('check')}<span>${t.readable}</span></div>
+            <p class="t-label" style="margin-top:6px">${v.state==='no-settings'?t.fmt.replace('v9','v8'):t.fmt}<br>${t.covers}</p></div>
+          <p class="t-body muted" style="margin:0 4px">${t.empty}</p>
+          <h2 class="t-sec">${t.contains}</h2>
+          <div class="card">${rows.map(([a,b],i)=>`<div class="row"><span>${a}</span><span class="v ${(b==='0')?'zero':''}">${b}</span></div>`).join('')}
+            <div class="row"><span class="lv" style="${warn?'color:var(--warn)':''}">${warn?v.icon('warning'):v.icon('info')}<span style="color:var(--text)">${warn?t.chainBroken:t.chainNone}</span></span></div></div>
+          ${notices}</main>
+        <div class="actions"><button class="btn">${t.doRestore}</button><button class="btn out">${t.another}</button></div></div>`; },
+
+    done(v){ ext(); if(!SUP.done.includes(v.state)) return na(v); const t=v.t, k=cls(v);
+      const rows=[[t.stays,'12'],[t.crossings,'17'],[t.docs,'2'],[t.trips,'1']];
+      return `${tall(v)}<div class="app ${k}"><div class="sb"></div>
+        <main class="scroll center" style="padding-top:24px"><div class="badge good">${v.icon('check')}</div>
+          <h1 class="t-head" role="status">${t.doneT}</h1><p class="t-body muted">${t.doneB}</p>
+          <div class="card" style="width:100%;text-align:left">${rows.map(([a,b])=>`<div class="row"><span>${a}</span><span class="v">${b}</span></div>`).join('')}</div>
+          <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${t.trackT}</strong>${t.trackB}</div></div>
+          <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${v.state==='no-settings'?t.setOldT:t.setInT}</strong>${v.state==='no-settings'?t.setOldB:t.setInB}</div></div>
+          <div class="notice info" style="text-align:left;width:100%">${v.icon('info')}<div><strong>${t.notIncT}</strong>${t.notIncB}</div></div></main>
+        <div class="actions"><button class="btn">${t.openToday}</button><button class="btn out">${t.setupTracking}</button></div></div>`; },
+
+    problem(v){ ext(); if(!SUP.problem.includes(v.state)) return na(v); const t=v.t, k=cls(v), s=v.state, key=s==='default'?'storage':s;
+      const [ti,bo,doo,tech,pr]=t.pk[key];
+      const lvl=key==='unknown'?'danger':key==='no-data'?'info':'warning';
+      const dataTxt=(key==='storage'||key==='unknown')?t.dataUndone:t.dataNone;
+      const open=v.variant.endsWith('open')?' open':'';
+      return `${tall(v)}<div class="app ${k}"><div class="sb"></div>
+        <header class="bar"><button class="ibtn" aria-label="${t.back}">${v.icon('back')}</button><h1>${t.restoreTitle}</h1></header>
+        <main class="scroll center" style="padding-top:16px"><div class="badge ${lvl}">${v.icon(lvl)}</div>
+          <h1 class="t-head" role="${lvl==='danger'?'alert':'status'}">${ti}</h1><p class="t-body muted">${bo}</p>
+          <div class="card pad kv" style="width:100%;text-align:left">
+            <div><p class="t-label">${t.lblData}</p><p class="t-body">${dataTxt}</p></div>
+            <div><p class="t-label">${t.lblFile}</p><p class="t-body">${t.fileOk}</p></div>
+            <div><p class="t-label">${t.lblDo}</p><p class="t-body">${doo}</p></div></div>
+          ${tech?`<details class="tech"${open}><summary role="button" aria-expanded="${open?'true':'false'}"><span>${t.tech}</span>${v.icon('chev')}</summary>
+            <pre class="mono" tabindex="0">${tech}</pre><button class="btn out copy">${t.copy}</button></details>`:''}</main>
+        <div class="actions"><button class="btn">${pr}</button><button class="btn out">${t.toStart}</button></div></div>`; }
+  }
+};
+const SUP={welcome:['default','has-data'],summary:['default','warning','no-settings','checking','restoring'],done:['default','no-settings'],problem:['default','access','invalid','newer','empty-file','no-data','unknown']};
+function na(v){ return `<div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px">n/a: this state does not exist on the ${v.screen} screen</div>`; }
+function cls(v){ const x=v.variant; return x.includes('f200')?'fs200':x==='a-d'?'fs130 disp':''; }
+function tall(v){ return (v.variant.includes('f200')||v.variant==='a-d')?'<style>#frame{height:auto!important;min-height:915px}</style>':''; }
+let _ext=false; function ext(){ if(_ext) return; _ext=true; Object.assign(ICONS,{
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+  restore:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M12 8v4l3 2"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M10 12h4M10 16h4"/>'}); }
+
+/* ===== Shell script (leave as is) ===== */
+const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
+const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warning:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const q=new URLSearchParams(location.search);
+const S={screen:q.get('screen')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+  lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||'default',variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
+if(q.get('bare')==='1')document.documentElement.classList.add('bare');
+function draw(){
+  const de=document.documentElement, f=document.getElementById('frame'), [w,h,pointer]=DEVICES[S.device];
+  de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
+  Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
+  f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
+  try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
+}
+function bar(){
+  const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const b=document.getElementById('bar');
+  b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
+    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
+}
+window.MOCK=MOCK; window.DEVICES=DEVICES;
+bar(); draw();
+</script>
+</body>
+</html>

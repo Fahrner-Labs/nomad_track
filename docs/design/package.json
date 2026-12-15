@@ -1,0 +1,9 @@
+{
+  "name": "nomadtrack-design-mockups",
+  "private": true,
+  "description": "Renders the HTML design mockups in docs/design/<ticket>/ (pc-design-brief). Not part of the app build.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
