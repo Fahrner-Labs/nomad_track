@@ -46,6 +46,20 @@ td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
 .sw{display:inline-block;width:28px;height:28px;border-radius:8px;border:1px solid #8888;margin-right:4px}
 .g{color:var(--muted);font-size:12px} .cr{display:block;font-size:12px;line-height:16px;color:var(--muted)} .cr b{color:var(--ink);font-weight:500}
 /* components */
+/* kit (FAH-706) */
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:12px;font:inherit;font-weight:600;border:1px solid transparent;background:var(--accent);color:var(--onAccent)}
+.btn2.sec{background:var(--card);color:var(--ink);border-color:var(--outline)} .btn2.quiet{background:none;color:var(--accent)} .btn2.dest{background:var(--danger);color:var(--page)} .btn2.qd{background:none;color:var(--danger)} .btn2.off{background:var(--track);color:var(--muted)}
+.kitrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.hdr{display:flex;align-items:flex-start;gap:0}.hdr h4{margin:0;font-size:20px;line-height:24px;font-weight:500}.hdr .t{flex:1;padding:10px 4px 6px}.hdr small{display:block;color:var(--muted);font-size:13px}
+.ib{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);flex:none}
+.fld{display:flex;flex-direction:column;gap:6px;margin:8px 0}.fld>span{font-size:13px;color:var(--muted);font-weight:500}
+.ctl{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--card);border:1px solid var(--outline);border-radius:12px}.ctl.err{border:2px solid var(--danger);padding:0 13px}.ctl .f{flex:1}
+.ferr{color:var(--danger);font-weight:500;font-size:13px;display:flex;gap:6px;align-items:center}
+.dlgx{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.sheetk{background:var(--card);border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:8px 16px 16px}.hdl{width:32px;height:4px;border-radius:2px;background:var(--muted);margin:0 auto 8px}
+nav.bar2{display:flex;background:var(--bottomBar);border-top:1px solid var(--line);border-radius:12px}nav.bar2 div{flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--muted)}nav.bar2 .on{color:var(--ink);font-weight:600}
+.bdg2{position:absolute;top:-6px;left:14px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-size:11px;font-weight:700;line-height:18px;text-align:center;background:var(--warning);color:var(--page)}
+
 .track{height:8px;border-radius:4px;background:var(--track);position:relative}
 .track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--muted)}
 .track u{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink);opacity:.7}
@@ -96,11 +110,32 @@ html.squint .demo,html.squint .calm,html.squint .loud{filter:blur(6px)}
   <symbol id="i-visas" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="f-de" viewBox="0 0 40 40"><clipPath id="cde"><circle cx="20" cy="20" r="20"/></clipPath><g clip-path="url(#cde)"><rect width="40" height="14" fill="#1b1b1b"/><rect y="13" width="40" height="14" fill="#d00"/><rect y="26" width="40" height="14" fill="#ffce00"/></g></symbol>
   <symbol id="f-th" viewBox="0 0 40 40"><clipPath id="cth"><circle cx="20" cy="20" r="20"/></clipPath><g clip-path="url(#cth)"><rect width="40" height="40" fill="#a51931"/><rect y="7" width="40" height="26" fill="#f4f5f8"/><rect y="13" width="40" height="14" fill="#2d2a4a"/></g></symbol>
+  <symbol id="l-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+  <symbol id="l-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+  <symbol id="l-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+  <symbol id="l-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+  <symbol id="l-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="l-paperclip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></symbol>
+  <symbol id="l-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="l-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="l-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="l-luggage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2" /><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14" /><path d="M10 20h4" /><circle cx="16" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></symbol>
+  <symbol id="l-id-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+  <symbol id="l-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="l-calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol>
+  <symbol id="l-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="l-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="l-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="l-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+  <symbol id="l-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" /></symbol>
+  <symbol id="l-ellipsis-vertical" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" /></symbol>
+  <symbol id="l-images" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /><circle cx="13" cy="7" r="1" fill="currentColor" /><rect x="8" y="2" width="14" height="14" rx="2" /></symbol>
+  <symbol id="l-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
 </svg>
 
 <div id="bar" role="toolbar" aria-label="Page options">
   <b>NomadTrack style guide</b>
-  <a href="#colours">Colours</a><a href="#status">Status</a><a href="#type">Type</a><a href="#components">Components</a>
+  <a href="#colours">Colours</a><a href="#status">Status</a><a href="#type">Type</a><a href="#components">Components</a><a href="#kit">Kit</a>
   <button id="theme" aria-pressed="false">Dark</button>
   <button id="squint" aria-pressed="false">Squint</button>
 </div>
@@ -293,10 +328,67 @@ html.squint .demo,html.squint .calm,html.squint .loud{filter:blur(6px)}
 </div></div>
 <dl class="use"><dt>When</dt><dd>Content with a known structure and a perceptible load time. Static labels (titles, field labels, tab names, buttons) are real text; dynamic values, names and dates are grey blocks of roughly the real size. The area is marked busy with a hidden "Loading"; the pulse is static under reduced motion.</dd><dt>Not</dt><dd>No placeholder digits or lorem. Safety values (limits, days left) never show a guessed number, and nothing reads Good or "all clear" while loading. No skeleton for very fast local loads; actions use the button's pending state; long jobs use a progress bar with text.</dd><dt>Limit</dt><dd class="limit">0 loud elements while loading</dd></dl></div>
 
+<h2 id="kit">Kit: icons, button, header, detail, form, sheet, dialog, states</h2>
+<p>Added in FAH-706 (<b>proposed</b> until the owner approves the kit). Rendered with every state, in light and dark, German and English, 1.0x to 2.0x font, in <code>docs/design/FAH-706/mockup.html</code>. Names are the names used in code; see <code>docs/design/components.md</code>. The new components use only the tokens above; <code>onDanger</code> and <code>onWarning</code> (text on the destructive fill and on the warning badge) are proposed and not in <code>Color.kt</code> yet, so the page shows the page colour there.</p>
+
+<h3>Icons: <code>NomadIcons</code>, <code>IconTile</code></h3>
+<div class="cell"><div class="demo"><div class="card">
+  <div class="kitrow"><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-map-pin"/></svg></span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-calendar-days"/></svg></span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-folder-open"/></svg></span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-timer"/></svg></span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-file-text"/></svg></span></div>
+  <div class="row"><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-map-pin"/></svg></span><div class="grow"><span class="muted" style="font-size:12px">Country</span><br><b>Thailand</b></div></div>
+</div></div>
+<dl class="use"><dt>Anatomy</dt><dd>Lucide outline vector (stroke 2 or 1.75, owner decides on the device), 20 dp, muted, in a 36 dp tile with radius 10 on the track colour. Sizes: 16 inline, 20 tile and field, 24 header and navigation, 26 empty-state tile.</dd><dt>Tokens</dt><dd><code>track</code> tile, <code>muted</code> icon; status tint only for a level.</dd><dt>When</dt><dd>One set only (Lucide); the mapping of every Material icon in use is in <code>docs/design/icons.md</code>. Status marks (circle, triangle, octagon) stay as above.</dd><dt>Don't</dt><dd>No mix with another set, no filled variants, no accent colour on an icon, no emoji.</dd></dl></div>
+
+<h3>Button: <code>NomadButton</code></h3>
+<div class="cell"><div class="demo"><div class="card">
+  <div class="kitrow"><span class="btn2"><svg width="18" height="18" aria-hidden="true"><use href="#l-plus"/></svg>Add visa</span><span class="btn2 sec"><svg width="18" height="18" aria-hidden="true"><use href="#l-paperclip"/></svg>Add attachment</span></div>
+  <div class="kitrow"><span class="btn2 quiet">Cancel</span><span class="btn2 dest"><svg width="18" height="18" aria-hidden="true"><use href="#l-trash-2"/></svg>Delete visa</span><span class="btn2 qd"><svg width="18" height="18" aria-hidden="true"><use href="#l-trash-2"/></svg>Delete visa</span></div>
+  <div class="kitrow"><span class="btn2 off">Save visa</span><span class="btn2">Saving…</span></div>
+</div></div>
+<dl class="use"><dt>Anatomy</dt><dd>12 dp rectangle, 48 dp high (Compact: 36 dp face in a 48 dp target), label 14 sp semibold, optional 18 dp leading icon with an 8 dp gap; the label wraps, it is never truncated.</dd><dt>Tokens</dt><dd>Primary <code>accent</code> / <code>onAccent</code>; Secondary <code>card</code> with an <code>outline</code> border; Quiet accent text; Destructive <code>danger</code> fill (low emphasis: Quiet with danger text); disabled <code>track</code> / <code>muted</code>; pressed is the platform's ripple.</dd><dt>States</dt><dd>Default, pressed, disabled, loading (spinner plus label, busy).</dd><dt>Limit</dt><dd class="limit">One loud button per screen · never floating</dd><dt>Don't</dt><dd>No FAB, no full pill, no raw M3 button, no two Primary buttons, no accent text button next to a warning.</dd></dl></div>
+
+<h3>Header: <code>ScreenHeader</code></h3>
+<div class="cell"><div class="demo"><div class="card" style="padding:4px 8px">
+  <div class="hdr"><span class="ib"><svg width="24" height="24" aria-hidden="true"><use href="#l-arrow-left"/></svg></span><div class="t"><h4>Visa</h4><small>Thailand · Tourist</small></div><span class="ib"><svg width="24" height="24" aria-hidden="true"><use href="#l-pencil"/></svg></span><span class="ib"><svg width="24" height="24" aria-hidden="true"><use href="#l-ellipsis-vertical"/></svg></span></div>
+</div><div class="card" style="margin-top:8px;display:flex;justify-content:space-between"><div><div style="font-size:26px;line-height:31px;font-weight:600">Today</div><span class="muted">26 Dec · Tracking on</span></div><span class="ico" style="border-radius:50%;margin-top:6px;font-weight:600">AN</span></div></div>
+<dl class="use"><dt>Anatomy</dt><dd>Top level: title 26 sp semibold and the 36 dp avatar on one row, optional subtitle. Pushed: back (or close X in an editor), title 20 sp, optional subtitle, up to two 48 dp icon actions.</dd><dt>States</dt><dd>1.3x and 2.0x font: the title wraps, never truncates; from 1.5x the second action moves into the overflow menu. Long German titles hyphenate.</dd><dt>Don't</dt><dd>No large collapsing bar, no third header style, no Delete in the header.</dd></dl></div>
+
+<h3>Navigation bar: <code>NomadNavigationBar</code> (as above, plus badge)</h3>
+<div class="cell"><div class="demo"><nav class="bar2" aria-label="Sample navigation with badge"><div><svg width="24" height="24" aria-hidden="true"><use href="#l-house"/></svg>Today</div><div><svg width="24" height="24" aria-hidden="true"><use href="#l-luggage"/></svg>Trips</div><div class="on"><span style="position:relative;display:flex"><svg width="24" height="24" aria-hidden="true"><use href="#l-id-card"/></svg><span class="bdg2">2</span></span>Visas</div></nav></div>
+<dl class="use"><dt>Anatomy</dt><dd>Three items, 24 dp outline icon and a 12 sp label, solid bar, no indicator pill. Badge in the level colour (warning or danger) with the count.</dd><dt>Don't</dt><dd>No accent colour, no pill, no filled icon for the selected item, no more than five destinations.</dd></dl></div>
+
+<h3>Detail screen: <code>DetailScreen</code>, <code>StatusBlock</code>, <code>FactRow</code></h3>
+<div class="cell"><div class="demo"><div class="card calm w" style="border-radius:16px"><span class="lv warn"><svg><use href="#i-warn"/></svg>Limit near · 12 days left</span><div class="track" style="margin:10px 0 6px"><i style="width:80%;background:var(--warning)"></i></div><p class="muted" style="margin:0">48 of 60 days used.</p></div>
+  <div class="card" style="margin-top:10px"><div class="row"><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#l-calendar-days"/></svg></span><div class="grow"><span class="muted" style="font-size:12px">Valid until</span><br><b>1 May 2026</b></div></div></div>
+  <div class="kitrow" style="margin-top:10px"><span class="btn2 sec" style="flex:1"><svg width="18" height="18" aria-hidden="true"><use href="#l-paperclip"/></svg>Add attachment</span></div><div class="kitrow"><span class="btn2 qd" style="flex:1"><svg width="18" height="18" aria-hidden="true"><use href="#l-trash-2"/></svg>Delete visa</span></div></div>
+<dl class="use"><dt>Anatomy</dt><dd>Header (Edit action), status block, facts as rows in one card, attachments, one Secondary "Add attachment" that opens the kind picker, Delete last as a Quiet danger button.</dd><dt>States</dt><dd>Good, warning, danger, loading, not found, no attachments, long German content.</dd><dt>Limit</dt><dd class="limit">The status block is the one loud element only at warning or danger</dd><dt>Don't</dt><dd>No two loud "add" buttons, no Delete in the header, no paragraph text instead of rows.</dd></dl></div>
+
+<h3>Editor form: <code>EditorScreen</code>, <code>FormSection</code>, five field kinds</h3>
+<div class="cell"><div class="demo"><div class="lab" style="padding:0 4px">Visa</div>
+  <div class="fld"><span>Country</span><div class="ctl err"><span class="f muted">Choose a country</span><svg width="20" height="20" aria-hidden="true"><use href="#l-chevron-down"/></svg></div><div class="ferr"><svg width="16" height="16"><use href="#i-danger"/></svg>Choose a country.</div></div>
+  <div class="fld"><span>Valid from</span><div class="ctl"><span class="f">3 Mar 2026</span><svg width="20" height="20" aria-hidden="true"><use href="#l-calendar-days"/></svg></div></div>
+  <div class="kitrow" style="margin-top:12px"><span class="btn2" style="flex:1">Save visa</span></div></div>
+<dl class="use"><dt>Anatomy</dt><dd>Section label, field label above a 52 dp outlined control (12 dp radius): text, picker (chevron), date (calendar), switch row, segmented (check on the selected segment). Close X in the header; one Save button in a bottom bar.</dd><dt>States</dt><dd>Add, edit, errors (summary notice plus inline), saving (button loading), long German.</dd><dt>Don't</dt><dd>No mix of outlined and filled fields, no Cancel button next to Save, no error in colour alone.</dd></dl></div>
+
+<h3>Bottom sheet form: <code>FormSheet</code>, <code>OptionsSheet</code>, <code>CountrySearchSheet</code></h3>
+<div class="cell"><div class="demo" style="padding:0;overflow:hidden"><div class="sheetk"><div class="hdl"></div><b style="font-size:20px;font-weight:500">Add stay</b>
+  <div class="fld"><span>Country</span><div class="ctl"><span class="f">Thailand</span><svg width="20" height="20" aria-hidden="true"><use href="#l-chevron-down"/></svg></div></div>
+  <div class="kitrow" style="flex-direction:column;align-items:stretch"><span class="btn2">Save stay</span><span class="btn2 quiet">Cancel</span></div></div></div>
+<dl class="use"><dt>Anatomy</dt><dd>28 dp top radius, handle, 20 sp title, fields, Save then a Quiet Cancel stacked. Option and country sheets list 56 dp rows with a check on the selected one.</dd><dt>Don't</dt><dd>No sheet inside a sheet, no accent check mark.</dd></dl></div>
+
+<h3>Dialogs: <code>NomadDialog</code>, <code>NomadDatePickerDialog</code>, <code>SystemPickerHandoff</code></h3>
+<div class="cell"><div class="demo"><div class="dlgx"><svg width="26" height="26" style="color:var(--danger)"><use href="#i-danger"/></svg><b style="font-size:20px;font-weight:500">Delete this stay?</b><span class="muted">The stay, its 3 attachments and its crossings are removed from this phone. This cannot be undone.</span>
+  <div class="kitrow" style="justify-content:flex-end"><span class="btn2 quiet">Cancel</span><span class="btn2 dest">Delete stay</span></div></div></div>
+<dl class="use"><dt>Anatomy</dt><dd>28 dp radius, title, body, optional status mark; buttons right-aligned, stacked with the confirm on top at 1.3x font or for long labels. Confirm: Quiet Keep or Cancel plus Secondary Discard. Destructive: Quiet Cancel plus filled Destructive. Date picker labels come from string resources (<code>Cancel</code>/<code>Done</code>, <code>Abbrechen</code>/<code>Fertig</code>). The system-picker handoff explains what Android's picker will do and handles "no file chosen".</dd><dt>Don't</dt><dd>No red text button as the only danger signal; no "type to confirm" (the app has none).</dd></dl></div>
+
+<h3>Empty, loading, error: <code>EmptyState</code>, <code>SkeletonBlock</code>, <code>ErrorState</code></h3>
+<div class="cell"><div class="demo"><div class="card" style="text-align:center"><span class="ico" style="width:56px;height:56px;border-radius:16px;margin:8px auto"><svg width="26" height="26" aria-hidden="true"><use href="#l-id-card"/></svg></span><b>No visas yet</b><p class="muted">Add a visa to see how many days it allows and when it ends.</p><span class="btn2"><svg width="18" height="18" aria-hidden="true"><use href="#l-plus"/></svg>Add visa</span></div></div>
+<dl class="use"><dt>Anatomy</dt><dd><b>Empty:</b> icon tile, one sentence, one Primary button. <b>Loading:</b> skeleton blocks for dynamic values (see Loading above), a progress bar with text for a long job. <b>Error:</b> danger mark, what failed, what is safe, one retry button, folded technical details.</dd><dt>Don't</dt><dd>No empty state without an action, no placeholder digits, no "all clear" while loading.</dd></dl></div>
+
 <h2 id="honest">How this page is kept honest</h2>
 <ul>
   <li><code>python3 scripts/styleguide.py</code> regenerates the colour table and the page's own CSS variables from <code>Color.kt</code>; <code>--check</code> fails when the file is stale.</li>
   <li><code>StyleguideTest</code> (androidApp unit tests, in <code>./gradlew gate</code>) compares every hex value and contrast ratio on this page with the compiled <code>LightNomadColors</code> and <code>DarkNomadColors</code>, and fails when a token is added to <code>Color.kt</code> but not documented here.</li>
+  <li>The kit components (FAH-706) are static and hand-written like the rest; their states are rendered, measured (contrast, touch targets) and approved in <code>docs/design/FAH-706/mockup.html</code>.</li>
   <li>Component templates here are static and hand-written; they are checked by eye against the Roborazzi goldens, which are the proof.</li>
 </ul>
 </main>
