@@ -139,6 +139,7 @@ html.squint #frame{filter:blur(6px)}
 .app .cmp>.n{text-align:right;font-weight:600}
 .app .cmp>.n.b{color:var(--danger)}
 .app .cmp>:nth-child(-n+3){border-top:0}
+.app .cmp.c2{grid-template-columns:1fr auto}.app .cmp.c2>:nth-child(-n+3){border-top:1px solid var(--line)}.app .cmp.c2>:nth-child(-n+2){border-top:0}
 .app .hold{position:relative;overflow:hidden;container-type:inline-size;width:100%;min-height:48px;border:0;box-shadow:inset 0 0 0 2px var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:0;font-family:inherit;font-weight:600;font-size:calc(14px*var(--fs));display:block}
 .app .hold .hl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:calc(10px*var(--fs)) 16px;line-height:1.2;text-align:center;line-height:1.2}
 .app .hold .hf{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--danger);color:var(--on-danger);overflow:hidden}
@@ -152,11 +153,6 @@ html.squint #frame{filter:blur(6px)}
 .app .btn.destructive{background:var(--danger);color:var(--on-danger)}
 .app .anno{position:absolute;top:34px;left:12px;right:12px;font:600 11px/1.3 system-ui,sans-serif;color:#ffd54a;background:#000000CC;border-radius:6px;padding:5px 8px;z-index:2}
 .app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
-.app .chips{display:flex;gap:8px;flex-wrap:wrap}
-.app .chip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--outline);background:none;color:var(--text);font-family:inherit;font-size:calc(14px*var(--fs))}
-.app .chip svg{width:18px;height:18px}
-.app .chip[aria-pressed=true]{background:var(--badge);border-color:var(--accent);font-weight:600}
-.app .chip .n{color:var(--text-2);font-weight:400}
 .app .disc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--text-2);font-family:inherit;text-align:left}
 .app .disc .mid{color:var(--text-2);font-weight:500}
 .app .nav{flex:none;display:flex;border-top:1px solid var(--line);background:var(--surface)}
@@ -204,6 +200,7 @@ const LUCIDE={"layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 
 
 /* ---- helpers: language, dates, small components ---- */
 LUCIDE['arrow-right']='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';LUCIDE['loader-circle']='<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
+LUCIDE['trash-2']='<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>';
 const MONTHS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.']};
 function H(v){
   const de=v.lang==='de', L=(a,b)=>de?b:a;
@@ -279,7 +276,7 @@ function visaData(h,st){
   return {loudO,groups,past:pastL,activeN};
 }
 
-function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==='b';
+function visas(v){const h=H(v);const {L,ic}=h;const st=v.state;
   const sup=['default','past-open','only-past','expired-here','empty','loading','long','many'];
   if(!sup.includes(st)) return na(v);
   const nav=h.nav(2);
@@ -295,7 +292,6 @@ function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==
   let body='';
   if(st==='empty') body=h.empty('id-card',L('No visas or permits yet','Noch keine Visa oder Aufenthaltstitel'),L('Add a visa, a residence permit or a stay permission. NomadTrack then shows how many days are left.','Füge ein Visum, einen Aufenthaltstitel oder eine Aufenthaltsberechtigung hinzu. NomadTrack zeigt dir dann, wie viele Tage übrig sind.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`);
   else{
-    const chips=B?`<div class="chips" role="group" aria-label="${L('Show','Anzeigen')}"><button class="chip" aria-pressed="${!showPast}">${!showPast?ic('check'):''}${L('Active','Aktiv')} <span class="n">${d.activeN}</span></button><button class="chip" aria-pressed="${showPast}">${showPast?ic('check'):''}${L('Past','Vergangene')} <span class="n">${pastN}</span></button></div>`:'';
     let list='';
     if(B&&showPast) list=`<p class="t-body muted" style="margin:0 4px">${L('Expired or replaced documents. They are not warnings.','Abgelaufene oder ersetzte Dokumente. Sie sind keine Warnungen.')}</p>${d.past.map(pastRow).join('')}`;
     else{
@@ -304,7 +300,7 @@ function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==
       const pastA=(!B&&pastN)?`<section aria-label="${L('Past','Vergangene')}" style="margin-top:8px"><button class="disc" aria-expanded="${showPast}">${ic('archive')}<span class="grow" style="flex:1;min-width:0"><span class="mid" style="display:block">${L('Past','Vergangene')} · ${pastN}</span><span class="sub" style="display:block">${L('Expired, replaced or in countries you have not visited','Abgelaufen, ersetzt oder in Ländern, in denen du nicht warst')}</span></span>${ic(showPast?'chevron-up':'chevron-down')}</button>${showPast?`<div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">${d.past.map(pastRow).join('')}</div>`:''}</section>`:'';
       list=active+pastA;
     }
-    body=chips+list;
+    body=list;
   }
   const ab=(st==='empty'||st==='loading')?'':`<button class="btn${body.includes('class="loud')?' out':''}">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`;
   return wrap(h,`${h.top(L('Visas','Visa'),sub)}<main class="scroll">${ab}${body}</main>${nav}`);
@@ -378,7 +374,7 @@ function settings(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
     :{i:'map-pin',t:L('Tracking','Tracking'),s:L('On · all checks fine','An · alle Prüfungen in Ordnung')};
   return wrap(h,`${h.bar(L('Settings','Einstellungen'))}<main class="scroll">
     ${group(h,L('Tracking','Tracking'),[tr])}
-    ${group(h,L('Rules','Regeln'),[{i:'flag',code:'PT',t:L('Home country','Heimatland'),s:L('Portugal','Portugal')},{i:'calendar-days',t:L('Tax-year start','Beginn des Steuerjahres'),s:L('1 January','1. Januar')},
+    ${group(h,L('Rules','Regeln'),[{i:'flag',t:L('Home country','Heimatland'),s:L('Portugal','Portugal')},{i:'calendar-days',t:L('Tax-year start','Beginn des Steuerjahres'),s:L('1 January','1. Januar')},
       {i:'gauge',t:L('183-day estimate','183-Tage-Schätzung'),s:L('Calendar year · simplified','Kalenderjahr · vereinfacht')},{i:'globe',t:'Schengen',s:L('90 days in 180 · shown on Today','90 Tage in 180 · auf Heute angezeigt')}])}
     ${group(h,L('Reminders and warnings','Erinnerungen und Warnungen'),[{i:'bell',t:L('Limit warnings','Limit-Warnungen'),s:L('Warn at 20 % left · at least 7 days','Warnen bei 20 % Rest · mindestens 7 Tage')},{i:'file-clock',t:L('Document reminders','Dokument-Erinnerungen'),s:L('Passport 180 days · permits 90 days','Reisepass 180 Tage · Titel 90 Tage')}])}
     ${group(h,L('Data and privacy','Daten und Datenschutz'),[{i:'database-backup',t:L('Backup and export','Backup und Export'),s:L(`Last backup ${dt('2026-12-03',true)} · checked`,`Letztes Backup ${dt('2026-12-03',true)} · geprüft`)},{i:'lock',t:L('App lock','App-Sperre'),s:L('Biometrics','Biometrie')}])}
@@ -411,36 +407,59 @@ function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
     <h2 class="t-sec">${L('Export','Export')}</h2><div class="card">${r('file-down',L('Evidence report (PDF)','Nachweisbericht (PDF)'),L('Stays, days per country, confidence','Aufenthalte, Tage je Land, Konfidenz'))}${r('file-down',L('Stays and days (CSV)','Aufenthalte und Tage (CSV)'),L('For your tax adviser','Für deine Steuerberatung'))}</div></main>`);}
 
 /* ---- Restore with data: bottom sheet, danger button held for 3 s (HoldToConfirmButton) ---- */
-function restore(v){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sheet':v.state;
+function holdFrame(v,K){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sheet':v.state;
+  const D=K==='delete';
   const S=['sheet','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'];
   if(!S.includes(st)) return na(v);
-  const base=backup({...v,state:'default'});
-  const pct={'sheet':0,'hold-1':33,'hold-2':66,'hold-3':94,'done':100,'cancelled':0,'reduced':66,'a11y-confirm':0}[st];
-  const lab=L('Hold to replace all data','Gedrückt halten: alle Daten ersetzen');
-  const labDone=L('Replacing …','Wird ersetzt …');
-  const labRed=L('Keep holding · 2 of 3 s','Weiter halten · 2 von 3 s');
-  const text=st==='done'?`${ic('loader-circle')}${labDone}`:st==='reduced'?`${ic('archive-restore')}${labRed}`:`${ic('archive-restore')}${lab}`;
-  const hint={'sheet':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.'),
+  const base=D?settings({...v,state:'default'}):backup({...v,state:'default'});
+  const pct={'sheet':0,'hold-1':33,'hold-2':66,'hold-3':94,'done':100,'cancelled':0,'reduced':50,'a11y-confirm':0}[st];
+  const C=D?{icon:'trash-2',
+    title:L('Delete all data on this phone?','Alle Daten auf diesem Gerät löschen?'),
+    body:L('This permanently erases everything on this phone. It cannot be undone. Export a backup first if you might need this data.','Das löscht alles auf diesem Gerät endgültig. Das lässt sich nicht rückgängig machen. Erstelle vorher ein Backup, falls du die Daten noch brauchst.'),
+    lab:L('Hold to delete all data','Gedrückt halten: alle Daten löschen'),done:L('Deleting …','Wird gelöscht …'),
+    hDone:L('Deleting everything. Do not close the app.','Alles wird gelöscht. App nicht schließen.'),
+    hCancel:L('Released too early. Nothing was deleted.','Zu früh losgelassen. Es wurde nichts gelöscht.'),
+    dTitle:L('Delete all data?','Alle Daten löschen?'),
+    dBody:L('Your 214 stays, 1,208 pings, 4 visas, 11 documents and 23 attached files are erased. This cannot be undone.','Deine 214 Aufenthalte, 1.208 Pings, 4 Visa, 11 Dokumente und 23 Anhänge werden gelöscht. Das lässt sich nicht rückgängig machen.'),
+    dBtn:L('Delete all data','Alle Daten löschen'),
+    anno:L('TalkBack or switch access: the action “Delete all data” on the hold button opens this extra confirm. No hold needed.','TalkBack oder Schaltersteuerung: Die Aktion „Alle Daten löschen“ am Halte-Button öffnet diese zusätzliche Bestätigung. Kein Halten nötig.')}
+   :{icon:'archive-restore',
+    title:L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?'),
+    body:L('The backup from 3 Dec 2026 replaces everything on this phone. This cannot be undone.','Das Backup vom 3. Dez. 2026 ersetzt alles auf diesem Gerät. Das lässt sich nicht rückgängig machen.'),
+    lab:L('Hold to replace all data','Gedrückt halten: alle Daten ersetzen'),done:L('Replacing …','Wird ersetzt …'),
+    hDone:L('Restoring your backup. Do not close the app.','Dein Backup wird eingespielt. App nicht schließen.'),
+    hCancel:L('Released too early. Nothing was replaced.','Zu früh losgelassen. Es wurde nichts ersetzt.'),
+    dTitle:L('Replace all data?','Alle Daten ersetzen?'),
+    dBody:L('Your 214 stays, 9 trips and 11 documents are replaced by the backup. This cannot be undone.','Deine 214 Aufenthalte, 9 Reisen und 11 Dokumente werden durch das Backup ersetzt. Das lässt sich nicht rückgängig machen.'),
+    dBtn:L('Replace all data','Alle Daten ersetzen'),
+    anno:L('TalkBack or switch access: the action “Replace all data” on the hold button opens this extra confirm. No hold needed.','TalkBack oder Schaltersteuerung: Die Aktion „Alle Daten ersetzen“ am Halte-Button öffnet diese zusätzliche Bestätigung. Kein Halten nötig.')};
+  const NS=2; // default hold time shown on the stills; the live page can change it
+  const labRed=L(`Keep holding · 1 of ${NS} s`,`Weiter halten · 1 von ${NS} s`);
+  const text=st==='done'?`${ic('loader-circle')}${C.done}`:st==='reduced'?`${ic(C.icon)}${labRed}`:`${ic(C.icon)}${C.lab}`;
+  const hint={'sheet':L(`Press and hold for ${NS} seconds. Letting go stops it.`,`${NS} Sekunden gedrückt halten. Loslassen bricht ab.`),
     'hold-1':L('Keep holding …','Weiter halten …'),'hold-2':L('Keep holding …','Weiter halten …'),'hold-3':L('Almost there …','Gleich geschafft …'),
-    'done':L('Restoring your backup. Do not close the app.','Dein Backup wird eingespielt. App nicht schließen.'),
-    'cancelled':L('Released too early. Nothing was replaced.','Zu früh losgelassen. Es wurde nichts ersetzt.'),
+    'done':C.hDone,'cancelled':C.hCancel,
     'reduced':L('Reduced motion: the bar moves once a second and the label counts. Keep holding.','Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.'),
-    'a11y-confirm':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.')}[st];
-  const btn=`<button class="hold" style="--p:${pct}%" ${st==='done'?'aria-busy="true"':''} aria-label="${lab}"><span class="hl">${text}</span><span class="hf" aria-hidden="true"><span class="hl">${text}</span></span></button>`;
-  const row=(a,b,c)=>`<div>${a}</div><div class="n">${b}</div><div class="n b">${c}</div>`;
-  const sheet=`<section class="sheet" role="dialog" aria-label="${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}"><span class="grip"></span>
-    <h2>${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}</h2>
-    <p class="t-body">${L('The backup from 3 Dec 2026 replaces everything on this phone. This cannot be undone.','Das Backup vom 3. Dez. 2026 ersetzt alles auf diesem Gerät. Das lässt sich nicht rückgängig machen.')}</p>
-    <div class="cmp"><div class="h">${L('Count','Anzahl')}</div><div class="h">${L('On this phone now','Jetzt auf dem Gerät')}</div><div class="h">${L('In the backup','Im Backup')}</div>
-      ${row(L('Stays','Aufenthalte'),'214','187')}${row(L('Trips','Reisen'),'9','6')}${row(L('Documents','Dokumente'),'11','8')}</div>
+    'a11y-confirm':L(`Press and hold for ${NS} seconds. Letting go stops it.`,`${NS} Sekunden gedrückt halten. Loslassen bricht ab.`)}[st];
+  const btn=`<button class="hold" style="--p:${pct}%" ${st==='done'?'aria-busy="true"':''} aria-label="${C.lab}" data-done-label="${C.done}" data-done-hint="${C.hDone}" data-cancel-hint="${C.hCancel}"><span class="hl">${text}</span><span class="hf" aria-hidden="true"><span class="hl">${text}</span></span></button>`;
+  const row=(a,b,c)=>`<div>${a}</div><div class="n">${b}</div>${c==null?'':`<div class="n b">${c}</div>`}`;
+  const tbl=D?`<div class="cmp c2"><div class="h">${L('Count','Anzahl')}</div><div class="h">${L('Will be deleted','Wird gelöscht')}</div>
+      ${[[L('Stays','Aufenthalte'),'214'],[L('Pings','Pings'),D&&L('1,208','1.208')],[L('Visas','Visa'),'4'],[L('Documents','Dokumente'),'11'],[L('Attached files','Anhänge'),'23']].map(r=>`<div>${r[0]}</div><div class="n b">${r[1]}</div>`).join('')}</div>`
+    :`<div class="cmp"><div class="h">${L('Count','Anzahl')}</div><div class="h">${L('On this phone now','Jetzt auf dem Gerät')}</div><div class="h">${L('In the backup','Im Backup')}</div>
+      ${row(L('Stays','Aufenthalte'),'214','187')}${row(L('Trips','Reisen'),'9','6')}${row(L('Documents','Dokumente'),'11','8')}</div>`;
+  const sheet=`<section class="sheet" role="dialog" aria-label="${C.title}"><span class="grip"></span>
+    <h2>${C.title}</h2>
+    <p class="t-body">${C.body}</p>
+    ${tbl}
     ${btn}<p class="holdhint ${st==='cancelled'?'w':''}" role="status">${hint}</p>
-    <button class="btn out" style="min-height:52px">${L('Cancel','Abbrechen')}</button></section>`;
-  const dlg=`<section class="dlg" role="alertdialog" aria-label="${L('Replace all data?','Alle Daten ersetzen?')}"><h2>${L('Replace all data?','Alle Daten ersetzen?')}</h2>
-    <p class="t-body">${L('Your 214 stays, 9 trips and 11 documents are replaced by the backup. This cannot be undone.','Deine 214 Aufenthalte, 9 Reisen und 11 Dokumente werden durch das Backup ersetzt. Das lässt sich nicht rückgängig machen.')}</p>
-    <div class="acts ${L('Replace all data','Alle Daten ersetzen').length>18?'stack1':''}"><button class="btn quiet">${L('Cancel','Abbrechen')}</button><button class="btn destructive">${L('Replace all data','Alle Daten ersetzen')}</button></div></section>`;
-  const anno=st==='a11y-confirm'?`<div class="anno" data-target-exempt>${L('TalkBack or switch access: the action “Replace all data” on the hold button opens this extra confirm. No hold needed.','TalkBack oder Schaltersteuerung: Die Aktion „Alle Daten ersetzen“ am Halte-Button öffnet diese zusätzliche Bestätigung. Kein Halten nötig.')}</div>`:'';
+    <button class="btn out">${L('Cancel','Abbrechen')}</button></section>`;
+  const dlg=`<section class="dlg" role="alertdialog" aria-label="${C.dTitle}"><h2>${C.dTitle}</h2>
+    <p class="t-body">${C.dBody}</p>
+    <div class="acts ${C.dBtn.length>18?'stack1':''}"><button class="btn quiet">${L('Cancel','Abbrechen')}</button><button class="btn destructive">${C.dBtn}</button></div></section>`;
+  const anno=st==='a11y-confirm'?`<div class="anno" data-target-exempt>${C.anno}</div>`:'';
   return `${tall(v)}<div style="display:grid;flex:1;position:relative;min-height:915px;grid-template-rows:1fr"><div style="grid-area:1/1;display:flex;flex-direction:column">${base}</div>
     <div class="app ${h.cls} ovl" style="position:absolute;inset:0;min-height:0">${anno}${st==='a11y-confirm'?`<div style="display:flex;flex-direction:column;justify-content:center;flex:1;padding:24px 0">${dlg}</div>`:sheet}</div></div>`;}
+const restore=v=>holdFrame(v,'restore'), deleteall=v=>holdFrame(v,'delete');
 
 function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
   const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"><i></i></button></span></div>`;
@@ -506,9 +525,9 @@ const MOCK={
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
   variants:['a','a-f200'],
   // a = Past group as a collapsed section (owner: final), f200 = font scale 200 %
-  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],deleteall:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
   screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
-    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],applock:['default','off'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],deleteall:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
   stateInfo:{
@@ -546,6 +565,14 @@ const MOCK={
       cancelled:['new','Released before 3 s: fill resets, nothing replaced, a status line says so.'],
       reduced:['new','Reduced motion (animator scale 0): 3 steps and a counted label instead of a smooth fill.'],
       'a11y-confirm':['new','TalkBack / switch access: custom action on the hold button opens an extra confirm dialog; no hold needed.']},
+    deleteall:{default:['new','Delete-all-data confirm. The build asks a plain ConfirmDangerDialog (SettingsScreen.kt, settings_delete_all_confirm_*) with the CTA Delete everything; the bottom sheet with counts and a held button is new (owner decision 2026-12-15). Counts are sample data. No row for it in the regrouped Settings yet.'],
+      'hold-1':['new','Held button, a third of the 3 s done. Same component HoldToConfirmButton.'],
+      'hold-2':['new','Held button, two thirds done.'],
+      'hold-3':['new','Held button, almost complete.'],
+      done:['new','Hold completed: the restore starts, the sheet shows the work in progress.'],
+      cancelled:['new','Released before 3 s: fill resets, nothing replaced, a status line says so.'],
+      reduced:['new','Reduced motion (animator scale 0): 3 steps and a counted label instead of a smooth fill.'],
+      'a11y-confirm':['new','TalkBack / switch access: custom action on the hold button opens an extra confirm dialog; no hold needed.']},
     applock:{default:['exists','App lock switch with re-lock row when on (settings_app_lock_on, relock row). The sub-screen is the design.'],
       off:['exists','App lock switch off (settings_app_lock_off).']},
     health:{default:['exists','TrackingHealthScreen.kt status Healthy. Reached from Settings; scenarios have tracking off, so Healthy needs live tracking.'],
@@ -566,7 +593,7 @@ const MOCK={
     ['--warn','--surface','text'],['--danger','--surface','text'],['--good','--surface','text'],['--warn','--bg','text'],['--danger','--bg','text'],
     ['--on-danger','--danger','text'],['--danger','--danger-bg','text'],['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
   strings:{en:{},de:{}},
-  screens:{visas,trips,trip,settings,rules,backup,restore,applock,health,stays}
+  screens:{visas,trips,trip,settings,rules,backup,restore,deleteall,applock,health,stays}
 };
 /* ===== Shell script (leave as is) ===== */
 const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
@@ -612,7 +639,7 @@ bar(); draw();
 /* ===== Live hold-to-confirm (owner request, FAH-707). Restore frame, state "default", on the page only (not in the renderer, bare=1).
    Open: mockup.html?screen=restore&state=default&lang=de&theme=dark   optional: &n=3 (seconds, 1 to 10) &reduced=1|0 &variant=a-f200
    The static snapshots (states hold-1 ... a11y-confirm) stay as they are for the sheets. ===== */
-const HOLD_SECONDS=3;            // N: default length of the hold, in seconds. The control on the page changes it.
+const HOLD_SECONDS=2;            // N: default length of the hold, in seconds. The control on the page changes it.
 const RUNBACK_MS=250;            // early release: the fill runs back in about this time, ease-out
 (function(){
   const qs=q; // the shell rewrites the address after drawing, so read the parameters it parsed first
@@ -642,13 +669,13 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
     const hint=frame.querySelector('.holdhint'), hf=btn.querySelector('.hf'), labs=[...btn.querySelectorAll('.hl')];
     const ico=labs[0].querySelector('svg').outerHTML;
     const spin=ico.replace(/<path[^>]*>|<rect[^>]*>/g,'').replace('</svg>','<path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>');
-    const T={rest:de?'Gedrückt halten: alle Daten ersetzen':'Hold to replace all data',
+    const T={rest:labs[0].textContent.trim(),
       count:k=>de?`Weiter halten · ${k} von ${N} s`:`Keep holding · ${k} of ${N} s`,
-      done:de?'Wird ersetzt …':'Replacing …',
+      done:btn.dataset.doneLabel,
       hRest:de?`${N} Sekunden gedrückt halten. Loslassen bricht ab.`:`Press and hold for ${N} seconds. Letting go stops it.`,
       hHold:de?'Weiter halten …':'Keep holding …', hAlmost:de?'Gleich geschafft …':'Almost there …',
-      hCancel:de?'Zu früh losgelassen. Es wurde nichts ersetzt.':'Released too early. Nothing was replaced.',
-      hDone:de?'Dein Backup wird eingespielt. App nicht schließen.':'Restoring your backup. Do not close the app.',
+      hCancel:btn.dataset.cancelHint,
+      hDone:btn.dataset.doneHint,
       hRed:de?'Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.':'Reduced motion: the bar moves once a second and the label counts. Keep holding.'};
     const setLabel=(html,ic)=>labs.forEach(l=>l.innerHTML=(ic||ico)+html);
     const setHint=(t,w)=>{hint.textContent=t; hint.classList.toggle('w',!!w)};
@@ -690,7 +717,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
     window.addEventListener('blur',release);
   }
   function setup(){
-    const on=S.screen==='restore'&&S.state==='default';
+    const on=(S.screen==='restore'||S.screen==='deleteall')&&S.state==='default';
     panel.style.display=on?'flex':'none';
     if(!on) return;
     const btn=document.querySelector('#frame .hold'); if(btn&&!btn.dataset.live) bind(btn);

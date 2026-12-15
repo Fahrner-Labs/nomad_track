@@ -113,7 +113,7 @@ drawing of FAH-658 (stroke 1.75) and FAH-690 (stroke 2) next to its Lucide icon.
 `warn`, `plus`, `good`, `danger`, `home`, `stats` (three bars, other heights); FAH-690 `home`, `list`, `more`,
 `chev`, `globe`, `check`, `restore`, `warning`, `danger`.
 
-**Different shape, owner to decide, 11:**
+**Different shape, 11: accepted by the owner, 2026-12-15** ("they fit so far"). The Lucide shape as drawn on the comparison picture is the decision; FAH-690's `back` stays the chevron of FAH-658. "Exact" in the mapping above means exact against the mockup drawing; these 11 are `accepted`, not exact:
 
 | Mockup | Name | Mockup drawing | Lucide now | Difference |
 |---|---|---|---|---|
@@ -130,6 +130,8 @@ drawing of FAH-658 (stroke 1.75) and FAH-690 (stroke 2) next to its Lucide icon.
 | FAH-690 | play | circle with a triangle | play | bare triangle (`circle-play` is the closer Lucide icon) |
 
 `gear` of the 19 has no drawing in either mockup, so there is nothing to compare.
+
+**Icon for the Home country row in Settings:** Lucide `flag` (affordance: you can choose a country here), see the flag rule in [components.md](components.md).
 
 ## IconTile and sizes
 

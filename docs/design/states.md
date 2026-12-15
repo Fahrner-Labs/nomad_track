@@ -92,21 +92,38 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 
 ### `restore`
 
-Restore from a backup on a phone that has data: a bottom sheet over Backup and export, with a danger button held for 3 s
+Restore from a backup on a phone that has data: a bottom sheet over Backup and export, with a danger button held for 2 s
 (component `HoldToConfirmButton`, see [components.md](components.md)). Build tickets: FAH-702 (restore flow) and the
 Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
 
 | State | Status | Source or reason |
 |---|---|---|
 | `default` | `new in this design` | Owner decision 2026-12-15: restore replaces local data with a strong warning. The build asks a plain `ConfirmDangerDialog`; the sheet with counts and the held button is new. Counts are sample data. |
-| `default` (live) | `new in this design` | On the HTML page the `default` frame is interactive: press and hold fills linearly over N s (2, 3 or 4, default 3), early release runs back in about 250 ms, reduced motion gives one step per second. The snapshots below are stills of that run. See the page toolbar. |
-| `hold-1` | `new in this design` | Button held, a third of 3 s done (fill from left to right). |
+| `default` (live) | `new in this design` | On the HTML page the `default` frame is interactive: press and hold fills linearly over N s (2, 3 or 4, default 2), early release runs back in about 250 ms, reduced motion gives one step per second. The snapshots below are stills of that run. See the page toolbar. |
+| `hold-1` | `new in this design` | Button held, a third of the 2 s done (fill from left to right). |
 | `hold-2` | `new in this design` | Two thirds done. |
 | `hold-3` | `new in this design` | Almost complete. |
 | `done` | `new in this design` | Hold completed: restore starts, button shows work in progress. |
 | `cancelled` | `new in this design` | Released early: fill resets, nothing replaced, a status line says so. |
 | `reduced` | `new in this design` | Reduced motion (animator duration scale 0): the fill steps once a second and a counted label replaces the smooth fill. |
 | `a11y-confirm` | `new in this design` | TalkBack or switch access: the custom action "Replace all data" on the hold button opens an extra confirm dialog; no hold needed. |
+
+### `deleteall`
+
+Delete all data: the same hold sheet over Settings (the build has the row in `SettingsScreen.kt`, not yet placed in the regrouped
+Settings). Component `HoldToConfirmButton`, 2 s. The sheet lists what is erased with sample counts (stays, pings, visas, documents,
+attached files, the build's own list from `settings_delete_all_confirm_body`).
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` (live) | `new in this design` | The build asks a plain `ConfirmDangerDialog` (`settings_delete_all_confirm_*`, CTA "Delete everything"); the bottom sheet with counts and a held button is new (owner decision 2026-12-15). Interactive on the HTML page like `restore`. |
+| `hold-1` | `new in this design` | A third of the 2 s done. |
+| `hold-2` | `new in this design` | Two thirds. |
+| `hold-3` | `new in this design` | Almost complete. |
+| `done` | `new in this design` | Hold completed: "Deleting …". |
+| `cancelled` | `new in this design` | Released early: nothing deleted. |
+| `reduced` | `new in this design` | Reduced motion: stepped fill and counted label. |
+| `a11y-confirm` | `new in this design` | TalkBack or switch access: custom action "Delete all data" opens an extra confirm dialog. |
 
 ### `applock`
 
