@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NomadTrack FAH-706 mockup: component kit</title>
+<!--
+  Mockup shell from pc-design-brief (templates/mockup.html). Copy it to docs/design/<ticket>/mockup.html
+  and edit only the three marked blocks: TOKENS, SCREEN CSS and MOCK. It must stay self-contained:
+  no network, no other files. Fonts go in as data: URIs or fall back to the stack in --font.
+  Opened by double click it shows a toolbar. render.mjs drives it through the URL:
+    ?screen= &device= &theme= &lang= &state= &variant= &squint=1 &bare=1
+-->
+<style>
+/* ===== TOKENS: the project's own token names and values (Color.kt: DarkNomadColors / LightNomadColors). Dark first. ===== */
+:root[data-theme=dark]{
+  --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
+  --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --danger:#FF8A97; --danger-bg:#3D151C;
+  --good:#5FC58A; --good-bg:#14301F;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
+  --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --danger:#B3122B; --danger-bg:#FDEAED;
+  --good:#1F7A4A; --good-bg:#E4F4EB;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+
+/* ===== Shell (leave as is) ===== */
+*{box-sizing:border-box} html,body{margin:0}
+body{font:15px/1.4 var(--font);background:#0000;color:var(--text)}
+html:not(.bare) body{background:#888 linear-gradient(45deg,#8a8a8a 25%,#0000 25% 75%,#8a8a8a 75%) 0 0/24px 24px;min-height:100vh}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;
+  background:#1d1d1f;color:#f2f2f2;font:13px/1.2 system-ui,sans-serif}
+#bar label{display:flex;gap:4px;align-items:center} #bar select{font:inherit}
+#bar .note{margin-left:auto;background:#ffd54a;color:#222;padding:2px 8px;border-radius:4px;font-weight:600}
+#stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#frame{background:var(--bg);color:var(--text);container:frame/inline-size;overflow:auto;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 2px 24px #0006;border-radius:12px}
+#frame>*{flex:1 0 auto}
+#caption{font:12px system-ui,sans-serif;color:#111;background:#fffc;padding:2px 8px;border-radius:4px}
+html.bare #bar,html.bare #caption{display:none} html.bare #stage{padding:0}
+html.bare #frame{box-shadow:none;border-radius:0;height:auto!important;min-height:100vh;overflow:visible}
+html.squint #frame{filter:blur(6px)}
+/* Touch targets on coarse pointers: 44 px (web), 48 dp (android). */
+[data-pointer=coarse] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:44px;min-width:44px}
+[data-device=android] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:48px;min-width:48px}
+/* Loading: grey blocks for dynamic values only, silent to screen readers, static under reduced motion. */
+.sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Notice levels: three distinct components, each with icon and text. */
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
+.notice svg{flex:none;width:20px;height:20px}
+.notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
+
+/* ===== SCREEN CSS (FAH-706 kit): sizes are dp-like px times --fs (font scale) ===== */
+:root[data-theme=dark]{--on-danger:#2B0A10;--on-warn:#1F1500;--scrim:#000000B3;--warn-fill:#5E4207;--danger-fill:#661A26;--sup:#D2D7DF}
+:root[data-theme=light]{--on-danger:#FFFFFF;--on-warn:#FFFFFF;--scrim:#00000099;--warn-fill:#FFD98A;--danger-fill:#F9C3CB;--sup:#44505B}
+.app{--fs:1;--sw:2;display:flex;flex-direction:column;min-height:100%;font-variant-numeric:tabular-nums}
+.app.sw175{--sw:1.75}
+.app.fs130{--fs:1.3} .app.fs200{--fs:2}
+.app svg.l{fill:none;stroke:currentColor;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app svg.sm{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600;margin:0;letter-spacing:-.2px}
+.app .t-title{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;margin:0}
+.app .t-body{font-size:calc(14px*var(--fs));line-height:1.4;margin:0}
+.app .t-label{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2);margin:0}
+.app .t-sec{font-size:calc(12px*var(--fs));line-height:1.3;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2);margin:8px 4px 0}
+.app .muted{color:var(--text-2)}
+.app .sb{height:24px;flex:none}
+.app .scroll{flex:1;padding:8px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.app :is(h1,h2,h3,p){overflow-wrap:anywhere;hyphens:auto}
+/* --- header: top level --- */
+.app .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 20px 6px}
+.app .top h1{margin:0;font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600;letter-spacing:-.2px;padding-top:calc(5px*var(--fs))}
+.app .top .sub{margin:2px 0 0;font-size:calc(14px*var(--fs));line-height:1.35;color:var(--text-2)}
+.app .avbtn{width:48px;height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;flex:none;color:var(--text-2)}
+.app .av{width:36px;height:36px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--text-2)}
+/* --- header: pushed --- */
+.app .bar{display:flex;align-items:flex-start;gap:0;padding:0 4px 4px 4px;min-height:56px}
+.app .bar .ttl{flex:1;min-width:0;padding:calc(10px) 4px 6px 4px}
+.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500}
+.app .bar .sub{margin:2px 0 0;font-size:calc(13px*var(--fs));line-height:1.3;color:var(--text-2)}
+.app .ibtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;color:var(--text);border-radius:24px;padding:0;flex:none}
+.app .ibtn.q{color:var(--text-2)}
+.app .menu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 0;width:min(260px,100%);margin:0 12px 0 auto}
+.app .menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:calc(14px*var(--fs));padding:0 16px;min-height:48px;text-align:left}
+/* --- icon tile + rows --- */
+.app .tile{width:36px;height:36px;border-radius:10px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
+.app .tile.good{background:var(--good-bg);color:var(--good)} .app .tile.warn{background:var(--warn-bg);color:var(--warn)} .app .tile.danger{background:var(--danger-bg);color:var(--danger)}
+.app .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+.app .card.pad{padding:14px 16px}
+.app .rowi{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-height:56px}
+.app .rowi:first-child{border-top:0}
+.app .rowi .g{flex:1;min-width:0}
+.app .rowi .k{display:block;font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2)}
+.app .rowi .v{display:block;font-size:calc(15px*var(--fs));line-height:1.35;font-weight:500}
+.app .rowi .chev{color:var(--text-2)}
+.app .code{width:36px;height:36px;border-radius:50%;background:var(--badge);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:.3px;flex:none}
+.app .code.l40{width:40px;height:40px}
+/* --- buttons --- */
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;font-family:inherit;font-weight:600;
+  min-height:48px;padding:calc(10px*var(--fs)) 16px;font-size:calc(14px*var(--fs));line-height:1.2;border-radius:12px;text-align:center;background:var(--accent);color:var(--on-accent)}
+.app .btn.block{width:100%}
+.app .btn.secondary{background:var(--surface);color:var(--text);border-color:var(--outline)}
+.app .btn.quiet{background:none;color:var(--accent);border-color:transparent}
+.app .btn.destructive{background:var(--danger);color:var(--on-danger)}
+.app .btn.quiet.danger{color:var(--danger)}
+.app .btn.secondary.danger{color:var(--danger);border-color:var(--danger)}
+.app .btn.pressed{box-shadow:inset 0 0 0 999px #ffffff22} .app .btn.secondary.pressed,.app .btn.quiet.pressed{box-shadow:inset 0 0 0 999px #88888830}
+.app .btn.disabled,.app .btn[disabled]{background:var(--track);color:var(--text-2);border-color:transparent;box-shadow:none}
+.app .btn.quiet[disabled],.app .btn.quiet.disabled{background:none}
+.app .btn.loading{pointer-events:none}
+.app .btn svg.l{width:18px;height:18px}
+.app .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.app .spin{animation:none}}
+.app .btn.sm{min-height:48px;padding:0 4px;background:none;border:0;color:inherit}
+.app .btn.sm .face{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:calc(13px*var(--fs));font-weight:600}
+.app .btn.sm.secondary .face{background:var(--surface);color:var(--text);border:1px solid var(--outline)}
+.app .btn.sm.quiet .face{background:none;color:var(--accent)}
+.app .btn.sm .face svg.l{width:16px;height:16px}
+.app .btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:8px;background:var(--bg);border-top:1px solid var(--line)}
+/* --- status --- */
+.app .lv{display:flex;align-items:center;gap:8px;font-size:calc(14px*var(--fs));font-weight:600;line-height:1.3}
+.app .lv svg{width:20px;height:20px}
+.app .lv.good{color:var(--good)} .app .lv.warn{color:var(--warn)} .app .lv.danger{color:var(--danger)}
+.app .stat{border-radius:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--line)}
+.app .stat.warn{background:var(--warn-fill);border-color:transparent} .app .stat.danger{background:var(--danger-fill);border-color:transparent}
+.app .stat.warn .sup,.app .stat.danger .sup{color:var(--sup)} .app .stat.good{background:var(--surface)}
+.app .stat .big{font-size:calc(26px*var(--fs));line-height:1.15;font-weight:600;margin:6px 0 2px}
+.app .stat.warn .big{color:var(--warn)} .app .stat.danger .big{color:var(--danger)}
+.app .stat .sup{font-size:calc(14px*var(--fs));line-height:1.4;color:var(--text-2);margin:0}
+.app .stat.loudw{background:var(--warn-bg)}
+.app .trk{height:8px;border-radius:4px;background:var(--track);margin:10px 0 6px;position:relative}
+.app .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--text-2)}
+.app .stat.warn .trk i{background:var(--warn)} .app .stat.danger .trk i{background:var(--danger)} .app .stat.warn .trk,.app .stat.danger .trk{background:var(--surface)} .app .stat.good .trk i{background:var(--good)}
+.app .notice{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .notice strong{display:block;font-weight:600}
+.app .notice.info{border-color:var(--line)}
+/* --- form --- */
+.app .fld{display:flex;flex-direction:column;gap:6px}
+.app .fld>label,.app .fld>.lbl{font-size:calc(13px*var(--fs));line-height:1.3;color:var(--text-2);font-weight:500}
+.app .ctl{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:12px;font:inherit;font-size:calc(15px*var(--fs));width:100%;text-align:left}
+.app input.ctl{padding:calc(12px*var(--fs)) 14px}
+.app .ctl .ph{color:var(--text-2)}
+.app .ctl .fill{flex:1;min-width:0;overflow-wrap:anywhere}
+.app .ctl svg.l{color:var(--text-2);width:20px;height:20px}
+.app .ctl.err{border-color:var(--danger);border-width:2px;padding:0 13px}
+.app .ctl[disabled]{background:var(--track);border-color:transparent;color:var(--text-2)}
+.app .ferr{display:flex;gap:6px;align-items:flex-start;color:var(--danger);font-size:calc(13px*var(--fs));line-height:1.35;font-weight:500}
+.app .ferr svg{width:16px;height:16px;margin-top:1px}
+.app .hint{font-size:calc(12px*var(--fs));color:var(--text-2);line-height:1.35}
+.app .seg{display:flex;border:1px solid var(--outline);border-radius:12px;overflow:hidden;background:var(--surface)}
+.app .seg button{flex:1;min-height:48px;border:0;background:none;color:var(--text-2);font:inherit;font-size:calc(14px*var(--fs));font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;line-height:1.2}
+.app .seg button+button{border-left:1px solid var(--outline)}
+.app .seg button[aria-checked=true]{background:var(--badge);color:var(--text);font-weight:600}
+.app .seg svg.l{width:16px;height:16px}
+.app .swrow{display:flex;align-items:center;gap:12px;min-height:56px}
+.app .swrow .g{flex:1;min-width:0}
+.app .sw{width:52px;min-height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.app .sw i{display:block;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);position:relative}
+.app .sw i:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--text-2)}
+.app .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
+.app .sw[aria-checked=true] i:after{left:26px;top:4px;width:20px;height:20px;background:var(--on-accent)}
+/* --- sheets and dialogs --- */
+.app .stack{display:grid;flex:1;min-height:915px;position:relative}
+.app .stack>*{grid-area:1/1}
+.app .ghost{display:flex;flex-direction:column;gap:12px;padding:0 0 16px}
+.app .ghost .gb{height:76px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 20px}
+.app .scrim{background:var(--scrim)}
+.app .sheet{align-self:end;background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px;max-height:calc(100% - 24px);overflow:visible}
+.app .handle{width:32px;height:4px;border-radius:2px;background:var(--text-2);margin:0 auto 4px}
+.app .sheet h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .dlgwrap{display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.app .dlg{background:var(--surface);border-radius:28px;padding:24px;width:100%;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.app .dlg h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}
+.app.fs130 .dlg .acts,.app.fs200 .dlg .acts,.app .dlg .acts.stack1{flex-direction:column-reverse;align-items:stretch}
+.app .optrow{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:calc(15px*var(--fs));text-align:left;padding:0}
+.app .optrow:first-of-type{border-top:0}
+.app .optrow .fill{flex:1;min-width:0}
+.app .optrow[aria-checked=true]{font-weight:600}
+.app .optrow svg.l{width:22px;height:22px;color:var(--text)}
+.app .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:0;text-align:center}
+.app .cal .wd{font-size:calc(12px*var(--fs));color:var(--text-2);min-height:36px;display:flex;align-items:center;justify-content:center}
+.app .cal button{min-height:48px;border:0;background:none;color:var(--text);font:inherit;font-size:calc(14px*var(--fs));border-radius:24px;padding:0}
+.app .cal button.out{color:var(--text-2)}
+.app .cal button.today{border:1px solid var(--outline)}
+.app .cal button[aria-selected=true]{background:var(--accent);color:var(--on-accent);font-weight:600;border-color:transparent}
+.app .cal .blank{min-height:48px}
+.app .srch{position:relative}
+/* --- states --- */
+.app .emptyb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 12px}
+.app .emptyb .tile{width:56px;height:56px;border-radius:16px} .app .emptyb .tile svg.l{width:26px;height:26px}
+.app .emptyb.inl{padding:16px 8px;align-items:flex-start;text-align:left;flex-direction:row;gap:12px}
+.app .sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+.app .prog{height:8px;border-radius:4px;background:var(--track);overflow:hidden;width:100%}
+.app .prog i{display:block;height:100%;width:38%;border-radius:4px;background:var(--accent);animation:ind 1.4s ease-in-out infinite}
+@keyframes ind{0%{margin-left:-38%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){.app .prog i{animation:none;margin-left:31%}}
+/* --- nav --- */
+.app .navb{display:flex;background:var(--surface);border-top:1px solid var(--line);flex:none}
+.app .navb button{flex:1;min-height:64px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;color:var(--text-2);font:inherit;font-size:calc(12px*var(--fs));line-height:1.2}
+.app .navb button[aria-current=page]{color:var(--text);font-weight:600}
+.app .navb .ico{position:relative;display:flex}
+.app .navb .ico svg.l{width:24px;height:24px}
+.app .bdg{position:absolute;top:-6px;left:14px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-size:11px;font-weight:700;line-height:18px;text-align:center;background:var(--warn);color:var(--on-warn)}
+.app .bdg.danger{background:var(--danger);color:var(--on-danger)}
+/* --- spec sheets --- */
+.app .cap{font-size:calc(12px*var(--fs));color:var(--text-2);line-height:1.35;margin:0}
+.app .spec{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--surface);border:1px dashed var(--outline);border-radius:12px}
+.app .spec>b{font-size:calc(12px*var(--fs));font-weight:600;color:var(--text-2);letter-spacing:.3px}
+.app .mini{border:1px solid var(--line);border-radius:16px;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px}
+.app .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:8px;background:var(--badge);color:var(--text)}
+.app .tag.near{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+.app .tag.stat{background:var(--good-bg);color:var(--good)}
+.app .irow{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);min-height:56px}
+.app .irow:first-child{border-top:0}
+.app .pair{display:flex;gap:6px}
+.app .irow .m{font-size:calc(13px*var(--fs));line-height:1.25} .app .irow .m small{display:block;color:var(--text-2);font-size:calc(11px*var(--fs))}
+
+.app .spec>b,.app .spec .cap{font-size:12px!important}
+.app .dlg.datep{padding:16px}
+.app .rowi .g,.app .optrow .fill,.app .swrow .g{overflow-wrap:anywhere;hyphens:auto}
+.app.fs200 .seg{flex-direction:column}
+.app.fs200 .seg button+button{border-left:0;border-top:1px solid var(--outline)}
+.app .seg button{overflow-wrap:anywhere;hyphens:auto}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="frame"></div><div id="caption"></div></div>
+<script>
+/* ===== MOCK: what this mockup shows. Edit freely; render.mjs reads it. ===== */
+const LUCIDE={"arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />","trash-2":"<path d=\"M10 11v6\" /><path d=\"M14 11v6\" /><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /><path d=\"M3 6h18\" /><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","octagon-alert":"<path d=\"M12 16h.01\" /><path d=\"M12 8v4\" /><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\" />","contact-round":"<path d=\"M16 2v2\" /><path d=\"M17.915 21a6 6 0 1 0-12 0\" /><path d=\"M8 2v2\" /><circle cx=\"12\" cy=\"11\" r=\"4\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /><circle cx=\"12\" cy=\"14\" r=\"8\" />","chart-no-axes-combined":"<path d=\"M12 16v5\" /><path d=\"M16 14.639V21\" /><path d=\"M20 10.656V21\" /><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\" /><path d=\"M4 18.463V21\" /><path d=\"M8 14.656V21\" />","calendar-days":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />","id-card":"<path d=\"M13 19a4 4 0 0 0-8 0\" /><path d=\"M16 10h2\" /><path d=\"M16 14h2\" /><circle cx=\"9\" cy=\"12\" r=\"3\" /><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","arrow-left-right":"<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />","settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\" /><path d=\"M4 6h.01\" /><path d=\"M2.29 9.62a10 10 0 1 0 19.02-1.27\" /><path d=\"M16.24 7.76a6 6 0 1 0-8.01 8.91\" /><path d=\"M12 18h.01\" /><path d=\"M17.99 11.66a6 6 0 0 1-2.22 5.01\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"m13.41 10.59 5.66-5.66\" />","images":"<path d=\"m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16\" /><path d=\"M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2\" /><circle cx=\"13\" cy=\"7\" r=\"1\" fill=\"currentColor\" /><rect x=\"8\" y=\"2\" width=\"14\" height=\"14\" rx=\"2\" />","locate-fixed":"<line x1=\"2\" x2=\"5\" y1=\"12\" y2=\"12\" /><line x1=\"19\" x2=\"22\" y1=\"12\" y2=\"12\" /><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"5\" /><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" /><circle cx=\"12\" cy=\"12\" r=\"7\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\" /><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\" /><path d=\"M16 10h.01\" /><path d=\"M12 10h.01\" /><path d=\"M8 10h.01\" /><path d=\"M12 14h.01\" /><path d=\"M8 14h.01\" /><path d=\"M12 18h.01\" /><path d=\"M8 18h.01\" />","battery-warning":"<path d=\"M10 16h.01\" /><path d=\"M10 8v4\" /><path d=\"M14 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2\" /><path d=\"M22 14v-4\" /><path d=\"M6 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","user":"<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /><circle cx=\"12\" cy=\"7\" r=\"4\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","circle-check-big":"<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /><path d=\"m9 11 3 3L22 4\" />","shield":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 6v6l4 2\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","minus":"<path d=\"M5 12h14\" />","file-down":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M12 18v-6\" /><path d=\"m9 15 3 3 3-3\" />","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /><circle cx=\"12\" cy=\"13\" r=\"3\" />","circle-pause":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\" /><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\" />","bell-ring":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M22 8c0-2.3-.8-4.3-2-6\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /><path d=\"M4 2C2.8 3.7 2 5.7 2 8\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /><path d=\"M15 5.764v15\" /><path d=\"M9 3.236v15\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /><path d=\"M10 20h4\" /><circle cx=\"16\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","shield-x":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m14.5 9.5-5 5\" /><path d=\"m9.5 9.5 5 5\" />","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />","fingerprint":"<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />","clipboard-check":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" /><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" /><path d=\"m9 14 2 2 4-4\" />","bug":"<path d=\"M12 20v-9\" /><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\" /><path d=\"M14.12 3.88 16 2\" /><path d=\"M21 21a4 4 0 0 0-3.81-4\" /><path d=\"M21 5a4 4 0 0 1-3.55 3.97\" /><path d=\"M22 13h-4\" /><path d=\"M3 21a4 4 0 0 1 3.81-4\" /><path d=\"M3 5a4 4 0 0 0 3.55 3.97\" /><path d=\"M6 13H2\" /><path d=\"m8 2 1.88 1.88\" /><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\" />","battery-full":"<path d=\"M10 10v4\" /><path d=\"M14 10v4\" /><path d=\"M22 14v-4\" /><path d=\"M6 10v4\" /><rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /><path d=\"m14 7 3 3\" /><path d=\"M5 6v4\" /><path d=\"M19 14v4\" /><path d=\"M10 2v2\" /><path d=\"M7 8H3\" /><path d=\"M21 16h-4\" /><path d=\"M11 3H9\" />","paperclip":"<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\" />","share":"<path d=\"M12 2v13\" /><path d=\"m16 6-4-4-4 4\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" />","external-link":"<path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","split":"<path d=\"M16 3h5v5\" /><path d=\"M8 3H3v5\" /><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\" /><path d=\"m15 9 6-6\" />","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />","circle":"<circle cx=\"12\" cy=\"12\" r=\"10\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","chart-no-axes-column":"<path d=\"M5 21v-6\" /><path d=\"M12 21V3\" /><path d=\"M19 21V9\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","download":"<path d=\"M12 15V3\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /><path d=\"m7 10 5 5 5-5\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","ellipsis-vertical":"<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"12\" cy=\"5\" r=\"1\" /><circle cx=\"12\" cy=\"19\" r=\"1\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","search":"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />","calendar":"<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" />","route":"<path d=\"M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15\" /><circle cx=\"18\" cy=\"19\" r=\"3\" /><circle cx=\"6\" cy=\"5\" r=\"3\" />","upload":"<path d=\"M12 3v12\" /><path d=\"m17 8-5-5-5 5\" /><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />"};
+const SM={ // status marks, kept as in Dive Hub (styleguide #i-good, #i-warn, #i-danger); the stroke stays 2, they are not part of the stroke test
+  good:'<circle cx="12" cy="12" r="10" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" stroke-width="2.2"/>',
+  warn:'<path d="M12 3L22 20H2z" stroke-width="2"/><path d="M12 10v4.5M12 17.2v.3" stroke-width="2.2"/>',
+  danger:'<path d="M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2l-5.7-5.7V8.2z" stroke-width="2"/><path d="M12 7.5v6M12 16.2v.3" stroke-width="2.2"/>'};
+const I=(n,s=22)=>`<svg class="l" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${LUCIDE[n]||''}</svg>`;
+const M=(k,s=20)=>`<svg class="sm" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${SM[k]}</svg>`;
+const TILE=(n,c='')=>`<span class="tile ${c}">${I(n,20)}</span>`;
+/* Material icon -> Lucide: [material name, lucide name or status mark, kind, where it is used] */
+const MAP=[
+['ArrowBack','arrow-left','exact','Back, every pushed header'],['Close','x','exact','Close sheet or editor'],['Add','plus','exact','Add'],['Remove','minus','exact','Stepper minus'],
+['Check','check','exact','Selected row, done'],['Delete','trash-2','exact','Delete'],['DeleteForever','trash-2','near','Delete all data (same glyph, the red button says it)'],
+['Edit','pencil','exact','Edit'],['CallSplit','split','exact','Split a stay'],['ContentCopy','copy','exact','Copy technical details'],['IosShare','share','exact','Share logs'],
+['OpenInNew','external-link','exact','Open a licence link'],['KeyboardArrowRight','chevron-right','exact','Row chevron'],['Home','house','exact','Today tab'],
+['Luggage','luggage','near','Trips tab (the mockup drew a briefcase; alternative: briefcase)'],['Badge','id-card','exact','Visas tab, visa empty state'],['CardMembership','id-card','exact','Visas tab, filled (merged with Badge)'],
+['Person','user','exact','Avatar fallback, profile'],['Settings','settings','exact','Settings'],['Info','info','exact','Info notice'],
+['WarningAmber','@warn','status','Warning level mark (Dive Hub, kept)'],['Dangerous','@danger','status','Danger level mark (Dive Hub, kept)'],['CheckCircle','@good','status','Good level mark (Dive Hub, kept)'],
+['TaskAlt','circle-check-big','near','Weak days: resolved'],['GppBad','shield-x','exact','Integrity chain broken'],['VerifiedUser','shield-check','exact','Integrity chain verified'],['Shield','shield','exact','Integrity chain, nothing to verify'],
+['Description','file-text','exact','Document row, notes'],['PictureAsPdf','file-down','near','PDF export'],['ContactPage','contact-round','near','Residence permit'],
+['FolderOpen','folder-open','exact','Backup folder'],['Archive','archive','exact','Backup, archive'],['FactCheck','clipboard-check','near','Check a backup'],['Restore','history','near','Restore from a backup'],
+['AttachFile','paperclip','exact','Attachment'],['PhotoLibrary','images','exact','Attach a photo'],['PhotoCamera','camera','exact','Take a photo'],
+['Public','globe','exact','Country, Schengen, language'],['Place / LocationOn','map-pin','exact','A place'],['MyLocation','locate-fixed','exact','Current location'],['Map','map','exact','Stays empty state'],
+['SwapHoriz','arrow-left-right','exact','Border crossings'],['CalendarMonth','calendar-days','exact','Dates'],['Timer','timer','exact','Lead time'],['Schedule','clock','exact','Time'],
+['Autorenew','refresh-cw','exact','Retry, auto'],['Calculate','calculator','exact','What-If'],['Insights','chart-no-axes-combined','near','Statistics row'],
+['MonitorHeart','activity','near','Tracking health'],['Radar','radar','exact','Pings, diagnostics'],['BugReport','bug','exact','Diagnostic logs'],['AutoFixHigh','wand-sparkles','near','Suggested fix in What-If'],
+['Lock','lock','exact','App lock'],['Fingerprint','fingerprint','exact','Biometric unlock'],['Notifications','bell','exact','Notifications'],['NotificationsActive','bell-ring','exact','Reminders on'],
+['BatteryAlert','battery-warning','exact','Battery optimisation'],['BatteryFull','battery-full','exact','Battery'],['PauseCircle','circle-pause','exact','Tracking paused'],['Circle','circle','exact','Bullet (filled)']];
+const MOCKICONS=[['home','house'],['trips','luggage'],['visas','id-card'],['stats','chart-no-axes-column'],['back','arrow-left'],['chev','chevron-right'],['loc','map-pin'],['batt','battery-full'],
+ ['cal','calendar-days'],['eu','globe'],['save','download'],['lock','lock'],['info','info'],['doc','file-text'],['warn','@warn'],['lang','languages'],['gear','settings'],['restore','history'],['file','file-text']];
+const ico=(x,s=22)=>x[0]==='@'?M(x.slice(1),s):I(x,s);
+
+const T={
+ en:{avatar:'Account',back:'Back',close:'Close',more:'More actions',edit:'Edit',
+  today:'Today',trips:'Trips',visas:'Visas',stays:'Stays',
+  subTop:'26 Dec · Tracking on',pushedTitle:'Visa',pushedSub:'Thailand · Tourist',
+  longTitle:'Residence permit and entry conditions',longSub:'Germany · long-stay national visa (type D)',
+  visa:'Visa',addVisa:'Add visa',editVisa:'Edit visa',saveVisa:'Save visa',deleteVisa:'Delete visa',
+  good:'Valid',goodLine:'Valid · 41 days left',warnLine:'Limit near · 12 days left',dangerLine:'Overstay · 5 days over',
+  supG:'Entered 3 Mar 2026 · 60 days allowed.',supW:'Entered 3 Mar 2026 · 48 of 60 days used.',supD:'Entered 3 Mar 2026 · 65 of 60 days used.',
+  fCountry:'Country',fType:'Type',fFrom:'Valid from',fUntil:'Valid until',fMax:'Max stay',fEntries:'Entries',fNotes:'Notes',
+  vCountry:'Thailand',vType:'Tourist visa',vFrom:'3 Mar 2026',vUntil:'1 May 2026',vMax:'60 days',vEntries:'Single entry',vNotes:'Extension possible once for 30 days at the immigration office.',
+  facts:'Details',attach:'Attachments',noAttach:'No attachments yet',noAttachSub:'Add a photo or a PDF of the visa as evidence.',addAttach:'Add attachment',
+  att1:'visa-thailand.pdf',att1s:'PDF · 1.2 MB · added 4 Mar',att2:'passport-stamp.jpg',att2s:'Photo · 0.8 MB · added 4 Mar',
+  secVisa:'Visa',secDates:'Dates',secOptions:'Options',
+  cCountry:'Country',cType:'Visa type',cFrom:'Valid from',cUntil:'Valid until',cMax:'Maximum stay (days)',cEntries:'Entries',
+  single:'Single',double:'Double',multiple:'Multiple',chooseC:'Choose a country',chooseT:'Choose a type',pickDate:'Pick a date',
+  remind:'Remind me before it ends',remindSub:'Uses your Warn me setting.',
+  errCountry:'Choose a country.',errUntil:'“Valid until” must be after “Valid from”.',errSum:'2 fields need attention',errSumB:'Fix them to save the visa.',
+  saving:'Saving…',
+  addStay:'Add stay',stayCountry:'Country',entered:'Entered',left:'Left',stillHere:'Still here',stillHereSub:'The stay has no end date yet.',saveStay:'Save stay',cancel:'Cancel',
+  countryT:'Country',searchPh:'Search by name or code',noMatch:'No country matches “Xyz”',noMatchB:'Check the spelling or search by code, for example “TH”.',
+  typeT:'Visa type',types:['Tourist','Business','Digital nomad','Work','Other'],
+  discardT:'Discard changes?',discardB:'You changed this visa. If you leave now, the changes are lost.',keep:'Keep editing',discard:'Discard',
+  delT:'Delete this stay?',delB:'The stay, its 3 attachments and its crossings are removed from this phone. Day counts change. This cannot be undone.',delBtn:'Delete stay',
+  delLong:'Delete this visa, its attachments and its reminders? Days already counted for the stay stay in your history.',
+  dateT:'Select date',dateSel:'Mon, 15 Dec',monthT:'December 2026',done:'Done',
+  wd:['M','T','W','T','F','S','S'],
+  hoT:'Back up to a file',hoB:'NomadTrack hands over to Android’s file picker. You choose the folder and the file name. NomadTrack cannot see other files there.',
+  hoBtn:'Choose location',hoCancelT:'No file chosen',hoCancelB:'Nothing was saved and nothing changed. You can try again.',hoTry:'Choose location again',
+  emptyT:'No visas yet',emptyB:'Add a visa to see how many days it allows and when it ends.',emptyBtn:'Add visa',emptyInline:'Nothing here yet.',
+  loadT:'Loading',loadJob:'Preparing the PDF…',loadJobB:'Keep the app open. This takes a few seconds.',
+  errT:'Visas could not be loaded',errB:'Your data is safe on this phone. Try again; if it keeps failing, share the technical details.',retry:'Try again',tech:'Technical details',
+  errInl:'Attachments could not be loaded.',notFoundT:'This visa no longer exists',notFoundB:'It was deleted on this phone. Go back to the list.',toList:'Back to Visas',
+  sample:'Sample data, invented',
+  nav:['Today','Trips','Visas'],
+  bt:{primary:'Primary',secondary:'Secondary',quiet:'Quiet',destructive:'Destructive'},
+  btnLbl:'Save visa',btnLbl2:'Add attachment',btnDel:'Delete',btnLong:'Aufenthaltsdetails speichern',
+  states:{default:'Default',pressed:'Pressed',disabled:'Disabled',loading:'Loading'},
+  place:{topT:'Inline, directly under the header block',topB:'The action sits above the list, so it is visible without scrolling. It scrolls with the content.',endT:'Inline, after the last row (alternative)',endB:'As in the first mockup. A long list pushes it off screen.',fabT:'Floating button',fabB:'Removed. Nothing floats over content.'},
+  one:'One loud button per screen'},
+ de:{avatar:'Konto',back:'Zurück',close:'Schließen',more:'Weitere Aktionen',edit:'Bearbeiten',
+  today:'Heute',trips:'Reisen',visas:'Visa',stays:'Aufenthalte',
+  subTop:'26. Dez. · Tracking an',pushedTitle:'Visum',pushedSub:'Thailand · Touristenvisum',
+  longTitle:'Aufenthaltsgenehmigung und Einreisebedingungen',longSub:'Deutschland · nationales Visum für Langzeitaufenthalte (Typ D)',
+  visa:'Visum',addVisa:'Visum hinzufügen',editVisa:'Visum bearbeiten',saveVisa:'Visum speichern',deleteVisa:'Visum löschen',
+  good:'Gültig',goodLine:'Gültig · noch 41 Tage',warnLine:'Limit nah · noch 12 Tage',dangerLine:'Überschreitung · 5 Tage zu viel',
+  supG:'Eingereist am 3. März 2026 · 60 Tage erlaubt.',supW:'Eingereist am 3. März 2026 · 48 von 60 Tagen genutzt.',supD:'Eingereist am 3. März 2026 · 65 von 60 Tagen genutzt.',
+  fCountry:'Land',fType:'Art',fFrom:'Gültig ab',fUntil:'Gültig bis',fMax:'Max. Aufenthalt',fEntries:'Einreisen',fNotes:'Notizen',
+  vCountry:'Thailand',vType:'Touristenvisum',vFrom:'3. März 2026',vUntil:'1. Mai 2026',vMax:'60 Tage',vEntries:'Einmalige Einreise',vNotes:'Eine Verlängerung um 30 Tage ist einmal bei der Einwanderungsbehörde möglich.',
+  facts:'Angaben',attach:'Anhänge',noAttach:'Noch keine Anhänge',noAttachSub:'Füge ein Foto oder ein PDF des Visums als Nachweis hinzu.',addAttach:'Anhang hinzufügen',
+  att1:'visum-thailand.pdf',att1s:'PDF · 1,2 MB · am 4. März hinzugefügt',att2:'reisepass-stempel.jpg',att2s:'Foto · 0,8 MB · am 4. März hinzugefügt',
+  secVisa:'Visum',secDates:'Zeitraum',secOptions:'Optionen',
+  cCountry:'Land',cType:'Visumart',cFrom:'Gültig ab',cUntil:'Gültig bis',cMax:'Maximaler Aufenthalt (Tage)',cEntries:'Einreisen',
+  single:'Einmalig',double:'Zweimalig',multiple:'Mehrfach',chooseC:'Land wählen',chooseT:'Art wählen',pickDate:'Datum wählen',
+  remind:'Vor dem Ende erinnern',remindSub:'Nutzt deine Einstellung „Warnen“.',
+  errCountry:'Wähle ein Land.',errUntil:'„Gültig bis“ muss nach „Gültig ab“ liegen.',errSum:'2 Felder brauchen Aufmerksamkeit',errSumB:'Korrigiere sie, um das Visum zu speichern.',
+  saving:'Wird gespeichert…',
+  addStay:'Aufenthalt hinzufügen',stayCountry:'Land',entered:'Eingereist',left:'Ausgereist',stillHere:'Noch hier',stillHereSub:'Der Aufenthalt hat noch kein Ende.',saveStay:'Aufenthalt speichern',cancel:'Abbrechen',
+  countryT:'Land',searchPh:'Nach Name oder Code suchen',noMatch:'Kein Land passt zu „Xyz“',noMatchB:'Prüfe die Schreibweise oder suche nach dem Code, zum Beispiel „TH“.',
+  typeT:'Visumart',types:['Tourist','Geschäftlich','Digitaler Nomade','Arbeit','Sonstiges'],
+  discardT:'Änderungen verwerfen?',discardB:'Du hast dieses Visum geändert. Wenn du jetzt gehst, gehen die Änderungen verloren.',keep:'Weiter bearbeiten',discard:'Verwerfen',
+  delT:'Diesen Aufenthalt löschen?',delB:'Der Aufenthalt, seine 3 Anhänge und seine Grenzübertritte werden von diesem Gerät entfernt. Die Tageszahlen ändern sich. Das lässt sich nicht rückgängig machen.',delBtn:'Aufenthalt löschen',
+  delLong:'Dieses Visum, seine Anhänge und seine Erinnerungen löschen? Bereits gezählte Tage des Aufenthalts bleiben in deinem Verlauf.',
+  dateT:'Datum auswählen',dateSel:'Mo., 15. Dez.',monthT:'Dezember 2026',done:'Fertig',
+  wd:['M','D','M','D','F','S','S'],
+  hoT:'In eine Datei sichern',hoB:'NomadTrack übergibt an die Dateiauswahl von Android. Du wählst Ordner und Dateinamen. NomadTrack sieht dort keine anderen Dateien.',
+  hoBtn:'Speicherort wählen',hoCancelT:'Keine Datei gewählt',hoCancelB:'Es wurde nichts gespeichert und nichts verändert. Du kannst es erneut versuchen.',hoTry:'Speicherort erneut wählen',
+  emptyT:'Noch keine Visa',emptyB:'Füge ein Visum hinzu, um zu sehen, wie viele Tage es erlaubt und wann es endet.',emptyBtn:'Visum hinzufügen',emptyInline:'Hier ist noch nichts.',
+  loadT:'Wird geladen',loadJob:'PDF wird vorbereitet…',loadJobB:'Lass die App geöffnet. Das dauert wenige Sekunden.',
+  errT:'Visa konnten nicht geladen werden',errB:'Deine Daten sind sicher auf diesem Gerät. Versuche es erneut; hilft das nicht, teile die technischen Details.',retry:'Erneut versuchen',tech:'Technische Details',
+  errInl:'Anhänge konnten nicht geladen werden.',notFoundT:'Dieses Visum gibt es nicht mehr',notFoundB:'Es wurde auf diesem Gerät gelöscht. Geh zurück zur Liste.',toList:'Zurück zu Visa',
+  sample:'Beispieldaten, erfunden',
+  nav:['Heute','Reisen','Visa'],
+  bt:{primary:'Primär',secondary:'Sekundär',quiet:'Ruhig',destructive:'Löschen'},
+  btnLbl:'Visum speichern',btnLbl2:'Anhang hinzufügen',btnDel:'Löschen',btnLong:'Aufenthaltsdetails speichern',
+  states:{default:'Normal',pressed:'Gedrückt',disabled:'Deaktiviert',loading:'Lädt'},
+  place:{topT:'Inline, direkt unter dem Kopfbereich',topB:'Die Aktion steht über der Liste und ist ohne Scrollen sichtbar. Sie scrollt mit dem Inhalt.',endT:'Inline, nach der letzten Zeile (Alternative)',endB:'Wie im ersten Mockup. Eine lange Liste schiebt sie aus dem Bild.',fabT:'Schwebender Button',fabB:'Entfällt. Nichts schwebt über dem Inhalt.'},
+  one:'Ein lauter Button pro Screen'}
+};
+
+/* helpers */
+const kcls=v=>{const x=v.variant;return (x[0]==='b'?'sw175 ':'')+(x.includes('f200')?'fs200':x.includes('f130')?'fs130':'')};
+const fsOf=v=>v.variant.includes('f200')?2:v.variant.includes('f130')?1.3:1;
+const wrap=(v,inner,extra='')=>`<style>#frame{height:auto!important;min-height:915px}</style><div class="app ${kcls(v)} ${extra}"><div class="sb"></div>${inner}</div>`;
+const na=v=>`<style>#frame{height:auto!important;min-height:915px}</style><div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px;padding:24px;text-align:center">n/a: the state “${v.state}” does not exist on the ${v.screen} screen</div>`;
+const btn=(label,{s='primary',icon,state,block=true,sm=false,danger=false,id}={})=>{
+  const cls=['btn',s==='primary'?'':s,block&&!sm?'block':'',danger?'danger':'',sm?'sm':'',state==='pressed'?'pressed':'',state==='disabled'?'disabled':'',state==='loading'?'loading':''].filter(Boolean).join(' ');
+  const lead=state==='loading'?'<span class="spin" aria-hidden="true"></span>':icon?I(icon,18):'';
+  const inner=sm?`<span class="face">${lead}${label}</span>`:`${lead}${label}`;
+  return `<button class="${cls}" ${state==='disabled'?'disabled aria-disabled="true"':''} ${state==='loading'?'aria-busy="true" aria-disabled="true"':''}>${inner}</button>`;};
+const avatar=v=>`<button class="avbtn" aria-label="${v.t.avatar}"><span class="av">AN</span></button>`;
+const topHdr=(v,title,sub)=>`<header class="top"><div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>${avatar(v)}</header>`;
+const pushHdr=(v,title,{sub,actions=[],close=false,disabled=false}={})=>{
+  const fs=fsOf(v); const acts=actions.slice(); let more='';
+  if(fs>=1.8&&acts.length>1){ more=`<button class="ibtn" aria-label="${v.t.more}" aria-haspopup="menu">${I('ellipsis-vertical',24)}</button>`; acts.length=1; }
+  return `<header class="bar"><button class="ibtn" aria-label="${close?v.t.close:v.t.back}" ${disabled?'disabled':''}>${I(close?'x':'arrow-left',24)}</button>
+    <div class="ttl"><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>${acts.map(a=>`<button class="ibtn" aria-label="${a[1]}">${I(a[0],24)}</button>`).join('')}${more}</header>`;};
+const navBar=(v,cur=0,badge=null)=>{const ic=['house','luggage','id-card'];
+  return `<nav class="navb" aria-label="Navigation">${v.t.nav.map((n,i)=>`<button ${i===cur?'aria-current="page"':''}><span class="ico">${I(ic[i],24)}${i===2&&badge?`<span class="bdg ${badge.l}" aria-label="${badge.n}">${badge.n}</span>`:''}</span>${n}</button>`).join('')}</nav>`;};
+const lvl=(k,txt)=>`<div class="lv ${k}">${M(k)}<span>${txt}</span></div>`;
+const field=(label,ctl,{err,hint}={})=>`<div class="fld"><label>${label}</label>${ctl}${err?`<div class="ferr" role="alert">${M('danger',16)}<span>${err}</span></div>`:''}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+const pick=(txt,icon,{ph,err,dis}={})=>`<button class="ctl ${err?'err':''}" ${dis?'disabled':''} aria-haspopup="dialog"><span class="fill ${ph?'ph':''}">${txt}</span>${icon?I(icon,20):''}</button>`;
+const sw=(on)=>`<button class="sw" role="switch" aria-checked="${on}"><i></i></button>`;
+const seg=(opts,sel)=>`<div class="seg" role="radiogroup">${opts.map((o,i)=>`<button role="radio" aria-checked="${i===sel}">${i===sel?I('check',16):''}${o}</button>`).join('')}</div>`;
+const sec=t=>`<h2 class="t-sec">${t}</h2>`;
+const ghost=v=>`<div class="ghost" aria-hidden="true">${topHdr(v,v.t.stays,'')}<div class="gb"></div><div class="gb"></div><div class="gb"></div></div>`;
+const bdg=(txt)=>`<span class="code">${txt}</span>`;
+const skRow=(w1='55%',w2='35%',tile=true)=>`<div class="rowi">${tile?'<span class="tile"><span class="sk" style="width:20px;height:20px;border-radius:6px"></span></span>':''}<div class="g"><span class="sk" style="width:${w1}"></span><br><span class="sk" style="width:${w2};margin-top:6px"></span></div></div>`;
+
+const MOCK_SCREENS={
+  /* 1. Icons: mapping sheet, tiles, status marks */
+  icons(v){ const t=v.t, s=v.state;
+    if(s==='default'){ const near=MAP.filter(m=>m[2]==='near').length, st=MAP.filter(m=>m[2]==='status').length;
+      return wrap(v,`<header class="top"><div><h1>Lucide mapping</h1><p class="sub">${MAP.length} Material icons in use → Lucide · ${near} near substitutes to confirm</p></div></header>
+      <main class="scroll"><div class="notice info" role="note">${I('info',20)}<div><strong>Two strokes, one set</strong>Left tile: stroke 2 (Lucide default). Right tile: stroke 1.75 (mockup weight). The owner picks one on the device. Status marks stay as in Dive Hub (${st}).</div></div>
+      <div class="card" role="table" aria-label="Mapping">${MAP.map(m=>`<div class="irow" role="row"><span class="pair" role="cell"><span class="tile" style="--sw:2">${ico(m[1],20)}</span><span class="tile" style="--sw:1.75">${ico(m[1],20)}</span></span>
+        <span class="m" role="cell"><b>${m[0]}</b> → <b>${m[1][0]==='@'?'status mark '+m[1].slice(1):m[1]}</b><small>${m[3]}</small></span><span role="cell"><span class="tag ${m[2]==='near'?'near':m[2]==='status'?'stat':''}">${m[2]==='near'?'confirm':m[2]}</span></span></div>`).join('')}</div></main>`); }
+    if(s==='mockup19') return wrap(v,`<header class="top"><div><h1>Mockup icons</h1><p class="sub">The mockup's 19 hand-drawn icons → Lucide</p></div></header>
+      <main class="scroll"><div class="card">${MOCKICONS.map(m=>`<div class="irow"><span class="pair"><span class="tile" style="--sw:2">${ico(m[1],20)}</span><span class="tile" style="--sw:1.75">${ico(m[1],20)}</span></span><span class="m"><b>${m[0]}</b> → <b>${m[1][0]==='@'?'status mark '+m[1].slice(1):m[1]}</b></span><span></span></div>`).join('')}</div></main>`);
+    if(s==='tile') return wrap(v,`<header class="top"><div><h1>IconTile</h1><p class="sub">36 dp, radius 10, track colour, icon 20 dp</p></div></header><main class="scroll">
+      <div class="spec"><b>NEUTRAL (default)</b><div class="btnrow">${TILE('map-pin')}${TILE('calendar-days')}${TILE('lock')}${TILE('file-text')}${TILE('settings')}</div><p class="cap">Muted icon on the track colour. The tile is decoration; the row text names the thing.</p></div>
+      <div class="spec"><b>STATUS TINT (only for a level)</b><div class="btnrow">${TILE('shield-check','good')}${TILE('clock','warn')}${TILE('shield-x','danger')}</div><p class="cap">Good, warning, danger tints from the palette; used only where a level is shown, always with level text.</p></div>
+      <div class="spec"><b>IN A ROW</b><div class="card" style="padding:4px 16px"><div class="rowi">${TILE('map-pin')}<div class="g"><span class="v">${t.fCountry}</span><span class="k">${t.vCountry}</span></div><span class="chev">${I('chevron-right',20)}</span></div><div class="rowi">${TILE('calendar-days')}<div class="g"><span class="v">${t.fUntil}</span><span class="k">${t.vUntil}</span></div><span class="chev">${I('chevron-right',20)}</span></div></div></div>
+      <div class="spec"><b>SIZES</b><div class="btnrow" style="align-items:flex-end"><span style="text-align:center">${I('map-pin',16)}<p class="cap">16 inline in text</p></span><span style="text-align:center">${I('map-pin',20)}<p class="cap">20 in tile, field</p></span><span style="text-align:center">${I('map-pin',24)}<p class="cap">24 header, nav</p></span><span style="text-align:center">${I('map-pin',26)}<p class="cap">26 empty state tile</p></span></div></div></main>`);
+    if(s==='status') return wrap(v,`<header class="top"><div><h1>Status marks</h1><p class="sub">Kept as in Dive Hub: circle, triangle, octagon</p></div></header><main class="scroll">
+      <div class="card pad">${lvl('good',t.goodLine)}<p class="cap" style="margin-top:6px">Good: a check the user may doubt came out fine.</p></div>
+      <div class="card pad">${lvl('warn',t.warnLine)}<p class="cap" style="margin-top:6px">Warning: act soon.</p></div>
+      <div class="card pad">${lvl('danger',t.dangerLine)}<p class="cap" style="margin-top:6px">Danger: act now, or already over.</p></div>
+      <div class="spec"><b>SIZES</b><div class="btnrow">${M('good',16)}${M('warn',16)}${M('danger',16)} 16 · ${M('good',20)}${M('warn',20)}${M('danger',20)} 20 · ${M('good',26)}${M('warn',26)}${M('danger',26)} 26</div><p class="cap">Three shapes, so the levels stay apart without colour. They are the only icons not drawn by Lucide; stroke stays 2 whichever stroke the owner picks.</p></div></main>`);
+    return na(v); },
+
+  /* 2. Button */
+  button(v){ const t=v.t, s=v.state;
+    const styles=['primary','secondary','quiet','destructive'];
+    if(s==='default') return wrap(v,`<header class="top"><div><h1>Button</h1><p class="sub">NomadButton · 12 dp rectangle · ${t.one}</p></div></header><main class="scroll">
+      ${['default','pressed','disabled','loading'].map(st=>`<div class="spec"><b>${t.states[st].toUpperCase()}</b>
+        ${styles.map(k=>btn(k==='destructive'?t.btnDel:t.btnLbl,{s:k,state:st==='default'?'':st})).join('')}</div>`).join('')}</main>`);
+    if(s==='icon') return wrap(v,`<header class="top"><div><h1>Button, with icon</h1><p class="sub">Leading icon 18 dp, 8 dp gap</p></div></header><main class="scroll">
+      <div class="spec"><b>WITH LEADING ICON</b>${btn(t.addVisa,{icon:'plus'})}${btn(t.btnLbl2,{s:'secondary',icon:'paperclip'})}${btn(t.hoBtn,{s:'quiet',icon:'folder-open'})}${btn(t.btnDel,{s:'destructive',icon:'trash-2'})}</div>
+      <div class="spec"><b>WITHOUT ICON</b>${btn(t.saveVisa)}${btn(t.cancel,{s:'secondary'})}${btn(t.cancel,{s:'quiet'})}${btn(t.delBtn,{s:'destructive'})}</div>
+      <div class="spec"><b>DESTRUCTIVE, LOW EMPHASIS (on a page)</b>${btn(t.deleteVisa,{s:'quiet',icon:'trash-2',danger:true})}<p class="cap">Danger tone on a Quiet button. The filled Destructive is for the confirm dialog only.</p></div>
+      <div class="spec"><b>LONG LABEL (German, wraps, never truncates)</b>${btn(t.btnLong,{icon:'check'})}</div></main>`);
+    if(s==='sizes') return wrap(v,`<header class="top"><div><h1>Button, sizes</h1><p class="sub">Two sizes, one touch target</p></div></header><main class="scroll">
+      <div class="spec"><b>REGULAR · 48 dp, full width or content width</b>${btn(t.saveVisa)}<div class="btnrow">${btn(t.addVisa,{icon:'plus',block:false})}${btn(t.cancel,{s:'secondary',block:false})}</div></div>
+      <div class="spec"><b>COMPACT · 36 dp face inside a 48 dp touch target</b><div class="btnrow">${btn(t.addAttach,{sm:true,icon:'plus',s:'secondary'})}${btn(t.retry,{sm:true})}${btn(t.cancel,{sm:true,s:'quiet'})}</div><p class="cap">For a row action (“Fix”, “Check”) or a section action. Never two Compact primary buttons on one screen.</p></div>
+      <div class="spec"><b>IN A ROW OF TEXT</b><div class="card pad"><p class="t-body">${t.errInl}</p><div style="margin-top:6px">${btn(t.retry,{sm:true,s:'secondary'})}</div></div></div></main>`);
+    if(s==='placement'||s==='placement-b'){ const top=s==='placement';
+      const list=`<div class="card"><div class="rowi">${bdg('TH')}<div class="g"><span class="v">${t.vCountry}</span><span class="k">${t.good}</span></div><span class="chev">${I('chevron-right',20)}</span></div><div class="rowi">${bdg('DE')}<div class="g"><span class="v">${t.longSub.split(' · ')[0]}</span><span class="k">${t.good}</span></div><span class="chev">${I('chevron-right',20)}</span></div></div>`;
+      return wrap(v,`${topHdr(v,t.visas,t.subTop)}<main class="scroll">
+        <div class="spec"><b>${top?'A · '+t.place.topT:'B · '+t.place.endT}</b><p class="cap">${top?t.place.topB:t.place.endB}</p></div>
+        <div class="mini" aria-label="Sample screen"><div class="stat warn"><div class="lv warn">${M('warn')}<span>${t.warnLine}</span></div><div class="trk"><i style="width:80%"></i></div></div>
+          ${top?btn(t.addVisa,{icon:'plus'}):''}${list}${top?'':btn(t.addVisa,{icon:'plus'})}</div>
+        <div class="spec"><b>✕ ${t.place.fabT}</b><p class="cap">${t.place.fabB}</p></div>
+        <div class="spec"><b>${t.one.toUpperCase()}</b><p class="cap">Loud = the one primary button. Everything else is Secondary or Quiet. A screen with a warning card and a primary button has two loud things: the card wins, the button is then Secondary. Stays (a pushed screen): quiet “Add” icon action in the header and a primary button only in the empty state.</p></div></main>${navBar(v,2)}`); }
+    return na(v); },
+
+  /* 3. Header */
+  header(v){ const t=v.t, s=v.state;
+    const note=(a,b)=>`<div class="spec" style="margin:0 20px"><b>${a}</b><p class="cap">${b}</p></div>`;
+    if(s==='top') return wrap(v,`${topHdr(v,t.today,t.subTop)}${note('ScreenHeader · top level','Title and avatar on one row, optional subtitle. No large collapsing bar. The avatar is the account entry (initials); 36 dp face in a 48 dp touch target.')}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div><div class="gb" style="margin:0"></div></div></main>${navBar(v,0)}`);
+    if(s==='top-long') return wrap(v,`${topHdr(v,t.longTitle,t.longSub)}${note('ScreenHeader · long title','The title wraps on as many lines as it needs; it is never truncated. The avatar stays top right, aligned to the first line.')}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div></div></main>${navBar(v,0)}`);
+    if(s==='pushed') return wrap(v,`${pushHdr(v,t.pushedTitle,{sub:t.pushedSub})}${note('ScreenHeader · pushed','Back, title, optional subtitle. Back is an arrow-left; an editor shows a close X instead.')}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div></div></main>`);
+    if(s==='pushed-actions') return wrap(v,`${pushHdr(v,t.pushedTitle,{sub:t.pushedSub,actions:[['pencil',t.edit],['split','Split']]})}${note('Up to two actions','Icon actions, 48 dp each, with a content description. At font scale 1.5 and above the second action moves into the “more” menu, so the title keeps room.')}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div></div></main>`);
+    if(s==='pushed-long') return wrap(v,`${pushHdr(v,t.longTitle,{sub:t.longSub,actions:[['pencil',t.edit],['split','Split']]})}${note('Long German title','Wraps; German compounds hyphenate. Never an ellipsis.')}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div></div></main>`);
+    if(s==='pushed-menu') return wrap(v,`${pushHdr(v,t.pushedTitle,{sub:t.pushedSub,actions:[['pencil',t.edit],['ellipsis-vertical',t.more]]})}<div class="menu" role="menu"><button role="menuitem">${I('split',20)}Split stay</button><button role="menuitem">${I('copy',20)}${t.skCopy||'Copy'}</button></div>${note('Overflow menu','Rare, non-destructive actions only. Delete is not here; it sits at the end of the content.')}<main class="scroll"></main>`);
+    return na(v); },
+
+  /* 4. Navigation bar */
+  nav(v){ const t=v.t, s=v.state;
+    const frame=(h,bar)=>wrap(v,`${topHdr(v,h,t.subTop)}<main class="scroll"><div class="ghost" aria-hidden="true"><div class="gb" style="margin:0"></div><div class="gb" style="margin:0"></div></div>
+      <div class="spec"><b>Navigation bar</b><p class="cap">Solid, fixed at the bottom edge, overlays nothing. Outline icons, no indicator pill. Selected = ink colour and label weight 600; the accent is never used here.</p></div></main>${bar}`);
+    if(s==='default') return frame(t.today,navBar(v,0));
+    if(s==='trips') return frame(t.trips,navBar(v,1));
+    if(s==='badge-warning') return frame(t.visas,navBar(v,2,{l:'warn',n:2}));
+    if(s==='badge-danger') return frame(t.visas,navBar(v,0,{l:'danger',n:1}));
+    return na(v); },
+
+  /* 5. Detail screen with actions */
+  detail(v){ const t=v.t, s=v.state;
+    const hdr=pushHdr(v,t.pushedTitle,{sub:t.pushedSub,actions:[['pencil',t.edit]]});
+    if(s==='loading') return wrap(v,`${pushHdr(v,t.pushedTitle,{actions:[['pencil',t.edit]]})}<main class="scroll" aria-busy="true"><span class="vh">${t.loadT}</span>
+      <div class="stat"><span class="sk" style="width:40%"></span><div style="margin:10px 0"><span class="sk" style="width:60%;height:26px"></span></div><span class="sk" style="width:80%"></span><div class="trk"></div></div>
+      ${sec(t.facts)}<div class="card">${skRow()}${skRow('45%','30%')}${skRow('60%','25%')}</div></main>`);
+    if(s==='not-found') return wrap(v,`${pushHdr(v,t.pushedTitle)}<main class="scroll"><div class="emptyb"><span class="tile">${I('id-card')}</span><h2 class="t-title">${t.notFoundT}</h2><p class="t-body muted">${t.notFoundB}</p>${btn(t.toList,{s:'secondary',block:false})}</div></main>`);
+    const lv=s==='warning'?'warn':s==='danger'?'danger':'good';
+    const line=lv==='warn'?t.warnLine:lv==='danger'?t.dangerLine:t.goodLine, sup=lv==='warn'?t.supW:lv==='danger'?t.supD:t.supG, w=lv==='warn'?'80%':lv==='danger'?'100%':'32%';
+    const long=s==='long'; const H=long?pushHdr(v,t.longTitle,{sub:t.longSub,actions:[['pencil',t.edit]]}):hdr;
+    const facts=[['map-pin',t.fCountry,t.vCountry],['id-card',t.fType,t.vType],['calendar-days',t.fFrom,t.vFrom],['calendar-days',t.fUntil,t.vUntil],['timer',t.fMax,t.vMax],['arrow-left-right',t.fEntries,t.vEntries],['file-text',t.fNotes,t.vNotes]];
+    const att=s==='no-attachments'?`<div class="card pad"><div class="emptyb inl"><span class="tile">${I('paperclip')}</span><div><p class="t-title">${t.noAttach}</p><p class="t-body muted">${t.noAttachSub}</p></div></div></div>`
+      :`<div class="card"><div class="rowi">${TILE('file-text')}<div class="g"><span class="v">${t.att1}</span><span class="k">${t.att1s}</span></div><span class="chev">${I('chevron-right',20)}</span></div><div class="rowi">${TILE('images')}<div class="g"><span class="v">${t.att2}</span><span class="k">${t.att2s}</span></div><span class="chev">${I('chevron-right',20)}</span></div></div>`;
+    return wrap(v,`${H}<main class="scroll">
+      <div class="stat ${lv}" role="status">${lvl(lv,line)}<div class="trk"><i style="width:${w}"></i></div><p class="sup">${sup}</p></div>
+      ${sec(t.facts)}<div class="card">${facts.map(f=>`<div class="rowi">${TILE(f[0])}<div class="g"><span class="k">${f[1]}</span><span class="v">${f[2]}</span></div></div>`).join('')}</div>
+      ${sec(t.attach)}${att}${btn(t.addAttach,{s:'secondary',icon:'paperclip'})}
+      <div style="margin-top:8px">${btn(t.deleteVisa,{s:'quiet',icon:'trash-2',danger:true})}</div></main>`); },
+
+  /* 6. Editor form */
+  form(v){ const t=v.t, s=v.state; const edit=s==='edit'||s==='saving'||s==='errors-edit';
+    const errs=s==='errors';
+    const body=`${errs?`<div class="notice danger" role="alert">${M('danger')}<div><strong>${t.errSum}</strong>${t.errSumB}</div></div>`:''}
+      ${sec(t.secVisa)}
+      ${field(t.cCountry,pick(edit?t.vCountry:t.chooseC,'chevron-down',{ph:!edit,err:errs}),{err:errs?t.errCountry:''})}
+      ${field(t.cType,pick(edit?t.vType:t.chooseT,'chevron-down',{ph:!edit}))}
+      ${sec(t.secDates)}
+      ${field(t.cFrom,pick(edit||errs?t.vFrom:t.pickDate,'calendar-days',{ph:!(edit||errs)}))}
+      ${field(t.cUntil,pick(edit?t.vUntil:t.pickDate,'calendar-days',{ph:!edit,err:errs}),{err:errs?t.errUntil:''})}
+      ${field(t.cMax,`<input class="ctl" inputmode="numeric" value="${edit||errs?'60':''}" placeholder="90" aria-label="${t.cMax}">`)}
+      ${field(t.cEntries,seg([t.single,t.double,t.multiple],edit||errs?0:0))}
+      ${sec(t.secOptions)}
+      <div class="card" style="padding:0 16px"><div class="swrow"><div class="g"><span class="t-title">${t.remind}</span><p class="hint">${t.remindSub}</p></div>${sw(true)}</div></div>`;
+    return wrap(v,`${pushHdr(v,edit?t.editVisa:t.addVisa,{close:true})}<main class="scroll">${body}</main>
+      <div class="actions">${btn(s==='saving'?t.saving:t.saveVisa,{state:s==='saving'?'loading':''})}</div>`); },
+
+  /* 7. Bottom sheet form */
+  sheet(v){ const t=v.t, s=v.state; const still=s==='still-here', errs=s==='errors', saving=s==='saving';
+    return wrap(v,`<div class="stack">${ghost(v)}<div class="scrim" aria-hidden="true"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="${t.addStay}"><div class="handle"></div><h2>${t.addStay}</h2>
+        ${field(t.stayCountry,pick(errs?t.chooseC:t.vCountry,'chevron-down',{ph:errs,err:errs}),{err:errs?t.errCountry:''})}
+        ${field(t.entered,pick(t.vFrom,'calendar-days'))}
+        ${field(t.left,pick(still?'—':t.vUntil,'calendar-days',{dis:still}))}
+        <div class="swrow"><div class="g"><span class="t-title">${t.stillHere}</span><p class="hint">${t.stillHereSub}</p></div>${sw(still)}</div>
+        <div style="display:flex;flex-direction:column;gap:6px">${btn(saving?t.saving:t.saveStay,{state:saving?'loading':''})}${btn(t.cancel,{s:'quiet'})}</div></div></div>`); },
+
+  /* 8. Dialogs */
+  dialog(v){ const t=v.t, s=v.state;
+    const dlg=(inner)=>wrap(v,`<div class="stack">${ghost(v)}<div class="scrim" aria-hidden="true"></div><div class="dlgwrap">${inner}</div></div>`);
+    if(s==='confirm') return dlg(`<div class="dlg" role="alertdialog" aria-labelledby="dt"><h2 id="dt">${t.discardT}</h2><p class="t-body muted">${t.discardB}</p>
+      <div class="acts">${btn(t.keep,{s:'quiet',block:false})}${btn(t.discard,{s:'secondary',block:false})}</div></div>`);
+    if(s==='destructive'||s==='destructive-long') return dlg(`<div class="dlg" role="alertdialog" aria-labelledby="dt">${M('danger',26)}<h2 id="dt">${s==='destructive'?t.delT:t.deleteVisa+'?'}</h2><p class="t-body muted">${s==='destructive'?t.delB:t.delLong}</p>
+      <div class="acts">${btn(t.cancel,{s:'quiet',block:false})}${btn(s==='destructive'?t.delBtn:t.deleteVisa,{s:'destructive',block:false})}</div></div>`);
+    if(s==='date'){ const days=[]; for(let i=0;i<1;i++)days.push('<span class="blank"></span>'); // Dec 2026 starts on a Tuesday: one blank (Mon)
+      for(let d=1;d<=31;d++)days.push(`<button ${d===15?'aria-selected="true"':''} class="${d===26?'today':''}" aria-label="${d}">${d}</button>`);
+      return dlg(`<div class="dlg datep" role="dialog" aria-label="${t.dateT}"><p class="t-label">${t.dateT}</p><div style="display:flex;justify-content:space-between;align-items:center"><h2>${t.dateSel}</h2><button class="ibtn" aria-label="Keyboard">${I('pencil',22)}</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="t-title">${t.monthT}</span><span><button class="ibtn" aria-label="Previous month">${I('chevron-right',22).replace('<svg ','<svg style="transform:scaleX(-1)" ')}</button><button class="ibtn" aria-label="Next month">${I('chevron-right',22)}</button></span></div>
+        <div class="cal">${t.wd.map(w=>`<span class="wd">${w}</span>`).join('')}${days.join('')}</div>
+        <div class="acts">${btn(t.cancel,{s:'quiet',block:false})}${btn(t.done,{s:'quiet',block:false})}</div></div>`); }
+    if(s==='country'||s==='country-empty'){ const rows=[['TH','Thailand'],['TR','Türkei / Turkey'],['TN','Tunesien / Tunisia'],['TW','Taiwan'],['TZ','Tansania / Tanzania']];
+      return wrap(v,`<div class="stack">${ghost(v)}<div class="scrim" aria-hidden="true"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.countryT}"><div class="handle"></div><h2>${t.countryT}</h2>
+        <div class="srch"><div class="ctl">${I('search',20)}<span class="fill ${s==='country'?'':'ph'}">${s==='country'?'T':'Xyz'}</span></div></div>
+        ${s==='country'?`<div role="radiogroup">${rows.map((r,i)=>`<button class="optrow" role="radio" aria-checked="${i===0}">${bdg(r[0])}<span class="fill">${r[1]}</span>${i===0?I('check',22):''}</button>`).join('')}</div>`
+        :`<div class="emptyb"><span class="tile">${I('search')}</span><h3 class="t-title">${t.noMatch}</h3><p class="t-body muted">${t.noMatchB}</p></div>`}</div></div>`); }
+    if(s==='option') return wrap(v,`<div class="stack">${ghost(v)}<div class="scrim" aria-hidden="true"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${t.typeT}"><div class="handle"></div><h2>${t.typeT}</h2>
+      <div role="radiogroup">${t.types.map((o,i)=>`<button class="optrow" role="radio" aria-checked="${i===0}"><span class="fill">${o}</span>${i===0?I('check',22):''}</button>`).join('')}</div></div></div>`);
+    if(s==='handoff'||s==='handoff-cancelled'){ const c=s==='handoff-cancelled';
+      return wrap(v,`${pushHdr(v,t.hoT)}<main class="scroll">${c?`<div class="notice info" role="status">${I('info',20)}<div><strong>${t.hoCancelT}</strong>${t.hoCancelB}</div></div>`:''}
+        <div class="card pad"><div class="rowi" style="border:0">${TILE('folder-open')}<div class="g"><span class="v">nomadtrack-backup-2026-12-15.zip</span><span class="k">${t.sample}</span></div></div><p class="t-body muted" style="margin-top:4px">${t.hoB}</p></div></main>
+        <div class="actions">${btn(c?t.hoTry:t.hoBtn,{icon:'folder-open'})}</div>`); }
+    return na(v); },
+
+  /* 9. Empty, loading and error as one pattern each */
+  states(v){ const t=v.t, s=v.state;
+    const page=(inner,withNav=true)=>wrap(v,`${topHdr(v,t.visas,t.subTop)}<main class="scroll">${inner}</main>${withNav?navBar(v,2):''}`);
+    if(s==='empty') return page(`<div class="card pad"><div class="emptyb"><span class="tile">${I('id-card')}</span><h2 class="t-title">${t.emptyT}</h2><p class="t-body muted">${t.emptyB}</p>${btn(t.emptyBtn,{icon:'plus',block:false})}</div></div>
+      <div class="spec"><b>EMPTY · pattern</b><p class="cap">Icon tile (56), one sentence naming what is missing, one primary button with the next action. No apology, no second button.</p></div>`);
+    if(s==='empty-inline') return page(`${sec(t.attach)}<div class="card pad"><div class="emptyb inl"><span class="tile">${I('paperclip')}</span><div><p class="t-title">${t.noAttach}</p><p class="t-body muted">${t.noAttachSub}</p></div></div></div>${btn(t.addAttach,{s:'secondary',icon:'paperclip'})}
+      <div class="spec"><b>EMPTY · inline section</b><p class="cap">Inside a screen: left-aligned, the action is Secondary, because the screen has its own primary.</p></div>`);
+    if(s==='loading') return page(`<div aria-busy="true"><span class="vh">${t.loadT}</span><div class="stat"><span class="sk" style="width:45%"></span><div style="margin:10px 0"><span class="sk" style="width:55%;height:26px"></span></div><div class="trk"></div></div>
+      <div class="card" style="margin-top:14px">${skRow()}${skRow('50%','30%')}${skRow('62%','28%')}</div></div>
+      <div class="spec"><b>LOADING · pattern</b><p class="cap">Skeleton for known structure: labels and buttons stay real text, values are grey blocks, no placeholder digits, no status while loading. Local data that loads in milliseconds shows nothing.</p></div>`);
+    if(s==='loading-job') return page(`<div class="card pad" role="status" aria-busy="true"><p class="t-title">${t.loadJob}</p><p class="t-body muted" style="margin:4px 0 14px">${t.loadJobB}</p><div class="prog" role="progressbar" aria-label="${t.loadJob}"><i></i></div></div>${btn(t.cancel,{s:'secondary'})}
+      <div class="spec"><b>LOADING · long job</b><p class="cap">A measurable or long job shows a progress bar with text and a way out.</p></div>`);
+    if(s==='error') return page(`<div class="card pad"><div class="emptyb"><span class="tile danger">${M('danger',26)}</span><h2 class="t-title" role="alert">${t.errT}</h2><p class="t-body muted">${t.errB}</p>${btn(t.retry,{icon:'refresh-cw',block:false})}
+      <details class="tech" style="width:100%"><summary class="t-body" style="min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer">${I('chevron-right',18)}${t.tech}</summary><pre class="mono" style="white-space:pre-wrap;text-align:left;font:12px ui-monospace,Menlo,monospace;color:var(--text-2);margin:0 0 10px">java.io.IOException: database is locked (code 5)</pre></details></div></div>
+      <div class="spec"><b>ERROR · pattern</b><p class="cap">Danger mark, what failed, what is safe, one retry button, technical details folded away. Same structure as the restore errors.</p></div>`);
+    if(s==='error-inline') return page(`${sec(t.attach)}<div class="notice danger" role="alert">${M('danger')}<div><strong>${t.errInl}</strong>${btn(t.retry,{sm:true,s:'secondary'})}</div></div>
+      <div class="spec"><b>ERROR · inline</b><p class="cap">A section fails, the screen stays. Danger notice with its own compact retry.</p></div>`);
+    return na(v); }
+};
+
+const MOCK={
+  ticket:'FAH-706',
+  sampleNote:'Sample data, invented',
+  devices:['android'],
+  themes:['dark','light'],
+  langs:['en','de'], longestLang:'de',
+  states:['default','mockup19','tile','status','icon','sizes','placement','placement-b','top','top-long','pushed','pushed-actions','pushed-long','pushed-menu','trips','badge-warning','badge-danger',
+    'warning','danger','loading','not-found','no-attachments','long','edit','errors','saving','discard','still-here','confirm','destructive','destructive-long','date','country','country-empty','option','handoff','handoff-cancelled',
+    'empty','empty-inline','loading-job','error','error-inline'],
+  screenStates:{
+    icons:['default','mockup19','tile','status'], button:['default','icon','sizes','placement','placement-b'],
+    header:['top','top-long','pushed','pushed-actions','pushed-long','pushed-menu'], nav:['default','trips','badge-warning','badge-danger'],
+    detail:['default','warning','danger','loading','not-found','no-attachments','long'], form:['default','edit','errors','saving'],
+    sheet:['default','still-here','errors','saving'], dialog:['confirm','destructive','destructive-long','date','country','country-empty','option','handoff','handoff-cancelled'],
+    states:['empty','empty-inline','loading','loading-job','error','error-inline']},
+  // a = stroke 2 (Lucide default), b = stroke 1.75 (mockup weight); f130 / f200 = font scale 130 % / 200 %
+  variants:['a','b','a-f130','a-f200'],
+  pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--track','text'],['--text-2','--badge','text'],
+    ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],
+    ['--on-danger','--danger','text'],['--on-warn','--warn','text'],['--danger','--surface','text'],['--danger','--bg','text'],['--danger','--danger-bg','text'],['--warn','--warn-bg','text'],['--good','--good-bg','text'],
+    ['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--sup','--warn-fill','text'],['--sup','--danger-fill','text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text-2','--warn-bg','text'],['--text-2','--danger-bg','text'],['--good','--surface','non-text'],['--accent','--surface','non-text']],
+  strings:T,
+  screens:MOCK_SCREENS
+};
+
+/* ===== Shell script (leave as is) ===== */
+const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
+const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warning:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const q=new URLSearchParams(location.search);
+const S={screen:q.get('screen')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+  lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||(MOCK.screenStates&&MOCK.screenStates[q.get('screen')||Object.keys(MOCK.screens)[0]]||['default'])[0],variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
+if(q.get('bare')==='1')document.documentElement.classList.add('bare');
+function draw(){
+  const de=document.documentElement, f=document.getElementById('frame'), [w,h,pointer]=DEVICES[S.device];
+  de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
+  Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
+  f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
+  try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
+}
+function bar(){
+  const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const b=document.getElementById('bar');
+  b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
+    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
+}
+window.MOCK=MOCK; window.DEVICES=DEVICES;
+bar(); draw();
+</script>
+</body>
+</html>

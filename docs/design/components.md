@@ -1,0 +1,77 @@
+---
+title: Component kit (names and rules)
+summary: The foundation components of the redesign, named as they are called in code, with one line each and the rules every screen follows.
+status: proposed
+date: 2026-12-15
+---
+
+# Component kit
+
+Drawn in `docs/design/FAH-706/mockup.html` (kit mockup, FAH-706), documented with anatomy, tokens, states and do/don't in
+[styleguide.html](styleguide.html#kit). The palette and the rules of [DESIGN.md](../../DESIGN.md) stay; this is the kit
+for the parts no earlier mockup covers. **Status: proposed until the owner approves the kit.** RC2 builds the
+foundation (button, header, navigation, icons, FAB removal); RC3 builds the screens on the kit.
+
+## Names for code
+
+| Component | One line |
+|---|---|
+| `NomadIcons` | The one icon set: Lucide vectors generated from lucide-static, one `ImageVector` per name in [icons.md](icons.md), plus the three status marks. No `Icons.*` from `material-icons-extended`. |
+| `NomadIcon` | Draws a `NomadIcons` vector at 16, 20, 24 or 26 dp in a given token colour; decorative by default (`contentDescription = null`). |
+| `IconTile` | 36 dp square, radius 10 dp, track colour, 20 dp icon; optional status tint. Leads a row. |
+| `StatusMark` | The Dive Hub circle-check, triangle and octagon at 16, 20 or 26 dp; always next to level text. |
+| `NomadButton` | The only button: style `Primary`, `Secondary`, `Quiet`, `Destructive`; size `Regular` (48 dp) or `Compact` (36 dp face in a 48 dp touch target); optional leading icon; `loading` and `enabled` state; 12 dp rectangle. Raw M3 `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton` are banned in screens. |
+| `NomadIconButton` | A 48 dp icon-only action for headers; needs a content description. |
+| `ScreenHeader` | One header: `TopLevel` (title, avatar on one row, optional subtitle) or `Pushed` (back or close, title, optional subtitle, up to two actions, overflow at large font). Replaces every `LargeTopAppBar` and `TopAppBar`. |
+| `NomadNavigationBar` | Three destinations, solid, no indicator pill, outline icons, optional status badge. |
+| `DetailScreen` | Scaffold for stay, visa and document detail: `ScreenHeader.Pushed` with an Edit action, a scrolling column of `StatusBlock`, `FactRow` card, `AttachmentSection`, the Delete button last. |
+| `StatusBlock` | The level line (mark, text), a bar and one supporting sentence; calm by default, the loud fill only when it is the screen's loud element. |
+| `FactRow` | `IconTile`, small muted label, value; used inside one card per group. |
+| `AttachmentSection` | Section label, attachment rows or an inline empty state, one Secondary "Add attachment" button that opens the kind picker. |
+| `EditorScreen` | Scaffold for editors: `ScreenHeader.Pushed(close)`, a form column, a bottom action bar with the one Save button. |
+| `FormSection` | A section label (`SectionLabel`) and its fields. |
+| `NomadTextField`, `NomadPickerField`, `NomadDateField`, `NomadSwitchRow`, `NomadSegmentedField` | The five field kinds: label above, 52 dp control, one border style, inline error with mark and text. |
+| `FormSheet` | Modal bottom sheet for a short form (Add stay, What-If trip): handle, title, fields, Save then Cancel stacked. |
+| `OptionsSheet` | Single-choice sheet (visa type, PDF language, re-lock): 56 dp rows, check on the selected row. Replaces `OptionsBottomSheet`. |
+| `CountrySearchSheet` | Search field plus country rows (flag badge or code badge, name, check) and a no-match state. Keeps its name; restyled. |
+| `NomadDialog` | Confirm and destructive dialogs: title, body, optional status mark, buttons (stacked when the font is large or labels are long). Replaces `ConfirmDangerDialog` and raw `AlertDialog`. |
+| `NomadDatePickerDialog` | The date picker with German labels from string resources (`Cancel`/`Done`); wraps the M3 picker. Replaces `AppDatePickerDialog`'s copy. |
+| `SystemPickerHandoff` | Screen that explains an Android file picker (backup, export), shows the chosen file, and handles "no file chosen". |
+| `EmptyState` | Icon tile, one sentence, one primary button; inline variant left-aligned with a Secondary button. |
+| `SkeletonBlock`, `LoadingProgress` | Skeleton blocks for known structure; progress bar with text for a long job. |
+| `ErrorState` | Danger mark, what failed, what is safe, one retry button, folded technical details; inline variant is a danger notice with a Compact retry. |
+
+## Rules the kit sets
+
+**Buttons**
+- At most **one loud (Primary or filled Destructive) button per screen.** A screen whose loud element is a warning or
+  danger card makes its action Secondary.
+- Buttons sit **inline in the content flow, never floating.** The two FABs (Visas, Stays) are removed.
+  Recommended: an inline Primary button directly under the header block, above the list, so it is visible without
+  scrolling. The alternative drawn on the sheet (after the last row, as in the first mockup) is pushed off screen by a
+  long list. A pushed list screen (Stays) gets a quiet "Add" icon action in the header, and a Primary button only in its
+  empty state.
+- Save is the one Primary button of an editor, in a bottom action bar. Cancel is not a button: the close X in the header
+  asks "Discard changes?" when the form changed. A sheet shows Save, then a Quiet Cancel below it.
+- Delete is **not** a header icon. It is a Quiet button with danger tone at the end of the detail screen
+  ("Delete visa"), and always opens a `NomadDialog` with the filled Destructive button. The header carries Edit, and the
+  overflow menu carries rare non-destructive actions (Split stay).
+- Disabled and loading use palette tokens, not alpha blends; a loading button keeps its label and shows a spinner.
+
+**Headers:** title wraps, never truncates, German compounds hyphenate; at font scale 1.5 and above the second action
+moves into the overflow menu. Back is `arrow-left`; an editor shows `x`.
+
+**Navigation:** three destinations, selected by ink colour and label weight (never the accent), a badge in the
+level colour for the number of items that need attention (warning amber, danger red).
+
+**Fields:** one look for all five kinds (outlined 52 dp control, 12 dp radius), a border is fine because every field is a
+tap target (Rule 5). An error is red text with the danger mark under the field, and the field border turns red; a
+summary notice on top counts the errors.
+
+**Dialogs:** a destructive dialog names what is removed and that it cannot be undone. A "type to confirm" variant is
+**not** part of the kit: the app has none today ("Delete all data" is a plain destructive confirm).
+
+**Tokens added (proposal, not in `Color.kt` yet):** `onDanger` (text on the Destructive fill; dark `#2B0A10`, light
+`#FFFFFF`) and `onWarning` (text on the warning badge; dark `#1F1500`, light `#FFFFFF`). The loud fills and the supporting
+text colour are existing tokens (`warningLoudFill`, `dangerLoudFill`, `supportingOnLoudFill`). The mockup's scrim is the
+platform's.
