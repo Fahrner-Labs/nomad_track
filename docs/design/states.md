@@ -99,6 +99,7 @@ Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
 | State | Status | Source or reason |
 |---|---|---|
 | `default` | `new in this design` | Owner decision 2026-12-15: restore replaces local data with a strong warning. The build asks a plain `ConfirmDangerDialog`; the sheet with counts and the held button is new. Counts are sample data. |
+| `default` (live) | `new in this design` | On the HTML page the `default` frame is interactive: press and hold fills linearly over N s (2, 3 or 4, default 3), early release runs back in about 250 ms, reduced motion gives one step per second. The snapshots below are stills of that run. See the page toolbar. |
 | `hold-1` | `new in this design` | Button held, a third of 3 s done (fill from left to right). |
 | `hold-2` | `new in this design` | Two thirds done. |
 | `hold-3` | `new in this design` | Almost complete. |

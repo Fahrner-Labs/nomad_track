@@ -598,5 +598,99 @@ function bar(){
 window.MOCK=MOCK; window.DEVICES=DEVICES;
 bar(); draw();
 </script>
+<script>
+/* ===== Live hold-to-confirm (owner request, FAH-707). Restore frame, state "default", on the page only (not in the renderer, bare=1).
+   Open: mockup.html?screen=restore&state=default&lang=de&theme=dark   optional: &n=3 (seconds, 1 to 10) &reduced=1|0 &variant=a-f200
+   The static snapshots (states hold-1 ... a11y-confirm) stay as they are for the sheets. ===== */
+const HOLD_SECONDS=3;            // N: default length of the hold, in seconds. The control on the page changes it.
+const RUNBACK_MS=250;            // early release: the fill runs back in about this time, ease-out
+(function(){
+  const qs=q; // the shell rewrites the address after drawing, so read the parameters it parsed first
+  if(qs.get('bare')==='1') return;
+  let N=Math.min(10,Math.max(1,+qs.get('n')||HOLD_SECONDS));
+  let reduced=qs.get('reduced')==='1'?true:qs.get('reduced')==='0'?false:matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const panel=document.createElement('div'); panel.id='live';
+  panel.style.cssText='display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#222;color:#fff;font:13px system-ui,sans-serif;position:sticky;top:0;z-index:8';
+  panel.innerHTML=`<b style="color:#ffd54a">Live hold</b>
+   <label>hold time <select id="liveN">${[2,3,4].map(x=>`<option ${x===N?'selected':''}>${x}</option>`).join('')}</select> s</label>
+   <label><input type="checkbox" id="liveRed" ${reduced?'checked':''}> reduced motion (follows the system setting at start)</label>
+   <button id="liveReset" style="font:inherit">Reset</button>
+   <span style="flex-basis:100%;color:#bbb">Press and hold the red button: mouse, touch, or Space / Enter. Leaving the button, a pointer cancel and losing focus count as release.
+   Haptics cannot be felt in a browser: tick marks show each second, and <code>navigator.vibrate</code> is called at each second and at the end where the browser has it (Android Chrome). Not tested as a real haptic.</span>`;
+  document.getElementById('bar').after(panel);
+  const $=id=>document.getElementById(id);
+  $('liveN').onchange=e=>{N=+e.target.value; draw();};
+  $('liveRed').onchange=e=>{reduced=e.target.checked; draw();};
+  $('liveReset').onclick=()=>draw();
+  const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+  const css=document.createElement('style');
+  css.textContent='.app .hold[data-live]{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.app .hold .tk{position:absolute;bottom:0;width:2px;height:9px;background:var(--text);opacity:.55;z-index:2;transition:transform .15s}.app .hold .tk.fl{transform:scaleY(2.2);opacity:1}.app .hold:focus-visible{outline:3px solid var(--accent);outline-offset:3px}';
+  document.head.appendChild(css);
+
+  function bind(btn){
+    const frame=document.getElementById('frame'), de=S.lang==='de';
+    const hint=frame.querySelector('.holdhint'), hf=btn.querySelector('.hf'), labs=[...btn.querySelectorAll('.hl')];
+    const ico=labs[0].querySelector('svg').outerHTML;
+    const spin=ico.replace(/<path[^>]*>|<rect[^>]*>/g,'').replace('</svg>','<path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>');
+    const T={rest:de?'Gedrückt halten: alle Daten ersetzen':'Hold to replace all data',
+      count:k=>de?`Weiter halten · ${k} von ${N} s`:`Keep holding · ${k} of ${N} s`,
+      done:de?'Wird ersetzt …':'Replacing …',
+      hRest:de?`${N} Sekunden gedrückt halten. Loslassen bricht ab.`:`Press and hold for ${N} seconds. Letting go stops it.`,
+      hHold:de?'Weiter halten …':'Keep holding …', hAlmost:de?'Gleich geschafft …':'Almost there …',
+      hCancel:de?'Zu früh losgelassen. Es wurde nichts ersetzt.':'Released too early. Nothing was replaced.',
+      hDone:de?'Dein Backup wird eingespielt. App nicht schließen.':'Restoring your backup. Do not close the app.',
+      hRed:de?'Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.':'Reduced motion: the bar moves once a second and the label counts. Keep holding.'};
+    const setLabel=(html,ic)=>labs.forEach(l=>l.innerHTML=(ic||ico)+html);
+    const setHint=(t,w)=>{hint.textContent=t; hint.classList.toggle('w',!!w)};
+    const setP=pct=>btn.style.setProperty('--p',pct+'%');
+    // tick marks, one per second inside the bar; reduced motion also gets three steps
+    for(let i=1;i<N;i++){const t=document.createElement('i'); t.className='tk'; t.style.left=(i/N*100)+'%'; t.setAttribute('aria-hidden','true'); btn.appendChild(t);}
+    const ticks=[...btn.querySelectorAll('.tk')];
+    setHint(T.hRest); setP(0); setLabel(T.rest);
+    let mode='rest', t0=0, raf=0, lastK=0, p0=0;
+    function stop(){cancelAnimationFrame(raf)}
+    function render(el){
+      let pct, k=Math.floor(el);
+      if(reduced){pct=k/N*100; setLabel(T.count(k)); setHint(T.hRed);}
+      else {pct=el/N*100; setHint(el/N>.85?T.hAlmost:T.hHold);}
+      setP(pct); p0=pct;
+      if(k>lastK){lastK=k; vib(15); const tk=ticks[k-1]; if(tk){tk.classList.add('fl'); setTimeout(()=>tk.classList.remove('fl'),160);}}
+    }
+    function loop(now){ if(mode!=='hold') return; const el=(now-t0)/1000; if(el>=N) return finish(); render(el); raf=requestAnimationFrame(loop); }
+    function start(){
+      if(mode==='done'||mode==='hold') return;
+      stop(); mode='hold'; lastK=0; p0=0; t0=performance.now(); setP(0); setLabel(reduced?T.count(0):T.rest); setHint(reduced?T.hRed:T.hHold);
+      raf=requestAnimationFrame(loop);
+    }
+    function release(){
+      if(mode!=='hold') return;
+      stop(); mode='back'; vib(20); setLabel(T.rest); setHint(T.hCancel,true);
+      if(reduced){setP(0); mode='rest'; return;}
+      const from=p0, s=performance.now();
+      (function back(now){ if(mode!=='back') return; const x=Math.min(1,(now-s)/RUNBACK_MS), e=1-Math.pow(1-x,3); setP(from*(1-e)); if(x<1) raf=requestAnimationFrame(back); else {mode='rest'; setP(0);} })(s);
+    }
+    function finish(){
+      stop(); mode='done'; setP(100); setLabel(T.done,spin); setHint(T.hDone); btn.setAttribute('aria-busy','true'); vib([40,30,60]);
+    }
+    btn.dataset.live='1';
+    btn.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&e.button!==0) return; e.preventDefault(); start(); });
+    ['pointerup','pointercancel','pointerleave'].forEach(n=>btn.addEventListener(n,release));
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
+    btn.addEventListener('click',e=>e.preventDefault());
+    btn.addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')){ e.preventDefault(); if(!e.repeat) start(); } });
+    btn.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); release(); } });
+    btn.addEventListener('blur',release);
+    window.addEventListener('blur',release);
+  }
+  function setup(){
+    const on=S.screen==='restore'&&S.state==='default';
+    panel.style.display=on?'flex':'none';
+    if(!on) return;
+    const btn=document.querySelector('#frame .hold'); if(btn&&!btn.dataset.live) bind(btn);
+  }
+  new MutationObserver(setup).observe(document.getElementById('frame'),{childList:true});
+  setup();
+})();
+</script>
 </body>
 </html>
