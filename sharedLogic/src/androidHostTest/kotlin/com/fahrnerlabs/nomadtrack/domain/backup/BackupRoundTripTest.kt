@@ -318,6 +318,91 @@ class BackupRoundTripTest {
     }
 
     @Test
+    fun v8RoundTripPreservesPreviousStayEditDates() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        val deEntry = source.crossings.insert(
+            departureAt = Instant.fromEpochMilliseconds(day(1)),
+            arrivalAt = Instant.fromEpochMilliseconds(day(1)),
+            fromCountryCode = null,
+            toCountryCode = "DE",
+            notes = null,
+            source = CrossingSource.BASELINE,
+            createdAt = Instant.fromEpochMilliseconds(day(1)),
+        )
+        source.crossings.insert(
+            departureAt = Instant.fromEpochMilliseconds(day(10)),
+            arrivalAt = Instant.fromEpochMilliseconds(day(10)),
+            fromCountryCode = "DE",
+            toCountryCode = null,
+            notes = null,
+            source = CrossingSource.MANUAL,
+            createdAt = Instant.fromEpochMilliseconds(day(10)),
+        )
+        source.stays.updateStay(
+            id = deEntry,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(2)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = com.fahrnerlabs.nomadtrack.domain.model.StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val manifest = builder(source).build()
+        assertEquals(8, manifest.formatVersion)
+        val edited = manifest.crossings.single { it.toCountryCode == "DE" }
+        assertEquals(day(1), edited.previousEntryAtEpochMs)
+        assertEquals(day(10), edited.previousExitAtEpochMs)
+
+        val target = repos(newDb(), fixedClock)
+        restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+
+        val restored = target.stays.getAll().single()
+        assertEquals(day(2), restored.entryAt.toEpochMilliseconds())
+        assertEquals(day(15), restored.exitAt?.toEpochMilliseconds())
+        assertEquals(day(1), restored.previousEntryAt?.toEpochMilliseconds())
+        assertEquals(day(10), restored.previousExitAt?.toEpochMilliseconds())
+    }
+
+    @Test
+    fun v7ManifestRestoresCrossingsWithoutPreviousStayEditDates() = runBlocking {
+        val target = repos(newDb(), fixedClock)
+        val manifest = BackupManifest(
+            formatVersion = 7,
+            exportedAtEpochMs = day(100),
+            stays = emptyList(),
+            evidence = emptyList(),
+            pings = emptyList(),
+            crossings = listOf(
+                BackupCrossing(
+                    id = 1,
+                    departureAtEpochMs = day(1),
+                    arrivalAtEpochMs = day(1),
+                    fromCountryCode = null,
+                    toCountryCode = "DE",
+                    notes = null,
+                    source = "baseline",
+                    createdAtEpochMs = day(1),
+                ),
+            ),
+        )
+        restorer(target).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+
+        val restored = target.stays.getAll().single()
+        kotlin.test.assertNull(restored.previousEntryAt)
+        kotlin.test.assertNull(restored.previousExitAt)
+    }
+
+    @Test
     fun `inspect counts planned trips`() = runBlocking {
         val source = repos(newDb(), fixedClock)
         source.plannedTrips.insert(

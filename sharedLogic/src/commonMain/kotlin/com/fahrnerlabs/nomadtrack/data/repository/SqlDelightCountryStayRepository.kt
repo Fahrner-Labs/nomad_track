@@ -4,7 +4,6 @@ import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
-import com.fahrnerlabs.nomadtrack.domain.model.StayEditDates
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
@@ -16,11 +15,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -62,11 +58,9 @@ class SqlDelightCountryStayRepository(
      * read on every DB change. The replay cache is dropped 5 s after the last
      * subscriber leaves so a stale "now" never survives long.
      */
-    private val editDates = MutableStateFlow<Map<Long, StayEditDates>>(emptyMap())
-
     private val derivedStays: Flow<List<CountryStay>> =
         crossingsRepository.observeAll()
-            .combine(editDates) { crossings, dates -> deriveStays(crossings, clock.now(), dates) }
+            .map { crossings -> deriveStays(crossings, clock.now()) }
             .shareIn(appScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), replay = 1)
 
     /**
@@ -101,22 +95,22 @@ class SqlDelightCountryStayRepository(
         derivedStays.map { stays -> stays.firstOrNull { it.exitAt == null } }
 
     override suspend fun getCurrent(): CountryStay? = withContext(ioDispatcher) {
-        deriveStays(crossingsRepository.getAll(), clock.now(), editDates.value)
+        deriveStays(crossingsRepository.getAll(), clock.now())
             .firstOrNull { it.exitAt == null }
     }
 
     override suspend fun getById(id: Long): CountryStay? = withContext(ioDispatcher) {
-        deriveStays(crossingsRepository.getAll(), clock.now(), editDates.value)
+        deriveStays(crossingsRepository.getAll(), clock.now())
             .firstOrNull { it.id == id }
     }
 
     override suspend fun getAll(): List<CountryStay> = withContext(ioDispatcher) {
-        deriveStays(crossingsRepository.getAll(), clock.now(), editDates.value)
+        deriveStays(crossingsRepository.getAll(), clock.now())
             .sortedByDescending { it.entryAt }
     }
 
     override suspend fun count(): Long = withContext(ioDispatcher) {
-        deriveStays(crossingsRepository.getAll(), clock.now(), editDates.value).size.toLong()
+        deriveStays(crossingsRepository.getAll(), clock.now()).size.toLong()
     }
 
     override suspend fun deleteAll() {
@@ -216,13 +210,10 @@ class SqlDelightCountryStayRepository(
             val currentStay = deriveStays(
                 crossings = crossingsRepository.getAll(),
                 now = clock.now(),
-                previousDates = editDates.value,
             ).firstOrNull { it.id == id }
-            val updated = database.transactionWithResult {
+            database.transaction {
                 val entry = crossingsQueries.selectById(id).executeAsOneOrNull()
-                if (entry == null) {
-                    false
-                } else {
+                if (entry != null) {
                     val entryMs = entryAt.toEpochMilliseconds()
                     val priorSource = CrossingSource.fromDbValue(entry.source)
                     val nextSource = promoteSourceForEdit(priorSource).toCrossingSourceFromStaySource()
@@ -269,6 +260,8 @@ class SqlDelightCountryStayRepository(
                             source = nextSource.dbValue,
                             created_at = clock.now().toEpochMilliseconds(),
                             tz = timeZone().id,
+                            previous_entry_at_utc_ms = null,
+                            previous_exit_at_utc_ms = null,
                         )
                         val newMarkerId = crossingsQueries.lastInsertedId().executeAsOne()
                         staleMarkers.forEach { reanchorEvidence(oldCrossingId = it.id, newCrossingId = newMarkerId) }
@@ -276,29 +269,24 @@ class SqlDelightCountryStayRepository(
                         staleMarkers.forEach { releaseEvidenceToCountry(it.id, countryCode) }
                     }
                     staleMarkers.forEach { crossingsQueries.deleteById(it.id) }
-                    reconcileAdjacentCrossings()
-                    true
-                }
-            }
-            if (updated && currentStay != null) {
-                val existing = editDates.value[id]
-                val previousEntry = if (entryAt != currentStay.entryAt) {
-                    currentStay.entryAt
-                } else {
-                    existing?.entryAt
-                }
-                val previousExit = if (exitAt != currentStay.exitAt) {
-                    currentStay.exitAt
-                } else {
-                    existing?.exitAt
-                }
-                if (previousEntry != null || previousExit != null) {
-                    editDates.update { dates ->
-                        dates + (id to StayEditDates(
-                            entryAt = previousEntry,
-                            exitAt = previousExit,
-                        ))
+                    if (currentStay != null) {
+                        val previousEntry = if (entryAt != currentStay.entryAt) {
+                            currentStay.entryAt.toEpochMilliseconds()
+                        } else {
+                            entry.previous_entry_at_utc_ms
+                        }
+                        val previousExit = if (exitAt != currentStay.exitAt) {
+                            currentStay.exitAt?.toEpochMilliseconds()
+                        } else {
+                            entry.previous_exit_at_utc_ms
+                        }
+                        crossingsQueries.updatePreviousEditDates(
+                            previousEntryMs = previousEntry,
+                            previousExitMs = previousExit,
+                            id = id,
+                        )
                     }
+                    reconcileAdjacentCrossings()
                 }
             }
         }
@@ -338,6 +326,8 @@ class SqlDelightCountryStayRepository(
                 source = nextSource.dbValue,
                 created_at = createdMs,
                 tz = timeZone().id,
+                previous_entry_at_utc_ms = null,
+                previous_exit_at_utc_ms = null,
             )
             // New entry crossing opens the second half. Its id becomes the
             // second-half stay's derived id.
@@ -350,6 +340,8 @@ class SqlDelightCountryStayRepository(
                 source = nextSource.dbValue,
                 created_at = createdMs,
                 tz = timeZone().id,
+                previous_entry_at_utc_ms = null,
+                previous_exit_at_utc_ms = null,
             )
             crossingsQueries.lastInsertedId().executeAsOne()
         }
@@ -471,6 +463,8 @@ class SqlDelightCountryStayRepository(
             source = source.dbValue,
             created_at = clock.now().toEpochMilliseconds(),
             tz = timeZone().id,
+            previous_entry_at_utc_ms = null,
+            previous_exit_at_utc_ms = null,
         )
     }
 
@@ -491,6 +485,8 @@ class SqlDelightCountryStayRepository(
             source = source.dbValue,
             created_at = clock.now().toEpochMilliseconds(),
             tz = timeZone().id,
+            previous_entry_at_utc_ms = null,
+            previous_exit_at_utc_ms = null,
         )
         return crossingsQueries.lastInsertedId().executeAsOne()
     }

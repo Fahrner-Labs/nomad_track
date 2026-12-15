@@ -7,15 +7,17 @@ CREATE TABLE border_crossings (
     notes TEXT,
     source TEXT NOT NULL,
     created_at INTEGER NOT NULL,
-    tz TEXT
+    tz TEXT,
+    previous_entry_at_utc_ms INTEGER,
+    previous_exit_at_utc_ms INTEGER
 );
 
 CREATE INDEX idx_crossings_departure ON border_crossings(departure_at_utc_ms);
 CREATE INDEX idx_crossings_arrival ON border_crossings(arrival_at_utc_ms);
 
 insertCrossing:
-INSERT INTO border_crossings(departure_at_utc_ms, arrival_at_utc_ms, from_country_code, to_country_code, notes, source, created_at, tz)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO border_crossings(departure_at_utc_ms, arrival_at_utc_ms, from_country_code, to_country_code, notes, source, created_at, tz, previous_entry_at_utc_ms, previous_exit_at_utc_ms)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 lastInsertedId:
 SELECT last_insert_rowid();
@@ -54,6 +56,12 @@ SET departure_at_utc_ms = :departureMs,
     to_country_code = :toCountry,
     notes = :notes,
     source = :source
+WHERE id = :id;
+
+updatePreviousEditDates:
+UPDATE border_crossings
+SET previous_entry_at_utc_ms = :previousEntryMs,
+    previous_exit_at_utc_ms = :previousExitMs
 WHERE id = :id;
 
 deleteById:

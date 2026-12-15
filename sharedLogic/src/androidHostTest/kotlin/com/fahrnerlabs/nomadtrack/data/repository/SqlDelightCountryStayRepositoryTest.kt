@@ -206,6 +206,33 @@ class SqlDelightCountryStayRepositoryTest {
     }
 
     @Test
+    fun updateStayPersistsPreviousEntryAndExitDatesAcrossRestart() = runBlocking {
+        val de = insertCrossing(dep = day(1), to = "DE")
+        insertCrossing(dep = day(10), from = "DE", to = null)
+
+        repo.updateStay(
+            id = de,
+            countryCode = "DE",
+            entryAt = Instant.fromEpochMilliseconds(day(2)),
+            exitAt = Instant.fromEpochMilliseconds(day(15)),
+            confidence = StayConfidence.HIGH,
+            notes = null,
+        )
+
+        val restarted = SqlDelightCountryStayRepository(
+            database = db,
+            crossingsRepository = SqlDelightBorderCrossingRepository(db, Dispatchers.Unconfined),
+            ioDispatcher = Dispatchers.Unconfined,
+            clock = fixedClock,
+        )
+        val stay = restarted.getAll().single()
+        assertEquals(day(2), stay.entryAt.toEpochMilliseconds())
+        assertEquals(day(15), stay.exitAt?.toEpochMilliseconds())
+        assertEquals(day(1), stay.previousEntryAt?.toEpochMilliseconds())
+        assertEquals(day(10), stay.previousExitAt?.toEpochMilliseconds())
+    }
+
+    @Test
     fun updateStayKeepsOnlyTheValueBeforeTheLastEdit() = runBlocking {
         val de = insertCrossing(dep = day(1), to = "DE")
         insertCrossing(dep = day(10), from = "DE", to = null)
@@ -468,6 +495,8 @@ class SqlDelightCountryStayRepositoryTest {
             source = "manual",
             created_at = dep,
             tz = null,
+            previous_entry_at_utc_ms = null,
+            previous_exit_at_utc_ms = null,
         )
         return db.borderCrossingsQueries.lastInsertedId().executeAsOne()
     }

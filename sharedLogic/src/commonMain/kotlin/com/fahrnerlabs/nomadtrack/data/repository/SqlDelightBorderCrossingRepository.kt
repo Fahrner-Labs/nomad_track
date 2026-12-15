@@ -55,6 +55,8 @@ class SqlDelightBorderCrossingRepository(
                 source = source.dbValue,
                 created_at = createdAt.toEpochMilliseconds(),
                 tz = tz,
+                previous_entry_at_utc_ms = null,
+                previous_exit_at_utc_ms = null,
             )
             queries.lastInsertedId().executeAsOne()
         }
@@ -74,6 +76,8 @@ class SqlDelightBorderCrossingRepository(
                         source = c.source.dbValue,
                         created_at = c.createdAt.toEpochMilliseconds(),
                         tz = c.tz,
+                        previous_entry_at_utc_ms = c.previousEntryAt?.toEpochMilliseconds(),
+                        previous_exit_at_utc_ms = c.previousExitAt?.toEpochMilliseconds(),
                     )
                     queries.lastInsertedId().executeAsOne()
                 }
@@ -126,4 +130,6 @@ private fun Border_crossings.toDomain(): BorderCrossing = BorderCrossing(
     source = CrossingSource.fromDbValue(source),
     createdAt = Instant.fromEpochMilliseconds(created_at),
     tz = tz,
+    previousEntryAt = previous_entry_at_utc_ms?.let(Instant::fromEpochMilliseconds),
+    previousExitAt = previous_exit_at_utc_ms?.let(Instant::fromEpochMilliseconds),
 )

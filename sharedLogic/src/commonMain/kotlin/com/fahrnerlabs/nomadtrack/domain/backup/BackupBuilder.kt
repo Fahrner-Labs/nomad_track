@@ -132,6 +132,8 @@ class BackupBuilder(
                 source = it.source.dbValue,
                 createdAtEpochMs = it.createdAt.toEpochMilliseconds(),
                 tz = it.tz,
+                previousEntryAtEpochMs = it.previousEntryAt?.toEpochMilliseconds(),
+                previousExitAtEpochMs = it.previousExitAt?.toEpochMilliseconds(),
             )
         }
         val plannedTrips = plannedTripRepository.getAll().map {
