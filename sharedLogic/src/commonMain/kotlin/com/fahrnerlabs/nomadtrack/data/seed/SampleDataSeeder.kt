@@ -9,9 +9,10 @@ class SampleDataSeeder(
     private val stayRepository: CountryStayRepository,
     private val enabled: Boolean = false,
     private val clock: Clock = Clock.System,
+    private val seedGate: () -> Boolean = { true },
 ) {
     suspend fun seedIfEmpty() {
-        if (!enabled) return
+        if (!enabled || !seedGate()) return
         if (stayRepository.count() > 0L) return
         val now = clock.now()
         stayRepository.insertClosedStay(

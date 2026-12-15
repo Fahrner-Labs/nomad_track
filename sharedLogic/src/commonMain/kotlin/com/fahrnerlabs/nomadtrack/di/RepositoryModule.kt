@@ -27,24 +27,26 @@ import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
 import com.fahrnerlabs.nomadtrack.domain.integrity.VerifyPingChainUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ProcessNewPingsUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ThinOldPingsUseCase
+import kotlin.time.Clock
 import org.koin.dsl.module
 
 val repositoryModule = module {
+    single<Clock> { Clock.System }
     single<BorderCrossingRepository> { SqlDelightBorderCrossingRepository(get()) }
-    single<CountryStayRepository> { SqlDelightCountryStayRepository(get(), get()) }
+    single<CountryStayRepository> { SqlDelightCountryStayRepository(get(), get(), clock = get()) }
     single<LocationPingRepository> { SqlDelightLocationPingRepository(get()) }
     single<EvidenceRepository> { SqlDelightEvidenceRepository(get()) }
-    single<VisaRepository> { SqlDelightVisaRepository(get()) }
+    single<VisaRepository> { SqlDelightVisaRepository(get(), clock = get()) }
     single<VisaEvidenceRepository> { SqlDelightVisaEvidenceRepository(get()) }
-    single<PersonalDocumentRepository> { SqlDelightPersonalDocumentRepository(get()) }
+    single<PersonalDocumentRepository> { SqlDelightPersonalDocumentRepository(get(), clock = get()) }
     single<PersonalDocumentEvidenceRepository> { SqlDelightPersonalDocumentEvidenceRepository(get()) }
-    single<PlannedTripRepository> { SqlDelightPlannedTripRepository(get()) }
+    single<PlannedTripRepository> { SqlDelightPlannedTripRepository(get(), clock = get()) }
     single { ProcessNewPingsUseCase(get(), get()) }
     single { ThinOldPingsUseCase(get()) }
     single<PingChainRepository> { SqlDelightPingChainRepository(get()) }
     single { SealPingChainUseCase(get(), get(), get()) }
     single { VerifyPingChainUseCase(get(), get(), get()) }
-    single { ObserveCitizenships(get()) }
+    single { ObserveCitizenships(get(), get()) }
     single { InspectBackup(get()) }
     single { AddManualStayUseCase(get()) }
 }

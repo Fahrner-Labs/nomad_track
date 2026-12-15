@@ -22,8 +22,11 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
+import org.koin.core.module.Module
 
-class NomadTrackApplication : Application() {
+open class NomadTrackApplication : Application() {
+    protected open fun extraModules(): List<Module> = emptyList()
+
     override fun onCreate() {
         super.onCreate()
         // Keep verbose/debug/info logs — which can carry coordinates and other
@@ -33,6 +36,7 @@ class NomadTrackApplication : Application() {
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
             androidContext(this@NomadTrackApplication)
+            allowOverride(true)
             modules(
                 databaseModule,
                 androidPlatformModule,
@@ -41,6 +45,7 @@ class NomadTrackApplication : Application() {
                 geocoderModule,
                 appModule,
             )
+            modules(extraModules())
         }
         // Mirror logs to a capped on-device file for user-exported diagnostics
         // (alongside the default logcat writer). Registered right after Koin so
