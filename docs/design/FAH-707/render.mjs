@@ -34,8 +34,8 @@ const statesOf = (screen) => M.screenStates?.[screen] || M.states;
 for (const screen of M.screens) {
   for (const device of M.devices) for (const theme of M.themes) for (const lang of M.langs) for (const variant of varsOf(screen))
     frames.push({ screen, device, theme, lang, state: 'default', variant });
-  for (const state of statesOf(screen).filter(s => s !== 'default')) for (const theme of M.themes)
-    frames.push({ screen, device: stateFirst, theme, lang: M.longestLang || M.langs[0], state, variant: varsOf(screen)[0] });
+  for (const state of statesOf(screen).filter(s => s !== 'default')) for (const theme of M.themes) for (const variant of (M.stateVariants?.[screen] || [varsOf(screen)[0]]))
+    frames.push({ screen, device: stateFirst, theme, lang: M.longestLang || M.langs[0], state, variant });
 }
 
 const targetFails = new Map(); let targetsChecked = 0;

@@ -179,11 +179,11 @@ function H(v){
     ${o.big!=null?`<div class="big">${o.big}<small>${o.unit}</small></div>`:`<p class="t-title" style="margin-top:2px">${o.title}</p>`}<p class="sub">${o.sub}</p>${o.pct!=null?track(o.pct,o.k):''}${o.foot||''}</section>`;
   const link=t=>`<a class="link" href="#">${t}</a>`;
   const chevRow=(inner,tint)=>`<a class="card ${tint?'q-'+tint:''}" href="#" style="display:block"><div class="row" style="padding:12px 0">${inner}<span class="chev">${ic('chevron-right')}</span></div></a>`;
-  const vrow=o=>`<a class="card ${o.tint?'q-'+o.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${o.tile?`<span class="tile">${ic(o.tile)}</span>`:cb(o.code)}<div class="grow"><div class="mid">${o.title}</div><div class="sub">${o.sub}</div></div><span class="chev">${ic('chevron-right')}</span></div>${o.line||''}${o.bar?track(o.bar[0],o.bar[1]):''}</a>`;
+  const vrow=o=>`<a class="card ${o.tint?'q-'+o.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${o.tile?`<span class="tile">${ic(o.tile)}</span>`:cb(o.code)}<div class="grow">${o.type?`<div class="t-label" style="text-transform:uppercase;letter-spacing:.4px;font-weight:500">${o.type}</div>`:''}<div class="mid">${o.title}</div><div class="sub">${o.sub}</div></div><span class="chev">${ic('chevron-right')}</span></div>${o.line||''}${o.bar?track(o.bar[0],o.bar[1]):''}</a>`;
   const sk=(w)=>`<span class="sk" style="width:${w}"></span>`;
   const empty=(icon,t,b,btn)=>`<div class="empty"><div class="big-b">${ic(icon)}</div><h2 class="t-title">${t}</h2><p class="t-body muted">${b}</p>${btn||''}</div>`;
   const cls=v.variant.includes('f200')?'fs200':'';
-  return {de,L,ic,dt,rg,days,lv,cb,sb,top,bar,nav,track,loud,link,chevRow,vrow,sk,empty,cls,v};
+  return {G_stay:L('Stay permission','Aufenthaltsberechtigung'),de,L,ic,dt,rg,days,lv,cb,sb,top,bar,nav,track,loud,link,chevRow,vrow,sk,empty,cls,v};
 }
 const na=v=>`<div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px;padding:24px;text-align:center">n/a: ${v.state==='default'?'':'state “'+v.state+'” '}does not exist on the ${v.screen} screen</div>`;
 const tall=v=>v.variant.includes('f200')?'<style>#frame{height:auto!important;min-height:915px}</style>':'';
@@ -211,13 +211,23 @@ function visaData(h,st){
   const G={limit:L('Limit','Limit'),stay:L('Stay permission','Aufenthaltsberechtigung'),res:L('Residence permit, long-term visa','Aufenthaltstitel, Langzeitvisum')};
   let loudO=null, groups=[], pastL=past;
   if(st==='expired-here'){loudO=thLoud;groups=[[G.limit,[sch]],[G.stay,[jp]],[G.res,[ptRow,es]]];pastL=past.slice(1);}
+  else if(st==='many'){loudO=ptLoud;
+    groups=[[G.limit,[sch]],[G.stay,[jp,
+      {code:'TH',title:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),sub:L(`Valid until ${dt('2027-01-26')}`,`Gültig bis ${dt('2027-01-26')}`),line:lv('good',L('Valid · 42 days left','Gültig · noch 42 Tage'))},
+      {code:'VN',title:L('Vietnam · E-visa','Vietnam · E-Visum'),sub:L(`Valid until ${dt('2027-03-12')}`,`Gültig bis ${dt('2027-03-12')}`),line:lv('good',L('Valid · 87 days left','Gültig · noch 87 Tage'))},
+      {code:'TR',title:L('Türkiye · E-visa','Türkei · E-Visum'),sub:L(`Valid until ${dt('2027-04-20')}`,`Gültig bis ${dt('2027-04-20')}`),line:lv('good',L('Valid · 126 days left','Gültig · noch 126 Tage'))},
+      {code:'MX',title:L('Mexico · Tourist card (FMM)','Mexiko · Touristenkarte (FMM)'),sub:L(`Valid until ${dt('2027-06-09')}`,`Gültig bis ${dt('2027-06-09')}`),line:lv('good',L('Valid · 176 days left','Gültig · noch 176 Tage'))}]],
+      [G.res,[es,
+      {code:'TH',title:L('Thailand · Long-Term Resident visa','Thailand · Langzeit-Aufenthaltsvisum'),sub:L(`Valid until ${dt('2031-09-03')}`,`Gültig bis ${dt('2031-09-03')}`),line:lv('good',L('Valid · 4 years 8 months left','Gültig · noch 4 Jahre 8 Monate'))},
+      {code:'AE',title:L('United Arab Emirates · Golden visa','Vereinigte Arabische Emirate · Golden Visa'),sub:L(`Valid until ${dt('2036-01-14')}`,`Gültig bis ${dt('2036-01-14')}`),line:lv('good',L('Valid · 9 years left','Gültig · noch 9 Jahre'))},
+      {code:'GE',title:L('Georgia · Residence permit','Georgien · Aufenthaltserlaubnis'),sub:L(`Valid until ${dt('2027-06-30')}`,`Gültig bis ${dt('2027-06-30')}`),line:lv('good',L('Valid · 6 months left','Gültig · noch 6 Monate'))}]]];}
   else if(st==='only-past'||st==='empty'){groups=[];if(st==='empty')pastL=[];}
   else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,st==='partial'?[jp,vn]:[jp]],[G.res,[es]]];}
   const activeN=(loudO?1:0)+groups.reduce((n,g)=>n+g[1].length,0);
   return {loudO,groups,past:pastL,activeN};
 }
 function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==='b';
-  const sup=['default','past-open','only-past','expired-here','empty','loading','error','partial','long'];
+  const sup=['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many'];
   if(!sup.includes(st)) return na(v);
   const nav=h.nav(2);
   if(st==='loading') return wrap(h,`${h.top(L('Visas','Visa'),h.sk('9em'))}<main class="scroll" aria-busy="true"><span class="vh">${L('Loading','Wird geladen')}</span>
@@ -226,8 +236,8 @@ function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==
     <button class="btn out">${ic('refresh-cw')}${L('Try again','Erneut versuchen')}</button></main>${nav}`);
   const d=visaData(h,st), pastN=d.past.length;
   const sub=st==='empty'?'':L(`${d.activeN} active · ${pastN} past`,`${d.activeN} aktiv · ${pastN} vergangen`);
-  const showPast=st==='past-open';
-  const pastRow=p=>`<a class="card" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${h.cb(p.code)}<div class="grow"><div class="mid">${p.title}</div><div class="sub">${L('Expired','Abgelaufen am')} ${h.dt(p.exp)}</div><div class="sub">${p.why}</div></div><span class="chev">${ic('chevron-right')}</span></div></a>`;
+  const showPast=st==='past-open', flat=v.variant.includes('flat');
+  const pastRow=p=>`<a class="card" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${h.cb(p.code)}<div class="grow">${flat?`<div class="t-label" style="text-transform:uppercase;letter-spacing:.4px;font-weight:500">${h.G_stay}</div>`:''}<div class="mid">${p.title}</div><div class="sub">${L('Expired','Abgelaufen am')} ${h.dt(p.exp)}</div><div class="sub">${p.why}</div></div><span class="chev">${ic('chevron-right')}</span></div></a>`;
   const addBtn=`<button class="btn out">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`;
   let body='';
   if(st==='empty') body=h.empty('id-card',L('No visas or permits yet','Noch keine Visa oder Aufenthaltstitel'),L('Add a visa, a residence permit or a stay permission. NomadTrack then shows how many days are left.','Füge ein Visum, einen Aufenthaltstitel oder eine Aufenthaltsberechtigung hinzu. NomadTrack zeigt dir dann, wie viele Tage übrig sind.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`);
@@ -236,7 +246,7 @@ function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==
     let list='';
     if(B&&showPast) list=`<p class="t-body muted" style="margin:0 4px">${L('Expired or replaced documents. They are not warnings.','Abgelaufene oder ersetzte Dokumente. Sie sind keine Warnungen.')}</p>${d.past.map(pastRow).join('')}`;
     else{
-      const active=(d.loudO?h.loud(d.loudO):'')+d.groups.map(g=>`<h2 class="t-sec">${g[0]}</h2>${g[1].map(h.vrow).join('')}`).join('')
+      const active=(d.loudO?h.loud(d.loudO):'')+(flat?d.groups.flatMap(g=>g[1].map(r=>({...r,type:g[0]}))).map(h.vrow).join(''):d.groups.map(g=>`<h2 class="t-sec">${g[0]}</h2>${g[1].map(h.vrow).join('')}`).join(''))
         +(d.activeN===0?`<div class="empty" style="padding-top:12px"><p class="t-title">${L('No active visas','Keine aktiven Visa')}</p><p class="t-body muted">${L('Your documents are all in the past. Add a new one to see its days.','Alle deine Dokumente sind vergangen. Füge ein neues hinzu, um seine Tage zu sehen.')}</p></div>`:'')+addBtn;
       const pastA=(!B&&pastN)?`<section aria-label="${L('Past','Vergangene')}" style="margin-top:8px"><button class="disc" aria-expanded="${showPast}">${ic('archive')}<span class="grow" style="flex:1;min-width:0"><span class="mid" style="display:block">${L('Past','Vergangene')} · ${pastN}</span><span class="sub" style="display:block">${L('Expired, replaced or in countries you have not visited','Abgelaufen, ersetzt oder in Ländern, in denen du nicht warst')}</span></span>${ic(showPast?'chevron-up':'chevron-down')}</button>${showPast?`<div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">${d.past.map(pastRow).join('')}</div>`:''}</section>`:'';
       list=active+pastA;
@@ -405,11 +415,13 @@ const MOCK={
   devices:['android'],
   themes:['dark','light'],
   langs:['en','de'], longestLang:'de',
-  states:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','calm','over','overlap','no-data','ok','draft','attention','empty-phone','check-warn','off','no-pings','attention-empty'],
+  states:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many','calm','over','overlap','no-data','ok','draft','attention','empty-phone','check-warn','off','no-pings','attention-empty'],
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
-  variants:['a','b','a-f200','b-f200'],
-  screenVariants:{visas:['a','b','a-f200','b-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
-  screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','error','partial','long'],trips:['default','calm','over','overlap','no-data','empty','loading'],
+  variants:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],
+  // round 2: Visas with type subheads (a) and without (a-flat: type as a quiet label in each row)
+  stateVariants:{visas:['a','a-flat','a-f200','a-flat-f200']},
+  screenVariants:{visas:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
     trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','empty-phone','check-warn'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
