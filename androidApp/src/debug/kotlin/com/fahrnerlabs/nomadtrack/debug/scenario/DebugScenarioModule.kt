@@ -17,5 +17,14 @@ val debugScenarioModule = module {
             seedGate = { scenarioState.active == null },
         )
     }
-    single { DebugScenarioSeeder(get(), ScenarioStores(get(), get(), get(), get()), get(), get()) }
+    single { DebugScenarioDataGuard(state = get(), database = get(), stays = get()) }
+    single {
+        DebugScenarioSeeder(
+            clearAllData = get(),
+            stores = ScenarioStores(get(), get(), get(), get()),
+            state = get(),
+            sampleDataSeeder = get(),
+            dataGuard = get(),
+        )
+    }
 }

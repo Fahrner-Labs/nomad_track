@@ -27,19 +27,22 @@ class DebugScenarioSeeder(
     private val stores: ScenarioStores,
     private val state: DebugScenarioState,
     private val sampleDataSeeder: SampleDataSeeder,
+    private val dataGuard: DebugScenarioDataGuard,
 ) {
     suspend fun apply(key: String): Boolean {
         val normalized = key.trim().lowercase()
         if (normalized == RESET_KEY || normalized == "reset") {
-            state.clear()
+            if (!dataGuard.canReplaceData()) return false
             clearAllData()
+            state.clear()
             sampleDataSeeder.seedIfEmpty()
             return true
         }
         val scenario = DebugScenario.fromKey(normalized) ?: return false
-        state.set(scenario)
+        if (!dataGuard.canReplaceData()) return false
         clearAllData()
         seed(ScenarioSampleData.fixture(scenario))
+        state.set(scenario)
         return true
     }
 
