@@ -99,6 +99,7 @@ html.squint #frame{filter:blur(6px)}
 .app .mid{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;overflow-wrap:anywhere}
 .app .sub{font-size:calc(13px*var(--fs));line-height:1.35;color:var(--text-2);overflow-wrap:anywhere}
 .app .chev{color:var(--text-2)}
+.app .tile.dn{background:var(--danger-bg);color:var(--danger)}
 .app .tile{width:36px;height:36px;border-radius:10px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
 .app .fl{width:40px;height:40px;border-radius:50%;flex:none;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .app .cb{width:40px;height:40px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:600;letter-spacing:.3px}
@@ -366,9 +367,9 @@ function trip(v){const h=H(v);const {L,ic,lv,dt,rg}=h;const st=v.state;
 }
 
 /* ---- Settings, regrouped ---- */
-function group(h,head,rows){const {ic}=h;return `<h2 class="t-sec">${head}</h2><div class="card">${rows.map(r=>`<a class="row" href="#">${r.code?h.cb(r.code):`<span class="tile">${ic(r.i)}</span>`}<div class="grow"><div class="mid">${r.t}</div>${r.lv?r.lv:`<div class="sub">${r.s}</div>`}</div><span class="chev">${ic('chevron-right')}</span></a>`).join('')}</div>`;}
+function group(h,head,rows){const {ic}=h;return `<h2 class="t-sec">${head}</h2><div class="card">${rows.map(r=>`<a class="row" href="#">${r.code?h.cb(r.code):`<span class="tile ${r.dn?'dn':''}">${ic(r.i)}</span>`}<div class="grow"><div class="mid" ${r.dn?'style="color:var(--danger)"':''}>${r.t}</div>${r.lv?r.lv:`<div class="sub">${r.s}</div>`}</div><span class="chev">${ic('chevron-right')}</span></a>`).join('')}</div>`;}
 function settings(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
-  if(!['default','attention'].includes(st)) return na(v);
+  if(!['default','attention','delete-row'].includes(st)) return na(v);
   const att=st==='attention';
   const tr=att?{i:'map-pin',t:L('Tracking','Tracking'),lv:lv('warn',L('Needs attention · battery use is restricted','Braucht Aufmerksamkeit · Akkunutzung ist eingeschränkt'))}
     :{i:'map-pin',t:L('Tracking','Tracking'),s:L('On · all checks fine','An · alle Prüfungen in Ordnung')};
@@ -377,7 +378,7 @@ function settings(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
     ${group(h,L('Rules','Regeln'),[{i:'flag',t:L('Home country','Heimatland'),s:L('Portugal','Portugal')},{i:'calendar-days',t:L('Tax-year start','Beginn des Steuerjahres'),s:L('1 January','1. Januar')},
       {i:'gauge',t:L('183-day estimate','183-Tage-Schätzung'),s:L('Calendar year · simplified','Kalenderjahr · vereinfacht')},{i:'globe',t:'Schengen',s:L('90 days in 180 · shown on Today','90 Tage in 180 · auf Heute angezeigt')}])}
     ${group(h,L('Reminders and warnings','Erinnerungen und Warnungen'),[{i:'bell',t:L('Limit warnings','Limit-Warnungen'),s:L('Warn at 20 % left · at least 7 days','Warnen bei 20 % Rest · mindestens 7 Tage')},{i:'file-clock',t:L('Document reminders','Dokument-Erinnerungen'),s:L('Passport 180 days · permits 90 days','Reisepass 180 Tage · Titel 90 Tage')}])}
-    ${group(h,L('Data and privacy','Daten und Datenschutz'),[{i:'database-backup',t:L('Backup and export','Backup und Export'),s:L(`Last backup ${dt('2026-12-03',true)} · checked`,`Letztes Backup ${dt('2026-12-03',true)} · geprüft`)},{i:'lock',t:L('App lock','App-Sperre'),s:L('Biometrics','Biometrie')}])}
+    ${group(h,L('Data and privacy','Daten und Datenschutz'),[{i:'database-backup',t:L('Backup and export','Backup und Export'),s:L(`Last backup ${dt('2026-12-03',true)} · checked`,`Letztes Backup ${dt('2026-12-03',true)} · geprüft`)},{i:'lock',t:L('App lock','App-Sperre'),s:L('Biometrics','Biometrie')}].concat(st==='delete-row'?[{i:'trash-2',dn:1,t:L('Delete all data','Alle Daten löschen'),s:L('Permanently erase all stays, pings, visas, documents and attachments on this device','Alle Aufenthalte, Pings, Visa, Dokumente und Anhänge auf diesem Gerät endgültig löschen')}]:[]))}
     ${group(h,L('About','Über'),[{i:'languages',t:L('Language','Sprache'),s:L('System default','Systemstandard')},{i:'info',t:'NomadTrack',s:L('Version 1.0 · licences','Version 1.0 · Lizenzen')}])}
     </main>`);}
 
@@ -528,7 +529,7 @@ const MOCK={
   // a = Past group as a collapsed section (owner: final), f200 = font scale 200 %
   screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],'delete-all':['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
   screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
-    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],'delete-all':['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm','result'],applock:['default','off'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention','delete-row'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],'delete-all':['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm','result'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
   stateInfo:{
@@ -554,6 +555,7 @@ const MOCK={
       'no-data':['new','No equivalent in the build (see Trips no-data).'],
       draft:['new','Editor before dates are chosen: the build validates on save (validatePlannedTrip) and shows no projection.']},
     settings:{default:['exists','SettingsScreen.kt today is one long page; the grouped chevron layout is the design.'],
+      'delete-row':['new','Proposal, owner decides: the Delete all data row (SettingsScreen.kt has it) as the last row of Data and privacy, danger-toned tile and title. It opens the hold sheet (screen delete-all).'],
       attention:['new','The build shows Tracking on/off with a permissions subtitle (settings_tracking_off_permissions) but no needs-attention row.']},
     rules:{default:['new','No Rules screen in the build: only the simplified-projection switch under a Rules section in SettingsScreen.kt; Home country and Tax-year start are in Profile today.']},
     backup:{default:['exists','Backup, export, Restore and Check a backup rows exist inline in SettingsScreen.kt. The sub-screen and the Last check line are the design.'],

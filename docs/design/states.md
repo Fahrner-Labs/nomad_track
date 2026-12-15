@@ -76,6 +76,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 |---|---|---|
 | `default` | `exists` | SettingsScreen.kt today is one long page; the grouped chevron layout is the design. |
 | `attention` | `new in this design` | The build shows Tracking on/off with a permissions subtitle (settings_tracking_off_permissions) but no needs-attention row. |
+| `delete-row` | `new in this design` | Proposal, owner decides: the Delete all data row (it exists in `SettingsScreen.kt`) as the last row of Data and privacy, danger-toned tile and title; it opens the hold sheet (`delete-all`). |
 
 ### `rules`
 

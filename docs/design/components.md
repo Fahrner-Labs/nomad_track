@@ -78,6 +78,18 @@ level colour for the number of items that need attention (warning amber, danger 
 tap target (Rule 5). An error is red text with the danger mark under the field, and the field border turns red; a
 summary notice on top counts the errors.
 
+**Field decision (owner, 2026-12-15): keep the outlined field.** "The border helps tell inputs apart." No tonal variant and no bottom-line variant.
+The tonal borderless field (fill `surfaceContainerHigh` = `badge`, no outline) was drawn and measured against the outlined one
+(record: `docs/design/FAH-707/field-compare.html`); WCAG 1.4.11 asks 3:1 for the control boundary:
+
+| Field edge against what surrounds it | Dark, page | Dark, card | Light, page | Light, card |
+|---|---|---|---|---|
+| Outlined (kit): `outline` colour | 7.41:1 | 6.60:1 | 5.20:1 | 5.73:1 |
+| Tonal fill (not adopted) | 1.36:1 | 1.21:1 | 1.12:1 | 1.24:1 |
+
+Rule 5 ("borders and pills only for things you tap") is met by both, since a field is tappable; the tonal field failed on contrast, not on the rule.
+A row that shows a value and opens a screen (Tax-year start) stays a row, not a field.
+
 **Dialogs:** a destructive dialog names what is removed and that it cannot be undone. A "type to confirm" variant is
 **not** part of the kit: the app has none today ("Delete all data" is a plain destructive confirm).
 
