@@ -1,0 +1,215 @@
+---
+title: Mockup states
+summary: Every state a mockup switch offers, with its status against the build (exists, new in this design, unverified).
+status: living
+date: 2026-12-15
+---
+
+# Mockup states
+
+What each mockup switch offers, so nobody has to find out by trial and error which states the app really has. The
+mockup HTML shows only the entries below; a state that is **new in this design** carries a visible NEW badge in the
+toolbar and on the frame. Checked against the code on 2026-12-15 (branch of FAH-707, based on `main` after FAH-706).
+
+**Statuses**
+
+- `exists`: the build has this state. The source is the composable or route, and the debug scenario key from
+  [qa.md](../agents/qa.md) when one reaches it.
+- `new in this design`: the build does not have it. The line says why it is needed.
+- `unreachable in the build`: the build has it, but no scenario or path reaches it (reason from the FAH-700 inventory).
+  No switch entry has this status today; such states are left out of the mockup.
+- `unverified`: not checked against the code; the line says what was looked at.
+
+A "content case" (longest names, many documents) is a way to fill a screen, not a state; it is listed as `exists`.
+
+**Not in the mockup, but in the build** (checked against the code, left out so the mockup does not grow):
+Tracking health has a *Setup incomplete* status for missing permissions and an Evidence integrity section; Settings has
+a Troubleshoot section (verbose logging, share logs) that the regrouped design does not place yet; App lock has an
+*unavailable* state (`settings_app_lock_unavailable`). The Today (13 scenarios) and Stats states are in FAH-658 and the
+FAH-700 inventory and are not repeated here.
+
+**Removed from FAH-707 after this check** (they exist nowhere in the build and nobody proposed them): Visas *error*,
+Visas *partial* (no end date: `validUntil` is required by the editor and the model), Backup *empty phone* (the build's
+Restore replaces all data on the device, with a confirmation, so the row is always active).
+
+## FAH-707
+
+### `visas`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. The Past group, inline Add button and missing FAB are the design, not states. |
+| `past-open` | `new in this design` | Past group of FAH-701. The build has no Past group: VisasDocuments.kt has no expired/superseded rule. |
+| `only-past` | `new in this design` | Follows from the Past group: every document is past, none active. |
+| `expired-here` | `new in this design` | Owner rule 2026-12-15 (expired is a problem only in the country you are in, with no newer document). The build has no in-country rule. |
+| `empty` | `exists` | EmptyState with Add visa action (VisasScreen.kt); debug scenario empty. |
+| `loading` | `exists` | Skeleton while the flows have not emitted (VisasLoadingContent, isLoading). Transient: no scenario shows it. |
+| `long` | `exists` | Content case, not a state: longest realistic names. The list is a LazyColumn. |
+| `many` | `exists` | Content case, not a state: 10+ documents. The list is a LazyColumn. |
+
+### `trips`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | Trips tab: PlannerScreen.kt, loud card + rows with projection lines; debug scenario planned-trip-visa-conflict. |
+| `calm` | `exists` | Same screen when no projection is loud (state.loud is optional). No debug scenario seeds it. |
+| `over` | `exists` | Schengen projection at danger level (TripProjection.Schengen, daysOver). No debug scenario; the mockup values are invented. |
+| `overlap` | `new in this design` | The Trips list has no overlap line. The build only shows overlap as the What-If conflict panel. |
+| `no-data` | `new in this design` | No equivalent in the build. The 14-day rule belongs to Today forecasts, not to trip projections (SimulateTrips not checked for it: unverified). |
+| `empty` | `exists` | TripsEmptyState (TripsComponents.kt); debug scenario empty. |
+| `loading` | `exists` | TripsLoadingContent when state.isLoading. Transient: no scenario shows it. |
+
+### `trip`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `new in this design` | Live projection inside the trip editor is new. Build: PlannedTripEditorScreen.kt has no projection; projections live in WhatIfScreen.kt / ProjectionCard.kt. Near-limit level exists in TripProjection (domain). |
+| `ok` | `new in this design` | Same new editor, level normal (levels exist in TripProjection (domain)). |
+| `over` | `new in this design` | Same new editor, level danger (levels exist in TripProjection (domain)). |
+| `overlap` | `new in this design` | Build: the What-If sheet adjusts overlapping trips (ConflictPanel); the editor has no overlap handling shown. Save-with-warning is a proposal. |
+| `no-data` | `new in this design` | No equivalent in the build (see Trips no-data). |
+| `draft` | `new in this design` | Editor before dates are chosen: the build validates on save (validatePlannedTrip) and shows no projection. |
+
+### `settings`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | SettingsScreen.kt today is one long page; the grouped chevron layout is the design. |
+| `attention` | `new in this design` | The build shows Tracking on/off with a permissions subtitle (settings_tracking_off_permissions) but no needs-attention row. |
+
+### `rules`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `new in this design` | No Rules screen in the build: only the simplified-projection switch under a Rules section in SettingsScreen.kt; Home country and Tax-year start are in Profile today. |
+
+### `backup`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | Backup, export, Restore and Check a backup rows exist inline in SettingsScreen.kt. The sub-screen and the Last check line are the design. |
+| `check-warn` | `new in this design` | A last-check result line on the row does not exist; the build shows the result in a dialog after picking a file. |
+
+### `applock`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | App lock switch with re-lock row when on (settings_app_lock_on, relock row). The sub-screen is the design. |
+| `off` | `exists` | App lock switch off (settings_app_lock_off). |
+
+### `health`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | TrackingHealthScreen.kt status Healthy. Reached from Settings; scenarios have tracking off, so Healthy needs live tracking. |
+| `attention` | `new in this design` | The build shows Setup incomplete for missing permissions (errorContainer); a battery-restricted status card is new (battery is only a row with Fix today). |
+| `off` | `exists` | Status Tracking off (diag_status_tracking_off); every debug scenario runs with tracking off. The build colours it tertiary (warning); the mockup uses danger. |
+| `no-pings` | `exists` | Status Waiting for first fix + No pings yet (diag_no_pings_yet); debug scenarios have 0 pings. |
+
+### `stays`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and filter chips are the design. |
+| `attention` | `new in this design` | Needs-attention filter replaces the Weak days screen (WeakDaysScreen.kt, reached from the Today weak-days row). |
+| `attention-empty` | `new in this design` | Empty result of the new filter. WeakDaysScreen.kt has its own empty branch (entries.isEmpty). |
+| `empty` | `exists` | EmptyState (stays_empty_title) in StaysScreen.kt; reached after deleting the only stay, debug scenario empty not checked: unverified. |
+| `loading` | `exists` | SkeletonList when ListPhase.LOADING (StaysScreen.kt). Transient: no scenario shows it. |
+| `long` | `exists` | Content case, not a state: longest country names. |
+
+## FAH-706 (component kit)
+
+### `icons`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `mockup19` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `tile` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `status` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `button`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `icon` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `sizes` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `placement` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `placement-b` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `header`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `top` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `top-long` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `pushed` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `pushed-actions` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `pushed-long` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `pushed-menu` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `nav`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `trips` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `badge-warning` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `badge-danger` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `detail`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `warning` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `danger` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `loading` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `not-found` | `new in this design` | No not-found branch found in the detail screens (grep NotFound/not_found returned only NumericSelector). |
+| `no-attachments` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `long` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `form`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `edit` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `errors` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `saving` | `exists` | PlannedTripEditorScreen.kt has SaveResult.Saving. |
+
+### `sheet`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `still-here` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `errors` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `saving` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `dialog`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `confirm` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `destructive` | `exists` | ConfirmDangerDialog.kt. |
+| `destructive-long` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `date` | `exists` | DatePickerDialogs.kt. |
+| `country` | `exists` | CountrySearchSheet.kt. |
+| `country-empty` | `exists` | CountrySearchSheet no-matches state, captured in FAH-700 (row 16). |
+| `option` | `exists` | OptionsBottomSheet.kt and RadioOptionPickerDialog.kt. |
+| `handoff` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `handoff-cancelled` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+
+### `states`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `empty` | `exists` | EmptyState.kt component; used by Visas, Trips and Stays. |
+| `empty-inline` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `loading` | `exists` | SkeletonList.kt and ListPhase.kt (skeleton with grace period). |
+| `loading-job` | `unverified` | Kit pattern or component variant, not checked against the code in this pass. |
+| `error` | `new in this design` | No error-state component in ui/components; StatusBanner is the nearest. Looked at the component list only. |
+| `error-inline` | `new in this design` | No inline error component found in ui/components (StatusBanner is the nearest). Looked at the component list only. |
+

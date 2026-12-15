@@ -222,17 +222,17 @@ function visaData(h,st){
       {code:'AE',title:L('United Arab Emirates · Golden visa','Vereinigte Arabische Emirate · Golden Visa'),sub:L(`Valid until ${dt('2036-01-14')}`,`Gültig bis ${dt('2036-01-14')}`),line:lv('good',L('Valid · 9 years left','Gültig · noch 9 Jahre'))},
       {code:'GE',title:L('Georgia · Residence permit','Georgien · Aufenthaltserlaubnis'),sub:L(`Valid until ${dt('2027-06-30')}`,`Gültig bis ${dt('2027-06-30')}`),line:lv('good',L('Valid · 6 months left','Gültig · noch 6 Monate'))}]]];}
   else if(st==='only-past'||st==='empty'){groups=[];if(st==='empty')pastL=[];}
-  else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,st==='partial'?[jp,vn]:[jp]],[G.res,[es]]];}
+  else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,[jp]],[G.res,[es]]];}
   const activeN=(loudO?1:0)+groups.reduce((n,g)=>n+g[1].length,0);
   return {loudO,groups,past:pastL,activeN};
 }
 function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==='b';
-  const sup=['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many'];
+  const sup=['default','past-open','only-past','expired-here','empty','loading','long','many'];
   if(!sup.includes(st)) return na(v);
   const nav=h.nav(2);
   if(st==='loading') return wrap(h,`${h.top(L('Visas','Visa'),h.sk('9em'))}<main class="scroll" aria-busy="true"><span class="vh">${L('Loading','Wird geladen')}</span>
     ${[0,1,2].map(i=>`<div class="card skr" aria-hidden="true"><span class="cb"></span><div class="grow">${h.sk(i?'55%':'70%')}${h.sk(i?'75%':'90%')}</div></div>`).join('')}</main>${nav}`);
-  if(st==='error') return wrap(h,`${h.top(L('Visas','Visa'),'')}<main class="scroll"><div class="notice danger" role="alert">${ic('octagon-alert')}<div><strong>${L('Visas could not be loaded','Visa konnten nicht geladen werden')}</strong>${L('The data on this phone has not changed. Try again.','Die Daten auf diesem Gerät sind unverändert. Versuche es erneut.')}</div></div>
+  if(false) return wrap(h,`${h.top(L('Visas','Visa'),'')}<main class="scroll"><div class="notice danger" role="alert">${ic('octagon-alert')}<div><strong>${L('Visas could not be loaded','Visa konnten nicht geladen werden')}</strong>${L('The data on this phone has not changed. Try again.','Die Daten auf diesem Gerät sind unverändert. Versuche es erneut.')}</div></div>
     <button class="btn out">${ic('refresh-cw')}${L('Try again','Erneut versuchen')}</button></main>${nav}`);
   const d=visaData(h,st), pastN=d.past.length;
   const sub=st==='empty'?'':L(`${d.activeN} active · ${pastN} past`,`${d.activeN} aktiv · ${pastN} vergangen`);
@@ -344,14 +344,14 @@ function rules(v){const h=H(v);const {L,ic,lv}=h; if(v.state!=='default') return
     <div class="card">${val(L('Limit warnings','Limit-Warnungen'),L('When the app warns you','Wann die App warnt'))}</div></main>`);}
 
 function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
-  if(!['default','empty-phone','check-warn'].includes(st)) return na(v);
+  if(!['default','check-warn'].includes(st)) return na(v);
   const r=(i,t,s,lvH)=>`<a class="row" href="#"><span class="tile">${ic(i)}</span><div class="grow"><div class="mid">${t}</div>${s?`<div class="sub">${s}</div>`:''}${lvH||''}</div><span class="chev">${ic('chevron-right')}</span></a>`;
   const chk=st==='check-warn'?lv('warn',L(`Last check ${dt('2026-12-03',true)}: 2 evidence files are missing`,`Letzte Prüfung ${dt('2026-12-03',true)}: 2 Nachweisdateien fehlen`))
     :lv('good',L(`Last check ${dt('2026-12-03',true)}: readable, all files present`,`Letzte Prüfung ${dt('2026-12-03',true)}: lesbar, alle Dateien vorhanden`));
   return wrap(h,`${h.bar(L('Backup and export','Backup und Export'))}<main class="scroll">
     <h2 class="t-sec">${L('Back up','Sichern')}</h2><div class="card">${r('database-backup',L('Back up now','Jetzt sichern'),L(`Last backup ${dt('2026-12-03')}`,`Letztes Backup ${dt('2026-12-03')}`))}${r('hard-drive-download',L('Auto-backup','Auto-Backup'),L('On · weekly · Documents/NomadTrack','An · wöchentlich · Dokumente/NomadTrack'))}</div>
-    <h2 class="t-sec">${L('Check and restore','Prüfen und wiederherstellen')}</h2><div class="card">${r('file-search',L('Backup check','Backup-Prüfung'),L('Reads your last backup and changes nothing','Liest dein letztes Backup und ändert nichts'),chk)}
-      ${r('archive-restore',L('Restore from a backup','Aus Backup wiederherstellen'),st==='empty-phone'?L('Choose a NomadTrack backup file','Wähle eine NomadTrack-Backup-Datei'):L('Works on a phone with no data. Tap to see why.','Funktioniert auf einem Gerät ohne Daten. Tippe, um den Grund zu sehen.'))}</div>
+    <h2 class="t-sec">${L('Check and restore','Prüfen und wiederherstellen')}</h2><div class="card">${r('file-search',L('Backup check','Backup-Prüfung'),L('Inspect contents and verify integrity — nothing is restored','Inhalt ansehen und Integrität prüfen – nichts wird wiederhergestellt'),chk)}
+      ${r('archive-restore',L('Restore from a backup','Aus Backup wiederherstellen'),L('Replaces all data on this device','Ersetzt alle Daten auf diesem Gerät'))}</div>
     <h2 class="t-sec">${L('Export','Export')}</h2><div class="card">${r('file-down',L('Evidence report (PDF)','Nachweisbericht (PDF)'),L('Stays, days per country, confidence','Aufenthalte, Tage je Land, Konfidenz'))}${r('file-down',L('Stays and days (CSV)','Aufenthalte und Tage (CSV)'),L('For your tax adviser','Für deine Steuerberatung'))}</div></main>`);}
 
 function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
@@ -415,15 +415,56 @@ const MOCK={
   devices:['android'],
   themes:['dark','light'],
   langs:['en','de'], longestLang:'de',
-  states:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many','calm','over','overlap','no-data','ok','draft','attention','empty-phone','check-warn','off','no-pings','attention-empty'],
+  states:['default','past-open','only-past','expired-here','empty','loading','long','many','calm','over','overlap','no-data','ok','draft','attention','check-warn','off','no-pings','attention-empty'],
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
   variants:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],
   // round 2: Visas with type subheads (a) and without (a-flat: type as a quiet label in each row)
   stateVariants:{visas:['a','a-flat','a-f200','a-flat-f200']},
   screenVariants:{visas:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
-  screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
-    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','empty-phone','check-warn'],applock:['default','off'],
+  screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
+  // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
+  stateInfo:{
+    visas:{default:['exists','Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. The Past group, inline Add button and missing FAB are the design, not states.'],
+      'past-open':['new','Past group of FAH-701. The build has no Past group: VisasDocuments.kt has no expired/superseded rule.'],
+      'only-past':['new','Follows from the Past group: every document is past, none active.'],
+      'expired-here':['new','Owner rule 2026-12-15 (expired is a problem only in the country you are in, with no newer document). The build has no in-country rule.'],
+      empty:['exists','EmptyState with Add visa action (VisasScreen.kt); debug scenario empty.'],
+      loading:['exists','Skeleton while the flows have not emitted (VisasLoadingContent, isLoading). Transient: no scenario shows it.'],
+      long:['exists','Content case, not a state: longest realistic names. The list is a LazyColumn.'],
+      many:['exists','Content case, not a state: 10+ documents. The list is a LazyColumn.']},
+    trips:{default:['exists','Trips tab: PlannerScreen.kt, loud card + rows with projection lines; debug scenario planned-trip-visa-conflict.'],
+      calm:['exists','Same screen when no projection is loud (state.loud is optional). No debug scenario seeds it.'],
+      over:['exists','Schengen projection at danger level (TripProjection.Schengen, daysOver). No debug scenario; the mockup values are invented.'],
+      overlap:['new','The Trips list has no overlap line. The build only shows overlap as the What-If conflict panel.'],
+      'no-data':['new','No equivalent in the build. The 14-day rule belongs to Today forecasts, not to trip projections (SimulateTrips not checked for it: unverified).'],
+      empty:['exists','TripsEmptyState (TripsComponents.kt); debug scenario empty.'],
+      loading:['exists','TripsLoadingContent when state.isLoading. Transient: no scenario shows it.']},
+    trip:{default:['new','Live projection inside the trip editor is new. Build: PlannedTripEditorScreen.kt has no projection; projections live in WhatIfScreen.kt / ProjectionCard.kt. Near-limit level exists in TripProjection (domain).'],
+      ok:['new','Same new editor, level normal (levels exist in TripProjection (domain)).'],
+      over:['new','Same new editor, level danger (levels exist in TripProjection (domain)).'],
+      overlap:['new','Build: the What-If sheet adjusts overlapping trips (ConflictPanel); the editor has no overlap handling shown. Save-with-warning is a proposal.'],
+      'no-data':['new','No equivalent in the build (see Trips no-data).'],
+      draft:['new','Editor before dates are chosen: the build validates on save (validatePlannedTrip) and shows no projection.']},
+    settings:{default:['exists','SettingsScreen.kt today is one long page; the grouped chevron layout is the design.'],
+      attention:['new','The build shows Tracking on/off with a permissions subtitle (settings_tracking_off_permissions) but no needs-attention row.']},
+    rules:{default:['new','No Rules screen in the build: only the simplified-projection switch under a Rules section in SettingsScreen.kt; Home country and Tax-year start are in Profile today.']},
+    backup:{default:['exists','Backup, export, Restore and Check a backup rows exist inline in SettingsScreen.kt. The sub-screen and the Last check line are the design.'],
+      'check-warn':['new','A last-check result line on the row does not exist; the build shows the result in a dialog after picking a file.']},
+    applock:{default:['exists','App lock switch with re-lock row when on (settings_app_lock_on, relock row). The sub-screen is the design.'],
+      off:['exists','App lock switch off (settings_app_lock_off).']},
+    health:{default:['exists','TrackingHealthScreen.kt status Healthy. Reached from Settings; scenarios have tracking off, so Healthy needs live tracking.'],
+      attention:['new','The build shows Setup incomplete for missing permissions (errorContainer); a battery-restricted status card is new (battery is only a row with Fix today).'],
+      off:['exists','Status Tracking off (diag_status_tracking_off); every debug scenario runs with tracking off. The build colours it tertiary (warning); the mockup uses danger.'],
+      'no-pings':['exists','Status Waiting for first fix + No pings yet (diag_no_pings_yet); debug scenarios have 0 pings.']},
+    stays:{default:['exists','StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and filter chips are the design.'],
+      attention:['new','Needs-attention filter replaces the Weak days screen (WeakDaysScreen.kt, reached from the Today weak-days row).'],
+      'attention-empty':['new','Empty result of the new filter. WeakDaysScreen.kt has its own empty branch (entries.isEmpty).'],
+      empty:['exists','EmptyState (stays_empty_title) in StaysScreen.kt; reached after deleting the only stay, debug scenario empty not checked: unverified.'],
+      loading:['exists','SkeletonList when ListPhase.LOADING (StaysScreen.kt). Transient: no scenario shows it.'],
+      long:['exists','Content case, not a state: longest country names.']}
+  },
   pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
     ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],['--accent','--badge','non-text'],
     ['--text','--warn-fill','text'],['--text','--danger-fill','text'],['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--on-fill-2','--warn-fill','text'],['--on-fill-2','--danger-fill','text'],
@@ -449,15 +490,26 @@ function draw(){
   de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
   Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
   f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  const si=(MOCK.stateInfo&&MOCK.stateInfo[S.screen]||{})[S.state];
+  if(si&&si[0]==='new') f.insertAdjacentHTML('beforeend','<span data-target-exempt style="position:absolute;top:5px;left:12px;font:600 10px/1 system-ui,sans-serif;letter-spacing:.4px;padding:3px 6px;border-radius:4px;background:var(--accent);color:var(--on-accent)">NEW</span>');
+  else if(si&&si[0]!=='exists') f.insertAdjacentHTML('beforeend','<span style="position:absolute;top:5px;left:12px;font:500 10px/1 system-ui,sans-serif;padding:3px 6px;border-radius:4px;border:1px solid var(--outline);color:var(--text-2)">'+si[0]+'</span>');
   document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
   try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
 }
 function bar(){
   const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
   const b=document.getElementById('bar');
+  // Only the states this screen really offers; each carries its status (docs/design/states.md): exists, NEW (new in this design), unverified, unreachable.
+  const sts=(MOCK.screenStates&&MOCK.screenStates[S.screen])||MOCK.states, info=(MOCK.stateInfo&&MOCK.stateInfo[S.screen])||{};
+  const tag=o=>{const i=info[o]; return !i?'':i[0]==='new'?' · NEW':i[0]==='exists'?'':' · '+i[0];};
+  const stSel=`<label>state <select data-k="state">${sts.map(o=>`<option value="${o}" ${o===S.state?'selected':''}>${o}${tag(o)}</option>`).join('')}</select></label>`;
+  const cur=info[S.state];
   b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
-    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
-  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
+    +stSel+sel('variant',(MOCK.screenVariants&&MOCK.screenVariants[S.screen])||MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`
+    +(cur?`<span class="stn" style="flex-basis:100%;font-size:12px;color:#ffd54a">${cur[0]==='new'?'NEW in this design':cur[0]}: ${cur[1]}</span>`:'');
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value;
+    if(k==='screen'){const l=(MOCK.screenStates&&MOCK.screenStates[S.screen])||MOCK.states; if(!l.includes(S.state)) S.state=l[0]; const v=(MOCK.screenVariants&&MOCK.screenVariants[S.screen])||MOCK.variants; if(!v.includes(S.variant)) S.variant=v[0];}
+    bar(); draw()};
 }
 window.MOCK=MOCK; window.DEVICES=DEVICES;
 bar(); draw();
