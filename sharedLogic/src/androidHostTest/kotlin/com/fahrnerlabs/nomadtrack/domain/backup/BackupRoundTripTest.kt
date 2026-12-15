@@ -348,7 +348,7 @@ class BackupRoundTripTest {
         )
 
         val manifest = builder(source).build()
-        assertEquals(8, manifest.formatVersion)
+        assertEquals(9, manifest.formatVersion)
         val edited = manifest.crossings.single { it.toCountryCode == "DE" }
         assertEquals(day(1), edited.previousEntryAtEpochMs)
         assertEquals(day(10), edited.previousExitAtEpochMs)

@@ -5,12 +5,15 @@ import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.backup.AndroidBackupSettingsStore
+import com.fahrnerlabs.nomadtrack.backup.AndroidLocaleManagerAppLanguage
 import com.fahrnerlabs.nomadtrack.backup.BackupOperations
 import com.fahrnerlabs.nomadtrack.backup.ReminderStoresCleanup
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupSettingsStore
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
@@ -119,6 +122,13 @@ val appModule = module {
     single<StayChangeListener> { get<LimitReminderTriggers>() }
     single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single<BackupSettingsStore> {
+        AndroidBackupSettingsStore(
+            userPreferences = get(),
+            trackingController = get(),
+            appLanguage = AndroidLocaleManagerAppLanguage(androidContext()),
+        )
+    }
     single {
         BackupController(
             context = androidContext(),
@@ -128,6 +138,7 @@ val appModule = module {
                 backupRestorer = get(),
                 inspectBackup = get(),
                 evidenceFileStore = get(),
+                backupSettings = get(),
             ),
             userPreferences = get(),
             reminderStores = ReminderStoresCleanup(

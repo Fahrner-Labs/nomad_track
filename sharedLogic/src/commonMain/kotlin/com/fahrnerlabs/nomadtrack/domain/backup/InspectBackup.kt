@@ -38,6 +38,7 @@ data class BackupInspection(
     val personalDocuments: Int,
     val plannedTrips: Int,
     val chainDays: Int,
+    val settingsIncluded: Boolean,
     /** Chain re-verified from the backup's own pings; null = no chain (pre-v6). */
     val chain: ChainVerification?,
     val firstCrossingAt: Instant?,
@@ -81,6 +82,8 @@ class InspectBackup(private val hasher: Hasher) {
             personalDocuments = manifest.personalDocuments.size,
             plannedTrips = manifest.plannedTrips.size,
             chainDays = manifest.pingChain.size,
+            settingsIncluded = manifest.formatVersion >= BACKUP_SETTINGS_FORMAT_VERSION &&
+                manifest.settings != null,
             chain = null,
             firstCrossingAt = null,
             lastCrossingAt = null,
@@ -157,6 +160,8 @@ class InspectBackup(private val hasher: Hasher) {
             personalDocuments = result.personalDocumentsRestored,
             plannedTrips = result.plannedTripsRestored,
             chainDays = chainDays,
+            settingsIncluded = manifest.formatVersion >= BACKUP_SETTINGS_FORMAT_VERSION &&
+                manifest.settings != null,
             chain = if (chainDays > 0) {
                 VerifyPingChainUseCase(pings, chainRepo, hasher)()
             } else {

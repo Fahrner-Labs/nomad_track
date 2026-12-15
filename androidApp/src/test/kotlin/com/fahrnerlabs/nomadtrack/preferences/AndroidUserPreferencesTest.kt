@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.preferences
 import android.app.Application
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import org.junit.After
@@ -33,6 +34,16 @@ class AndroidUserPreferencesTest {
     }
 
     private fun prefs() = context.getSharedPreferences("nomadtrack_user", Context.MODE_PRIVATE)
+
+    @Test
+    fun `pdf export language defaults English and persists changes`() {
+        val preferences = AndroidUserPreferences(context)
+        assertEquals(PdfExportLanguage.ENGLISH, preferences.pdfExportLanguage.value)
+        preferences.setPdfExportLanguage(PdfExportLanguage.GERMAN)
+        assertEquals(PdfExportLanguage.GERMAN, preferences.pdfExportLanguage.value)
+        val reread = AndroidUserPreferences(context)
+        assertEquals(PdfExportLanguage.GERMAN, reread.pdfExportLanguage.value)
+    }
 
     @Test
     fun `warning leads and reminder switches default without stored values`() {

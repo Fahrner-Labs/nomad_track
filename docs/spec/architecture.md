@@ -52,6 +52,16 @@ Core structure:
 - **Evidence** (photos, boarding passes, stamps, receipts) is anchored on a date and country or on a crossing.
 - **Visas**, **personal documents** and **planned trips** carry their own evidence tables.
 
+## Backup format
+
+A backup is a ZIP with `manifest.json` (format version constant `BACKUP_FORMAT_VERSION`) and its evidence files.
+Restore reads every older format and refuses a newer one. Format 9 adds an optional `settings` block carrying the
+user's portable settings: warning leads, the four reminder switches, auto-backup on/off and interval, PDF export
+language, the app language when set as a per-app locale, and whether location tracking is enabled. Unknown or
+invalid values in the block are ignored per key; manifests 1–8 leave settings untouched. Device-bound state never
+travels: auto-backup folder URI, app lock and its PIN/biometric state, notification-channel state, system
+permissions and the onboarding-completed flag.
+
 ## Tracking pipeline
 
 1. A foreground service (type `location`) requests low-priority fused location updates every 30–60 minutes; geofence

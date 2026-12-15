@@ -99,6 +99,7 @@ data class SettingsUi(
     val backupCheckResult: BackupInspection? = null,
     val backupCheckError: String? = null,
     val appVersion: String,
+    val pdfExportLanguage: PdfExportLanguage = PdfExportLanguage.ENGLISH,
 )
 
 /** The callbacks the settings screen raises. */
@@ -240,7 +241,7 @@ fun SettingsScreen(
         OptionsBottomSheet(
             title = stringResource(R.string.settings_pdf_language_title),
             options = PdfExportLanguage.entries.toList(),
-            selected = PdfExportLanguage.ENGLISH,
+            selected = ui.pdfExportLanguage,
             labelOf = {
                 when (it) {
                     PdfExportLanguage.ENGLISH -> "English"
