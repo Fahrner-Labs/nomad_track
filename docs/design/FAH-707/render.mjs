@@ -39,10 +39,12 @@ for (const screen of M.screens) {
 }
 
 const targetFails = new Map(); let targetsChecked = 0;
+const pageErrors = []; // a script error leaves a blank frame; fail the run (FAH-707)
 for (const f of frames) {
   const [w, h, pointer] = M.sizes[f.device];
   const ctx = await ctxFor(w, h, pointer === 'coarse');
   const p = await ctx.newPage();
+  p.on('pageerror', e => pageErrors.push(`${f.screen}/${f.state}/${f.lang}: ${e.message}`));
   await p.goto(`${url}?${new URLSearchParams({ ...f, bare: '1' })}`);
   await p.evaluate(() => document.fonts.ready);
   f.png = await p.locator('#frame').screenshot();
@@ -142,4 +144,5 @@ ${targetsChecked} targets measured.${tFails.length ? `\n\n| Screen | Device | St
 `;
 writeFileSync(join(out, 'report.md'), report);
 console.log(`${frames.length} frames, ${sheets.length} sheets, contrast ${cFails.length} fail, targets ${tFails.length} fail → ${out}`);
-process.exit(cFails.length || tFails.length ? 2 : 0);
+if (pageErrors.length) console.error('PAGE ERRORS:', [...new Set(pageErrors)].slice(0, 10));
+process.exit(cFails.length || tFails.length || pageErrors.length ? 2 : 0);

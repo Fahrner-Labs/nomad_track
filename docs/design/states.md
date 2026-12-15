@@ -38,7 +38,9 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 
 | State | Status | Source or reason |
 |---|---|---|
-| `default` | `exists` | Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. Category order (stay permission, residence, passport, other) is already the build order; Past group, inline Add button and missing FAB are the design, not states. |
+| `default` | `exists` | Visas tab (sample: US passport, so the Schengen row shows): VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. Category order (stay permission, residence, passport, other) is already the build order; Past group, inline Add button and missing FAB are the design, not states. |
+| `schengen-citizen` | `new in this design` | Owner decision 2026-12-15: the Schengen 90/180 row shows only when Schengen applies to the user, so it is absent here. Citizenship is derived, never typed: `deriveCitizenships(documents, now)` in `Citizenships.kt` = issuing countries of valid passports and ID cards (a driver's licence or a residence permit proves nothing; an expired passport drops out). The row is hidden when `isSchengenExempt(citizenships)` is true, i.e. a valid passport or ID of an EU, EEA or Swiss state (the build's list, which includes EU states outside Schengen). Sample: German passport and ID. The build's Visas tab has no Schengen row at all today; the same value already gates the Today Schengen card (`OverviewViewModel`: `schengenApplies = !isSchengenExempt`) and the trip projections. |
+| `schengen-unknown` | `new in this design` | No valid passport or ID card on file, so citizenship is unknown (empty set). The build treats that as Schengen applies (`schengenApplies = !isSchengenExempt(emptySet) = true`), so the row stays shown; the quiet line asking for a passport or ID card in Profile is new. The `default` frame is the third case: a non-exempt passport (sample: US), row shown, no note. |
 | `past-open` | `new in this design` | Past group of FAH-701. The build has no Past group: VisasDocuments.kt has no expired/superseded rule. |
 | `only-past` | `new in this design` | Follows from the Past group: every document is past, none active. |
 | `expired-here` | `new in this design` | Owner rule 2026-12-15 (expired is a problem only in the country you are in, with no newer document). The build has no in-country rule. |
@@ -54,8 +56,8 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 | `default` | `exists` | Trips tab: PlannerScreen.kt, loud card + rows with projection lines; debug scenario planned-trip-visa-conflict. |
 | `calm` | `exists` | Same screen when no projection is loud (state.loud is optional). No debug scenario seeds it. |
 | `over` | `exists` | Schengen projection at danger level (TripProjection.Schengen, daysOver). No debug scenario; the mockup values are invented. |
-| `overlap` | `new in this design` | Owner decision 2026-12-15: warn and allow saving; overlap visible in the list. The build has no overlap marker or line in the Trips list; it only adjusts overlapping trips in the What-If conflict panel. DAY RULE (proposal): a calendar day inside two trips counts once in every total, and for the country of the trip that starts later (in the What-If the edited trip takes the days). |
-| `no-data` | `new in this design` | No equivalent in the build. The 14-day rule belongs to Today forecasts, not to trip projections (SimulateTrips not checked for it: unverified). |
+| `overlap` | `new in this design` | Owner decision 2026-12-15: warn and allow saving; overlap visible in the list. The build has no overlap marker or line in the Trips list; it only adjusts overlapping trips in the What-If conflict panel. DAY RULE (confirmed by the owner 2026-12-15): a calendar day inside two trips counts once in every total, and for the country of the trip that starts later (in the What-If the edited trip takes the days). |
+| `no-data` | `new in this design` | Wording is new. Checked 2026-12-16: `SimulateTrips` has no minimum number of recorded days; it counts whatever stays exist, so with none the projection is only the trip's own days. The 14-day rule (`TOO_FEW_RECORDED_DAYS`) belongs to the Today forecast (qa.md `little-data`), and `ResidencyProjection.NoData` (`Calculate183Days.kt`) applies only to the Today crossing-date forecast. So there is no "not enough data" block: the state says only this trip is counted. |
 | `empty` | `exists` | TripsEmptyState (TripsComponents.kt); debug scenario empty. |
 | `loading` | `exists` | TripsLoadingContent when state.isLoading. Transient: no scenario shows it. |
 
@@ -67,7 +69,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 | `ok` | `new in this design` | Same new editor, level normal (levels exist in TripProjection (domain)). |
 | `over` | `new in this design` | Same new editor, level danger (levels exist in TripProjection (domain)). |
 | `overlap` | `new in this design` | Owner decision 2026-12-15: warn and allow saving. Build: the What-If sheet adjusts overlapping trips (ConflictPanel); PlannedTripEditorScreen shows no overlap. Same day rule as Trips overlap: a day in two trips counts once, for the trip that starts later. |
-| `no-data` | `new in this design` | No equivalent in the build (see Trips no-data). |
+| `no-data` | `new in this design` | Same as Trips `no-data`: no minimum of recorded days in `SimulateTrips`; the notice says only this trip is counted. |
 | `draft` | `new in this design` | Editor before dates are chosen: the build validates on save (validatePlannedTrip) and shows no projection. |
 
 ### `settings`
@@ -76,7 +78,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 |---|---|---|
 | `default` | `exists` | SettingsScreen.kt today is one long page; the grouped chevron layout is the design. |
 | `attention` | `new in this design` | The build shows Tracking on/off with a permissions subtitle (settings_tracking_off_permissions) but no needs-attention row. |
-| `delete-row` | `new in this design` | Proposal, owner decides: the Delete all data row (it exists in `SettingsScreen.kt`) as the last row of Data and privacy, danger-toned tile and title; it opens the hold sheet (`delete-all`). |
+| `delete-row` | `new in this design` | Owner decision 2026-12-15: the Delete all data row (it exists in `SettingsScreen.kt`) is the last row of Data and privacy, danger-toned tile and title; it opens the hold sheet (`delete-all`). |
 
 ### `rules`
 
@@ -152,7 +154,7 @@ Open the live page with `mockup.html?screen=delete-all&state=default` (`deleteal
 | `default` | `exists` | StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and the All / Needs attention segmented control (kit component, 12 dp, 48 dp) are the design. |
 | `attention` | `new in this design` | Needs-attention filter replaces the Weak days screen (WeakDaysScreen.kt, reached from the Today weak-days row). |
 | `attention-empty` | `new in this design` | Empty result of the new filter. WeakDaysScreen.kt has its own empty branch (entries.isEmpty). |
-| `empty` | `exists` | EmptyState (stays_empty_title) in StaysScreen.kt; reached after deleting the only stay, debug scenario empty not checked: unverified. |
+| `empty` | `exists` | EmptyState (`stays_empty_title`) in `StaysScreen.kt`. Debug scenario `empty` (qa.md: it clears stays, pings, visas, documents, planned trips and crossings) leaves the Stays list empty, so it shows this state; also reached after deleting the only stay. |
 | `loading` | `exists` | SkeletonList when ListPhase.LOADING (StaysScreen.kt). Transient: no scenario shows it. |
 | `long` | `exists` | Content case, not a state: longest country names. |
 
