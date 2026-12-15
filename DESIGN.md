@@ -170,8 +170,11 @@ One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThi
 
 `extraSmall` 8 dp (chips), `small` 12 dp (inner cards), `medium` 16 dp (stat cards, banners), `large` 20 dp (hero cards), `extraLarge` 28 dp (sheets). No shape smaller than 8 dp.
 
+**Buttons are 12 dp rectangles** (owner decision 2026-12-15, FAH-707): one shape family with fields, the segmented control and cards, not the Material pill. It applies to every `NomadButton` style and size (Compact is a 36 dp face in a 48 dp touch target) and to `HoldToConfirmButton`. The shape lives on the theme as `MaterialTheme.shapes.button`; Material 3 buttons hardcode a pill, so raw `Button`, `FilledTonalButton`, `OutlinedButton` and `TextButton` calls are banned in app sources and guarded by `NomadButtonTest`.
+
 ## Components
 
+- **NomadButton**: the only button in the app (`ui/components/NomadButton.kt`): `Primary`, `Secondary`, `Quiet`, `Destructive`; `Regular` (48 dp, 14 sp, padding 10/16) or `Compact` (36 dp face in a 48 dp touch target, 13 sp, padding 6/14); optional leading icon slot; `enabled`, `loading` (spinner plus label) and `block`; 12 dp rectangle. Low-emphasis danger is `Quiet` with `danger = true`; `Destructive` is the filled dialog button. Screens follow the kit rule of at most one loud (Primary or filled Destructive) button per screen.
 - **HeroCard**: the primary figure on a screen; takes a container colour, with urgency states passing the tertiary or error container.
 - **StatCard**: value, label and ratio track. Tint shifts to `tertiaryContainer` at ratio ≥ 0.8 and `errorContainer` at ≥ 0.95 (`StatCard.kt`, constants `STAT_CARD_WARNING`, `STAT_CARD_CRITICAL`). See Decisions.
 - **StatusBanner**: `BannerSeverity` INFO, WARNING, CRITICAL.

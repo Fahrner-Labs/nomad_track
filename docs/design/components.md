@@ -20,7 +20,7 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 | `NomadIcon` | Draws a `NomadIcons` vector at 16, 20, 24 or 26 dp in a given token colour; decorative by default (`contentDescription = null`). |
 | `IconTile` | 36 dp square, radius 10 dp, track colour, 20 dp icon; optional status tint. Leads a row. |
 | `StatusMark` | The Dive Hub circle-check, triangle and octagon at 16, 20 or 26 dp; always next to level text. |
-| `NomadButton` | The only button: style `Primary`, `Secondary`, `Quiet`, `Destructive`; size `Regular` (48 dp) or `Compact` (36 dp face in a 48 dp touch target); optional leading icon; `loading` and `enabled` state; 12 dp rectangle (owner decision 2026-12-15 against the full pill, FAH-707: one shape family with fields, segmented control and cards; applies to all styles, Compact and `HoldToConfirmButton`). Raw M3 `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton` are banned in screens. |
+| `NomadButton` | The only button: style `Primary`, `Secondary`, `Quiet`, `Destructive`; size `Regular` (48 dp, 14 sp, padding 10/16) or `Compact` (36 dp face in a 48 dp touch target, 13 sp, padding 6/14); optional leading icon slot (18 dp Regular, 16 dp Compact; an 8/6 dp gap); `loading`, `enabled`, `danger` (low-emphasis Quiet/Secondary) and `block`; 12 dp rectangle from `MaterialTheme.shapes.button` (owner decision 2026-12-15 against the full pill, FAH-707: one shape family with fields, segmented control and cards; applies to all styles, Compact and `HoldToConfirmButton`). Raw M3 `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton` are banned in screens and guarded by `NomadButtonTest`. |
 | `NomadIconButton` | A 48 dp icon-only action for headers; needs a content description. |
 | `ScreenHeader` | One header: `TopLevel` (title, avatar on one row, optional subtitle) or `Pushed` (back or close, title, optional subtitle, up to two actions, overflow at large font). Replaces every `LargeTopAppBar` and `TopAppBar`. |
 | `NomadNavigationBar` | Three destinations, solid, no indicator pill, outline icons, optional status badge. |
@@ -119,3 +119,8 @@ trip or visa can be entered again; a hold on every delete would become a habit a
 `#FFFFFF`) and `onWarning` (text on the warning badge; dark `#1F1500`, light `#FFFFFF`). The loud fills and the supporting
 text colour are existing tokens (`warningLoudFill`, `dangerLoudFill`, `supportingOnLoudFill`). The mockup's scrim is the
 platform's.
+
+**Build difference (FAH-712):** until `onDanger` is added to `Color.kt`, `NomadButton` uses the existing `onAccent`
+token for the Destructive label (dark `#0B1226`, light `#FFFFFF`); the kit mockup's proposed `onDanger` is dark
+`#2B0A10`. Light is identical; dark destructive labels are slightly cooler. Secondary borders use the existing
+`outline`/`muted` token. The leading icon is a slot until foundation A (`NomadIcon`) is merged.

@@ -17,12 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import androidx.compose.runtime.LaunchedEffect
@@ -404,20 +403,17 @@ private fun VisaMultiEntryRow(multiEntry: Boolean, onMultiEntryChange: (Boolean)
 
 @Composable
 private fun VisaSaveButton(saving: Boolean, onClick: () -> Unit) {
-    Button(
+    NomadButton(
+        text = if (saving) {
+            stringResource(R.string.comp_saving)
+        } else {
+            stringResource(R.string.visadetail_save)
+        },
         onClick = onClick,
         enabled = !saving,
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-    ) {
-        Text(
-            text = if (saving) {
-                stringResource(R.string.comp_saving)
-            } else {
-                stringResource(R.string.visadetail_save)
-            },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        loading = saving,
+        block = true,
+    )
 }
 
 private data class VisaEditorOverlayState(

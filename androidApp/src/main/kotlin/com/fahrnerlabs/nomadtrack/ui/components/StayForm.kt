@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -169,21 +167,22 @@ private fun StayFormContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            OutlinedButton(onClick = actions.onCancel, enabled = !state.busy) {
-                Text(stringResource(R.string.comp_cancel))
-            }
-            Button(
+            NomadButton(
+                text = stringResource(R.string.comp_cancel),
+                onClick = actions.onCancel,
+                enabled = !state.busy,
+                style = NomadButtonStyle.Secondary,
+            )
+            NomadButton(
+                text = if (state.busy) {
+                    stringResource(R.string.comp_saving)
+                } else {
+                    stringResource(R.string.comp_save)
+                },
                 enabled = !state.busy && form.country.isNotBlank(),
+                loading = state.busy,
                 onClick = { form.submit(actions, exitBeforeEntryError) },
-            ) {
-                Text(
-                    if (state.busy) {
-                        stringResource(R.string.comp_saving)
-                    } else {
-                        stringResource(R.string.comp_save)
-                    },
-                )
-            }
+            )
         }
     }
 }
