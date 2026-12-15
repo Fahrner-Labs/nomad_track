@@ -409,8 +409,9 @@ function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
 /* ---- Restore with data: bottom sheet, danger button held for 3 s (HoldToConfirmButton) ---- */
 function holdFrame(v,K){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sheet':v.state;
   const D=K==='delete';
-  const S=['sheet','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'];
+  const S=['sheet','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'].concat(D?['result']:[]);
   if(!S.includes(st)) return na(v);
+  if(st==='result') return `${tall(v)}<div style="display:flex;flex-direction:column;flex:1;position:relative;min-height:915px">${visas({...v,state:'empty'})}<div class="app ${h.cls}" style="position:absolute;left:16px;right:16px;bottom:84px;min-height:0;flex:none"><div role="status" style="background:var(--text);color:var(--bg);border-radius:12px;padding:14px 16px;font-size:calc(14px*var(--fs));display:flex;gap:10px;align-items:center">${ic('circle-check')}<span>${L('All data deleted','Alle Daten gelöscht')}</span></div><p class="t-label" style="margin:8px 4px 0;background:var(--surface);padding:6px 8px;border-radius:8px">${L('Illustrative still: the app is empty. Nothing was deleted in this mockup; the Visas empty state stands in for the first screen after deleting.','Illustratives Standbild: Die App ist leer. In diesem Mockup wurde nichts gelöscht; der leere Visa-Zustand steht für den ersten Bildschirm nach dem Löschen.')}</p></div></div>`;
   const base=D?settings({...v,state:'default'}):backup({...v,state:'default'});
   const pct={'sheet':0,'hold-1':33,'hold-2':66,'hold-3':94,'done':100,'cancelled':0,'reduced':50,'a11y-confirm':0}[st];
   const C=D?{icon:'trash-2',
@@ -525,9 +526,9 @@ const MOCK={
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
   variants:['a','a-f200'],
   // a = Past group as a collapsed section (owner: final), f200 = font scale 200 %
-  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],deleteall:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],'delete-all':['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
   screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
-    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],deleteall:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],applock:['default','off'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],'delete-all':['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm','result'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
   stateInfo:{
@@ -565,7 +566,8 @@ const MOCK={
       cancelled:['new','Released before 3 s: fill resets, nothing replaced, a status line says so.'],
       reduced:['new','Reduced motion (animator scale 0): 3 steps and a counted label instead of a smooth fill.'],
       'a11y-confirm':['new','TalkBack / switch access: custom action on the hold button opens an extra confirm dialog; no hold needed.']},
-    deleteall:{default:['new','Delete-all-data confirm. The build asks a plain ConfirmDangerDialog (SettingsScreen.kt, settings_delete_all_confirm_*) with the CTA Delete everything; the bottom sheet with counts and a held button is new (owner decision 2026-12-15). Counts are sample data. No row for it in the regrouped Settings yet.'],
+    'delete-all':{result:['new','What the live hold shows after it completes: the app empty, with the build\'s snackbar text "All data deleted" (settings_delete_all_done). Illustrative: the build does not define which screen follows.'],
+      default:['new','Delete-all-data confirm. The build asks a plain ConfirmDangerDialog (SettingsScreen.kt, settings_delete_all_confirm_*) with the CTA Delete everything; the bottom sheet with counts and a held button is new (owner decision 2026-12-15). Counts are sample data. No row for it in the regrouped Settings yet.'],
       'hold-1':['new','Held button, a third of the 3 s done. Same component HoldToConfirmButton.'],
       'hold-2':['new','Held button, two thirds done.'],
       'hold-3':['new','Held button, almost complete.'],
@@ -593,7 +595,7 @@ const MOCK={
     ['--warn','--surface','text'],['--danger','--surface','text'],['--good','--surface','text'],['--warn','--bg','text'],['--danger','--bg','text'],
     ['--on-danger','--danger','text'],['--danger','--danger-bg','text'],['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
   strings:{en:{},de:{}},
-  screens:{visas,trips,trip,settings,rules,backup,restore,deleteall,applock,health,stays}
+  screens:{visas,trips,trip,settings,rules,backup,restore,'delete-all':deleteall,applock,health,stays}
 };
 /* ===== Shell script (leave as is) ===== */
 const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
@@ -603,7 +605,7 @@ const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h
   danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
 const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const q=new URLSearchParams(location.search);
-const S={screen:q.get('screen')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+const S={screen:(q.get('screen')||'').replace('deleteall','delete-all')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
   lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||'default',variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
 if(q.get('bare')==='1')document.documentElement.classList.add('bare');
 function draw(){
@@ -648,17 +650,17 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
   let reduced=qs.get('reduced')==='1'?true:qs.get('reduced')==='0'?false:matchMedia('(prefers-reduced-motion: reduce)').matches;
   const panel=document.createElement('div'); panel.id='live';
   panel.style.cssText='display:none;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:#222;color:#fff;font:13px system-ui,sans-serif;position:sticky;top:0;z-index:8';
-  panel.innerHTML=`<b style="color:#ffd54a">Live hold</b>
+  panel.innerHTML=`<b style="color:#ffd54a">Live hold</b> (Restore and Delete all data)
    <label>hold time <select id="liveN">${[2,3,4].map(x=>`<option ${x===N?'selected':''}>${x}</option>`).join('')}</select> s</label>
    <label><input type="checkbox" id="liveRed" ${reduced?'checked':''}> reduced motion (follows the system setting at start)</label>
    <button id="liveReset" style="font:inherit">Reset</button>
-   <span style="flex-basis:100%;color:#bbb">Press and hold the red button: mouse, touch, or Space / Enter. Leaving the button, a pointer cancel and losing focus count as release.
+   <span style="flex-basis:100%;color:#bbb">On Delete all data the completed hold ends in the empty-app still (state "result"). Press and hold the red button: mouse, touch, or Space / Enter. Leaving the button, a pointer cancel and losing focus count as release.
    Haptics cannot be felt in a browser: <code>navigator.vibrate</code> is called at each second and at the end where the browser has it (Android Chrome); other browsers do nothing. Not tested as a real haptic.</span>`;
   document.getElementById('bar').after(panel);
   const $=id=>document.getElementById(id);
   $('liveN').onchange=e=>{N=+e.target.value; draw();};
   $('liveRed').onchange=e=>{reduced=e.target.checked; draw();};
-  $('liveReset').onclick=()=>draw();
+  $('liveReset').onclick=()=>{ S.state='default'; bar(); draw(); };
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   const css=document.createElement('style');
   css.textContent='.app .hold[data-live]{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.app .hold:focus-visible{outline:3px solid var(--accent);outline-offset:3px}';
@@ -705,6 +707,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
     }
     function finish(){
       stop(); mode='done'; setP(100); setLabel(T.done,spin); setHint(T.hDone); btn.setAttribute('aria-busy','true'); vib([40,30,60]);
+      if(S.screen==='delete-all') setTimeout(()=>{ if(mode==='done'){ S.state='result'; bar(); draw(); } },900);
     }
     btn.dataset.live='1';
     btn.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'&&e.button!==0) return; e.preventDefault(); start(); });
@@ -717,7 +720,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
     window.addEventListener('blur',release);
   }
   function setup(){
-    const on=(S.screen==='restore'||S.screen==='deleteall')&&S.state==='default';
+    const on=(S.screen==='restore'||S.screen==='delete-all')&&(S.state==='default'||S.state==='result');
     panel.style.display=on?'flex':'none';
     if(!on) return;
     const btn=document.querySelector('#frame .hold'); if(btn&&!btn.dataset.live) bind(btn);

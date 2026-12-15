@@ -81,7 +81,7 @@ summary notice on top counts the errors.
 **Dialogs:** a destructive dialog names what is removed and that it cannot be undone. A "type to confirm" variant is
 **not** part of the kit: the app has none today ("Delete all data" is a plain destructive confirm).
 
-**Hold to confirm (`HoldToConfirmButton`), from FAH-707 (frames for both uses: `restore` and `deleteall` in `docs/design/FAH-707/mockup.html`):** only for the two irreversible, data-wide actions:
+**Hold to confirm (`HoldToConfirmButton`), from FAH-707 (frames for both uses: `restore` and `delete-all` in `docs/design/FAH-707/mockup.html`):** only for the two irreversible, data-wide actions:
 *Restore from a backup* (replaces all data on the phone) and *Delete all data*. Every other destructive action keeps the
 `NomadDialog` confirm: delete visa, document, stay, trip, crossing and attachment each remove one item, and a stay,
 trip or visa can be entered again; a hold on every delete would become a habit and lose its meaning.

@@ -108,7 +108,7 @@ Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
 | `reduced` | `new in this design` | Reduced motion (animator duration scale 0): the fill steps once a second and a counted label replaces the smooth fill. |
 | `a11y-confirm` | `new in this design` | TalkBack or switch access: the custom action "Replace all data" on the hold button opens an extra confirm dialog; no hold needed. |
 
-### `deleteall`
+### `delete-all`
 
 Delete all data: the same hold sheet over Settings (the build has the row in `SettingsScreen.kt`, not yet placed in the regrouped
 Settings). Component `HoldToConfirmButton`, 2 s. The sheet lists what is erased with sample counts (stays, pings, visas, documents,
@@ -124,6 +124,9 @@ attached files, the build's own list from `settings_delete_all_confirm_body`).
 | `cancelled` | `new in this design` | Released early: nothing deleted. |
 | `reduced` | `new in this design` | Reduced motion: stepped fill and counted label. |
 | `a11y-confirm` | `new in this design` | TalkBack or switch access: custom action "Delete all data" opens an extra confirm dialog. |
+| `result` | `new in this design` | What the live hold shows about a second after it completes: the app empty (the Visas empty state stands in), with the build's snackbar text "All data deleted" (`settings_delete_all_done`). Illustrative: the build does not define which screen follows. Nothing is deleted in the mockup. |
+
+Open the live page with `mockup.html?screen=delete-all&state=default` (`deleteall` also works); the live-hold strip covers both holds.
 
 ### `applock`
 
