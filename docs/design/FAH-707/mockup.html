@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NomadTrack FAH-707 mockup</title>
+<!--
+  FAH-707: Visas list, What-If inside Trips, Settings regroup with Rules, merged Tracking health, Stays filter.
+  Built from pc-design-brief (templates/mockup.html): self-contained, no network, no other files.
+  Icons: Lucide (ISC licence), inlined below. All people, countries' documents and dates are invented sample data.
+  Opened by double click it shows a toolbar. render.mjs drives it through the URL:
+    ?screen= &device= &theme= &lang= &state= &variant= &squint=1 &bare=1
+-->
+<style>
+/* ===== TOKENS: the project's own values (DESIGN.md "Status levels, colours and thresholds", Color.kt). Dark first. ===== */
+:root[data-theme=dark]{
+  --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
+  --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26;
+  --good:#5FC58A; --good-bg:#14301F; --on-fill-2:#D2D7DF;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
+  --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB;
+  --good:#1F7A4A; --good-bg:#E4F4EB; --on-fill-2:#44505B;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+
+/* ===== Shell (leave as is) ===== */
+*{box-sizing:border-box} html,body{margin:0}
+body{font:15px/1.4 var(--font);background:#0000;color:var(--text)}
+html:not(.bare) body{background:#888 linear-gradient(45deg,#8a8a8a 25%,#0000 25% 75%,#8a8a8a 75%) 0 0/24px 24px;min-height:100vh}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;
+  background:#1d1d1f;color:#f2f2f2;font:13px/1.2 system-ui,sans-serif}
+#bar label{display:flex;gap:4px;align-items:center} #bar select{font:inherit}
+#bar .note{margin-left:auto;background:#ffd54a;color:#222;padding:2px 8px;border-radius:4px;font-weight:600}
+#stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#frame{background:var(--bg);color:var(--text);container:frame/inline-size;overflow:auto;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 2px 24px #0006;border-radius:12px}
+#frame>*{flex:1 0 auto}
+#caption{font:12px system-ui,sans-serif;color:#111;background:#fffc;padding:2px 8px;border-radius:4px}
+html.bare #bar,html.bare #caption{display:none} html.bare #stage{padding:0}
+html.bare #frame{box-shadow:none;border-radius:0;height:auto!important;min-height:100vh;overflow:visible}
+html.squint #frame{filter:blur(6px)}
+[data-pointer=coarse] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:44px;min-width:44px}
+[data-device=android] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:48px;min-width:48px}
+.sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
+.notice svg{flex:none;width:20px;height:20px}
+.notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
+
+/* ===== SCREEN CSS: sizes are dp-like px times --fs (font scale 1.0 or 2.0) ===== */
+.app{--fs:1;display:flex;flex-direction:column;min-height:100%;font-variant-numeric:tabular-nums}
+.app.fs200{--fs:2}
+.app h1,.app h2,.app p{margin:0}
+.app a{color:inherit;text-decoration:none}
+.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600}
+.app .t-title{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500}
+.app .t-body{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .t-label{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2)}
+.app .t-sec{font-size:calc(12px*var(--fs));line-height:1.3;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2);margin:8px 4px 0}
+.app .muted{color:var(--text-2)}
+.app .scroll{flex:1;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.app .scroll.center{align-items:center;text-align:center;padding-top:40px;gap:14px}
+.app .sb{height:24px;flex:none;display:flex;align-items:center;justify-content:flex-end;padding:0 12px}
+.app .smp{font-size:10px;color:var(--text-2);letter-spacing:.2px}
+.app .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 12px 4px 20px}
+.app .top>div{min-width:0;padding-top:6px}
+.app .bar{display:flex;align-items:center;gap:4px;padding:0 8px;min-height:56px}
+.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500;flex:1;min-width:0}
+.app .ibtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;color:var(--text);border-radius:24px;padding:0;flex:none;font:inherit}
+.app .ibtn.av{background:var(--badge);color:var(--text-2)}
+.app .tbtn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:calc(14px*var(--fs));border-radius:24px;flex:none}
+.app svg.i{width:20px;height:20px;flex:none}
+.app .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px;min-width:0}
+.app .card.pad{padding:14px 16px}
+.app .card.q-warn{background:var(--warn-bg);border-color:var(--warn-bg)}
+.app .card.q-danger{background:var(--danger-bg);border-color:var(--danger-bg)}
+.app .card.past{background:none;border-style:dashed}
+.app .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs));line-height:1.3;min-width:0}
+.app .row:first-child{border-top:0}
+.app .row .grow{flex:1;min-width:0}
+.app .row .v{font-weight:600;white-space:nowrap}
+.app .mid{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.app .sub{font-size:calc(13px*var(--fs));line-height:1.35;color:var(--text-2);overflow-wrap:anywhere}
+.app .chev{color:var(--text-2)}
+.app .tile{width:40px;height:40px;border-radius:12px;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
+.app .cb{width:40px;height:40px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:600;letter-spacing:.3px}
+.app .cb.sm{width:32px;height:32px;font-size:11px}
+.app .lv{display:flex;align-items:flex-start;gap:8px;font-size:calc(14px*var(--fs));font-weight:600;line-height:1.3;margin-top:8px}
+.app .lv svg{width:18px;height:18px;flex:none;margin-top:1px}
+.app .lv.good{color:var(--good)} .app .lv.warn{color:var(--warn)} .app .lv.danger{color:var(--danger)}
+.app .lv.normal{color:var(--text-2);font-weight:400}
+.app .lv span{color:inherit;overflow-wrap:anywhere}
+.app .track{position:relative;height:8px;border-radius:4px;background:var(--track);margin-top:10px}
+.app .track i{display:block;height:100%;border-radius:4px;background:var(--text-2)}
+.app .track.warn i{background:var(--warn)} .app .track.danger i{background:var(--danger)}
+.app .track u{position:absolute;right:0;top:-3px;bottom:-3px;border-right:2px dashed var(--text-2);text-decoration:none}
+.app .loud{border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.app .loud.warn{background:var(--warn-fill)} .app .loud.danger{background:var(--danger-fill)}
+.app .loud .lab{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:calc(14px*var(--fs));line-height:1.3}
+.app .loud.warn .lab{color:var(--warn)} .app .loud.danger .lab{color:var(--danger)}
+.app .loud .lab svg{width:22px;height:22px;flex:none}
+.app .loud .big{font-size:calc(40px*var(--fs));line-height:1.1;font-weight:600;margin-top:4px}
+.app .loud .big small{font-size:calc(16px*var(--fs));font-weight:500;margin-left:6px;color:var(--on-fill-2)}
+.app .loud .sub{color:var(--on-fill-2);font-size:calc(14px*var(--fs))}
+.app .loud .track{background:#0003} .app .loud .track u{border-color:var(--on-fill-2)}
+.app .loud .link{margin-top:6px}
+.app .link{display:inline-flex;align-items:center;gap:4px;min-height:48px;color:var(--accent);font-weight:600;font-size:calc(14px*var(--fs));background:none;border:0;padding:0;font-family:inherit}
+.app .loud .link{color:var(--text)}
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-weight:600;min-height:52px;width:100%;font-size:calc(16px*var(--fs));border-radius:26px;padding:0 20px}
+.app .btn.out{background:none;color:var(--accent);border:1px solid var(--outline)}
+.app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.app .chips{display:flex;gap:8px;flex-wrap:wrap}
+.app .chip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--outline);background:none;color:var(--text);font-family:inherit;font-size:calc(14px*var(--fs))}
+.app .chip svg{width:18px;height:18px}
+.app .chip[aria-pressed=true]{background:var(--badge);border-color:var(--accent);font-weight:600}
+.app .chip .n{color:var(--text-2);font-weight:400}
+.app .disc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--text-2);font-family:inherit;text-align:left}
+.app .disc .mid{color:var(--text-2);font-weight:500}
+.app .nav{flex:none;display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.app .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:6px 0;color:var(--text-2);font-size:calc(12px*var(--fs));text-decoration:none;position:relative}
+.app .nav a[aria-current=page]{color:var(--text);font-weight:600}
+.app .nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.app .sw{position:relative;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);flex:none;padding:0;display:inline-block}
+.app .sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--outline)}
+.app .sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
+.app .sw[aria-checked=true]::after{left:24px;background:var(--on-accent)}
+.app .swh{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;flex:none}
+.app .pill{display:inline-block;font-size:calc(11px*var(--fs));font-weight:500;letter-spacing:.4px;border-radius:8px;padding:2px 8px;background:var(--badge);color:var(--text-2)}
+.app .pill.g{background:var(--good-bg);color:var(--good)} .app .pill.w{background:var(--warn-bg);color:var(--warn)} .app .pill.d{background:var(--danger-bg);color:var(--danger)}
+.app .field{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}
+.app .field:first-child{border-top:0}
+.app .field .k{font-size:calc(12px*var(--fs));color:var(--text-2)}
+.app .field .val{font-size:calc(16px*var(--fs));font-weight:500}
+.app .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 12px 8px}
+.app .empty .big-b{width:72px;height:72px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center}
+.app .empty .big-b svg{width:34px;height:34px}
+.app .gap{height:4px}
+.app .skr{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.app .skr .cb{background:var(--skeleton)}
+.app .skr .grow{flex:1;display:flex;flex-direction:column;gap:8px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="frame"></div><div id="caption"></div></div>
+<script>
+/* ===== MOCK: what this mockup shows. Edit freely; render.mjs reads it. ===== */
+/* Lucide icons (ISC licence), only the ones used. */
+const LUCIDE={"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /><path d=\"M10 20h4\" /><circle cx=\"16\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","id-card":"<path d=\"M16 10h2\" /><path d=\"M16 14h2\" /><path d=\"M6.17 15a3 3 0 0 1 5.66 0\" /><circle cx=\"9\" cy=\"11\" r=\"2\" /><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m9 12 2 2 4-4\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","octagon-alert":"<path d=\"M12 16h.01\" /><path d=\"M12 8v4\" /><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","battery-warning":"<path d=\"M10 17h.01\" /><path d=\"M10 7v6\" /><path d=\"M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2\" /><path d=\"M22 11v2\" /><path d=\"M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" />","battery-full":"<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /><line x1=\"22\" x2=\"22\" y1=\"11\" y2=\"13\" /><line x1=\"6\" x2=\"6\" y1=\"11\" y2=\"13\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"13\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"13\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","database-backup":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 12a9 3 0 0 0 5 2.69\" /><path d=\"M21 9.3V5\" /><path d=\"M3 5v14a9 3 0 0 0 6.47 2.88\" /><path d=\"M12 12v4h4\" /><path d=\"M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16\" />","file-down":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M12 18v-6\" /><path d=\"m9 15 3 3 3-3\" />","file-search":"<path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"m9 18-1.5-1.5\" /><circle cx=\"5\" cy=\"14\" r=\"3\" />","archive-restore":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /><path d=\"m9 15 3-3 3 3\" /><path d=\"M12 12v9\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />","gauge":"<path d=\"m12 14 4-4\" /><path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","radio-tower":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /><path d=\"M9.5 18h5\" /><path d=\"m8 22 4-11 4 11\" />","file-clock":"<path d=\"M16 22h2a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><circle cx=\"8\" cy=\"16\" r=\"6\" /><path d=\"M9.5 17.5 8 16.25V14\" />","list-filter":"<path d=\"M3 6h18\" /><path d=\"M7 12h10\" /><path d=\"M10 18h4\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","circle-pause":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\" /><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\" />","signal":"<path d=\"M2 20h.01\" /><path d=\"M7 20v-4\" /><path d=\"M12 20v-8\" /><path d=\"M17 20V8\" /><path d=\"M22 4v16\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" /><path d=\"M12 17h.01\" />","hard-drive-download":"<path d=\"M12 2v8\" /><path d=\"m16 6-4 4-4-4\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"M10 18h.01\" />"};
+
+/* ---- helpers: language, dates, small components ---- */
+const MONTHS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.']};
+function H(v){
+  const de=v.lang==='de', L=(a,b)=>de?b:a;
+  const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]||''}</svg>`;
+  const p=s=>s.split('-').map(Number);
+  const dt=(s,noY)=>{const [y,m,d]=p(s);const mo=MONTHS[v.lang][m-1];return de?`${d}. ${mo}${noY?'':' '+y}`:`${d} ${mo}${noY?'':' '+y}`;};
+  const rg=(a,b)=>{const [ya]=p(a),[yb]=p(b);return ya===yb?`${dt(a,true)} – ${dt(b)}`:`${dt(a)} – ${dt(b)}`;};
+  const days=n=>L(`${n} day${n===1?'':'s'}`,`${n} Tag${n===1?'':'e'}`);
+  const lvIcon={good:'circle-check',warn:'triangle-alert',danger:'octagon-alert',info:'info'};
+  const lv=(k,text,icon)=>`<div class="lv ${k==='info'?'normal':k}">${(k==='normal'&&!icon)?'':ic(icon||lvIcon[k])}<span>${text}</span></div>`;
+  const cb=(code,sm)=>`<span class="cb ${sm?'sm':''}" aria-hidden="true">${code}</span>`;
+  const sb=`<div class="sb"><span class="smp">${L('Sample data, invented','Beispieldaten, erfunden')}</span></div>`;
+  const avatar=`<button class="ibtn av" aria-label="${L('Profile and settings','Profil und Einstellungen')}">${ic('user-round')}</button>`;
+  const top=(t,s,av=true)=>`<header class="top"><div><h1 class="t-head">${t}</h1>${s?`<p class="t-label" style="margin-top:2px">${s}</p>`:''}</div>${av?avatar:''}</header>`;
+  const bar=(t,trail='',icon='arrow-left',lab)=>`<header class="bar"><button class="ibtn" aria-label="${lab||L('Back','Zurück')}">${ic(icon)}</button><h1>${t}</h1>${trail}</header>`;
+  const nav=on=>`<nav class="nav" aria-label="${L('Main navigation','Hauptnavigation')}">${[['house',L('Today','Heute')],['luggage',L('Trips','Reisen')],['id-card',L('Visas','Visa')]].map((x,i)=>`<a href="#" ${i===on?'aria-current="page"':''}>${ic(x[0])}${x[1]}</a>`).join('')}</nav>`;
+  const track=(pct,k)=>`<div class="track ${k||''}" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i><u></u></div>`;
+  const loud=o=>`<section class="loud ${o.k}" aria-label="${o.label}"><div class="lab">${ic(lvIcon[o.k])}<span>${o.label}</span></div>
+    ${o.big!=null?`<div class="big">${o.big}<small>${o.unit}</small></div>`:`<p class="t-title" style="margin-top:2px">${o.title}</p>`}<p class="sub">${o.sub}</p>${o.pct!=null?track(o.pct,o.k):''}${o.foot||''}</section>`;
+  const link=t=>`<a class="link" href="#">${t}</a>`;
+  const chevRow=(inner,tint)=>`<a class="card ${tint?'q-'+tint:''}" href="#" style="display:block"><div class="row" style="padding:12px 0">${inner}<span class="chev">${ic('chevron-right')}</span></div></a>`;
+  const vrow=o=>`<a class="card ${o.tint?'q-'+o.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${o.tile?`<span class="tile">${ic(o.tile)}</span>`:cb(o.code)}<div class="grow"><div class="mid">${o.title}</div><div class="sub">${o.sub}</div></div><span class="chev">${ic('chevron-right')}</span></div>${o.line||''}${o.bar?track(o.bar[0],o.bar[1]):''}</a>`;
+  const sk=(w)=>`<span class="sk" style="width:${w}"></span>`;
+  const empty=(icon,t,b,btn)=>`<div class="empty"><div class="big-b">${ic(icon)}</div><h2 class="t-title">${t}</h2><p class="t-body muted">${b}</p>${btn||''}</div>`;
+  const cls=v.variant.includes('f200')?'fs200':'';
+  return {de,L,ic,dt,rg,days,lv,cb,sb,top,bar,nav,track,loud,link,chevRow,vrow,sk,empty,cls,v};
+}
+const na=v=>`<div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px;padding:24px;text-align:center">n/a: ${v.state==='default'?'':'state “'+v.state+'” '}does not exist on the ${v.screen} screen</div>`;
+const tall=v=>v.variant.includes('f200')?'<style>#frame{height:auto!important;min-height:915px}</style>':'';
+const wrap=(h,inner)=>`${tall(h.v)}<div class="app ${h.cls}">${h.sb}${inner}</div>`;
+
+/* ---- Visas ---- */
+function visaData(h,st){
+  const {L,lv,dt}=h, long=st==='long';
+  const ptLoud={k:'danger',label:L('Portugal · Residence permit','Portugal · Aufenthaltstitel'),big:'21',unit:L('days left','Tage übrig'),
+    sub:L(`Expires ${dt('2027-01-05')}. You are in Portugal.`,`Läuft am ${dt('2027-01-05')} ab. Du bist in Portugal.`),pct:94,foot:h.link(L('Open visa','Visum öffnen'))};
+  const ptLoudLong={...ptLoud,label:L('United Kingdom · Skilled Worker visa with dependants','Vereinigtes Königreich · Aufenthaltserlaubnis für Fachkräfte mit Familiennachzug'),
+    sub:L(`Expires ${dt('2027-01-05')}. You are in the United Kingdom.`,`Läuft am ${dt('2027-01-05')} ab. Du bist im Vereinigten Königreich.`)};
+  const thLoud={k:'danger',label:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),big:'5',unit:L('days over','Tage drüber'),
+    sub:L(`Expired ${dt('2026-12-10')}. You are in Thailand and no newer visa is on file.`,`Abgelaufen am ${dt('2026-12-10')}. Du bist in Thailand, und es liegt kein neueres Visum vor.`),foot:h.link(L('Open visa','Visum öffnen'))};
+  const sch={tile:'globe',title:'Schengen 90/180',sub:L('Days in the last 180','Tage in den letzten 180'),line:lv('normal',L('41 of 90 days · 49 left','41 von 90 Tagen · noch 49')),bar:[45,'']};
+  const jp={code:'JP',title:L('Japan · Short-stay visa','Japan · Kurzaufenthaltsvisum'),sub:L(`90 days per stay · valid until ${dt('2027-07-04')}`,`90 Tage pro Aufenthalt · gültig bis ${dt('2027-07-04')}`),line:lv('good',L('Valid · 201 days left','Gültig · noch 201 Tage'))};
+  const es={code:long?'GB':'ES',title:long?L('United Kingdom · Skilled Worker visa with dependants','Vereinigtes Königreich · Aufenthaltserlaubnis für Fachkräfte mit Familiennachzug'):L('Spain · Digital nomad visa','Spanien · Digital-Nomaden-Visum'),
+    sub:L(`Valid until ${dt('2028-02-28')}`,`Gültig bis ${dt('2028-02-28')}`),line:lv('good',L('Valid · 1 year 2 months left','Gültig · noch 1 Jahr 2 Monate'))};
+  const ptRow={code:'PT',title:L('Portugal · Residence permit','Portugal · Aufenthaltstitel'),sub:L(`Expires ${dt('2027-01-05')}`,`Läuft am ${dt('2027-01-05')} ab`),tint:'danger',line:lv('danger',L(`Expires in 21 days · ${dt('2027-01-05')}`,`Läuft in 21 Tagen ab · ${dt('2027-01-05')}`))};
+  const vn={code:'VN',title:L('Vietnam · E-visa','Vietnam · E-Visum'),sub:L('No end date saved','Kein Enddatum gespeichert'),line:lv('info',L('Add the end date to get reminders','Trag das Enddatum ein, um Erinnerungen zu bekommen'),'info')};
+  const past=[
+    {code:'TH',title:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),exp:'2026-11-02',why:L('You are not in Thailand','Du bist nicht in Thailand')},
+    {code:'JP',title:L('Japan · Short-stay visa (2025)','Japan · Kurzaufenthaltsvisum (2025)'),exp:'2026-03-30',why:L('Replaced by a newer Japan visa','Durch ein neueres Japan-Visum ersetzt')},
+    {code:'ID',title:L('Indonesia · Tourist visa','Indonesien · Touristenvisum'),exp:'2026-08-12',why:L('You have not been in Indonesia since','Du warst seither nicht in Indonesien')}];
+  const G={limit:L('Limit','Limit'),stay:L('Stay permission','Aufenthaltsberechtigung'),res:L('Residence permit, long-term visa','Aufenthaltstitel, Langzeitvisum')};
+  let loudO=null, groups=[], pastL=past;
+  if(st==='expired-here'){loudO=thLoud;groups=[[G.limit,[sch]],[G.stay,[jp]],[G.res,[ptRow,es]]];pastL=past.slice(1);}
+  else if(st==='only-past'||st==='empty'){groups=[];if(st==='empty')pastL=[];}
+  else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,st==='partial'?[jp,vn]:[jp]],[G.res,[es]]];}
+  const activeN=(loudO?1:0)+groups.reduce((n,g)=>n+g[1].length,0);
+  return {loudO,groups,past:pastL,activeN};
+}
+function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==='b';
+  const sup=['default','past-open','only-past','expired-here','empty','loading','error','partial','long'];
+  if(!sup.includes(st)) return na(v);
+  const nav=h.nav(2);
+  if(st==='loading') return wrap(h,`${h.top(L('Visas','Visa'),h.sk('9em'))}<main class="scroll" aria-busy="true"><span class="vh">${L('Loading','Wird geladen')}</span>
+    ${[0,1,2].map(i=>`<div class="card skr" aria-hidden="true"><span class="cb"></span><div class="grow">${h.sk(i?'55%':'70%')}${h.sk(i?'75%':'90%')}</div></div>`).join('')}</main>${nav}`);
+  if(st==='error') return wrap(h,`${h.top(L('Visas','Visa'),'')}<main class="scroll"><div class="notice danger" role="alert">${ic('octagon-alert')}<div><strong>${L('Visas could not be loaded','Visa konnten nicht geladen werden')}</strong>${L('The data on this phone has not changed. Try again.','Die Daten auf diesem Gerät sind unverändert. Versuche es erneut.')}</div></div>
+    <button class="btn out">${ic('refresh-cw')}${L('Try again','Erneut versuchen')}</button></main>${nav}`);
+  const d=visaData(h,st), pastN=d.past.length;
+  const sub=st==='empty'?'':L(`${d.activeN} active · ${pastN} past`,`${d.activeN} aktiv · ${pastN} vergangen`);
+  const showPast=st==='past-open';
+  const pastRow=p=>`<a class="card" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${h.cb(p.code)}<div class="grow"><div class="mid">${p.title}</div><div class="sub">${L('Expired','Abgelaufen am')} ${h.dt(p.exp)}</div><div class="sub">${p.why}</div></div><span class="chev">${ic('chevron-right')}</span></div></a>`;
+  const addBtn=`<button class="btn out">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`;
+  let body='';
+  if(st==='empty') body=h.empty('id-card',L('No visas or permits yet','Noch keine Visa oder Aufenthaltstitel'),L('Add a visa, a residence permit or a stay permission. NomadTrack then shows how many days are left.','Füge ein Visum, einen Aufenthaltstitel oder eine Aufenthaltsberechtigung hinzu. NomadTrack zeigt dir dann, wie viele Tage übrig sind.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`);
+  else{
+    const chips=B?`<div class="chips" role="group" aria-label="${L('Show','Anzeigen')}"><button class="chip" aria-pressed="${!showPast}">${!showPast?ic('check'):''}${L('Active','Aktiv')} <span class="n">${d.activeN}</span></button><button class="chip" aria-pressed="${showPast}">${showPast?ic('check'):''}${L('Past','Vergangene')} <span class="n">${pastN}</span></button></div>`:'';
+    let list='';
+    if(B&&showPast) list=`<p class="t-body muted" style="margin:0 4px">${L('Expired or replaced documents. They are not warnings.','Abgelaufene oder ersetzte Dokumente. Sie sind keine Warnungen.')}</p>${d.past.map(pastRow).join('')}`;
+    else{
+      const active=(d.loudO?h.loud(d.loudO):'')+d.groups.map(g=>`<h2 class="t-sec">${g[0]}</h2>${g[1].map(h.vrow).join('')}`).join('')
+        +(d.activeN===0?`<div class="empty" style="padding-top:12px"><p class="t-title">${L('No active visas','Keine aktiven Visa')}</p><p class="t-body muted">${L('Your documents are all in the past. Add a new one to see its days.','Alle deine Dokumente sind vergangen. Füge ein neues hinzu, um seine Tage zu sehen.')}</p></div>`:'')+addBtn;
+      const pastA=(!B&&pastN)?`<section aria-label="${L('Past','Vergangene')}" style="margin-top:8px"><button class="disc" aria-expanded="${showPast}">${ic('archive')}<span class="grow" style="flex:1;min-width:0"><span class="mid" style="display:block">${L('Past','Vergangene')} · ${pastN}</span><span class="sub" style="display:block">${L('Expired, replaced or in countries you have not visited','Abgelaufen, ersetzt oder in Ländern, in denen du nicht warst')}</span></span>${ic(showPast?'chevron-up':'chevron-down')}</button>${showPast?`<div style="display:flex;flex-direction:column;gap:12px;margin-top:8px">${d.past.map(pastRow).join('')}</div>`:''}</section>`:'';
+      list=active+pastA;
+    }
+    body=chips+list;
+  }
+  return wrap(h,`${h.top(L('Visas','Visa'),sub)}<main class="scroll">${body}</main>${nav}`);
+}
+
+/* ---- Trips list ---- */
+function tripsRows(h,st){
+  const {L,lv,dt,rg}=h;
+  const jp=(line,tint)=>({code:'JP',title:L('Japan','Japan'),dates:`${rg('2027-01-20','2027-02-10')} · ${h.days(22)}`,line,tint});
+  const es=(dates,days,line,tint)=>({code:'ES',title:L('Spain','Spanien'),dates:`${dates} · ${h.days(days)}`,line,tint});
+  const okJp=lv('good',L('Visa valid for the whole trip','Visum gilt für die ganze Reise'));
+  if(st==='calm') return {rows:[jp(okJp),es(rg('2027-03-03','2027-03-10'),8,lv('normal',L('Schengen after this trip: 49 of 90 · 41 left','Schengen nach dieser Reise: 49 von 90 · noch 41')))]};
+  if(st==='over') return {loud:{k:'danger',label:L('Schengen 90/180 · after planned trips','Schengen 90/180 · nach geplanten Reisen'),big:'10',unit:L('days over','Tage drüber'),sub:L(`Spain, ${rg('2027-03-03','2027-04-30')}, passes 90 days on ${dt('2027-04-20')}.`,`Spanien, ${rg('2027-03-03','2027-04-30')}, überschreitet 90 Tage am ${dt('2027-04-20')}.`),foot:h.link(L('Open trip','Reise öffnen'))},
+    rows:[jp(okJp),es(rg('2027-03-03','2027-04-30'),59,lv('danger',L('Schengen after this trip: 100 of 90 · 10 over','Schengen nach dieser Reise: 100 von 90 · 10 drüber')),'danger')]};
+  if(st==='overlap'){const ov=lv('warn',L('Overlaps another trip on 6 days','Überschneidet sich mit einer anderen Reise an 6 Tagen'));
+    return {rows:[jp(ov,'warn'),es(rg('2027-02-05','2027-02-12'),8,ov+lv('normal',L('Schengen after this trip: 49 of 90 · 41 left','Schengen nach dieser Reise: 49 von 90 · noch 41')),'warn')]};}
+  if(st==='no-data'){const nd=lv('info',L('No projection yet: needs 14 recorded days, you have 6','Noch keine Prognose: 14 erfasste Tage nötig, du hast 6'),'info');
+    return {rows:[jp(nd),es(rg('2027-03-03','2027-03-10'),8,nd)]};}
+  return {loud:{k:'warn',label:L('Schengen 90/180 · after planned trips','Schengen 90/180 · nach geplanten Reisen'),big:'6',unit:L('days left after Spain','Tage übrig nach Spanien'),sub:L(`Spain, ${rg('2027-03-03','2027-04-14')}, brings the count to 84 of 90.`,`Spanien, ${rg('2027-03-03','2027-04-14')}, bringt den Stand auf 84 von 90.`),pct:93,foot:h.link(L('Open trip','Reise öffnen'))},
+    rows:[jp(okJp),es(rg('2027-03-03','2027-04-14'),43,lv('warn',L('Schengen after this trip: 84 of 90 · 6 left','Schengen nach dieser Reise: 84 von 90 · noch 6')))]};
+}
+function trips(v){const h=H(v);const {L,ic}=h;const st=v.state;
+  if(!['default','calm','over','overlap','no-data','empty','loading'].includes(st)) return na(v);
+  const nav=h.nav(1);
+  if(st==='loading') return wrap(h,`${h.top(L('Trips','Reisen'),h.sk('9em'))}<main class="scroll" aria-busy="true"><span class="vh">${L('Loading','Wird geladen')}</span>
+    ${[0,1].map(i=>`<div class="card skr" aria-hidden="true"><span class="cb"></span><div class="grow">${h.sk(i?'50%':'65%')}${h.sk('85%')}</div></div>`).join('')}</main>${nav}`);
+  if(st==='empty') return wrap(h,`${h.top(L('Trips','Reisen'),'')}<main class="scroll">${h.empty('luggage',L('No planned trips','Keine geplanten Reisen'),L('Plan a trip to see what it does to your limits before you save it.','Plane eine Reise und sieh vor dem Speichern, was sie für deine Limits bedeutet.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Plan a trip','Reise planen')}</button>`)}</main>${nav}`);
+  const d=tripsRows(h,st);
+  const row=r=>`<a class="card ${r.tint?'q-'+r.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${h.cb(r.code)}<div class="grow"><span class="pill">${L('Planned','Geplant')}</span><div class="mid">${r.title}</div><div class="sub">${r.dates}</div></div><span class="chev">${ic('chevron-right')}</span></div>${r.line}</a>`;
+  return wrap(h,`${h.top(L('Trips','Reisen'),L('2 planned · projections only','2 geplant · nur Prognosen'))}<main class="scroll">${d.loud?h.loud(d.loud):''}<h2 class="t-sec">${L('Planned','Geplant')}</h2>${d.rows.map(row).join('')}
+    <button class="btn out">${ic('plus')}${L('Plan a trip','Reise planen')}</button><p class="t-label" style="padding:0 4px">${L('Planned trips are projections. They never count in your recorded days.','Geplante Reisen sind Prognosen. Sie zählen nie zu deinen erfassten Tagen.')}</p></main>${nav}`);
+}
+
+/* ---- Trip editor with live projection (the What-If, folded into Trips) ---- */
+function trip(v){const h=H(v);const {L,ic,lv,dt,rg}=h;const st=v.state;
+  if(!['default','ok','over','overlap','no-data','draft'].includes(st)) return na(v);
+  const dates={default:['2027-03-03','2027-04-14',43],ok:['2027-03-03','2027-03-10',8],over:['2027-03-03','2027-04-30',59],overlap:['2027-02-05','2027-02-12',8],'no-data':['2027-03-03','2027-03-10',8]}[st];
+  const field=(k,val,empty)=>`<a class="field" href="#" style="color:inherit;text-decoration:none"><div class="grow" style="flex:1;min-width:0"><div class="k">${k}</div><div class="val" ${empty?'style="color:var(--text-2)"':''}>${val}</div></div><span class="chev">${ic('chevron-right')}</span></a>`;
+  const form=`<div class="card">${field(L('Country','Land'),dates?L('Spain','Spanien'):L('Choose a country','Land wählen'),!dates)}${field(L('From','Von'),dates?dt(dates[0]):L('Choose a date','Datum wählen'),!dates)}${field(L('To','Bis'),dates?dt(dates[1]):L('Choose a date','Datum wählen'),!dates)}</div>
+    ${dates?`<p class="t-body muted" style="margin:0 4px">${h.days(dates[2])}</p>`:''}`;
+  const sec=`<h2 class="t-sec">${L('If you save this trip','Wenn du diese Reise speicherst')}</h2><p class="t-label" style="margin:0 4px">${L('Updates while you change the dates. Nothing is saved yet.','Aktualisiert sich, während du die Daten änderst. Noch nichts ist gespeichert.')}</p>`;
+  const noOverlap=lv('good',L('No overlap with your planned trips','Keine Überschneidung mit deinen geplanten Reisen'));
+  const c183=(n)=>`<div class="row"><div class="grow"><div class="mid">${L('183-day rule · Spain 2027','183-Tage-Regel · Spanien 2027')}</div><div class="sub">${L('Days in Spain this tax year, with this trip','Tage in Spanien in diesem Steuerjahr, mit dieser Reise')}</div></div><span class="v">${L(`${n} of 183`,`${n} von 183`)}</span></div>`;
+  const conf=(inner)=>`<div class="row" style="display:block"><div class="mid">${L('Conflicts','Konflikte')}</div>${inner}</div>`;
+  let proj='';
+  if(st==='draft') proj=`<div class="card pad">${lv('info',L('Choose a country and dates to see what this trip does to your limits.','Wähle ein Land und Reisedaten, um zu sehen, was die Reise für deine Limits bedeutet.'),'info')}</div>`;
+  else if(st==='no-data') proj=`<div class="notice info" role="status">${ic('info')}<div><strong>${L('Not enough history to project your limits','Zu wenig Verlauf für eine Prognose deiner Limits')}</strong>${L('NomadTrack needs 14 recorded days. You have 6. Saving the trip is still possible.','NomadTrack braucht 14 erfasste Tage. Du hast 6. Du kannst die Reise trotzdem speichern.')}</div></div>
+    <div class="card"><div class="row"><div class="grow"><div class="mid">${L('Length of the trip','Dauer der Reise')}</div></div><span class="v">${h.days(8)}</span></div>${conf(noOverlap)}</div>`;
+  else{
+    let loudHtml='', schRow='';
+    if(st==='default') loudHtml=h.loud({k:'warn',label:L('Schengen 90/180 · after this trip','Schengen 90/180 · nach dieser Reise'),big:'6',unit:L('days left','Tage übrig'),sub:L('84 of 90 days. Your other planned trip, Japan, does not use Schengen days.','84 von 90 Tagen. Deine andere geplante Reise, Japan, braucht keine Schengen-Tage.'),pct:93});
+    else if(st==='over') loudHtml=h.loud({k:'danger',label:L('Schengen 90/180 · after this trip','Schengen 90/180 · nach dieser Reise'),big:'10',unit:L('days over','Tage drüber'),sub:L(`You pass 90 days on ${dt('2027-04-20')}. End the trip on that day or earlier to stay within the limit.`,`Du überschreitest 90 Tage am ${dt('2027-04-20')}. Beende die Reise an diesem Tag oder früher, um im Limit zu bleiben.`),pct:100});
+    else schRow=`<div class="row" style="display:block"><div class="mid">Schengen 90/180</div>${lv('normal',L('49 of 90 days after this trip · 41 left','49 von 90 Tagen nach dieser Reise · noch 41'))}${h.track(54)}</div>`;
+    const conflict=st==='overlap'?lv('warn',L(`Overlaps Japan, ${rg('2027-01-20','2027-02-10')}, on 6 days (${rg('2027-02-05','2027-02-10')}).`,`Überschneidet sich mit Japan, ${rg('2027-01-20','2027-02-10')}, an 6 Tagen (${rg('2027-02-05','2027-02-10')}).`))
+      +`<p class="sub" style="margin-top:6px">${L('Change the dates, or save anyway. Both trips stay in the list.','Ändere die Daten oder speichere trotzdem. Beide Reisen bleiben in der Liste.')}</p>`:noOverlap;
+    proj=loudHtml+`<div class="card ${st==='overlap'?'q-warn':''}">${schRow}${c183(st==='over'?59:st==='ok'?8:st==='overlap'?8:43)}${conf(conflict)}</div>`;
+  }
+  return wrap(h,`${h.bar(L('New trip','Neue Reise'),'','x',L('Close without saving','Schließen ohne zu speichern'))}<main class="scroll">${form}${sec}<div aria-live="polite" style="display:flex;flex-direction:column;gap:12px">${proj}</div>
+    <p class="t-label" style="padding:0 4px">${L('A planned trip never counts in your recorded days.','Eine geplante Reise zählt nie zu deinen erfassten Tagen.')}</p></main>
+    <div class="actions"><button class="btn" ${st==='draft'?'disabled style="opacity:.38"':''}>${L('Save trip','Reise speichern')}</button></div>`);
+}
+
+/* ---- Settings, regrouped ---- */
+function group(h,head,rows){const {ic}=h;return `<h2 class="t-sec">${head}</h2><div class="card">${rows.map(r=>`<a class="row" href="#"><span class="tile">${ic(r.i)}</span><div class="grow"><div class="mid">${r.t}</div>${r.lv?r.lv:`<div class="sub">${r.s}</div>`}</div><span class="chev">${ic('chevron-right')}</span></a>`).join('')}</div>`;}
+function settings(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
+  if(!['default','attention'].includes(st)) return na(v);
+  const att=st==='attention';
+  const tr=att?{i:'map-pin',t:L('Tracking','Tracking'),lv:lv('warn',L('Needs attention · battery use is restricted','Braucht Aufmerksamkeit · Akkunutzung ist eingeschränkt'))}
+    :{i:'map-pin',t:L('Tracking','Tracking'),s:L('On · all checks fine','An · alle Prüfungen in Ordnung')};
+  return wrap(h,`${h.bar(L('Settings','Einstellungen'))}<main class="scroll">
+    ${group(h,L('Tracking','Tracking'),[tr])}
+    ${group(h,L('Rules','Regeln'),[{i:'flag',t:L('Home country','Heimatland'),s:L('Portugal','Portugal')},{i:'calendar-days',t:L('Tax-year start','Beginn des Steuerjahres'),s:L('1 January','1. Januar')},
+      {i:'gauge',t:L('183-day estimate','183-Tage-Schätzung'),s:L('Calendar year · simplified','Kalenderjahr · vereinfacht')},{i:'globe',t:'Schengen',s:L('90 days in 180 · shown on Today','90 Tage in 180 · auf Heute angezeigt')}])}
+    ${group(h,L('Reminders and warnings','Erinnerungen und Warnungen'),[{i:'bell',t:L('Limit warnings','Limit-Warnungen'),s:L('Warn at 20 % left · at least 7 days','Warnen bei 20 % Rest · mindestens 7 Tage')},{i:'file-clock',t:L('Document reminders','Dokument-Erinnerungen'),s:L('Passport 180 days · permits 90 days','Reisepass 180 Tage · Titel 90 Tage')}])}
+    ${group(h,L('Data and privacy','Daten und Datenschutz'),[{i:'database-backup',t:L('Backup and export','Backup und Export'),s:L(`Last backup ${dt('2026-12-03',true)} · checked`,`Letztes Backup ${dt('2026-12-03',true)} · geprüft`)},{i:'lock',t:L('App lock','App-Sperre'),s:L('Biometrics','Biometrie')}])}
+    ${group(h,L('About','Über'),[{i:'languages',t:L('Language','Sprache'),s:L('System default','Systemstandard')},{i:'info',t:'NomadTrack',s:L('Version 1.0 · licences','Version 1.0 · Lizenzen')}])}
+    </main>`);}
+
+function rules(v){const h=H(v);const {L,ic,lv}=h; if(v.state!=='default') return na(v);
+  const val=(t,s,vv)=>`<a class="row" href="#"><div class="grow"><div class="mid">${t}</div>${s?`<div class="sub">${s}</div>`:''}</div><span class="v muted" style="font-weight:500;color:var(--text-2)">${vv||''}</span><span class="chev">${ic('chevron-right')}</span></a>`;
+  const sw=(t,s,on)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></span></div>`;
+  return wrap(h,`${h.bar(L('Rules','Regeln'))}<main class="scroll">
+    <h2 class="t-sec">${L('Home country and tax year','Heimatland und Steuerjahr')}</h2>
+    <div class="card">${val(L('Home country','Heimatland'),'',L('Portugal','Portugal'))}${val(L('Tax-year start','Beginn des Steuerjahres'),'',L('1 January','1. Januar'))}</div>
+    <p class="t-label" style="padding:0 4px">${L('The 183-day estimate counts days in each country from the tax-year start. Your recorded days do not change.','Die 183-Tage-Schätzung zählt die Tage je Land ab Beginn des Steuerjahres. Deine erfassten Tage ändern sich nicht.')}</p>
+    <h2 class="t-sec">${L('183-day estimate','183-Tage-Schätzung')}</h2>
+    <div class="card">${sw(L('Show on Today','Auf Heute anzeigen'),L('The estimate for your home country and the country you are in','Die Schätzung für dein Heimatland und das aktuelle Land'),true)}${val(L('Counting','Zählweise'),'',L('Calendar year · simplified','Kalenderjahr · vereinfacht'))}</div>
+    <h2 class="t-sec">Schengen 90/180</h2>
+    <div class="card">${sw(L('Show on Today','Auf Heute anzeigen'),L('Days in Schengen countries in any 180-day window','Tage in Schengen-Ländern in einem beliebigen 180-Tage-Fenster'),true)}</div>
+    <div class="notice info">${ic('info')}<div><strong>${L('The limits are fixed','Die Limits sind fest')}</strong>${L('90 days in 180 and 183 days cannot be changed. You choose when you are warned.','90 Tage in 180 und 183 Tage lassen sich nicht ändern. Du wählst, wann du gewarnt wirst.')}</div></div>
+    <div class="card">${val(L('Limit warnings','Limit-Warnungen'),L('When the app warns you','Wann die App warnt'))}</div></main>`);}
+
+function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
+  if(!['default','empty-phone','check-warn'].includes(st)) return na(v);
+  const r=(i,t,s,lvH)=>`<a class="row" href="#"><span class="tile">${ic(i)}</span><div class="grow"><div class="mid">${t}</div>${s?`<div class="sub">${s}</div>`:''}${lvH||''}</div><span class="chev">${ic('chevron-right')}</span></a>`;
+  const chk=st==='check-warn'?lv('warn',L(`Last check ${dt('2026-12-03',true)}: 2 evidence files are missing`,`Letzte Prüfung ${dt('2026-12-03',true)}: 2 Nachweisdateien fehlen`))
+    :lv('good',L(`Last check ${dt('2026-12-03',true)}: readable, all files present`,`Letzte Prüfung ${dt('2026-12-03',true)}: lesbar, alle Dateien vorhanden`));
+  return wrap(h,`${h.bar(L('Backup and export','Backup und Export'))}<main class="scroll">
+    <h2 class="t-sec">${L('Back up','Sichern')}</h2><div class="card">${r('database-backup',L('Back up now','Jetzt sichern'),L(`Last backup ${dt('2026-12-03')}`,`Letztes Backup ${dt('2026-12-03')}`))}${r('hard-drive-download',L('Auto-backup','Auto-Backup'),L('On · weekly · Documents/NomadTrack','An · wöchentlich · Dokumente/NomadTrack'))}</div>
+    <h2 class="t-sec">${L('Check and restore','Prüfen und wiederherstellen')}</h2><div class="card">${r('file-search',L('Backup check','Backup-Prüfung'),L('Reads your last backup and changes nothing','Liest dein letztes Backup und ändert nichts'),chk)}
+      ${r('archive-restore',L('Restore from a backup','Aus Backup wiederherstellen'),st==='empty-phone'?L('Choose a NomadTrack backup file','Wähle eine NomadTrack-Backup-Datei'):L('Works on a phone with no data. Tap to see why.','Funktioniert auf einem Gerät ohne Daten. Tippe, um den Grund zu sehen.'))}</div>
+    <h2 class="t-sec">${L('Export','Export')}</h2><div class="card">${r('file-down',L('Evidence report (PDF)','Nachweisbericht (PDF)'),L('Stays, days per country, confidence','Aufenthalte, Tage je Land, Konfidenz'))}${r('file-down',L('Stays and days (CSV)','Aufenthalte und Tage (CSV)'),L('For your tax adviser','Für deine Steuerberatung'))}</div></main>`);}
+
+function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
+  const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"></button></span></div>`;
+  const val=(t,vv)=>`<a class="row" href="#"><div class="grow"><div class="mid">${t}</div></div><span class="v" style="font-weight:500;color:var(--text-2)">${vv}</span><span class="chev">${ic('chevron-right')}</span></a>`;
+  return wrap(h,`${h.bar(L('App lock','App-Sperre'))}<main class="scroll"><div class="card">${sw(L('Lock NomadTrack','NomadTrack sperren'),L('Ask for biometrics or your PIN when the app opens','Beim Öffnen nach Biometrie oder PIN fragen'),on)}
+    ${on?sw(L('Use biometrics','Biometrie verwenden'),L('Fingerprint or face, as set on this phone','Fingerabdruck oder Gesicht, wie auf diesem Gerät eingerichtet'),true)+val(L('Change PIN','PIN ändern'),'')+val(L('Lock after','Sperren nach'),L('Immediately','Sofort')):''}</div>
+    <div class="notice info">${ic('info')}<div><strong>${L('Not part of a backup','Nicht Teil eines Backups')}</strong>${L('App lock is not saved in a backup. Set it up again after a restore.','Die App-Sperre wird nicht im Backup gespeichert. Richte sie nach einer Wiederherstellung neu ein.')}</div></div></main>`);}
+
+/* ---- Tracking health: one page with sections ---- */
+function health(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state; if(!['default','attention','off','no-pings'].includes(st)) return na(v);
+  const att=st==='attention', off=st==='off';
+  const kv=(k,val)=>`<div class="row"><div class="grow"><div class="mid">${k}</div></div><span class="v" style="font-weight:500">${val}</span></div>`;
+  const kvl=(k,l)=>`<div class="row" style="display:block"><div class="mid">${k}</div>${l}</div>`;
+  let loudH='';
+  if(off) loudH=h.loud({k:'danger',label:L('Tracking is off','Tracking ist aus'),title:L('No days are being recorded','Es werden keine Tage erfasst'),sub:L(`Location access was turned off on ${dt('2026-12-14',true)}. Days since then show gaps.`,`Der Standortzugriff wurde am ${dt('2026-12-14',true)} ausgeschaltet. Seitdem gibt es Lücken.`),foot:`<button class="btn out" style="margin-top:8px;border-color:var(--text);color:var(--text)">${L('Turn on location','Standort einschalten')}</button>`});
+  if(att) loudH=h.loud({k:'warn',label:L('Battery use is restricted','Akkunutzung ist eingeschränkt'),title:L('Android may stop tracking in the background','Android kann das Tracking im Hintergrund stoppen'),sub:L('Days could be missed. Allow unrestricted battery use for NomadTrack.','Tage könnten fehlen. Erlaube NomadTrack uneingeschränkte Akkunutzung.'),foot:`<button class="btn out" style="margin-top:8px;border-color:var(--text);color:var(--text)">${L('Change battery setting','Akku-Einstellung ändern')}</button>`});
+  const status=off?kvl(L('Tracking','Tracking'),lv('danger',L('Off','Aus')))+kv(L('Last location','Letzter Standort'),L('Yesterday, 09:12','Gestern, 09:12'))
+    :kvl(L('Tracking','Tracking'),lv('good',L('On','An')))+kv(L('Last location','Letzter Standort'),L('12 min ago','vor 12 Min.'))+kv(L('Today counts for','Heute zählt für'),L('Portugal','Portugal'));
+  const perm=off?kvl(L('Location','Standort'),lv('danger',L('Not allowed','Nicht erlaubt'))):att?kvl(L('Location','Standort'),lv('warn',L('Only while the app is open','Nur bei geöffneter App'))+`<a class="link" href="#">${L('Allow all the time','Immer erlauben')}</a>`):kvl(L('Location','Standort'),lv('good',L('Allowed all the time','Immer erlaubt')));
+  const permAll=perm+kvl(L('Notifications','Benachrichtigungen'),lv('good',L('Allowed','Erlaubt')));
+  const batt=att?kvl(L('Battery use','Akkunutzung'),lv('warn',L('Restricted','Eingeschränkt'))):kvl(L('Battery use','Akkunutzung'),lv('good',L('Unrestricted','Uneingeschränkt')));
+  const ping=(t,s)=>`<div class="row"><span class="tile" style="width:32px;height:32px;border-radius:50%">${ic('map-pin')}</span><div class="grow"><div class="mid" style="font-size:calc(14px*var(--fs))">${t}</div><div class="sub">${s}</div></div></div>`;
+  const pings=st==='no-pings'?`<div class="row" style="display:block"><p class="t-body muted">${L('No pings yet. The first one is saved when you move or at the next check.','Noch keine Pings. Der erste wird gespeichert, wenn du dich bewegst oder bei der nächsten Prüfung.')}</p></div>`
+    :off?[ping(L('14 Dec · 09:12','14. Dez. · 09:12'),L('Portugal · accuracy ±30 m','Portugal · Genauigkeit ±30 m')),ping(L('14 Dec · 07:58','14. Dez. · 07:58'),L('Portugal · accuracy ±25 m','Portugal · Genauigkeit ±25 m'))].join('')
+    :[ping(L('15 Dec · 09:41','15. Dez. · 09:41'),L('Portugal · accuracy ±25 m','Portugal · Genauigkeit ±25 m')),ping(L('15 Dec · 08:12','15. Dez. · 08:12'),L('Portugal · accuracy ±40 m','Portugal · Genauigkeit ±40 m')),ping(L('14 Dec · 22:03','14. Dez. · 22:03'),L('Portugal · accuracy ±25 m','Portugal · Genauigkeit ±25 m')),ping(L('14 Dec · 17:30','14. Dez. · 17:30'),L('Portugal · accuracy ±65 m','Portugal · Genauigkeit ±65 m'))].join('');
+  return wrap(h,`${h.bar(L('Tracking','Tracking'))}<main class="scroll">${loudH}
+    <h2 class="t-sec">${L('Status','Status')}</h2><div class="card">${status}</div>
+    <h2 class="t-sec">${L('Permissions','Berechtigungen')}</h2><div class="card">${permAll}</div>
+    <h2 class="t-sec">${L('Battery','Akku')}</h2><div class="card">${batt}</div>
+    <h2 class="t-sec">${L('Recent pings','Letzte Pings')}</h2><div class="card">${pings}${st==='no-pings'?'':`<a class="row" href="#"><div class="grow"><span style="color:var(--accent);font-weight:600">${L('Show all pings','Alle Pings anzeigen')}</span></div><span class="chev">${ic('chevron-right')}</span></a>`}</div>
+    <h2 class="t-sec">${L('Evidence quality','Qualität der Nachweise')}</h2><div class="card"><a class="row" href="#"><div class="grow"><div class="mid">${L('Stays that need attention','Aufenthalte mit Handlungsbedarf')}</div><div class="sub">${L('3 stays with weak days','3 Aufenthalte mit schwachen Tagen')}</div></div><span class="chev">${ic('chevron-right')}</span></a></div></main>`);}
+
+/* ---- Stays list with the Needs attention filter ---- */
+function stays(v){const h=H(v);const {L,ic,lv,dt,rg}=h;const st=v.state; if(!['default','attention','attention-empty','empty','loading','long'].includes(st)) return na(v);
+  const addB=`<button class="tbtn">${ic('plus')}${L('Add stay','Aufenthalt hinzufügen')}</button>`;
+  const hd=h.bar(L('Stays','Aufenthalte'),addB);
+  if(st==='loading') return wrap(h,`${hd}<main class="scroll" aria-busy="true"><span class="vh">${L('Loading','Wird geladen')}</span>${[0,1,2,3].map(i=>`<div class="card skr" aria-hidden="true"><span class="cb"></span><div class="grow">${h.sk(i%2?'50%':'65%')}${h.sk('85%')}</div></div>`).join('')}</main>`);
+  if(st==='empty') return wrap(h,`${hd}<main class="scroll">${h.empty('map-pin',L('No stays yet','Noch keine Aufenthalte'),L('NomadTrack records your first stay on its own while tracking runs. You can also add one by hand.','NomadTrack erfasst deinen ersten Aufenthalt automatisch, solange das Tracking läuft. Du kannst auch einen von Hand hinzufügen.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Add stay','Aufenthalt hinzufügen')}</button>`)}</main>`);
+  const long=st==='long';
+  const conf={H:['g',L('High','Hoch')],M:['',L('Medium','Mittel')],L:['w',L('Low','Niedrig')]};
+  const S=[
+    {c:'PT',n:L('Portugal','Portugal'),d:`${dt('2026-12-03')} – ${L('today','heute')} · ${h.days(13)}`,k:'H'},
+    {c:'ES',n:L('Spain','Spanien'),d:`${rg('2026-11-12','2026-12-02')} · ${h.days(21)}`,k:'M',weak:L(`3 weak days · ${rg('2026-11-12','2026-11-14')}`,`3 schwache Tage · ${rg('2026-11-12','2026-11-14')}`)},
+    {c:'PT',n:L('Portugal','Portugal'),d:`${rg('2026-10-19','2026-11-11')} · ${h.days(24)}`,k:'H'},
+    {c:'TH',n:L('Thailand','Thailand'),d:`${rg('2026-09-20','2026-10-18')} · ${h.days(29)}`,k:'L',weak:L(`5 weak days · ${rg('2026-10-02','2026-10-06')}`,`5 schwache Tage · ${rg('2026-10-02','2026-10-06')}`)},
+    {c:'ID',n:L('Indonesia','Indonesien'),d:`${rg('2026-08-04','2026-08-12')} · ${h.days(9)}`,k:'L',weak:L(`2 weak days · ${rg('2026-08-04','2026-08-05')}`,`2 schwache Tage · ${rg('2026-08-04','2026-08-05')}`)}];
+  if(long){S[0].n=L('United Arab Emirates','Vereinigte Arabische Emirate');S[0].c='AE';S[1].n=L('Bosnia and Herzegovina','Bosnien und Herzegowina');S[1].c='BA';}
+  const att=st==='attention'||st==='attention-empty';
+  const list=(att?S.filter(s=>s.weak):S);
+  const row=s=>`<a class="card" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0;align-items:flex-start">${h.cb(s.c)}<div class="grow"><div class="mid">${s.n}</div><div class="sub">${s.d}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="pill ${conf[s.k][0]}">${s.k==='L'?ic('triangle-alert','i" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px'):''}${L('Confidence','Konfidenz')}: ${conf[s.k][1]}</span></div>${att&&s.weak?lv('warn',s.weak):''}</div><span class="chev" style="align-self:center">${ic('chevron-right')}</span></div></a>`;
+  const chips=`<div class="chips" role="group" aria-label="${L('Filter','Filter')}"><button class="chip" aria-pressed="${!att}">${!att?ic('check'):''}${L('All','Alle')} <span class="n">24</span></button><button class="chip" aria-pressed="${att}">${att?ic('check'):''}${L('Needs attention','Braucht Aufmerksamkeit')} <span class="n">3</span></button></div>`;
+  const body=st==='attention-empty'?`<div class="empty"><div class="big-b" style="color:var(--good);background:var(--good-bg)">${ic('circle-check')}</div><h2 class="t-title">${L('No stays need attention','Kein Aufenthalt braucht Aufmerksamkeit')}</h2><p class="t-body muted">${L('Every stay has enough evidence for its days.','Jeder Aufenthalt hat genug Nachweise für seine Tage.')}</p></div>`
+    :(att?`<p class="t-body muted" style="margin:0 4px">${L('Stays with days that are backed by little evidence. Open one to add evidence or correct it.','Aufenthalte mit Tagen, die kaum belegt sind. Öffne einen, um Nachweise zu ergänzen oder ihn zu korrigieren.')}</p>`:'')+(att?list:list).map(row).join('');
+  return wrap(h,`${hd}<main class="scroll">${chips}${body}</main>`);}
+
+const MOCK={
+  ticket:'FAH-707',
+  sampleNote:'Sample data, invented',
+  devices:['android'],
+  themes:['dark','light'],
+  langs:['en','de'], longestLang:'de',
+  states:['default','past-open','only-past','expired-here','empty','loading','error','partial','long','calm','over','overlap','no-data','ok','draft','attention','empty-phone','check-warn','off','no-pings','attention-empty'],
+  // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
+  variants:['a','b','a-f200','b-f200'],
+  screenVariants:{visas:['a','b','a-f200','b-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','error','partial','long'],trips:['default','calm','over','overlap','no-data','empty','loading'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','empty-phone','check-warn'],applock:['default','off'],
+    health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
+  pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
+    ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],['--accent','--badge','non-text'],
+    ['--text','--warn-fill','text'],['--text','--danger-fill','text'],['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--on-fill-2','--warn-fill','text'],['--on-fill-2','--danger-fill','text'],
+    ['--warn','--warn-bg','text'],['--danger','--danger-bg','text'],['--good','--good-bg','text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text-2','--warn-bg','text'],['--text-2','--danger-bg','text'],
+    ['--warn','--surface','text'],['--danger','--surface','text'],['--good','--surface','text'],['--warn','--bg','text'],['--danger','--bg','text'],
+    ['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
+  strings:{en:{},de:{}},
+  screens:{visas,trips,trip,settings,rules,backup,applock,health,stays}
+};
+/* ===== Shell script (leave as is) ===== */
+const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
+const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warning:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const q=new URLSearchParams(location.search);
+const S={screen:q.get('screen')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+  lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||'default',variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
+if(q.get('bare')==='1')document.documentElement.classList.add('bare');
+function draw(){
+  const de=document.documentElement, f=document.getElementById('frame'), [w,h,pointer]=DEVICES[S.device];
+  de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
+  Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
+  f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
+  try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
+}
+function bar(){
+  const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const b=document.getElementById('bar');
+  b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
+    +sel('state',MOCK.states)+sel('variant',MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`;
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value; draw()};
+}
+window.MOCK=MOCK; window.DEVICES=DEVICES;
+bar(); draw();
+</script>
+</body>
+</html>
