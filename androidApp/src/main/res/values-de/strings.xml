@@ -99,6 +99,10 @@
     <string name="pdf_integrity_verified_range">Integrität: Pings vom %1$s bis %2$s sind seit der Versiegelung unverändert — Head %3$s</string>
     <string name="pdf_integrity_broken_day">Integrität: Pings am %1$s konnten nicht verifiziert werden.</string>
     <string name="pdf_integrity_broken_range">Integrität: Pings vom %1$s bis %2$s konnten nicht verifiziert werden.</string>
+    <plurals name="pdf_integrity_more">
+        <item quantity="one">Integrität: %1$d weiterer Bereich konnte nicht aufgeführt werden.</item>
+        <item quantity="other">Integrität: %1$d weitere Bereiche konnten nicht aufgeführt werden.</item>
+    </plurals>
     <string name="pdf_section_days_by_country">Tage nach Land (%1$s)</string>
     <string name="pdf_no_stays_window">Keine Aufenthalte im Zeitraum.</string>
     <plurals name="pdf_country_days">

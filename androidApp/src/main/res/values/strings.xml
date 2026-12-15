@@ -99,6 +99,10 @@
     <string name="pdf_integrity_verified_range">Integrity: pings from %1$s to %2$s are unchanged since sealing — head %3$s</string>
     <string name="pdf_integrity_broken_day">Integrity: pings on %1$s could not be verified.</string>
     <string name="pdf_integrity_broken_range">Integrity: pings from %1$s to %2$s could not be verified.</string>
+    <plurals name="pdf_integrity_more">
+        <item quantity="one">Integrity: %1$d more range could not be listed.</item>
+        <item quantity="other">Integrity: %1$d more ranges could not be listed.</item>
+    </plurals>
     <string name="pdf_section_days_by_country">Days by country (%1$s)</string>
     <string name="pdf_no_stays_window">No stays in window.</string>
     <plurals name="pdf_country_days">
