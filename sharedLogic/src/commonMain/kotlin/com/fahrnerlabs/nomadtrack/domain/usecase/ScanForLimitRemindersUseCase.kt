@@ -81,7 +81,17 @@ class ScanForLimitRemindersUseCase(
     // timezone the process started in.
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
-    suspend operator fun invoke(): List<PendingLimitReminder> {
+    suspend operator fun invoke(): List<PendingLimitReminder> = scan()
+
+    /**
+     * Records the currently reached steps as already sent without notifying, so a restore
+     * does not replay them. Used after restoring the database and settings.
+     */
+    suspend fun seedMarkers() {
+        for (pending in scan()) acknowledge(pending)
+    }
+
+    private suspend fun scan(): List<PendingLimitReminder> {
         val now = clock.now()
         val today = now.toLocalDateTime(timeZone()).date
         val stays = stayRepository.getAll()

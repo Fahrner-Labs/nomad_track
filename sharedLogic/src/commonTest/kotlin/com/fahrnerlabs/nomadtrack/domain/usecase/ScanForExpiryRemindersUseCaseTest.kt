@@ -337,6 +337,39 @@ class ScanForExpiryRemindersUseCaseTest {
         assertEquals(120, store.lastFiredWarningLead(1))
     }
 
+    @Test
+    fun seedMarkersRecordsTheCurrentBucketSilentlyAndATighterBucketStillFires() = runTest {
+        val now = Instant.fromEpochMilliseconds(1_700_000_000_000)
+        val visa = visa(id = 1, validUntilDaysFromNow = 25, now = now)
+        val store = InMemoryReminderStore()
+        ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+        ).seedMarkers()
+        assertEquals(30, store.lastFiredBucket(1))
+        assertTrue(
+            ScanForExpiryRemindersUseCase(
+                visaRepository = StubVisaRepository(listOf(visa)),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+            )().isEmpty(),
+            "the already-passed bucket must not notify after restore",
+        )
+
+        val later = now + 19.days
+        val next = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(listOf(visa)),
+            store = store,
+            clock = fixedClock(later),
+            timeZone = { TimeZone.UTC },
+        )()
+        assertEquals(7, store.lastFiredBucket(1))
+        assertEquals(6, next.single().daysUntilExpiry)
+    }
+
     private fun harness(
         visas: List<Visa>,
         now: Instant,

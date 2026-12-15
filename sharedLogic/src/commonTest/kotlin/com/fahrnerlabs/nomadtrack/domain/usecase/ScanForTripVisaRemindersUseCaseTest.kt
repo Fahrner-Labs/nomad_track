@@ -123,6 +123,54 @@ class ScanForTripVisaRemindersUseCaseTest {
         assertEquals(1, scan().size)
     }
 
+    @Test
+    fun seedMarkersRecordsTheCurrentBucketSilentlyAndATighterBucketStillFires() = runTest {
+        val trip = trip(1, "VN", startDaysOut = 50)
+        val store = InMemoryStore()
+        ScanForTripVisaRemindersUseCase(
+            plannedTripRepository = StubPlannedTripRepository(listOf(trip)),
+            visaRepository = StubVisaRepository(emptyList()),
+            observeCitizenships = ObserveCitizenships(
+                StubPersonalDocumentRepository(emptyList()),
+                object : Clock { override fun now(): Instant = now },
+            ),
+            store = store,
+            clock = object : Clock { override fun now(): Instant = now },
+            timeZone = { TimeZone.UTC },
+        ).seedMarkers()
+        assertEquals(60, store.lastFiredBucket(1))
+        assertTrue(
+            ScanForTripVisaRemindersUseCase(
+                plannedTripRepository = StubPlannedTripRepository(listOf(trip)),
+                visaRepository = StubVisaRepository(emptyList()),
+                observeCitizenships = ObserveCitizenships(
+                    StubPersonalDocumentRepository(emptyList()),
+                    object : Clock { override fun now(): Instant = now },
+                ),
+                store = store,
+                clock = object : Clock { override fun now(): Instant = now },
+                timeZone = { TimeZone.UTC },
+            )().isEmpty(),
+            "the already-passed bucket must not notify after restore",
+        )
+
+        val later = trip.copy(startDate = LocalDate.fromEpochDays(today.toEpochDays() + 10),
+            endDate = LocalDate.fromEpochDays(today.toEpochDays() + 20))
+        val next = ScanForTripVisaRemindersUseCase(
+            plannedTripRepository = StubPlannedTripRepository(listOf(later)),
+            visaRepository = StubVisaRepository(emptyList()),
+            observeCitizenships = ObserveCitizenships(
+                StubPersonalDocumentRepository(emptyList()),
+                object : Clock { override fun now(): Instant = now },
+            ),
+            store = store,
+            clock = object : Clock { override fun now(): Instant = now },
+            timeZone = { TimeZone.UTC },
+        )()
+        assertEquals(14, store.lastFiredBucket(1))
+        assertEquals(10, next.single().daysUntilStart)
+    }
+
     private fun harness(
         trips: List<PlannedTrip>,
         visas: List<Visa> = emptyList(),

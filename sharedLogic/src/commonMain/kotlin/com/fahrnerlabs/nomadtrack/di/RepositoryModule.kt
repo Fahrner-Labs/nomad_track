@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.di
 
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBackupRestoreTransaction
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
@@ -22,6 +23,7 @@ import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestoreTransaction
 import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
 import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
@@ -56,5 +58,6 @@ val repositoryModule = module {
     single { VerifyPingChainUseCase(get(), get(), get()) }
     single { ObserveCitizenships(get(), get()) }
     single { InspectBackup(get()) }
+    single<BackupRestoreTransaction> { SqlDelightBackupRestoreTransaction(get(), clock = get()) }
     single { AddManualStayUseCase(get()) }
 }

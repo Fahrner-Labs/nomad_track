@@ -120,7 +120,7 @@ class SqlDelightBorderCrossingRepository(
     }
 }
 
-private fun Border_crossings.toDomain(): BorderCrossing = BorderCrossing(
+internal fun Border_crossings.toDomain(): BorderCrossing = BorderCrossing(
     id = id,
     departureAt = Instant.fromEpochMilliseconds(departure_at_utc_ms),
     arrivalAt = Instant.fromEpochMilliseconds(arrival_at_utc_ms),

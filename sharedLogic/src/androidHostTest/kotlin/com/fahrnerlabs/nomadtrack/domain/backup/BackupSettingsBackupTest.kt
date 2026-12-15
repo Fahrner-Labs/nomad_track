@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack.domain.backup
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBackupRestoreTransaction
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
@@ -41,6 +42,7 @@ class BackupSettingsBackupTest {
     }
 
     private data class Repos(
+        val database: NomadTrackDatabase,
         val crossings: SqlDelightBorderCrossingRepository,
         val stays: SqlDelightCountryStayRepository,
         val evidence: SqlDelightEvidenceRepository,
@@ -56,6 +58,7 @@ class BackupSettingsBackupTest {
     private fun repos(db: Db): Repos {
         val crossings = SqlDelightBorderCrossingRepository(db.database, Dispatchers.Unconfined)
         return Repos(
+            database = db.database,
             crossings = crossings,
             stays = SqlDelightCountryStayRepository(db.database, crossings, Dispatchers.Unconfined, fixedClock),
             evidence = SqlDelightEvidenceRepository(db.database, Dispatchers.Unconfined),
@@ -84,16 +87,7 @@ class BackupSettingsBackupTest {
     )
 
     private fun restorer(r: Repos) = BackupRestorer(
-        stayRepository = r.stays,
-        evidenceRepository = r.evidence,
-        pingRepository = r.pings,
-        visaRepository = r.visas,
-        visaEvidenceRepository = r.visaEvidence,
-        personalDocumentRepository = r.documents,
-        personalDocumentEvidenceRepository = r.documentEvidence,
-        crossingsRepository = r.crossings,
-        chainRepository = r.chain,
-        plannedTripRepository = r.plannedTrips,
+        SqlDelightBackupRestoreTransaction(r.database, Dispatchers.Unconfined, fixedClock),
     )
 
     private val openDbs = mutableListOf<Db>()

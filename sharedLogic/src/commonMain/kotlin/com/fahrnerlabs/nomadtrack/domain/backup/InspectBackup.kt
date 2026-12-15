@@ -1,16 +1,10 @@
 package com.fahrnerlabs.nomadtrack.domain.backup
 
 import com.fahrnerlabs.nomadtrack.data.database.NomadTrackDatabase
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBackupRestoreTransaction
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightLocationPingRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentEvidenceRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPingChainRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPlannedTripRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
-import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.integrity.Hasher
 import com.fahrnerlabs.nomadtrack.domain.integrity.VerifyPingChainUseCase
@@ -98,24 +92,11 @@ class InspectBackup(private val hasher: Hasher) {
             )
         }
 
-        // The same repository stack the real restore uses, over the scratch DB.
+        // The same atomic restore the real import uses, over the scratch DB.
         val crossings = SqlDelightBorderCrossingRepository(scratchDatabase)
-        val stays = SqlDelightCountryStayRepository(scratchDatabase, crossings)
         val pings = SqlDelightLocationPingRepository(scratchDatabase)
         val chainRepo = SqlDelightPingChainRepository(scratchDatabase)
-        val plannedTrips = SqlDelightPlannedTripRepository(scratchDatabase)
-        val restorer = BackupRestorer(
-            stayRepository = stays,
-            evidenceRepository = SqlDelightEvidenceRepository(scratchDatabase),
-            pingRepository = pings,
-            visaRepository = SqlDelightVisaRepository(scratchDatabase),
-            visaEvidenceRepository = SqlDelightVisaEvidenceRepository(scratchDatabase),
-            personalDocumentRepository = SqlDelightPersonalDocumentRepository(scratchDatabase),
-            personalDocumentEvidenceRepository = SqlDelightPersonalDocumentEvidenceRepository(scratchDatabase),
-            crossingsRepository = crossings,
-            chainRepository = chainRepo,
-            plannedTripRepository = plannedTrips,
-        )
+        val restorer = BackupRestorer(SqlDelightBackupRestoreTransaction(scratchDatabase))
 
         var present = 0
         var missing = 0

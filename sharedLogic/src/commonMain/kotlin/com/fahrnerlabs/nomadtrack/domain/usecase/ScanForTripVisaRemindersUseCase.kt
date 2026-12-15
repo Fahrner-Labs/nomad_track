@@ -28,7 +28,17 @@ class ScanForTripVisaRemindersUseCase(
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
-    suspend operator fun invoke(): List<TripVisaReminder> {
+    suspend operator fun invoke(): List<TripVisaReminder> = scan()
+
+    /**
+     * Records the currently reached buckets as already sent without notifying, so a
+     * restore does not replay them.
+     */
+    suspend fun seedMarkers() {
+        scan()
+    }
+
+    private suspend fun scan(): List<TripVisaReminder> {
         val now = clock.now()
         val today = now.toLocalDateTime(timeZone()).date
         val visas = visaRepository.getAll()
