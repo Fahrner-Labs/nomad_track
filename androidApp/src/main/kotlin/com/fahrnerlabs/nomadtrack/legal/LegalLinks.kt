@@ -25,7 +25,9 @@ data class OpenSourceComponent(
 /**
  * The notable third-party components bundled in the app, for attribution.
  * Hand-curated — review when dependencies change. Most are Apache-2.0; MapLibre
- * is BSD-2-Clause and the country-boundary data is public domain.
+ * is BSD-2-Clause, the country-boundary data is public domain, circle-flags is
+ * MIT and Lucide is ISC with its Feather-derived icons MIT. Full notices are in
+ * THIRD_PARTY_NOTICES.md.
  */
 val OPEN_SOURCE_COMPONENTS = listOf(
     OpenSourceComponent("Jetpack Compose & AndroidX", "Apache-2.0", "https://developer.android.com/jetpack"),
@@ -40,5 +42,10 @@ val OPEN_SOURCE_COMPONENTS = listOf(
         "circle-flags (HatScripts)",
         "MIT · Copyright (c) 2026 HatScripts",
         "https://github.com/HatScripts/circle-flags",
+    ),
+    OpenSourceComponent(
+        "Lucide (icons)",
+        "ISC · Copyright (c) 2026 Lucide Icons and Contributors · Feather-derived icons MIT · Copyright (c) 2013-present Cole Bemis",
+        "https://lucide.dev",
     ),
 )

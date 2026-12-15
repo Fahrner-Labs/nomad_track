@@ -19,14 +19,9 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -74,6 +69,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private sealed interface EditorTarget {
     data class Add(val start: LocalDate?, val end: LocalDate?) : EditorTarget
@@ -105,7 +102,7 @@ fun WhatIfScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.planner_back))
+                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.planner_back))
                     }
                 },
             )
@@ -170,7 +167,7 @@ fun WhatIfScreen(
                 onClick = { editorTarget = EditorTarget.Add(null, null) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                NomadIcon(NomadIcons.Plus, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.planner_add))
             }
 
@@ -249,7 +246,7 @@ private fun TripRow(trip: WorkingTrip, onEdit: () -> Unit, onRemove: () -> Unit)
                 )
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.planner_whatif_remove))
+                NomadIcon(NomadIcons.X, contentDescription = stringResource(R.string.planner_whatif_remove))
             }
         }
     }

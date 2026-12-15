@@ -4,12 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -52,8 +48,8 @@ fun AccountAvatarAction(
                 // Surface propagates its min constraints to the single child, so
                 // the symmetric padding both sizes the glyph and centers it in
                 // the circle (40dp - 2*8dp = 24dp, the standard icon size).
-                Icon(
-                    imageVector = Icons.Filled.Person,
+                NomadIcon(
+                    icon = NomadIcons.User,
                     contentDescription = stringResource(R.string.shell_account_menu),
                     modifier = Modifier.padding(8.dp),
                 )
@@ -65,7 +61,7 @@ fun AccountAvatarAction(
         ) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.shell_tab_profile)) },
-                leadingIcon = { Icon(Icons.Filled.Person, contentDescription = null) },
+                leadingIcon = { NomadIcon(NomadIcons.User, contentDescription = null) },
                 onClick = {
                     menuOpen = false
                     onProfileClick()
@@ -73,7 +69,7 @@ fun AccountAvatarAction(
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.shell_tab_settings)) },
-                leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                leadingIcon = { NomadIcon(NomadIcons.Settings, contentDescription = null) },
                 onClick = {
                     menuOpen = false
                     onSettingsClick()

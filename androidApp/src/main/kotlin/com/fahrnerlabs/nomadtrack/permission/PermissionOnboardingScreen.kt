@@ -35,13 +35,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,6 +54,8 @@ import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private const val PAGE_WELCOME = 0
 private const val PAGE_FOREGROUND = 1
@@ -105,7 +100,7 @@ fun PermissionOnboardingScreen(
     ) { }
 
     val foreground = Step(
-        icon = Icons.Outlined.LocationOn,
+        icon = NomadIcons.MapPin,
         title = stringResource(R.string.onboarding_step_foreground_title),
         description = stringResource(R.string.onboarding_step_foreground_desc),
         granted = state.foregroundGranted,
@@ -121,7 +116,7 @@ fun PermissionOnboardingScreen(
         },
     )
     val background = Step(
-        icon = Icons.Outlined.Public,
+        icon = NomadIcons.Globe,
         title = stringResource(R.string.onboarding_step_background_title),
         description = stringResource(R.string.onboarding_step_background_desc),
         granted = state.backgroundGranted,
@@ -130,7 +125,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
     )
     val notifications = Step(
-        icon = Icons.Outlined.NotificationsActive,
+        icon = NomadIcons.BellRing,
         title = stringResource(R.string.onboarding_step_notifications_title),
         description = stringResource(R.string.onboarding_step_notifications_desc),
         granted = state.notificationsGranted,
@@ -139,7 +134,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
     )
     val battery = Step(
-        icon = Icons.Outlined.BatteryAlert,
+        icon = NomadIcons.BatteryWarning,
         title = stringResource(R.string.onboarding_step_battery_title),
         description = stringResource(R.string.onboarding_step_battery_desc),
         granted = state.batteryOptimizationIgnored,
@@ -211,7 +206,7 @@ private val BaselineResolveState.isResolvedOrSkipped: Boolean
 @Composable
 private fun WelcomePage() {
     Spacer(Modifier.height(24.dp))
-    IconBadge(Icons.Outlined.Public)
+    IconBadge(NomadIcons.Globe)
     Spacer(Modifier.height(28.dp))
     Text(
         text = stringResource(R.string.onboarding_welcome_title),
@@ -273,11 +268,11 @@ private fun PermissionPage(
     Spacer(Modifier.height(24.dp))
     if (step.granted) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.Check,
+            NomadIcon(
+                icon = NomadIcons.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
+                size = 20.dp,
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -317,7 +312,7 @@ private fun BaselinePage(
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(24.dp))
-    IconBadge(Icons.Outlined.Public)
+    IconBadge(NomadIcons.Globe)
     Spacer(Modifier.height(24.dp))
     when (state) {
         BaselineResolveState.Idle ->
@@ -405,11 +400,11 @@ private fun IconBadge(icon: ImageVector) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
+        NomadIcon(
+            icon = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(44.dp),
+            size = 44.dp,
         )
     }
 }

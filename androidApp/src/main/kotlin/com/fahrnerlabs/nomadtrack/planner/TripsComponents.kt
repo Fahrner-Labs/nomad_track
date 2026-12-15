@@ -15,14 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +47,8 @@ import com.fahrnerlabs.nomadtrack.ui.model.TripLineUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripLoudUi
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import kotlinx.datetime.LocalDate
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 internal fun TripListCard(
@@ -136,11 +133,11 @@ private fun TripProjectionLine(line: TripLineUi) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         tripStatusIcon(line.level)?.let { icon ->
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
         }
         Text(
@@ -231,11 +228,11 @@ internal fun TripsLoudCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 tripStatusIcon(loud.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -531,9 +528,9 @@ internal fun tripStatusLabel(level: StatusLevel): String = stringResource(
 )
 
 private fun tripStatusIcon(level: StatusLevel): ImageVector? = when (level) {
-    StatusLevel.WARNING -> Icons.Outlined.WarningAmber
-    StatusLevel.DANGER -> Icons.Outlined.Dangerous
-    StatusLevel.GOOD -> Icons.Outlined.CheckCircle
+    StatusLevel.WARNING -> NomadIcons.StatusWarn
+    StatusLevel.DANGER -> NomadIcons.StatusDanger
+    StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
 }
 

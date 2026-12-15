@@ -8,9 +8,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Icon
 
 /**
  * The destructive-action confirmation dialog (review §4.16) — warning icon,
@@ -29,8 +26,8 @@ fun ConfirmDangerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
-            Icon(
-                imageVector = Icons.Outlined.WarningAmber,
+            NomadIcon(
+                icon = NomadIcons.StatusWarn,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
             )

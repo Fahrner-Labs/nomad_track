@@ -17,14 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -71,6 +67,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import kotlin.time.Clock
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -493,7 +491,7 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 @Composable
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
     QuietNoticeRow(
-        icon = Icons.Outlined.WarningAmber,
+        icon = NomadIcons.StatusWarn,
         title = pluralStringResource(R.plurals.overview_weak_days_title, count, count, lookbackDays),
         subtitle = stringResource(R.string.overview_weak_days_subtitle),
         accent = MaterialTheme.nomadColors.warning,
@@ -508,17 +506,17 @@ private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
     val severity = when (status.severity) {
         BackupSeverity.NEVER -> {
             accent = MaterialTheme.nomadColors.danger
-            icon = Icons.Outlined.WarningAmber
+            icon = NomadIcons.StatusWarn
             BannerSeverity.CRITICAL
         }
         BackupSeverity.STALE, BackupSeverity.AGING -> {
             accent = MaterialTheme.nomadColors.warning
-            icon = Icons.Outlined.WarningAmber
+            icon = NomadIcons.StatusWarn
             BannerSeverity.WARNING
         }
         BackupSeverity.FRESH -> {
             accent = MaterialTheme.nomadColors.muted
-            icon = Icons.Outlined.Archive
+            icon = NomadIcons.Archive
             BannerSeverity.INFO
         }
     }
@@ -558,11 +556,11 @@ private fun QuietNoticeRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(

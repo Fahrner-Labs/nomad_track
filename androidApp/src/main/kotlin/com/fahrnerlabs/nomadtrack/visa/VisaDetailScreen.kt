@@ -17,22 +17,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
@@ -77,6 +71,8 @@ import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -119,19 +115,19 @@ fun VisaDetailScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.visadetail_back))
+                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.visadetail_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { onEdit(visaId) }) {
-                        Icon(
-                            Icons.Filled.Edit,
+                        NomadIcon(
+                            NomadIcons.Pencil,
                             contentDescription = stringResource(R.string.visadetail_edit),
                         )
                     }
                     IconButton(onClick = { showDeleteConfirm = true }) {
-                        Icon(
-                            Icons.Filled.Delete,
+                        NomadIcon(
+                            NomadIcons.Trash2,
                             contentDescription = stringResource(R.string.visadetail_delete),
                         )
                     }
@@ -294,7 +290,7 @@ private fun VisaBody(
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
             InlineEmptyState(
-                icon = Icons.Outlined.PhotoLibrary,
+                icon = NomadIcons.Images,
                 text = stringResource(R.string.visadetail_attachment_empty),
             )
         } else {
