@@ -13,6 +13,8 @@
     <string name="document_expiry_channel_description">Reminders 180, 90, and 30 days before a passport or other ID document expires.</string>
     <string name="trip_visa_channel_name">Trip visa reminders</string>
     <string name="trip_visa_channel_description">Heads-up before a planned trip when a visa is missing or may expire too early.</string>
+    <string name="limit_reminders_channel_name">Limit reminders</string>
+    <string name="limit_reminders_channel_description">Reminders as a Schengen, 183-day or stay-permission limit approaches.</string>
 
     <string name="share_receiver_label">Attach to stay</string>
 
@@ -57,6 +59,25 @@
     <string name="notif_trip_visa_text">Tap to review the trip and its visa in time.</string>
     <string name="notif_trip_visa_private_title">Trip visa reminder</string>
     <string name="notif_trip_visa_private_text">Tap to review the trip and its visa.</string>
+
+    <!-- Limit reminders -->
+    <string name="notif_limit_schengen_title">Schengen 90/180</string>
+    <string name="notif_limit_tax_title">183-day rule · %1$s</string>
+    <string name="notif_limit_stay_permission_title">%1$s stay permission</string>
+    <plurals name="notif_limit_days_left">
+        <item quantity="one">%1$s — %2$d day left</item>
+        <item quantity="other">%1$s — %2$d days left</item>
+    </plurals>
+    <plurals name="notif_limit_overstay">
+        <item quantity="one">Overstay · %1$d day over — %2$s</item>
+        <item quantity="other">Overstay · %1$d days over — %2$s</item>
+    </plurals>
+    <string name="notif_limit_reached_schengen">Limit reached · %1$d of %2$d days</string>
+    <string name="notif_limit_reached_stay">Limit reached · %1$d of %2$d days in %3$s</string>
+    <string name="notif_limit_reached_tax">Limit reached · %1$d days in %2$s</string>
+    <string name="notif_limit_text">Tap to review your stays and limits.</string>
+    <string name="notif_limit_private_title">Limit reminder</string>
+    <string name="notif_limit_private_text">Tap to review your limits.</string>
 
     <!-- Document type labels used in notifications (classic-res twin of the in-app labels) -->
     <string name="notif_doc_type_passport">Passport</string>

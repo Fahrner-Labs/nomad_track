@@ -13,6 +13,8 @@ import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import kotlinx.coroutines.launch
 import com.fahrnerlabs.nomadtrack.notifications.DocumentExpiryScannerWorker
 import com.fahrnerlabs.nomadtrack.notifications.DocumentNotifications
+import com.fahrnerlabs.nomadtrack.notifications.LimitNotifications
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderScannerWorker
 import com.fahrnerlabs.nomadtrack.notifications.VisaExpiryScannerWorker
 import com.fahrnerlabs.nomadtrack.notifications.VisaNotifications
 import com.fahrnerlabs.nomadtrack.tracking.LocationTrackingService
@@ -79,8 +81,10 @@ open class NomadTrackApplication : Application() {
         LocationTrackingService.ensureNotificationChannel(this)
         VisaNotifications.ensureChannels(this)
         DocumentNotifications.ensureChannels(this)
+        LimitNotifications.ensureChannels(this)
         VisaExpiryScannerWorker.schedulePeriodic(this)
         DocumentExpiryScannerWorker.schedulePeriodic(this)
+        LimitReminderScannerWorker.schedulePeriodic(this)
         com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderScannerWorker.schedulePeriodic(this)
         get<AutoBackupScheduler>().start(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),

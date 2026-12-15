@@ -44,6 +44,7 @@ class AndroidUserPreferencesTest {
         assertTrue(preferences.documentRemindersEnabled.value)
         assertTrue(preferences.visaRemindersEnabled.value)
         assertTrue(preferences.tripVisaRemindersEnabled.value)
+        assertFalse(preferences.limitRemindersEnabled.value)
     }
 
     @Test
@@ -81,13 +82,16 @@ class AndroidUserPreferencesTest {
         val preferences = AndroidUserPreferences(context)
         preferences.setDocumentRemindersEnabled(false)
         preferences.setTripVisaRemindersEnabled(false)
+        preferences.setLimitRemindersEnabled(true)
         assertFalse(preferences.documentRemindersEnabled.value)
         assertFalse(preferences.tripVisaRemindersEnabled.value)
         assertTrue(preferences.visaRemindersEnabled.value)
+        assertTrue(preferences.limitRemindersEnabled.value)
 
         val reread = AndroidUserPreferences(context)
         assertFalse(reread.documentRemindersEnabled.value)
         assertFalse(reread.tripVisaRemindersEnabled.value)
         assertTrue(reread.visaRemindersEnabled.value)
+        assertTrue(reread.limitRemindersEnabled.value)
     }
 }

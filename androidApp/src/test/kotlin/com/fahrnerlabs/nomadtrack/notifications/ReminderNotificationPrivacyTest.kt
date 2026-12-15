@@ -5,6 +5,9 @@ import android.app.Notification
 import android.app.NotificationManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminder
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStepKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Before
@@ -26,6 +29,7 @@ class ReminderNotificationPrivacyTest {
         manager.cancelAll()
         VisaNotifications.ensureChannels(context)
         DocumentNotifications.ensureChannels(context)
+        LimitNotifications.ensureChannels(context)
     }
 
     @Test
@@ -60,6 +64,57 @@ class ReminderNotificationPrivacyTest {
             daysUntilStart = 42,
         )
         assertPrivateReminderWithoutNumbers(publicTitle = "Trip visa reminder")
+    }
+
+    @Test
+    fun `Schengen limit reminder is private and its public version hides the days`() {
+        LimitNotifications.postLimitReminder(
+            context = context,
+            reminder = LimitReminder(
+                kind = LimitReminderKind.SCHENGEN,
+                countryCode = null,
+                visaId = null,
+                limitDays = 90,
+                daysUsed = 78,
+                daysLeft = 12,
+                stepKind = LimitReminderStepKind.WARNING,
+            ),
+        )
+        assertPrivateReminderWithoutNumbers(publicTitle = "Limit reminder")
+    }
+
+    @Test
+    fun `183 day limit reminder is private and its public version hides the days and country`() {
+        LimitNotifications.postLimitReminder(
+            context = context,
+            reminder = LimitReminder(
+                kind = LimitReminderKind.TAX_183,
+                countryCode = "DE",
+                visaId = null,
+                limitDays = 183,
+                daysUsed = 183,
+                daysLeft = -1,
+                stepKind = LimitReminderStepKind.REACHED,
+            ),
+        )
+        assertPrivateReminderWithoutNumbers(publicTitle = "Limit reminder")
+    }
+
+    @Test
+    fun `stay permission limit reminder is private and its public version hides the days and country`() {
+        LimitNotifications.postLimitReminder(
+            context = context,
+            reminder = LimitReminder(
+                kind = LimitReminderKind.STAY_PERMISSION,
+                countryCode = "TH",
+                visaId = 3,
+                limitDays = 30,
+                daysUsed = 32,
+                daysLeft = -2,
+                stepKind = LimitReminderStepKind.REACHED,
+            ),
+        )
+        assertPrivateReminderWithoutNumbers(publicTitle = "Limit reminder")
     }
 
     private fun assertPrivateReminderWithoutNumbers(publicTitle: String) {

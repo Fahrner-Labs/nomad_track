@@ -26,6 +26,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.calculateStayConfidence
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import com.fahrnerlabs.nomadtrack.evidence.ExifReader
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +44,7 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StayDetailViewModel(
+class StayDetailViewModel @Suppress("LongParameterList") constructor(
     private val stayId: Long,
     private val stayRepository: CountryStayRepository,
     private val evidenceRepository: EvidenceRepository,
@@ -54,6 +55,7 @@ class StayDetailViewModel(
     private val exifReader: ExifReader,
     private val reverseGeocoder: ReverseGeocoder,
     observeCitizenships: ObserveCitizenships,
+    private val limitReminderTriggers: LimitReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -285,6 +287,7 @@ class StayDetailViewModel(
                 Unit
             }
             result.onFailure { error -> log.e(error) { "mergeWith $otherStayId failed" } }
+            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }
@@ -300,6 +303,7 @@ class StayDetailViewModel(
                 stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "splitStay failed for stay $stayId" } }
+            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }
@@ -317,6 +321,7 @@ class StayDetailViewModel(
                 stayRepository.deleteById(stayId)
             }
             result.onFailure { error -> log.e(error) { "deleteStay failed for stay $stayId" } }
+            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }
@@ -352,6 +357,7 @@ class StayDetailViewModel(
                 stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "saveEdit failed for stay $stayId" } }
+            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }

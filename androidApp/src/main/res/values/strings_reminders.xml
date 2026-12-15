@@ -26,6 +26,8 @@
     <string name="reminders_documents_steps">At 180, 90, 30 days and on the day</string>
     <string name="reminders_visas_title">Visas and permits</string>
     <string name="reminders_visas_steps">At the warning point, the danger point, 7 days and on the day</string>
+    <string name="reminders_limits_title">Limits</string>
+    <string name="reminders_limits_steps">At the warning point, the danger point, 7 days and the day the limit is reached</string>
     <string name="reminders_trips_title">Planned trips that need a visa</string>
     <string name="reminders_trips_steps">At 60, 30 and 14 days before the trip</string>
     <string name="reminders_remind_note">Reminders are sent once per step. They follow the notification settings of your phone.</string>

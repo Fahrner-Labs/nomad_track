@@ -633,6 +633,7 @@ class ScreenScreenshotTest {
         onDocumentRemindersChange = {},
         onVisaRemindersChange = {},
         onTripVisaRemindersChange = {},
+        onLimitRemindersChange = {},
         onBack = {},
     )
 

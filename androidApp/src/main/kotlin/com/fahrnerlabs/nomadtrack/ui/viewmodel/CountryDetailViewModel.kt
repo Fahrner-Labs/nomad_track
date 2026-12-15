@@ -15,6 +15,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
@@ -51,13 +52,14 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class CountryDetailViewModel(
+class CountryDetailViewModel @Suppress("LongParameterList") constructor(
     private val countryCode: String,
     private val dataSources: CountryDetailDataSources,
     private val visaRepository: VisaRepository,
     private val userPreferences: UserPreferences,
     observeCitizenships: ObserveCitizenships,
     private val addManualStayUseCase: AddManualStayUseCase,
+    private val limitReminderTriggers: LimitReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -74,6 +76,7 @@ class CountryDetailViewModel(
         viewModelScope.launch {
             _busy.value = true
             val result = addManualStayUseCase(countryCode, entryAt, exitAt, notes)
+            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }
