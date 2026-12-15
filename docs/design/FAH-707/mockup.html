@@ -16,14 +16,14 @@
 :root[data-theme=dark]{
   --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
   --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
-  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26; --on-danger:#2B0A10; --scrim:#000000B3;
   --good:#5FC58A; --good-bg:#14301F; --on-fill-2:#D2D7DF;
   --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
 }
 :root[data-theme=light]{
   --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
   --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
-  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB; --on-danger:#FFFFFF; --scrim:#00000099;
   --good:#1F7A4A; --good-bg:#E4F4EB; --on-fill-2:#44505B;
   --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
 }
@@ -124,6 +124,29 @@ html.squint #frame{filter:blur(6px)}
 .app .loud .link{color:var(--text)}
 .app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--accent);color:var(--on-accent);font-family:inherit;font-weight:600;min-height:52px;width:100%;font-size:calc(16px*var(--fs));border-radius:26px;padding:0 20px}
 .app .btn.out{background:none;color:var(--accent);border:1px solid var(--outline)}
+.app.ovl{background:var(--scrim);display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.app .sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.app .sheet .grip{width:32px;height:4px;border-radius:2px;background:var(--outline);align-self:center;margin:4px 0 6px}
+.app .sheet h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .cmp{display:grid;grid-template-columns:1fr auto auto;column-gap:16px;row-gap:0;align-items:baseline;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--bg)}
+.app .cmp>*{padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}
+.app .cmp>.h{border-top:0;font-size:calc(12px*var(--fs));color:var(--text-2);text-align:right;line-height:1.25}
+.app .cmp>.h:first-child{text-align:left}
+.app .cmp>.n{text-align:right;font-weight:600}
+.app .cmp>.n.b{color:var(--danger)}
+.app .cmp>:nth-child(-n+3){border-top:0}
+.app .hold{position:relative;overflow:hidden;container-type:inline-size;width:100%;min-height:56px;border:0;box-shadow:inset 0 0 0 2px var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:28px;padding:0;font-family:inherit;font-weight:600;font-size:calc(16px*var(--fs));display:block}
+.app .hold .hl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;text-align:center;line-height:1.2}
+.app .hold .hf{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--danger);color:var(--on-danger);overflow:hidden}
+.app .hold .hf .hl{box-sizing:border-box;width:100cqw;position:absolute;left:0;top:0;bottom:0}
+.app .hold .seg{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex;gap:2px}
+.app .hold .seg i{flex:1;background:var(--danger-fill)} .app .hold .seg i.on{background:var(--danger)}
+.app .holdhint{font-size:calc(13px*var(--fs));line-height:1.35;text-align:center;color:var(--text-2);margin-top:-6px}
+.app .holdhint.w{color:var(--text)}
+.app .dlg{background:var(--surface);border-radius:28px;padding:22px 20px 16px;margin:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.app .dlg h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .btn.destructive{background:var(--danger);color:var(--on-danger)}
+.app .anno{position:absolute;top:34px;left:12px;right:12px;font:600 11px/1.3 system-ui,sans-serif;color:#ffd54a;background:#000000CC;border-radius:6px;padding:5px 8px;z-index:2}
 .app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
 .app .chips{display:flex;gap:8px;flex-wrap:wrap}
 .app .chip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--outline);background:none;color:var(--text);font-family:inherit;font-size:calc(14px*var(--fs))}
@@ -168,6 +191,7 @@ const FLAG={"PT":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 51
 const LUCIDE={"layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /><path d=\"M10 20h4\" /><circle cx=\"16\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","id-card":"<path d=\"M16 10h2\" /><path d=\"M16 14h2\" /><path d=\"M6.17 15a3 3 0 0 1 5.66 0\" /><circle cx=\"9\" cy=\"11\" r=\"2\" /><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m9 12 2 2 4-4\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","octagon-alert":"<path d=\"M12 16h.01\" /><path d=\"M12 8v4\" /><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","battery-warning":"<path d=\"M10 17h.01\" /><path d=\"M10 7v6\" /><path d=\"M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2\" /><path d=\"M22 11v2\" /><path d=\"M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" />","battery-full":"<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /><line x1=\"22\" x2=\"22\" y1=\"11\" y2=\"13\" /><line x1=\"6\" x2=\"6\" y1=\"11\" y2=\"13\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"13\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"13\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","database-backup":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 12a9 3 0 0 0 5 2.69\" /><path d=\"M21 9.3V5\" /><path d=\"M3 5v14a9 3 0 0 0 6.47 2.88\" /><path d=\"M12 12v4h4\" /><path d=\"M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16\" />","file-down":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M12 18v-6\" /><path d=\"m9 15 3 3 3-3\" />","file-search":"<path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"m9 18-1.5-1.5\" /><circle cx=\"5\" cy=\"14\" r=\"3\" />","archive-restore":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /><path d=\"m9 15 3-3 3 3\" /><path d=\"M12 12v9\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />","gauge":"<path d=\"m12 14 4-4\" /><path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","radio-tower":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /><path d=\"M9.5 18h5\" /><path d=\"m8 22 4-11 4 11\" />","file-clock":"<path d=\"M16 22h2a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><circle cx=\"8\" cy=\"16\" r=\"6\" /><path d=\"M9.5 17.5 8 16.25V14\" />","list-filter":"<path d=\"M3 6h18\" /><path d=\"M7 12h10\" /><path d=\"M10 18h4\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","circle-pause":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\" /><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\" />","signal":"<path d=\"M2 20h.01\" /><path d=\"M7 20v-4\" /><path d=\"M12 20v-8\" /><path d=\"M17 20V8\" /><path d=\"M22 4v16\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" /><path d=\"M12 17h.01\" />","hard-drive-download":"<path d=\"M12 2v8\" /><path d=\"m16 6-4 4-4-4\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"M10 18h.01\" />"};
 
 /* ---- helpers: language, dates, small components ---- */
+LUCIDE['arrow-right']='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';LUCIDE['loader-circle']='<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
 const MONTHS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.']};
 function H(v){
   const de=v.lang==='de', L=(a,b)=>de?b:a;
@@ -373,6 +397,39 @@ function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
       ${r('archive-restore',L('Restore from a backup','Aus Backup wiederherstellen'),L('Replaces all data on this device','Ersetzt alle Daten auf diesem Gerät'))}</div>
     <h2 class="t-sec">${L('Export','Export')}</h2><div class="card">${r('file-down',L('Evidence report (PDF)','Nachweisbericht (PDF)'),L('Stays, days per country, confidence','Aufenthalte, Tage je Land, Konfidenz'))}${r('file-down',L('Stays and days (CSV)','Aufenthalte und Tage (CSV)'),L('For your tax adviser','Für deine Steuerberatung'))}</div></main>`);}
 
+/* ---- Restore with data: bottom sheet, danger button held for 3 s (HoldToConfirmButton) ---- */
+function restore(v){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sheet':v.state;
+  const S=['sheet','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'];
+  if(!S.includes(st)) return na(v);
+  const base=backup({...v,state:'default'});
+  const pct={'sheet':0,'hold-1':33,'hold-2':66,'hold-3':94,'done':100,'cancelled':0,'reduced':66,'a11y-confirm':0}[st];
+  const lab=L('Hold to replace all data','Gedrückt halten: alle Daten ersetzen');
+  const labDone=L('Replacing …','Wird ersetzt …');
+  const labRed=L('Keep holding · 2 of 3 s','Weiter halten · 2 von 3 s');
+  const text=st==='done'?`${ic('loader-circle')}${labDone}`:st==='reduced'?`${ic('archive-restore')}${labRed}`:`${ic('archive-restore')}${lab}`;
+  const seg=st==='reduced'?`<span class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>`:'';
+  const hint={'sheet':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.'),
+    'hold-1':L('Keep holding …','Weiter halten …'),'hold-2':L('Keep holding …','Weiter halten …'),'hold-3':L('Almost there …','Gleich geschafft …'),
+    'done':L('Restoring your backup. Do not close the app.','Dein Backup wird eingespielt. App nicht schließen.'),
+    'cancelled':L('Released too early. Nothing was replaced.','Zu früh losgelassen. Es wurde nichts ersetzt.'),
+    'reduced':L('Reduced motion: the bar moves once a second and the label counts. Keep holding.','Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.'),
+    'a11y-confirm':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.')}[st];
+  const btn=`<button class="hold" style="--p:${pct}%" ${st==='done'?'aria-busy="true"':''} aria-label="${lab}"><span class="hl">${text}</span><span class="hf" aria-hidden="true"><span class="hl">${text}</span></span>${seg}</button>`;
+  const row=(a,b,c)=>`<div>${a}</div><div class="n">${b}</div><div class="n b">${c}</div>`;
+  const sheet=`<section class="sheet" role="dialog" aria-label="${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}"><span class="grip"></span>
+    <h2>${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}</h2>
+    <p class="t-body">${L('The backup from 3 Dec 2026 replaces everything on this phone. This cannot be undone.','Das Backup vom 3. Dez. 2026 ersetzt alles auf diesem Gerät. Das lässt sich nicht rückgängig machen.')}</p>
+    <div class="cmp"><div class="h">${L('Count','Anzahl')}</div><div class="h">${L('On this phone now','Jetzt auf dem Gerät')}</div><div class="h">${L('In the backup','Im Backup')}</div>
+      ${row(L('Stays','Aufenthalte'),'214','187')}${row(L('Trips','Reisen'),'9','6')}${row(L('Documents','Dokumente'),'11','8')}</div>
+    ${btn}<p class="holdhint ${st==='cancelled'?'w':''}" role="status">${hint}</p>
+    <button class="btn out" style="min-height:52px">${L('Cancel','Abbrechen')}</button></section>`;
+  const dlg=`<section class="dlg" role="alertdialog" aria-label="${L('Replace all data?','Alle Daten ersetzen?')}"><h2>${L('Replace all data?','Alle Daten ersetzen?')}</h2>
+    <p class="t-body">${L('Your 214 stays, 9 trips and 11 documents are replaced by the backup. This cannot be undone.','Deine 214 Aufenthalte, 9 Reisen und 11 Dokumente werden durch das Backup ersetzt. Das lässt sich nicht rückgängig machen.')}</p>
+    <button class="btn destructive">${L('Replace all data','Alle Daten ersetzen')}</button><button class="btn out">${L('Cancel','Abbrechen')}</button></section>`;
+  const anno=st==='a11y-confirm'?`<div class="anno" data-target-exempt>${L('TalkBack or switch access: the action “Replace all data” on the hold button opens this extra confirm. No hold needed.','TalkBack oder Schaltersteuerung: Die Aktion „Alle Daten ersetzen“ am Halte-Button öffnet diese zusätzliche Bestätigung. Kein Halten nötig.')}</div>`:'';
+  return `${tall(v)}<div style="display:grid;flex:1;position:relative;min-height:915px;grid-template-rows:1fr"><div style="grid-area:1/1;display:flex;flex-direction:column">${base}</div>
+    <div class="app ${h.cls} ovl" style="position:absolute;inset:0;min-height:0">${anno}${st==='a11y-confirm'?`<div style="display:flex;flex-direction:column;justify-content:flex-end;flex:1">${dlg}</div>`:sheet}</div></div>`;}
+
 function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
   const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"><i></i></button></span></div>`;
   const val=(t,vv)=>`<a class="row" href="#"><div class="grow"><div class="mid">${t}</div></div><span class="v" style="font-weight:500;color:var(--text-2)">${vv}</span><span class="chev">${ic('chevron-right')}</span></a>`;
@@ -433,13 +490,13 @@ const MOCK={
   devices:['android'],
   themes:['dark','light'],
   langs:['en','de'], longestLang:'de',
-  states:['default','past-open','only-past','expired-here','empty','loading','long','many','calm','over','overlap','no-data','ok','draft','attention','check-warn','off','no-pings','attention-empty'],
+  states:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm','past-open','only-past','expired-here','empty','loading','long','many','calm','over','overlap','no-data','ok','draft','attention','check-warn','off','no-pings','attention-empty'],
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
   variants:['a','a-f200'],
   // a = Past group as a collapsed section (owner: final), f200 = font scale 200 %
-  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],restore:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
   screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
-    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],applock:['default','off'],
+    trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],restore:['default','hold-1','hold-2','hold-3','done','cancelled','reduced','a11y-confirm'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
   stateInfo:{
@@ -469,6 +526,14 @@ const MOCK={
     rules:{default:['new','No Rules screen in the build: only the simplified-projection switch under a Rules section in SettingsScreen.kt; Home country and Tax-year start are in Profile today.']},
     backup:{default:['exists','Backup, export, Restore and Check a backup rows exist inline in SettingsScreen.kt. The sub-screen and the Last check line are the design.'],
       'check-warn':['new','A last-check result line on the row does not exist; the build shows the result in a dialog after picking a file.']},
+    restore:{default:['new','Restore-replace confirm. The build asks a plain ConfirmDangerDialog (SettingsScreen.kt) before the file is applied; the bottom sheet with counts and a held button is new (owner decision 2026-12-15). Build ticket: FAH-702.'],
+      'hold-1':['new','Held button, a third of the 3 s done. Same component HoldToConfirmButton.'],
+      'hold-2':['new','Held button, two thirds done.'],
+      'hold-3':['new','Held button, almost complete.'],
+      done:['new','Hold completed: the restore starts, the sheet shows the work in progress.'],
+      cancelled:['new','Released before 3 s: fill resets, nothing replaced, a status line says so.'],
+      reduced:['new','Reduced motion (animator scale 0): 3 steps and a counted label instead of a smooth fill.'],
+      'a11y-confirm':['new','TalkBack / switch access: custom action on the hold button opens an extra confirm dialog; no hold needed.']},
     applock:{default:['exists','App lock switch with re-lock row when on (settings_app_lock_on, relock row). The sub-screen is the design.'],
       off:['exists','App lock switch off (settings_app_lock_off).']},
     health:{default:['exists','TrackingHealthScreen.kt status Healthy. Reached from Settings; scenarios have tracking off, so Healthy needs live tracking.'],
@@ -487,9 +552,9 @@ const MOCK={
     ['--text','--warn-fill','text'],['--text','--danger-fill','text'],['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--on-fill-2','--warn-fill','text'],['--on-fill-2','--danger-fill','text'],
     ['--warn','--warn-bg','text'],['--danger','--danger-bg','text'],['--good','--good-bg','text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text-2','--warn-bg','text'],['--text-2','--danger-bg','text'],
     ['--warn','--surface','text'],['--danger','--surface','text'],['--good','--surface','text'],['--warn','--bg','text'],['--danger','--bg','text'],
-    ['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
+    ['--on-danger','--danger','text'],['--danger','--danger-bg','text'],['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
   strings:{en:{},de:{}},
-  screens:{visas,trips,trip,settings,rules,backup,applock,health,stays}
+  screens:{visas,trips,trip,settings,rules,backup,restore,applock,health,stays}
 };
 /* ===== Shell script (leave as is) ===== */
 const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};

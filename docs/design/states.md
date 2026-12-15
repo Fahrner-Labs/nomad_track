@@ -90,6 +90,23 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 | `default` | `exists` | Backup, export, Restore and Check a backup rows exist inline in SettingsScreen.kt. The sub-screen and the Last check line are the design. |
 | `check-warn` | `new in this design` | A last-check result line on the row does not exist; the build shows the result in a dialog after picking a file. |
 
+### `restore`
+
+Restore from a backup on a phone that has data: a bottom sheet over Backup and export, with a danger button held for 3 s
+(component `HoldToConfirmButton`, see [components.md](components.md)). Build tickets: FAH-702 (restore flow) and the
+Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `new in this design` | Owner decision 2026-12-15: restore replaces local data with a strong warning. The build asks a plain `ConfirmDangerDialog`; the sheet with counts and the held button is new. Counts are sample data. |
+| `hold-1` | `new in this design` | Button held, a third of 3 s done (fill from left to right). |
+| `hold-2` | `new in this design` | Two thirds done. |
+| `hold-3` | `new in this design` | Almost complete. |
+| `done` | `new in this design` | Hold completed: restore starts, button shows work in progress. |
+| `cancelled` | `new in this design` | Released early: fill resets, nothing replaced, a status line says so. |
+| `reduced` | `new in this design` | Reduced motion (animator duration scale 0): three steps and a counted label instead of a smooth fill. |
+| `a11y-confirm` | `new in this design` | TalkBack or switch access: the custom action "Replace all data" on the hold button opens an extra confirm dialog; no hold needed. |
+
 ### `applock`
 
 | State | Status | Source or reason |

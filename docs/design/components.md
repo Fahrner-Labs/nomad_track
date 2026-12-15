@@ -35,6 +35,7 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 | `OptionsSheet` | Single-choice sheet (visa type, PDF language, re-lock): 56 dp rows, check on the selected row. Replaces `OptionsBottomSheet`. |
 | `CountrySearchSheet` | Search field plus country rows (flag badge or code badge, name, check) and a no-match state. Keeps its name; restyled. |
 | `NomadDialog` | Confirm and destructive dialogs: title, body, optional status mark, buttons (stacked when the font is large or labels are long). Replaces `ConfirmDangerDialog` and raw `AlertDialog`. |
+| `HoldToConfirmButton` | The one hold-to-confirm control, for the two irreversible data-wide actions only (restore that replaces local data, Delete all data). Danger outline at rest; a solid danger fill grows left to right over 3 s while pressed; release early resets it and cancels. Inside a bottom sheet (`HoldToConfirmSheet`), never a dialog. Needs a screen-reader action and a reduced-motion form, see Dialogs. 56 dp tall. |
 | `NomadDatePickerDialog` | The date picker with German labels from string resources (`Cancel`/`Done`); wraps the M3 picker. Replaces `AppDatePickerDialog`'s copy. |
 | `SystemPickerHandoff` | Screen that explains an Android file picker (backup, export), shows the chosen file, and handles "no file chosen". |
 | `EmptyState` | Icon tile, one sentence, one primary button; inline variant left-aligned with a Secondary button. |
@@ -70,6 +71,23 @@ summary notice on top counts the errors.
 
 **Dialogs:** a destructive dialog names what is removed and that it cannot be undone. A "type to confirm" variant is
 **not** part of the kit: the app has none today ("Delete all data" is a plain destructive confirm).
+
+**Hold to confirm (`HoldToConfirmButton`), proposal from FAH-707:** only for the two irreversible, data-wide actions:
+*Restore from a backup* (replaces all data on the phone) and *Delete all data*. Every other destructive action keeps the
+`NomadDialog` confirm: delete visa, document, stay, trip, crossing and attachment each remove one item, and a stay,
+trip or visa can be entered again; a hold on every delete would become a habit and lose its meaning.
+- **Time:** 3 s, linear fill. Under about 1 s an accidental press still completes; over about 4 s it feels broken and people
+  give up. 3 s is a judged value to test on a device, not a measured one.
+- **Release before 3 s:** fill resets at once, nothing happens, the line under the button says so.
+- **Screen reader and switch access:** a hold cannot be performed there. The button carries a custom accessibility
+  action "Replace all data" (German "Alle Daten ersetzen"), which opens a `NomadDialog` with the filled Destructive
+  button and Cancel. The action is always present; the dialog is its extra confirm. The button's role is "button" and its
+  label states what it does, including "hold".
+- **Reduced motion:** no smooth fill; three steps (one per second) and a counted label "Keep holding · 2 of 3 s".
+- **Haptics:** a light tick at each second, a strong confirm on completion, a short reject if released early.
+- **Large font:** the label wraps to two lines, the button grows, the fill stays a fraction of the width.
+- **Sheet content:** what is replaced, as counts on the phone now against in the backup. What does not come back belongs to
+  the restore result, not here.
 
 **Tokens added (proposal, not in `Color.kt` yet):** `onDanger` (text on the Destructive fill; dark `#2B0A10`, light
 `#FFFFFF`) and `onWarning` (text on the warning badge; dark `#1F1500`, light `#FFFFFF`). The loud fills and the supporting
