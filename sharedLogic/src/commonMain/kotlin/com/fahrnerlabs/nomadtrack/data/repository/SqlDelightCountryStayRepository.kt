@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.usecase.StayMutation
 import com.fahrnerlabs.nomadtrack.domain.usecase.deriveStays
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,6 +48,7 @@ class SqlDelightCountryStayRepository(
     // Host for the shared derivation below; this repository is a process-wide
     // singleton, so the scope lives as long as the process.
     private val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val stayChangeListener: StayChangeListener = StayChangeListener {},
 ) : CountryStayRepository {
 
     private val crossingsQueries get() = database.borderCrossingsQueries
@@ -115,6 +117,7 @@ class SqlDelightCountryStayRepository(
 
     override suspend fun deleteAll() {
         withContext(ioDispatcher) { crossingsQueries.deleteAll() }
+        stayChangeListener.onStaysChanged()
     }
 
     override suspend fun deleteById(id: Long) {
@@ -124,6 +127,7 @@ class SqlDelightCountryStayRepository(
         // adjacent dates. The entry crossing for this stay goes; evidence
         // re-attributes naturally via the derivation engine.
         withContext(ioDispatcher) { crossingsQueries.deleteById(id) }
+        stayChangeListener.onStaysChanged()
     }
 
     override suspend fun insertOpenStay(
@@ -147,7 +151,7 @@ class SqlDelightCountryStayRepository(
             )
             reconcileAdjacentCrossings()
             id
-        }
+        }.also { stayChangeListener.onStaysChanged() }
     }
 
     override suspend fun insertClosedStay(
@@ -180,7 +184,7 @@ class SqlDelightCountryStayRepository(
             insertExitMarker(countryCode, exitAt, source.toCrossingSource())
             reconcileAdjacentCrossings()
             entryId
-        }
+        }.also { stayChangeListener.onStaysChanged() }
     }
 
     override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {
@@ -195,6 +199,7 @@ class SqlDelightCountryStayRepository(
                 reconcileAdjacentCrossings()
             }
         }
+        stayChangeListener.onStaysChanged()
     }
 
     override suspend fun updateStay(
@@ -290,6 +295,7 @@ class SqlDelightCountryStayRepository(
                 }
             }
         }
+        stayChangeListener.onStaysChanged()
     }
 
     override suspend fun splitStay(id: Long, atInstant: Instant): Long = withContext(ioDispatcher) {
@@ -344,7 +350,7 @@ class SqlDelightCountryStayRepository(
                 previous_exit_at_utc_ms = null,
             )
             crossingsQueries.lastInsertedId().executeAsOne()
-        }
+        }.also { stayChangeListener.onStaysChanged() }
     }
 
     override suspend fun mergeStays(firstId: Long, secondId: Long): Long = withContext(ioDispatcher) {
@@ -410,7 +416,7 @@ class SqlDelightCountryStayRepository(
                 }
 
             earlier.id
-        }
+        }.also { stayChangeListener.onStaysChanged() }
     }
 
     /**

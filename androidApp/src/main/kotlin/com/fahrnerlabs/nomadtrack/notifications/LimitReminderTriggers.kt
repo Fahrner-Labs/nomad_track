@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.notifications
 
 import android.content.Context
+import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderKeys
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 
@@ -12,12 +13,12 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 class LimitReminderTriggers(
     private val context: Context,
     private val store: LimitReminderStore,
-) {
+) : StayChangeListener {
     fun onForeground() {
         LimitReminderScannerWorker.runNow(context)
     }
 
-    fun onStaysChanged() {
+    override fun onStaysChanged() {
         LimitReminderScannerWorker.runNow(context)
     }
 

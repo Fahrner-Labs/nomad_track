@@ -28,6 +28,17 @@ data class LimitReminderMarker(
     val periodKey: String,
 )
 
+/**
+ * A reminder that is due but not yet acknowledged. The marker must only be persisted
+ * through [ScanForLimitRemindersUseCase.acknowledge] after the notification has been
+ * posted, so a failed post is retried by the next scan instead of being swallowed.
+ */
+data class PendingLimitReminder(
+    val limitKey: String,
+    val marker: LimitReminderMarker,
+    val reminder: LimitReminder,
+)
+
 /** Storage keys for the per-limit dedupe markers. */
 object LimitReminderKeys {
     const val SCHENGEN = "schengen"
@@ -56,6 +67,8 @@ interface LimitReminderStore {
  * reset when the warning lead changes, when the period rolls (tax year or current stay),
  * when the limit is no longer near, or when there is no current stay. A retroactive edit
  * that lowers a count below a previously sent step re-arms that step for a later rise.
+ * A due step is returned as [PendingLimitReminder] and only recorded after the caller
+ * confirms the post via [acknowledge].
  */
 class ScanForLimitRemindersUseCase(
     private val stayRepository: CountryStayRepository,
@@ -68,7 +81,7 @@ class ScanForLimitRemindersUseCase(
     // timezone the process started in.
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
-    suspend operator fun invoke(): List<LimitReminder> {
+    suspend operator fun invoke(): List<PendingLimitReminder> {
         val now = clock.now()
         val today = now.toLocalDateTime(timeZone()).date
         val stays = stayRepository.getAll()
@@ -79,7 +92,7 @@ class ScanForLimitRemindersUseCase(
         }
         val currentConfig = config()
         val currentThresholds = currentConfig.thresholds
-        val reminders = mutableListOf<LimitReminder>()
+        val reminders = mutableListOf<PendingLimitReminder>()
         val country = current.countryCode
 
         val citizenships = observeCitizenships.current()
@@ -136,6 +149,10 @@ class ScanForLimitRemindersUseCase(
         return reminders
     }
 
+    suspend fun acknowledge(pending: PendingLimitReminder) {
+        store.setMarker(pending.limitKey, pending.marker)
+    }
+
     private suspend fun evaluate(
         reminderKind: LimitReminderKind,
         limitKey: String,
@@ -144,7 +161,7 @@ class ScanForLimitRemindersUseCase(
         visaId: Long?,
         check: StatusCheck.Limit,
         thresholds: StatusThresholds,
-    ): LimitReminder? {
+    ): PendingLimitReminder? {
         val steps = limitReminderSteps(check, thresholds)
         val warningLead = limitReminderWarningLead(check, thresholds)
         var marker = store.marker(limitKey)
@@ -176,24 +193,24 @@ class ScanForLimitRemindersUseCase(
             }
             return null
         }
-        store.setMarker(
-            limitKey,
-            LimitReminderMarker(
+        val reachedLimitDays = if (check.kind == LimitKind.TAX) check.limitDays + 1 else check.limitDays
+        return PendingLimitReminder(
+            limitKey = limitKey,
+            marker = LimitReminderMarker(
                 step = bucket.atDaysUsed,
                 stepKind = bucket.kind,
                 warningLead = warningLead,
                 periodKey = periodKey,
             ),
-        )
-        val reachedLimitDays = if (check.kind == LimitKind.TAX) check.limitDays + 1 else check.limitDays
-        return LimitReminder(
-            kind = reminderKind,
-            countryCode = countryCode,
-            visaId = visaId,
-            limitDays = reachedLimitDays,
-            daysUsed = check.daysUsed,
-            daysLeft = check.limitDays - check.daysUsed,
-            stepKind = bucket.kind,
+            reminder = LimitReminder(
+                kind = reminderKind,
+                countryCode = countryCode,
+                visaId = visaId,
+                limitDays = reachedLimitDays,
+                daysUsed = check.daysUsed,
+                daysLeft = check.limitDays - check.daysUsed,
+                stepKind = bucket.kind,
+            ),
         )
     }
 }

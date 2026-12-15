@@ -1,7 +1,9 @@
 package com.fahrnerlabs.nomadtrack.notifications
 
+import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.getSystemService
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -11,6 +13,8 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminder
+import com.fahrnerlabs.nomadtrack.domain.usecase.PendingLimitReminder
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForLimitRemindersUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -30,18 +34,31 @@ class LimitReminderScannerWorker(
             log.d { "limit reminders off — skipping scan" }
             return Result.success()
         }
-        // The scan consumes reminder steps, so never run it while notifications
-        // can't actually be posted.
+        // The scan queues reminder steps, so never run it while notifications or the
+        // limit channel are blocked; acknowledge each marker only after its post.
         if (!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
             log.w { "notifications disabled — skipping scan so reminder steps aren't consumed" }
             return Result.success()
         }
+        LimitNotifications.ensureChannels(applicationContext)
+        val channel = applicationContext.getSystemService<NotificationManager>()
+            ?.getNotificationChannel(LimitNotifications.CHANNEL_LIMITS)
+        if (channel == null || channel.importance == NotificationManager.IMPORTANCE_NONE) {
+            log.w { "limit reminder channel blocked — skipping scan so reminder steps aren't consumed" }
+            return Result.success()
+        }
         return runCatching {
-            val reminders = scan()
-            log.d { "scan produced ${reminders.size} limit reminder(s)" }
-            for (reminder in reminders) {
-                LimitNotifications.postLimitReminder(applicationContext, reminder)
-            }
+            val pending = scan()
+            log.d { "scan produced ${pending.size} limit reminder(s)" }
+            deliverLimitReminders(
+                pending = pending,
+                post = { reminder ->
+                    LimitNotifications.postLimitReminder(applicationContext, reminder)
+                },
+                acknowledge = { pendingReminder ->
+                    scan.acknowledge(pendingReminder)
+                },
+            )
             Result.success()
         }.getOrElse { error ->
             log.w(error) { "limit reminder scan failed" }
@@ -70,9 +87,20 @@ class LimitReminderScannerWorker(
             val request = OneTimeWorkRequestBuilder<LimitReminderScannerWorker>().build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 ONE_SHOT_WORK_NAME,
-                ExistingWorkPolicy.KEEP,
+                ExistingWorkPolicy.APPEND_OR_REPLACE,
                 request,
             )
         }
+    }
+}
+
+internal suspend fun deliverLimitReminders(
+    pending: List<PendingLimitReminder>,
+    post: (LimitReminder) -> Unit,
+    acknowledge: suspend (PendingLimitReminder) -> Unit,
+) {
+    for (item in pending) {
+        post(item.reminder)
+        acknowledge(item)
     }
 }
