@@ -20,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
+import com.fahrnerlabs.nomadtrack.ui.util.chainSegmentText
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 
 /**
@@ -101,29 +103,32 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
             },
         )
         val chain = inspection.chain
-        Text(
-            text = when (chain) {
-                null -> stringResource(R.string.comp_backup_chain_none)
-                is ChainVerification.Empty -> stringResource(R.string.comp_backup_chain_empty)
-                is ChainVerification.Verified -> stringResource(
-                    R.string.comp_backup_chain_verified,
-                    chain.sealedDays,
-                    chain.throughDay.toString(),
-                    chain.headHash.take(12),
+        when (chain) {
+            null -> Text(
+                text = stringResource(R.string.comp_backup_chain_none),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            is ChainVerification.Empty -> Text(
+                text = stringResource(R.string.comp_backup_chain_empty),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            is ChainVerification.Segments -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(R.string.comp_backup_chain_heading),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Reason enum names (GAP/LINK/DATA/ROW) are diagnostic data — not translated.
-                is ChainVerification.Broken -> stringResource(
-                    R.string.comp_backup_chain_broken,
-                    chain.atDay.toString(),
-                    chain.reason.toString(),
-                )
-            },
-            color = when (chain) {
-                is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
-                is ChainVerification.Broken -> MaterialTheme.colorScheme.error
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
+                for (segment in chain.segments) {
+                    Text(
+                        text = chainSegmentText(segment),
+                        color = when (segment) {
+                            is ChainSegment.Verified -> MaterialTheme.colorScheme.secondary
+                            // Reason enum names (GAP/LINK/DATA/ROW) are diagnostic data — not translated.
+                            is ChainSegment.Broken -> MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+            }
+        }
     }
 }
 

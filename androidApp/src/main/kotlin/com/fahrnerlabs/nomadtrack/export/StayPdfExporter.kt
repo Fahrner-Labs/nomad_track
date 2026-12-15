@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
 import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
@@ -28,6 +30,7 @@ object StayPdfExporter {
     private const val LINE_HEIGHT = 16f
     private const val ROW_HEIGHT = 18f
     private const val FOOTER_RESERVE = 30f
+    private const val MAX_INTEGRITY_LINES = 5
 
     private const val COL_COUNTRY_X = MARGIN
     private const val COL_ENTRY_X = MARGIN + 130f
@@ -125,13 +128,8 @@ object StayPdfExporter {
                 canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT
             }
-            val sealedThrough = data.integritySealedThrough
-            val head = data.integrityHead
-            if (sealedThrough != null && head != null) {
-                canvas.drawText(
-                    res.getString(R.string.pdf_integrity, sealedThrough.toString(), head),
-                    MARGIN, y, body,
-                )
+            for (line in integrityLines(data.integrityChain, res)) {
+                canvas.drawText(line, MARGIN, y, body)
                 y += LINE_HEIGHT
             }
             y += 6
@@ -285,6 +283,47 @@ object StayPdfExporter {
             val h = dt.hour.toString().padStart(2, '0')
             val m = dt.minute.toString().padStart(2, '0')
             return "$date $h:$m"
+        }
+    }
+
+    internal fun integrityLines(verification: ChainVerification, res: Resources): List<String> =
+        when (verification) {
+            is ChainVerification.Empty -> listOf(res.getString(R.string.pdf_integrity_empty))
+            is ChainVerification.Segments -> {
+                val shown = verification.segments.take(MAX_INTEGRITY_LINES).map { integrityLine(it, res) }
+                val omitted = verification.segments.size - shown.size
+                if (omitted == 0) {
+                    shown
+                } else {
+                    shown + res.getQuantityString(R.plurals.pdf_integrity_more, omitted, omitted)
+                }
+            }
+        }
+
+    private fun integrityLine(segment: ChainSegment, res: Resources): String = when (segment) {
+        is ChainSegment.Verified -> {
+            val head = segment.headHash.take(16)
+            if (segment.fromDay == segment.toDay) {
+                res.getString(R.string.pdf_integrity_verified_day, segment.fromDay.toString(), head)
+            } else {
+                res.getString(
+                    R.string.pdf_integrity_verified_range,
+                    segment.fromDay.toString(),
+                    segment.toDay.toString(),
+                    head,
+                )
+            }
+        }
+        is ChainSegment.Broken -> {
+            if (segment.fromDay == segment.toDay) {
+                res.getString(R.string.pdf_integrity_broken_day, segment.fromDay.toString())
+            } else {
+                res.getString(
+                    R.string.pdf_integrity_broken_range,
+                    segment.fromDay.toString(),
+                    segment.toDay.toString(),
+                )
+            }
         }
     }
 }

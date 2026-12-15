@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.GppBad
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
+import com.fahrnerlabs.nomadtrack.ui.util.chainSegmentsText
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BatteryFull
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -196,28 +197,23 @@ fun TrackingHealthScreen(
             val integrity by viewModel.integrity.collectAsStateWithLifecycle()
             val result = integrity.result
             val sealedThrough = integrity.sealedThrough
+            val hasBroken = result is ChainVerification.Segments && result.hasBroken
+            val allVerified = result is ChainVerification.Segments && result.allVerified
             HealthRow(
-                icon = when (result) {
-                    is ChainVerification.Broken -> Icons.Outlined.GppBad
-                    is ChainVerification.Verified -> Icons.Outlined.VerifiedUser
+                icon = when {
+                    hasBroken -> Icons.Outlined.GppBad
+                    allVerified -> Icons.Outlined.VerifiedUser
                     else -> Icons.Outlined.Shield
                 },
-                iconTint = when (result) {
-                    is ChainVerification.Broken -> MaterialTheme.colorScheme.error
-                    is ChainVerification.Verified -> MaterialTheme.colorScheme.secondary
+                iconTint = when {
+                    hasBroken -> MaterialTheme.colorScheme.error
+                    allVerified -> MaterialTheme.colorScheme.secondary
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 title = stringResource(R.string.diag_evidence_integrity),
                 detail = when {
                     integrity.verifying -> stringResource(R.string.diag_integrity_verifying)
-                    result is ChainVerification.Broken ->
-                        stringResource(R.string.diag_integrity_broken, result.atDay, result.reason)
-                    result is ChainVerification.Verified ->
-                        stringResource(
-                            R.string.diag_integrity_verified,
-                            result.sealedDays,
-                            result.headHash.take(12),
-                        )
+                    result is ChainVerification.Segments -> chainSegmentsText(result.segments)
                     result is ChainVerification.Empty -> stringResource(R.string.diag_integrity_none_sealed)
                     sealedThrough != null ->
                         stringResource(

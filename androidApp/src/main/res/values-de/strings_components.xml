@@ -38,8 +38,11 @@
     <string name="comp_backup_evidence_missing">Nachweisdateien: %1$d von %2$d vorhanden — %3$d fehlen</string>
     <string name="comp_backup_chain_none">Integritätskette: keine (Backup vor v6)</string>
     <string name="comp_backup_chain_empty">Integritätskette: leer</string>
-    <string name="comp_backup_chain_verified">Integritätskette: VERIFIZIERT · %1$d Tage bis %2$s · Head %3$s…</string>
-    <string name="comp_backup_chain_broken">Integritätskette: GEBROCHEN bei %1$s (%2$s)</string>
+    <string name="comp_backup_chain_heading">Integritätskette</string>
+    <string name="chain_verified_day">Pings am %1$s sind seit der Versiegelung unverändert · Head %2$s…</string>
+    <string name="chain_verified_range">Pings vom %1$s bis %2$s sind seit der Versiegelung unverändert · Head %3$s…</string>
+    <string name="chain_broken_day">Pings am %1$s konnten nicht verifiziert werden (%2$s).</string>
+    <string name="chain_broken_range">Pings vom %1$s bis %2$s konnten nicht verifiziert werden (%3$s).</string>
     <string name="comp_restore_title">Aus Backup wiederherstellen?</string>
     <string name="comp_restore_checking">Backup wird geprüft…</string>
     <string name="comp_restore_warning">Dies ersetzt dauerhaft ALLE Daten auf diesem Gerät durch:</string>

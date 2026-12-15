@@ -61,11 +61,24 @@ Whether a **Stay** was detected automatically, entered manually, or detected and
 **Ping Chain**:
 The tamper-evident seal over the **Location Pings**: each finished day's pings are hashed and linked to the previous
 day's seal, so a later edit to a sealed day is detectable. It seals the raw pings only, not **Border Crossings**,
-**Stays** or **Evidence**.
+**Stays** or **Evidence**. Verification reports every **Verified Range** and every **Chain Break**; a break does not
+end verification of later sealed days, but it is never repaired or hidden.
 _Avoid_: hash chain, blockchain, integrity log
 
 **Sealed Day**:
 One link of the **Ping Chain**: a finished day whose **Location Pings** have been hashed and chained.
+
+**Verified Range**:
+A contiguous run of **Sealed Days** whose pings still match their seals and whose links agree. A **Chain Break** ends
+one range and the next present **Sealed Day** may start another; it proves only ADR 0013's per-day claim, not
+continuity across the break.
+_Avoid_: trusted chain, repaired chain
+
+**Chain Break**:
+A **Sealed Day** that cannot be verified — a missing sealed day between two present rows (`GAP`), a link that does not
+match the previous row (`LINK`), pings that no longer match the seal (`DATA`), or a row whose own hash does not match
+its fields (`ROW`). Broken days stay not verified forever.
+_Avoid_: integrity error, corrupt chain
 
 ## Counting days
 

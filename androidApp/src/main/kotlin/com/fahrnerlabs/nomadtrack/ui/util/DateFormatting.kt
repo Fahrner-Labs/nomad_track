@@ -45,6 +45,9 @@ fun formatFullDate(dt: LocalDateTime): String {
     return "$day ${shortMonth(dt)} ${dt.year}"
 }
 
+fun formatFullDate(date: LocalDate): String =
+    formatFullDate(LocalDateTime(date, LocalTime(0, 0)))
+
 /** "26 May – 14 Jun 2026" when both fall in the same year, otherwise full both sides. */
 fun formatDateRange(
     startEpochMs: Long,

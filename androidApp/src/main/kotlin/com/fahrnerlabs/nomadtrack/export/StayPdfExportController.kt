@@ -7,7 +7,6 @@ import android.net.Uri
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
-import kotlinx.datetime.LocalDate
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
 import kotlinx.coroutines.CoroutineDispatcher
@@ -41,9 +40,9 @@ class StayPdfExportController(
                     now = now,
                 )
             val crossings = sources.crossingsRepository.observeAll().first()
-            // Plan 8: the printed report binds to the chain state at export
-            // time — an auditor holding the PDF and the device can verify.
-            val sealed = sources.chainRepository.lastSealed()
+            // FAH-697: re-verify at export time so the report states per-range
+            // facts, never more than ADR 0013's per-sealed-day claim.
+            val integrity = sources.verifyPingChain()
             val tz = TimeZone.currentSystemDefault()
             val startMonth = userPreferences.taxYearStartMonth.value
             // Same assembly the Stats screen uses — the exported report can
@@ -61,8 +60,7 @@ class StayPdfExportController(
                 daysByCountry = periodStats.daysByCountry,
                 period = periodStats.period,
                 generatedAt = now,
-                integritySealedThrough = sealed?.let { LocalDate.fromEpochDays(it.dayEpoch.toInt()) },
-                integrityHead = sealed?.chainHash?.take(16),
+                integrityChain = integrity,
                 schengenApplies = !isSchengenExempt(sources.observeCitizenships.current()),
                 timeZone = tz,
             )
