@@ -13,6 +13,8 @@
     <string name="document_expiry_channel_description">Erinnerungen 180, 90 und 30 Tage vor Ablauf eines Reisepasses oder anderen Ausweisdokuments.</string>
     <string name="trip_visa_channel_name">Visa-Erinnerungen für Reisen</string>
     <string name="trip_visa_channel_description">Hinweis vor einer geplanten Reise, wenn ein Visum fehlt oder zu früh abläuft.</string>
+    <string name="limit_reminders_channel_name">Limit-Erinnerungen</string>
+    <string name="limit_reminders_channel_description">Erinnerungen, wenn sich ein Schengen-, 183-Tage- oder Aufenthaltslimit nähert.</string>
 
     <string name="share_receiver_label">An Aufenthalt anhängen</string>
 
@@ -57,6 +59,25 @@
     <string name="notif_trip_visa_text">Tippen, um die Reise und ihr Visum rechtzeitig zu prüfen.</string>
     <string name="notif_trip_visa_private_title">Reise-Visum-Erinnerung</string>
     <string name="notif_trip_visa_private_text">Tippen, um die Reise und ihr Visum zu prüfen.</string>
+
+    <!-- Limit-Erinnerungen -->
+    <string name="notif_limit_schengen_title">Schengen 90/180</string>
+    <string name="notif_limit_tax_title">183-Tage-Regel · %1$s</string>
+    <string name="notif_limit_stay_permission_title">%1$s · Aufenthaltsberechtigung</string>
+    <plurals name="notif_limit_days_left">
+        <item quantity="one">%1$s — noch %2$d Tag</item>
+        <item quantity="other">%1$s — noch %2$d Tage</item>
+    </plurals>
+    <plurals name="notif_limit_overstay">
+        <item quantity="one">Überschreitung · %1$d Tag überschritten — %2$s</item>
+        <item quantity="other">Überschreitung · %1$d Tage überschritten — %2$s</item>
+    </plurals>
+    <string name="notif_limit_reached_schengen">Limit erreicht · %1$d von %2$d Tagen</string>
+    <string name="notif_limit_reached_stay">Limit erreicht · %1$d von %2$d Tagen in %3$s</string>
+    <string name="notif_limit_reached_tax">Limit erreicht · %1$d Tage in %2$s</string>
+    <string name="notif_limit_text">Tippen, um Aufenthalte und Limits zu prüfen.</string>
+    <string name="notif_limit_private_title">Limit-Erinnerung</string>
+    <string name="notif_limit_private_text">Tippen, um deine Limits zu prüfen.</string>
 
     <!-- Dokumenttyp-Bezeichnungen für Benachrichtigungen -->
     <string name="notif_doc_type_passport">Reisepass</string>

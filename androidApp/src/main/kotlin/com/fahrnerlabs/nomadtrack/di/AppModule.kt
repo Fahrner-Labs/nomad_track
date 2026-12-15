@@ -22,14 +22,19 @@ import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderConfig
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForLimitRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.NewCountryPromptCoordinator
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsDocumentReminderStore
+import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsLimitReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsTripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsVisaReminderStore
 import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
@@ -91,6 +96,23 @@ val appModule = module {
     single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
     single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
     single { DocumentReminderTriggers(androidContext(), get()) }
+    single<LimitReminderStore> { SharedPrefsLimitReminderStore(androidContext()) }
+    single {
+        val preferences = get<UserPreferences>()
+        ScanForLimitRemindersUseCase(
+            stayRepository = get(),
+            visaRepository = get(),
+            observeCitizenships = get(),
+            store = get(),
+            config = {
+                LimitReminderConfig(
+                    taxYearStartMonth = preferences.taxYearStartMonth.value,
+                    thresholds = preferences.warningLeads.value,
+                )
+            },
+        )
+    }
+    single { LimitReminderTriggers(androidContext(), get()) }
     single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single {
@@ -105,6 +127,7 @@ val appModule = module {
             visaReminderStore = get(),
             documentReminderStore = get(),
             tripVisaReminderStore = get(),
+            limitReminderStore = get(),
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
@@ -115,12 +138,12 @@ val appModule = module {
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }
     factory { (stayId: Long) ->
-        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get())
+        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     factory { (visaId: Long?, initialCountryCode: String?) ->
-        VisaEditorViewModel(visaId, initialCountryCode, get(), get())
+        VisaEditorViewModel(visaId, initialCountryCode, get(), get(), get())
     }
-    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get()) }
+    factory { (visaId: Long) -> VisaDetailViewModel(visaId, get(), get(), get(), get(), get()) }
     factory { (documentId: Long?) ->
         PersonalDocumentEditorViewModel(documentId, get(), get())
     }

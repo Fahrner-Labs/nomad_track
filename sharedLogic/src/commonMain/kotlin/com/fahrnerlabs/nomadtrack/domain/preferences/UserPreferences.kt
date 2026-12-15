@@ -70,6 +70,7 @@ interface UserPreferences {
     val documentRemindersEnabled: StateFlow<Boolean>
     val visaRemindersEnabled: StateFlow<Boolean>
     val tripVisaRemindersEnabled: StateFlow<Boolean>
+    val limitRemindersEnabled: StateFlow<Boolean>
 
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
@@ -85,4 +86,5 @@ interface UserPreferences {
     fun setDocumentRemindersEnabled(enabled: Boolean)
     fun setVisaRemindersEnabled(enabled: Boolean)
     fun setTripVisaRemindersEnabled(enabled: Boolean)
+    fun setLimitRemindersEnabled(enabled: Boolean)
 }

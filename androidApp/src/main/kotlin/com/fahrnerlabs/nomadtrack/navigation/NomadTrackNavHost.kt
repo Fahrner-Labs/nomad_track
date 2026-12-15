@@ -554,12 +554,14 @@ private fun RemindersAndWarningsRoute(
     val documentRemindersEnabled by viewModel.documentRemindersEnabled.collectAsStateWithLifecycle()
     val visaRemindersEnabled by viewModel.visaRemindersEnabled.collectAsStateWithLifecycle()
     val tripVisaRemindersEnabled by viewModel.tripVisaRemindersEnabled.collectAsStateWithLifecycle()
+    val limitRemindersEnabled by viewModel.limitRemindersEnabled.collectAsStateWithLifecycle()
     RemindersAndWarningsScreen(
         ui = RemindersAndWarningsUi(
             warningLeads = warningLeads,
             documentRemindersEnabled = documentRemindersEnabled,
             visaRemindersEnabled = visaRemindersEnabled,
             tripVisaRemindersEnabled = tripVisaRemindersEnabled,
+            limitRemindersEnabled = limitRemindersEnabled,
         ),
         actions = RemindersAndWarningsActions(
             onWarningLeadChange = viewModel::setWarningLead,
@@ -567,6 +569,7 @@ private fun RemindersAndWarningsRoute(
             onDocumentRemindersChange = viewModel::setDocumentRemindersEnabled,
             onVisaRemindersChange = viewModel::setVisaRemindersEnabled,
             onTripVisaRemindersChange = viewModel::setTripVisaRemindersEnabled,
+            onLimitRemindersChange = viewModel::setLimitRemindersEnabled,
             onBack = { navController.popBackStack() },
         ),
         contentPadding = contentPadding,

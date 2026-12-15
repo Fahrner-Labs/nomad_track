@@ -21,10 +21,13 @@ import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderMarker
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.R
@@ -103,6 +106,7 @@ class EditorValidationMessagesTest {
             initialCountryCode = null,
             visaRepository = FailingVisaRepository(),
             reminderTriggers = VisaReminderTriggers(context, NoopVisaReminderStore),
+            limitReminderTriggers = LimitReminderTriggers(context, NoopLimitReminderStore),
         )
 
         viewModel.save(VisaFormFields.empty())
@@ -120,6 +124,7 @@ class EditorValidationMessagesTest {
             initialCountryCode = null,
             visaRepository = FailingVisaRepository(),
             reminderTriggers = VisaReminderTriggers(context, NoopVisaReminderStore),
+            limitReminderTriggers = LimitReminderTriggers(context, NoopLimitReminderStore),
         )
 
         viewModel.save(
@@ -246,6 +251,13 @@ private class FailingVisaRepository : VisaRepository {
     override suspend fun deleteAll(): Unit = notUsed()
 
     override suspend fun count(): Long = notUsed()
+}
+
+private object NoopLimitReminderStore : LimitReminderStore {
+    override suspend fun marker(limitKey: String): LimitReminderMarker? = null
+    override suspend fun setMarker(limitKey: String, marker: LimitReminderMarker): Unit = Unit
+    override suspend fun clearForLimit(limitKey: String): Unit = Unit
+    override suspend fun clearAll(): Unit = Unit
 }
 
 private object NoopDocumentReminderStore : DocumentReminderStore {

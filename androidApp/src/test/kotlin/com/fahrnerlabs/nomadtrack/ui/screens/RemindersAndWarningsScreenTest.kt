@@ -34,6 +34,7 @@ class RemindersAndWarningsScreenTest {
         documentRemindersEnabled = true,
         visaRemindersEnabled = true,
         tripVisaRemindersEnabled = true,
+        limitRemindersEnabled = false,
     )
 
     private fun actions(
@@ -42,12 +43,14 @@ class RemindersAndWarningsScreenTest {
         onDocumentRemindersChange: (Boolean) -> Unit = {},
         onVisaRemindersChange: (Boolean) -> Unit = {},
         onTripVisaRemindersChange: (Boolean) -> Unit = {},
+        onLimitRemindersChange: (Boolean) -> Unit = {},
     ) = RemindersAndWarningsActions(
         onWarningLeadChange = onWarningLeadChange,
         onResetWarningLeads = onResetWarningLeads,
         onDocumentRemindersChange = onDocumentRemindersChange,
         onVisaRemindersChange = onVisaRemindersChange,
         onTripVisaRemindersChange = onTripVisaRemindersChange,
+        onLimitRemindersChange = onLimitRemindersChange,
         onBack = {},
     )
 
@@ -99,15 +102,23 @@ class RemindersAndWarningsScreenTest {
     @Test
     fun `reminder switches are labelled and only working kinds are shown`() {
         var documentReminders: Boolean? = null
+        var limitReminders: Boolean? = null
         setContent(
-            actions = actions(onDocumentRemindersChange = { documentReminders = it }),
+            actions = actions(
+                onDocumentRemindersChange = { documentReminders = it },
+                onLimitRemindersChange = { limitReminders = it },
+            ),
         )
-        composeRule.onAllNodes(isToggleable()).assertCountEquals(3)
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(4)
         composeRule.onNodeWithContentDescription("Passport and other documents")
             .assertIsDisplayed()
             .performClick()
+        composeRule.onNodeWithContentDescription("Limits")
+            .performScrollTo()
+            .performClick()
         composeRule.runOnIdle {
             assertEquals(false, documentReminders)
+            assertEquals(true, limitReminders)
         }
     }
 
@@ -118,6 +129,8 @@ class RemindersAndWarningsScreenTest {
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText("At 180, 90, 30 days and on the day").assertExists()
+        composeRule.onNodeWithText("At the warning point, the danger point, 7 days and the day the limit is reached")
+            .assertExists()
         composeRule.onNodeWithText("At 60, 30 and 14 days before the trip").assertExists()
     }
 

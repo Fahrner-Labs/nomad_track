@@ -34,7 +34,7 @@ private const val PERSONAL_DOCUMENT_EVIDENCE_PREFIX = "personal_document_evidenc
 private const val PLANNED_TRIP_EVIDENCE_PREFIX = "planned_trip_evidence/"
 private const val BUFFER_SIZE = 8 * 1024
 
-class BackupController(
+class BackupController @Suppress("LongParameterList") constructor(
     private val context: Context,
     private val contentResolver: ContentResolver,
     private val backupBuilder: BackupBuilder,
@@ -45,6 +45,7 @@ class BackupController(
     private val visaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore,
     private val documentReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore,
     private val tripVisaReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore,
+    private val limitReminderStore: com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -122,6 +123,7 @@ class BackupController(
                     visaReminderStore.clearAll()
                     documentReminderStore.clearAll()
                     tripVisaReminderStore.clearAll()
+                    limitReminderStore.clearAll()
                     result
                 }
             } finally {

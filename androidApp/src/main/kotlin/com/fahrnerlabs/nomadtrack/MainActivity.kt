@@ -16,6 +16,7 @@ import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.applock.LockScreen
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.share.IncomingShare
 import com.fahrnerlabs.nomadtrack.share.ShareIntakeHolder
@@ -35,6 +36,7 @@ class MainActivity : FragmentActivity() {
     private val reminderTriggers: VisaReminderTriggers by inject()
     private val documentReminderTriggers: DocumentReminderTriggers by inject()
     private val tripVisaReminderTriggers: com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers by inject()
+    private val limitReminderTriggers: LimitReminderTriggers by inject()
     private val shareIntake: ShareIntakeHolder by inject()
     private val trackingPreferences: TrackingPreferences by inject()
     private val appLockManager: AppLockManager by inject()
@@ -94,6 +96,7 @@ class MainActivity : FragmentActivity() {
         reminderTriggers.onForeground()
         documentReminderTriggers.onForeground()
         tripVisaReminderTriggers.onForeground()
+        limitReminderTriggers.onForeground()
     }
 
     /**

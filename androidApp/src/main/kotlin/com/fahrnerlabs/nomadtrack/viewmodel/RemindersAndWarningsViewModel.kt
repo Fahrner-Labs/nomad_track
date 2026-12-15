@@ -14,6 +14,7 @@ class RemindersAndWarningsViewModel(
     val documentRemindersEnabled: StateFlow<Boolean> = userPreferences.documentRemindersEnabled
     val visaRemindersEnabled: StateFlow<Boolean> = userPreferences.visaRemindersEnabled
     val tripVisaRemindersEnabled: StateFlow<Boolean> = userPreferences.tripVisaRemindersEnabled
+    val limitRemindersEnabled: StateFlow<Boolean> = userPreferences.limitRemindersEnabled
 
     fun setWarningLead(kind: WarningLeadKind, value: Int) =
         userPreferences.setWarningLead(kind, value)
@@ -28,4 +29,7 @@ class RemindersAndWarningsViewModel(
 
     fun setTripVisaRemindersEnabled(enabled: Boolean) =
         userPreferences.setTripVisaRemindersEnabled(enabled)
+
+    fun setLimitRemindersEnabled(enabled: Boolean) =
+        userPreferences.setLimitRemindersEnabled(enabled)
 }

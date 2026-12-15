@@ -279,6 +279,7 @@ object ScreenshotSampleData {
         documentRemindersEnabled = true,
         visaRemindersEnabled = true,
         tripVisaRemindersEnabled = true,
+        limitRemindersEnabled = false,
     )
 
     private val countryNow = Instant.parse("2026-10-15T12:00:00Z")
