@@ -206,7 +206,7 @@ function H(v){
   const sb=`<div class="sb"><span class="smp">${L('Sample data, invented','Beispieldaten, erfunden')}</span></div>`;
   const avatar=`<button class="ibtn av" aria-label="${L('Profile and settings','Profil und Einstellungen')}">${ic('user-round')}</button>`;
   const top=(t,s,av=true,act='')=>`<header class="top"><div><h1 class="t-head">${t}</h1>${s?`<p class="t-label" style="margin-top:2px">${s}</p>`:''}</div><div class="tr">${act}${av?avatar:''}</div></header>`;
-  const bar=(t,trail='',icon='arrow-left',lab)=>`<header class="bar"><button class="ibtn" aria-label="${lab||L('Back','Zurück')}">${ic(icon)}</button><h1>${t}</h1>${trail}</header>`;
+  const bar=(t,trail='',icon='chevron-left',lab)=>`<header class="bar"><button class="ibtn" aria-label="${lab||L('Back','Zurück')}">${ic(icon)}</button><h1>${t}</h1>${trail}</header>`;
   const nav=on=>`<nav class="nav" aria-label="${L('Main navigation','Hauptnavigation')}">${[['house',L('Today','Heute')],['luggage',L('Trips','Reisen')],['id-card',L('Visas','Visa')]].map((x,i)=>`<a href="#" ${i===on?'aria-current="page"':''}>${ic(x[0])}${x[1]}</a>`).join('')}</nav>`;
   const track=(pct,k)=>`<div class="track ${k||''}" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i><u></u></div>`;
   const loud=o=>`<section class="loud ${o.k}" aria-label="${o.label}"><div class="lab">${ic(lvIcon[o.k])}<span>${o.label}</span></div>
@@ -294,7 +294,8 @@ function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==
     }
     body=chips+list;
   }
-  return wrap(h,`${h.top(L('Visas','Visa'),sub,true,st==='empty'?'':`<button class="tbtn">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`)}<main class="scroll">${body}</main>${nav}`);
+  const ab=(st==='empty'||st==='loading')?'':`<button class="btn${body.includes('class="loud')?' out':''}">${ic('plus')}${L('Add visa','Visum hinzufügen')}</button>`;
+  return wrap(h,`${h.top(L('Visas','Visa'),sub)}<main class="scroll">${ab}${body}</main>${nav}`);
 }
 
 /* ---- Trips list ---- */
@@ -323,7 +324,7 @@ function trips(v){const h=H(v);const {L,ic}=h;const st=v.state;
   if(st==='empty') return wrap(h,`${h.top(L('Trips','Reisen'),'')}<main class="scroll">${h.empty('luggage',L('No planned trips','Keine geplanten Reisen'),L('Plan a trip to see what it does to your limits before you save it.','Plane eine Reise und sieh vor dem Speichern, was sie für deine Limits bedeutet.'),`<button class="btn" style="width:auto">${ic('plus')}${L('Plan a trip','Reise planen')}</button>`)}</main>${nav}`);
   const d=tripsRows(h,st);
   const row=r=>`<a class="card ${r.tint?'q-'+r.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${h.cb(r.code)}<div class="grow"><span class="pill">${L('Planned','Geplant')}</span>${r.ov?` <span class="pill ov">${ic('layers')}${L('Overlap','Überschneidung')}</span>`:''}<div class="mid">${r.title}</div><div class="sub">${r.dates}</div></div><span class="chev">${ic('chevron-right')}</span></div>${r.line}</a>`;
-  return wrap(h,`${h.top(L('Trips','Reisen'),L('2 planned · projections only','2 geplant · nur Prognosen'),true,`<button class="tbtn">${ic('plus')}${L('Plan a trip','Reise planen')}</button>`)}<main class="scroll">${d.loud?h.loud(d.loud):''}<h2 class="t-sec">${L('Planned','Geplant')}</h2>${d.rows.map(row).join('')}
+  return wrap(h,`${h.top(L('Trips','Reisen'),L('2 planned · projections only','2 geplant · nur Prognosen'))}<main class="scroll"><button class="btn${d.loud?' out':''}">${ic('plus')}${L('Plan a trip','Reise planen')}</button>${d.loud?h.loud(d.loud):''}<h2 class="t-sec">${L('Planned','Geplant')}</h2>${d.rows.map(row).join('')}
     <p class="t-label" style="padding:0 4px">${L('Planned trips are projections. They never count in your recorded days.','Geplante Reisen sind Prognosen. Sie zählen nie zu deinen erfassten Tagen.')}${st==='overlap'?' '+L('A day that lies in two trips counts once, for the trip that starts later.','Ein Tag, der in zwei Reisen liegt, zählt einmal, für die Reise, die später beginnt.'):''}</p></main>${nav}`);
 }
 

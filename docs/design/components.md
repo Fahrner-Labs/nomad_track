@@ -50,8 +50,11 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 - Buttons sit **inline in the content flow, never floating.** The two FABs (Visas, Stays) are removed.
   Recommended: an inline Primary button directly under the header block, above the list, so it is visible without
   scrolling. The alternative drawn on the sheet (after the last row, as in the first mockup) is pushed off screen by a
-  long list. A pushed list screen (Stays) gets a quiet "Add" icon action in the header, and a Primary button only in its
-  empty state.
+  long list. A pushed list screen (Stays) gets a quiet labelled text action ("Add stay") in the header, and a Primary
+  button only in its empty state.
+  **Placement rule for "add" (FAH-707):** top-level lists (Visas, Trips): one full-width button directly under the header
+  block, above the list, Primary, or Secondary when the screen shows a loud card; nothing next to the avatar. Pushed list
+  (Stays): quiet labelled header action. Empty state: its own Primary button, and the inline one is not shown.
 - Save is the one Primary button of an editor, in a bottom action bar. Cancel is not a button: the close X in the header
   asks "Discard changes?" when the form changed. A sheet shows Save, then a Quiet Cancel below it.
 - Delete is **not** a header icon. It is a Quiet button with danger tone at the end of the detail screen
@@ -60,7 +63,7 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 - Disabled and loading use palette tokens, not alpha blends; a loading button keeps its label and shows a spinner.
 
 **Headers:** title wraps, never truncates, German compounds hyphenate; at font scale 1.5 and above the second action
-moves into the overflow menu. Back is `arrow-left`; an editor shows `x`.
+moves into the overflow menu. Back is `chevron-left` (as drawn in the first mockup, FAH-658), not an arrow with a shaft; an editor shows `x`.
 
 **Navigation:** three destinations, selected by ink colour and label weight (never the accent), a badge in the
 level colour for the number of items that need attention (warning amber, danger red).

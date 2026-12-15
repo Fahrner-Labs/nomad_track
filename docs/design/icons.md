@@ -11,11 +11,13 @@ Owner decision (2026-12-15): **one icon set, Lucide** (ISC licence, https://luci
 
 Source of the list: `Icons.*` call sites in `androidApp/src/main` (69 name variants, 60 distinct glyphs once Filled and Outlined of the same name and `Place`/`LocationOn` are merged). The code name of the Lucide icon is its file name in lucide-static; the Compose vector is generated from that SVG (`NomadIcons`).
 
+**Exact** = same meaning as the Material icon **and** the same shape as the first mockup's drawing where the mockup draws one (checked 2026-12-15, see [Before and after](#before-and-after-the-first-mockups-drawings)). Before this check, *exact* meant only "same as the Material icon".
+
 **Near** = the Lucide glyph means the same thing but looks different: the owner confirms each one.
 
 | Material (today) | Lucide | Match | Where it is used |
 |---|---|---|---|
-| ArrowBack | arrow-left | exact | Back, every pushed header |
+| ArrowBack | chevron-left | exact | Back, every pushed header (the first mockup draws a chevron, FAH-658; the Material arrow has a shaft) |
 | Close | x | exact | Close sheet or editor |
 | Add | plus | exact | Add |
 | Remove | minus | exact | Stepper minus |
@@ -86,7 +88,7 @@ The 19 hand-drawn icons of `docs/design/FAH-658/mockup.html` and `FAH-690` and t
 | trips | luggage |
 | visas | id-card |
 | stats | chart-no-axes-column |
-| back | arrow-left |
+| back | chevron-left |
 | chev | chevron-right |
 | loc | map-pin |
 | batt | battery-full |
@@ -101,6 +103,33 @@ The 19 hand-drawn icons of `docs/design/FAH-658/mockup.html` and `FAH-690` and t
 | gear | settings |
 | restore | history |
 | file | file-text |
+
+## Before and after: the first mockups' drawings
+
+Picture: `docs/design/FAH-707/icons-compare.html` (also attached to FAH-707 as `FAH-707-icons-compare.png`), every
+drawing of FAH-658 (stroke 1.75) and FAH-690 (stroke 2) next to its Lucide icon. Judged by eye at 56 px.
+
+**Same shape (or only a stroke-detail difference), 20:** FAH-658 `back` (chevron-left), `chev`, `loc`, `lock`, `info`,
+`warn`, `plus`, `good`, `danger`, `home`, `stats` (three bars, other heights); FAH-690 `home`, `list`, `more`,
+`chev`, `globe`, `check`, `restore`, `warning`, `danger`.
+
+**Different shape, owner to decide, 11:**
+
+| Mockup | Name | Mockup drawing | Lucide now | Difference |
+|---|---|---|---|---|
+| FAH-658 | trips | plain briefcase | luggage | trolley case with wheels (already marked near) |
+| FAH-658 | visas | card with three text marks | id-card | card with a portrait and lines |
+| FAH-658 | batt | empty battery outline | battery-full | four filled cells inside |
+| FAH-658 | cal | calendar with a header line | calendar-days | adds a grid of dots |
+| FAH-658 | eu | circle with a cross | globe | globe with meridians |
+| FAH-658 | save | arrow down onto a line | download | arrow down into a tray |
+| FAH-658 | doc | page with folded corner, empty | file-text | same page with text lines |
+| FAH-658 | lang | globe with meridians | languages | two letters (Chinese character and A) |
+| FAH-690 | back | arrow with a shaft | chevron-left | the FAH-690 mockup differs from FAH-658; the chevron of FAH-658 is the decided one |
+| FAH-690 | file | page with text lines | file-text | same idea, different line layout |
+| FAH-690 | play | circle with a triangle | play | bare triangle (`circle-play` is the closer Lucide icon) |
+
+`gear` of the 19 has no drawing in either mockup, so there is nothing to compare.
 
 ## IconTile and sizes
 
