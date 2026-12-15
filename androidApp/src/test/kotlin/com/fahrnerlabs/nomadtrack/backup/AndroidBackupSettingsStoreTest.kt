@@ -50,6 +50,9 @@ class AndroidBackupSettingsStoreTest {
         preferences.setAutoBackupIntervalDays(14)
         preferences.setAutoBackupFolderUri("content://device-bound-folder")
         preferences.setPdfExportLanguage(PdfExportLanguage.GERMAN)
+        preferences.setHomeCountryCode("DE")
+        preferences.setTaxYearStartMonth(4)
+        preferences.setUseSimplifiedProjection(false)
         preferences.setOnboardingCompleted(true)
         val tracking = FakeTracking(enabled = true)
         val appLanguage = FakeAppLanguage("de")
@@ -72,6 +75,10 @@ class AndroidBackupSettingsStoreTest {
                 autoBackupEnabled = true,
                 autoBackupIntervalDays = 14,
                 trackingEnabled = true,
+                homeCountryCode = "DE",
+                homeCountryCodePresent = true,
+                taxYearStartMonth = 4,
+                useSimplifiedProjection = false,
             ),
             store.snapshot(),
         )
@@ -93,6 +100,10 @@ class AndroidBackupSettingsStoreTest {
             autoBackupEnabled = true,
             autoBackupIntervalDays = 91,
             trackingEnabled = true,
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
         ).applyTo(store)
 
         assertNull(appLanguage.tag)
@@ -105,6 +116,9 @@ class AndroidBackupSettingsStoreTest {
         assertTrue(tracking.isTracking.value)
         assertEquals(1, tracking.starts)
         assertEquals(0, tracking.stops)
+        assertEquals("DE", preferences.homeCountryCode.value)
+        assertEquals(4, preferences.taxYearStartMonth.value)
+        assertFalse(preferences.useSimplifiedProjection.value)
 
         BackupSettings(
             appLanguage = "en",
@@ -112,6 +126,10 @@ class AndroidBackupSettingsStoreTest {
             documentRemindersEnabled = true,
             autoBackupIntervalDays = 90,
             trackingEnabled = false,
+            homeCountryCode = "ZZ",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 13,
+            useSimplifiedProjection = true,
         ).applyTo(store)
 
         assertEquals("en", appLanguage.tag)
@@ -121,6 +139,15 @@ class AndroidBackupSettingsStoreTest {
         assertFalse(tracking.isTracking.value)
         assertEquals(1, tracking.starts)
         assertEquals(1, tracking.stops)
+        assertEquals("DE", preferences.homeCountryCode.value)
+        assertEquals(4, preferences.taxYearStartMonth.value)
+        assertTrue(preferences.useSimplifiedProjection.value)
+
+        BackupSettings(
+            homeCountryCode = null,
+            homeCountryCodePresent = true,
+        ).applyTo(store)
+        assertNull(preferences.homeCountryCode.value)
     }
 
     private class FakeTracking(enabled: Boolean) : TrackingController {

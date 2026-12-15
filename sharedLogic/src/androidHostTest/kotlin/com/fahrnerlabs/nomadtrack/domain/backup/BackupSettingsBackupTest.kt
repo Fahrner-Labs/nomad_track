@@ -118,6 +118,10 @@ class BackupSettingsBackupTest {
             autoBackupEnabled = true,
             autoBackupIntervalDays = 14,
             trackingEnabled = true,
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
         )
         val sourceStore = FakeBackupSettings(sourceSettings)
         val manifest = builder(repos(newDb())).build(settings = sourceStore.snapshot())
@@ -145,6 +149,10 @@ class BackupSettingsBackupTest {
             autoBackupEnabled = false,
             autoBackupIntervalDays = 7,
             trackingEnabled = false,
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
         )
         val target = FakeBackupSettings(existing)
         val v8 = BackupManifest(
@@ -185,6 +193,10 @@ class BackupSettingsBackupTest {
             autoBackupEnabled = false,
             autoBackupIntervalDays = 7,
             trackingEnabled = true,
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
         )
         val target = FakeBackupSettings(existing)
         val manifest = BackupManifest(
@@ -196,6 +208,8 @@ class BackupSettingsBackupTest {
             settings = BackupSettings(
                 warningSchengenDays = 25,
                 documentRemindersEnabled = false,
+                taxYearStartMonth = 7,
+                useSimplifiedProjection = true,
             ),
         )
         restorer(repos(newDb())).restore(
@@ -206,7 +220,42 @@ class BackupSettingsBackupTest {
         )
         manifest.applySettingsTo(target)
         assertEquals(
-            existing.copy(warningSchengenDays = 25, documentRemindersEnabled = false),
+            existing.copy(
+                warningSchengenDays = 25,
+                documentRemindersEnabled = false,
+                taxYearStartMonth = 7,
+                useSimplifiedProjection = true,
+            ),
+            target.snapshot(),
+        )
+    }
+
+    @Test
+    fun v9PartialSettingsBlockLeavesAbsentHomeCountryUntouched() = runBlocking {
+        val existing = BackupSettings(
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
+        )
+        val target = FakeBackupSettings(existing)
+        val manifest = BackupManifest(
+            formatVersion = 9,
+            exportedAtEpochMs = day(100),
+            stays = emptyList(),
+            evidence = emptyList(),
+            pings = emptyList(),
+            settings = BackupSettings(autoBackupEnabled = true),
+        )
+        restorer(repos(newDb())).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+        manifest.applySettingsTo(target)
+        assertEquals(
+            existing.copy(autoBackupEnabled = true),
             target.snapshot(),
         )
     }
@@ -229,6 +278,10 @@ class BackupSettingsBackupTest {
             autoBackupEnabled = false,
             autoBackupIntervalDays = 7,
             trackingEnabled = true,
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
         )
         val target = FakeBackupSettings(existing)
         val manifest = BackupManifest(
@@ -250,6 +303,9 @@ class BackupSettingsBackupTest {
                 autoBackupEnabled = true,
                 autoBackupIntervalDays = 91,
                 limitRemindersEnabled = true,
+                homeCountryCode = "ZZ",
+                homeCountryCodePresent = true,
+                taxYearStartMonth = 13,
             ),
         )
         restorer(repos(newDb())).restore(
@@ -270,6 +326,62 @@ class BackupSettingsBackupTest {
     }
 
     @Test
+    fun v9SettingsIgnoreMonthZeroAndMonthThirteen() = runBlocking {
+        for (month in listOf(0, 13)) {
+            val existing = BackupSettings(taxYearStartMonth = 4)
+            val target = FakeBackupSettings(existing)
+            val manifest = BackupManifest(
+                formatVersion = 9,
+                exportedAtEpochMs = day(100),
+                stays = emptyList(),
+                evidence = emptyList(),
+                pings = emptyList(),
+                settings = BackupSettings(taxYearStartMonth = month),
+            )
+            restorer(repos(newDb())).restore(
+                manifest = manifest,
+                stayEvidenceFileResolver = { _, b -> b.filePath },
+                visaEvidenceFileResolver = { _, b -> b.filePath },
+                personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+            )
+            manifest.applySettingsTo(target)
+            assertEquals(existing, target.snapshot())
+        }
+    }
+
+    @Test
+    fun v9SettingsExplicitNullHomeCountryClearsIt() = runBlocking {
+        val existing = BackupSettings(
+            homeCountryCode = "DE",
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+        )
+        val target = FakeBackupSettings(existing)
+        val manifest = BackupManifest(
+            formatVersion = 9,
+            exportedAtEpochMs = day(100),
+            stays = emptyList(),
+            evidence = emptyList(),
+            pings = emptyList(),
+            settings = BackupSettings(
+                homeCountryCode = null,
+                homeCountryCodePresent = true,
+            ),
+        )
+        restorer(repos(newDb())).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+        manifest.applySettingsTo(target)
+        assertEquals(
+            existing.copy(homeCountryCode = null, homeCountryCodePresent = true),
+            target.snapshot(),
+        )
+    }
+
+    @Test
     fun v9SettingsAcceptNumericSelectorRangeEndpoints() = runBlocking {
         val settings = BackupSettings(
             warningSchengenDays = 45,
@@ -279,6 +391,9 @@ class BackupSettingsBackupTest {
             warningResidencePermitDays = 365,
             warningOtherDocumentDays = 60,
             autoBackupIntervalDays = 90,
+            homeCountryCode = "DE",
+            taxYearStartMonth = 12,
+            useSimplifiedProjection = false,
         )
         val target = FakeBackupSettings()
         val manifest = BackupManifest(
@@ -317,7 +432,10 @@ class BackupSettingsBackupTest {
                 "limit_reminders_enabled": true,
                 "auto_backup_interval_days": 14,
                 "pdf_export_language": 7,
-                "tracking_enabled": false
+                "tracking_enabled": false,
+                "home_country_code": 7,
+                "tax_year_start_month": "4",
+                "use_simplified_projection": "false"
               }
             }
         """.trimIndent()
@@ -367,9 +485,55 @@ class BackupSettingsBackupTest {
     }
 
     @Test
+    fun v9SettingsJsonRoundTripsNullHomeCountryAndNewKeys() = runBlocking {
+        val json = Json { prettyPrint = true; encodeDefaults = true }
+        val raw = """
+            {
+              "format_version": 9,
+              "exported_at": 0,
+              "stays": [],
+              "evidence": [],
+              "pings": [],
+              "settings": {
+                "home_country_code": null,
+                "tax_year_start_month": 4,
+                "use_simplified_projection": false
+              }
+            }
+        """.trimIndent()
+        val manifest = json.decodeFromString<BackupManifest>(raw)
+        val expected = BackupSettings(
+            homeCountryCode = null,
+            homeCountryCodePresent = true,
+            taxYearStartMonth = 4,
+            useSimplifiedProjection = false,
+        )
+        assertEquals(expected, manifest.settings)
+        val encoded = json.encodeToString(manifest)
+        assertEquals(manifest, json.decodeFromString<BackupManifest>(encoded))
+
+        val target = FakeBackupSettings(
+            BackupSettings(homeCountryCode = "DE", homeCountryCodePresent = true),
+        )
+        restorer(repos(newDb())).restore(
+            manifest = manifest,
+            stayEvidenceFileResolver = { _, b -> b.filePath },
+            visaEvidenceFileResolver = { _, b -> b.filePath },
+            personalDocumentEvidenceFileResolver = { _, b -> b.filePath },
+        )
+        manifest.applySettingsTo(target)
+        assertEquals(expected, target.snapshot())
+    }
+
+    @Test
     fun inspectReportsWhetherSettingsAreIncluded() = runBlocking {
         val manifest = builder(repos(newDb()))
-            .build(settings = BackupSettings(autoBackupEnabled = true))
+            .build(
+                settings = BackupSettings(
+                    autoBackupEnabled = true,
+                    taxYearStartMonth = 4,
+                ),
+            )
         val report = inspector.inspect(manifest, newDb().database) { true }
         assertTrue(report.restorable)
         assertTrue(report.settingsIncluded)
@@ -437,6 +601,15 @@ class BackupSettingsBackupTest {
         }
         override fun setTrackingEnabled(enabled: Boolean) {
             state = state.copy(trackingEnabled = enabled)
+        }
+        override fun setHomeCountryCode(code: String?) {
+            state = state.copy(homeCountryCode = code, homeCountryCodePresent = true)
+        }
+        override fun setTaxYearStartMonth(month: Int) {
+            state = state.copy(taxYearStartMonth = month)
+        }
+        override fun setUseSimplifiedProjection(enabled: Boolean) {
+            state = state.copy(useSimplifiedProjection = enabled)
         }
     }
 

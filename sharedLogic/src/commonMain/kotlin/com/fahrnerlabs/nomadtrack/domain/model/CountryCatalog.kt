@@ -271,6 +271,8 @@ object CountryCatalog {
         return localizedCountryName(upper) ?: names[upper] ?: upper
     }
 
+    operator fun contains(code: String): Boolean = code.uppercase() in names
+
     /**
      * All known (code, localized name) pairs sorted by name — for picker UIs.
      * A getter, not a cached val: the app locale can change at runtime.
