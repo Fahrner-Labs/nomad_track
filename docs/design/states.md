@@ -54,7 +54,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 | `default` | `exists` | Trips tab: PlannerScreen.kt, loud card + rows with projection lines; debug scenario planned-trip-visa-conflict. |
 | `calm` | `exists` | Same screen when no projection is loud (state.loud is optional). No debug scenario seeds it. |
 | `over` | `exists` | Schengen projection at danger level (TripProjection.Schengen, daysOver). No debug scenario; the mockup values are invented. |
-| `overlap` | `new in this design` | The Trips list has no overlap line. The build only shows overlap as the What-If conflict panel. |
+| `overlap` | `new in this design` | Owner decision 2026-12-15: warn and allow saving; overlap visible in the list. The build has no overlap marker or line in the Trips list; it only adjusts overlapping trips in the What-If conflict panel. DAY RULE (proposal): a calendar day inside two trips counts once in every total, and for the country of the trip that starts later (in the What-If the edited trip takes the days). |
 | `no-data` | `new in this design` | No equivalent in the build. The 14-day rule belongs to Today forecasts, not to trip projections (SimulateTrips not checked for it: unverified). |
 | `empty` | `exists` | TripsEmptyState (TripsComponents.kt); debug scenario empty. |
 | `loading` | `exists` | TripsLoadingContent when state.isLoading. Transient: no scenario shows it. |
@@ -66,7 +66,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 | `default` | `new in this design` | Live projection inside the trip editor is new. Build: PlannedTripEditorScreen.kt has no projection; projections live in WhatIfScreen.kt / ProjectionCard.kt. Near-limit level exists in TripProjection (domain). |
 | `ok` | `new in this design` | Same new editor, level normal (levels exist in TripProjection (domain)). |
 | `over` | `new in this design` | Same new editor, level danger (levels exist in TripProjection (domain)). |
-| `overlap` | `new in this design` | Build: the What-If sheet adjusts overlapping trips (ConflictPanel); the editor has no overlap handling shown. Save-with-warning is a proposal. |
+| `overlap` | `new in this design` | Owner decision 2026-12-15: warn and allow saving. Build: the What-If sheet adjusts overlapping trips (ConflictPanel); PlannedTripEditorScreen shows no overlap. Same day rule as Trips overlap: a day in two trips counts once, for the trip that starts later. |
 | `no-data` | `new in this design` | No equivalent in the build (see Trips no-data). |
 | `draft` | `new in this design` | Editor before dates are chosen: the build validates on save (validatePlannedTrip) and shows no projection. |
 
