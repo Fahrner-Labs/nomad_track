@@ -53,6 +53,8 @@ html.squint #frame{filter:blur(6px)}
 .notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
 .notice svg{flex:none;width:20px;height:20px}
 .notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.app .notice{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .notice strong{display:block;font-weight:600}
 .notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
 .notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
 
@@ -129,10 +131,11 @@ html.squint #frame{filter:blur(6px)}
 .app .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:6px 0;color:var(--text-2);font-size:calc(12px*var(--fs));text-decoration:none;position:relative}
 .app .nav a[aria-current=page]{color:var(--text);font-weight:600}
 .app .nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
-.app .sw{position:relative;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);flex:none;padding:0;display:inline-block}
-.app .sw::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:var(--outline)}
-.app .sw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
-.app .sw[aria-checked=true]::after{left:24px;background:var(--on-accent)}
+.app .sw{width:52px;min-height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.app .sw i{display:block;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);position:relative}
+.app .sw i:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--text-2)}
+.app .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
+.app .sw[aria-checked=true] i:after{left:26px;top:4px;width:20px;height:20px;background:var(--on-accent)}
 .app .swh{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;flex:none}
 .app .pill{display:inline-block;font-size:calc(11px*var(--fs));font-weight:500;letter-spacing:.4px;border-radius:8px;padding:2px 8px;background:var(--badge);color:var(--text-2)}
 .app .pill.g{background:var(--good-bg);color:var(--good)} .app .pill.w{background:var(--warn-bg);color:var(--warn)} .app .pill.d{background:var(--danger-bg);color:var(--danger)}
@@ -192,40 +195,47 @@ const wrap=(h,inner)=>`${tall(h.v)}<div class="app ${h.cls}">${h.sb}${inner}</di
 /* ---- Visas ---- */
 function visaData(h,st){
   const {L,lv,dt}=h, long=st==='long';
+  // Titles follow the build: "{country} · {type label}" with the labels of VisaType and PersonalDocumentType (strings_types.xml).
+  const good=t=>lv('good',t);
+  const doc=(code,cEn,cDe,tEn,tDe,until,left,days)=>({code,title:L(`${cEn} · ${tEn}`,`${cDe} · ${tDe}`),
+    sub:days?L(`${days} days per stay · valid until ${dt(until)}`,`${days} Tage pro Aufenthalt · gültig bis ${dt(until)}`):L(`Valid until ${dt(until)}`,`Gültig bis ${dt(until)}`),
+    line:good(L(`Valid · ${left[0]}`,`Gültig · noch ${left[1]}`))});
   const ptLoud={k:'danger',label:L('Portugal · Residence permit','Portugal · Aufenthaltstitel'),big:'21',unit:L('days left','Tage übrig'),
-    sub:L(`Expires ${dt('2027-01-05')}. You are in Portugal.`,`Läuft am ${dt('2027-01-05')} ab. Du bist in Portugal.`),pct:94,foot:h.link(L('Open visa','Visum öffnen'))};
-  const ptLoudLong={...ptLoud,label:L('United Kingdom · Skilled Worker visa with dependants','Vereinigtes Königreich · Aufenthaltserlaubnis für Fachkräfte mit Familiennachzug'),
-    sub:L(`Expires ${dt('2027-01-05')}. You are in the United Kingdom.`,`Läuft am ${dt('2027-01-05')} ab. Du bist im Vereinigten Königreich.`)};
-  const thLoud={k:'danger',label:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),big:'5',unit:L('days over','Tage drüber'),
+    sub:L(`Expires ${dt('2027-01-05')}. You are in Portugal.`,`Läuft ab am ${dt('2027-01-05')}. Du bist in Portugal.`),pct:94,foot:h.link(L('Open visa','Visum öffnen'))};
+  const ptLoudLong={...ptLoud,label:L('United Arab Emirates · Residence permit','Vereinigte Arabische Emirate · Aufenthaltstitel'),
+    sub:L(`Expires ${dt('2027-01-05')}. You are in the United Arab Emirates.`,`Läuft ab am ${dt('2027-01-05')}. Du bist in den Vereinigten Arabischen Emiraten.`)};
+  const thLoud={k:'danger',label:L('Thailand · Tourist','Thailand · Tourist'),big:'5',unit:L('days over','Tage drüber'),
     sub:L(`Expired ${dt('2026-12-10')}. You are in Thailand and no newer visa is on file.`,`Abgelaufen am ${dt('2026-12-10')}. Du bist in Thailand, und es liegt kein neueres Visum vor.`),foot:h.link(L('Open visa','Visum öffnen'))};
   const sch={tile:'globe',title:'Schengen 90/180',sub:L('Days in the last 180','Tage in den letzten 180'),line:lv('normal',L('41 of 90 days · 49 left','41 von 90 Tagen · noch 49')),bar:[45,'']};
-  const jp={code:'JP',title:L('Japan · Short-stay visa','Japan · Kurzaufenthaltsvisum'),sub:L(`90 days per stay · valid until ${dt('2027-07-04')}`,`90 Tage pro Aufenthalt · gültig bis ${dt('2027-07-04')}`),line:lv('good',L('Valid · 201 days left','Gültig · noch 201 Tage'))};
-  const es={code:long?'GB':'ES',title:long?L('United Kingdom · Skilled Worker visa with dependants','Vereinigtes Königreich · Aufenthaltserlaubnis für Fachkräfte mit Familiennachzug'):L('Spain · Digital nomad visa','Spanien · Digital-Nomaden-Visum'),
-    sub:L(`Valid until ${dt('2028-02-28')}`,`Gültig bis ${dt('2028-02-28')}`),line:lv('good',L('Valid · 1 year 2 months left','Gültig · noch 1 Jahr 2 Monate'))};
-  const ptRow={code:'PT',title:L('Portugal · Residence permit','Portugal · Aufenthaltstitel'),sub:L(`Expires ${dt('2027-01-05')}`,`Läuft am ${dt('2027-01-05')} ab`),tint:'danger',line:lv('danger',L(`Expires in 21 days · ${dt('2027-01-05')}`,`Läuft in 21 Tagen ab · ${dt('2027-01-05')}`))};
-  const vn={code:'VN',title:L('Vietnam · E-visa','Vietnam · E-Visum'),sub:L('No end date saved','Kein Enddatum gespeichert'),line:lv('info',L('Add the end date to get reminders','Trag das Enddatum ein, um Erinnerungen zu bekommen'),'info')};
+  const thS=doc('TH','Thailand','Thailand','Tourist','Tourist','2027-01-26',['42 days left','42 Tage'],30);
+  const vnS=doc('VN','Vietnam','Vietnam','Tourist','Tourist','2027-03-12',['87 days left','87 Tage'],30);
+  const trS=doc('TR','Türkiye','Türkei','Business','Geschäftlich','2027-04-20',['126 days left','126 Tage'],90);
+  const mxS=doc('MX','Mexico','Mexiko','Tourist','Tourist','2027-06-09',['176 days left','176 Tage'],180);
+  const jpS=doc('JP','Japan','Japan','Tourist','Tourist','2027-07-04',['201 days left','201 Tage'],90);
+  const geR=doc('GE','Georgia','Georgien','Residence','Aufenthalt','2027-06-30',['6 months left','6 Monate']);
+  const esR=long?{...doc('BA','Bosnia and Herzegovina','Bosnien und Herzegowina','Residence permit','Aufenthaltstitel','2028-02-28',['1 year 2 months left','1 Jahr 2 Monate'])}
+    :doc('ES','Spain','Spanien','Work','Arbeit','2028-02-28',['1 year 2 months left','1 Jahr 2 Monate']);
+  const thR=doc('TH','Thailand','Thailand','Residence','Aufenthalt','2031-09-03',['4 years 8 months left','4 Jahre 8 Monate']);
+  const aeR=doc('AE','United Arab Emirates','Vereinigte Arabische Emirate','Residence','Aufenthalt','2036-01-14',['9 years left','9 Jahre']);
+  const deP=doc('DE','Germany','Deutschland','Passport','Reisepass','2028-09-09',['1 year 8 months left','1 Jahr 8 Monate']);
+  const deID=doc('DE','Germany','Deutschland','National ID','Personalausweis','2031-03-14',['4 years 2 months left','4 Jahre 2 Monate']);
+  const deDL=doc('DE','Germany','Deutschland','Driver’s licence','Führerschein','2033-06-30',['6 years 6 months left','6 Jahre 6 Monate']);
+  const ptRow={code:'PT',title:L('Portugal · Residence permit','Portugal · Aufenthaltstitel'),sub:L(`Expires ${dt('2027-01-05')}`,`Läuft ab am ${dt('2027-01-05')}`),tint:'danger',line:lv('danger',L(`Expires in 21 days · ${dt('2027-01-05')}`,`Läuft in 21 Tagen ab · ${dt('2027-01-05')}`))};
   const past=[
-    {code:'TH',title:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),exp:'2026-11-02',why:L('You are not in Thailand','Du bist nicht in Thailand')},
-    {code:'JP',title:L('Japan · Short-stay visa (2025)','Japan · Kurzaufenthaltsvisum (2025)'),exp:'2026-03-30',why:L('Replaced by a newer Japan visa','Durch ein neueres Japan-Visum ersetzt')},
-    {code:'ID',title:L('Indonesia · Tourist visa','Indonesien · Touristenvisum'),exp:'2026-08-12',why:L('You have not been in Indonesia since','Du warst seither nicht in Indonesien')}];
-  const G={limit:L('Limit','Limit'),stay:L('Stay permission','Aufenthaltsberechtigung'),res:L('Residence permit, long-term visa','Aufenthaltstitel, Langzeitvisum')};
+    {code:'TH',type:'stay',title:L('Thailand · Tourist','Thailand · Tourist'),exp:'2026-11-02',why:L('You are not in Thailand','Du bist nicht in Thailand')},
+    {code:'JP',type:'stay',title:L('Japan · Tourist','Japan · Tourist'),exp:'2026-03-30',why:L('Replaced by a newer Japan visa','Durch ein neueres Japan-Visum ersetzt')},
+    {code:'ID',type:'stay',title:L('Indonesia · Tourist','Indonesien · Tourist'),exp:'2026-08-12',why:L('You have not been in Indonesia since','Du warst seither nicht in Indonesien')}];
+  // Categories ordered by expected length of stay, shortest first; inside a category soonest expiry first (see states/brief).
+  const G={limit:L('Limit','Limit'),stay:L('Stay permission','Aufenthaltsberechtigung'),res:L('Residence permit, long-term visa','Aufenthaltstitel, Langzeitvisa'),pass:L('Passport','Reisepass'),other:L('Other documents','Sonstige Dokumente')};
   let loudO=null, groups=[], pastL=past;
-  if(st==='expired-here'){loudO=thLoud;groups=[[G.limit,[sch]],[G.stay,[jp]],[G.res,[ptRow,es]]];pastL=past.slice(1);}
-  else if(st==='many'){loudO=ptLoud;
-    groups=[[G.limit,[sch]],[G.stay,[jp,
-      {code:'TH',title:L('Thailand · Visa on arrival','Thailand · Visum bei Einreise'),sub:L(`Valid until ${dt('2027-01-26')}`,`Gültig bis ${dt('2027-01-26')}`),line:lv('good',L('Valid · 42 days left','Gültig · noch 42 Tage'))},
-      {code:'VN',title:L('Vietnam · E-visa','Vietnam · E-Visum'),sub:L(`Valid until ${dt('2027-03-12')}`,`Gültig bis ${dt('2027-03-12')}`),line:lv('good',L('Valid · 87 days left','Gültig · noch 87 Tage'))},
-      {code:'TR',title:L('Türkiye · E-visa','Türkei · E-Visum'),sub:L(`Valid until ${dt('2027-04-20')}`,`Gültig bis ${dt('2027-04-20')}`),line:lv('good',L('Valid · 126 days left','Gültig · noch 126 Tage'))},
-      {code:'MX',title:L('Mexico · Tourist card (FMM)','Mexiko · Touristenkarte (FMM)'),sub:L(`Valid until ${dt('2027-06-09')}`,`Gültig bis ${dt('2027-06-09')}`),line:lv('good',L('Valid · 176 days left','Gültig · noch 176 Tage'))}]],
-      [G.res,[es,
-      {code:'TH',title:L('Thailand · Long-Term Resident visa','Thailand · Langzeit-Aufenthaltsvisum'),sub:L(`Valid until ${dt('2031-09-03')}`,`Gültig bis ${dt('2031-09-03')}`),line:lv('good',L('Valid · 4 years 8 months left','Gültig · noch 4 Jahre 8 Monate'))},
-      {code:'AE',title:L('United Arab Emirates · Golden visa','Vereinigte Arabische Emirate · Golden Visa'),sub:L(`Valid until ${dt('2036-01-14')}`,`Gültig bis ${dt('2036-01-14')}`),line:lv('good',L('Valid · 9 years left','Gültig · noch 9 Jahre'))},
-      {code:'GE',title:L('Georgia · Residence permit','Georgien · Aufenthaltserlaubnis'),sub:L(`Valid until ${dt('2027-06-30')}`,`Gültig bis ${dt('2027-06-30')}`),line:lv('good',L('Valid · 6 months left','Gültig · noch 6 Monate'))}]]];}
+  if(st==='expired-here'){loudO=thLoud;groups=[[G.limit,[sch]],[G.stay,[jpS]],[G.res,[ptRow,esR]],[G.pass,[deP]],[G.other,[deID]]];pastL=past.slice(1);}
+  else if(st==='many'){loudO=ptLoud;groups=[[G.limit,[sch]],[G.stay,[thS,vnS,trS,mxS,jpS]],[G.res,[geR,esR,thR,aeR]],[G.pass,[deP]],[G.other,[deID,deDL]]];}
   else if(st==='only-past'||st==='empty'){groups=[];if(st==='empty')pastL=[];}
-  else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,[jp]],[G.res,[es]]];}
+  else{loudO=long?ptLoudLong:ptLoud;groups=[[G.limit,[sch]],[G.stay,[thS,jpS]],[G.res,[esR]],[G.pass,[deP]],[G.other,[deID]]];}
   const activeN=(loudO?1:0)+groups.reduce((n,g)=>n+g[1].length,0);
   return {loudO,groups,past:pastL,activeN};
 }
+
 function visas(v){const h=H(v);const {L,ic}=h;const st=v.state, B=v.variant[0]==='b';
   const sup=['default','past-open','only-past','expired-here','empty','loading','long','many'];
   if(!sup.includes(st)) return na(v);
@@ -331,7 +341,7 @@ function settings(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
 
 function rules(v){const h=H(v);const {L,ic,lv}=h; if(v.state!=='default') return na(v);
   const val=(t,s,vv)=>`<a class="row" href="#"><div class="grow"><div class="mid">${t}</div>${s?`<div class="sub">${s}</div>`:''}</div><span class="v muted" style="font-weight:500;color:var(--text-2)">${vv||''}</span><span class="chev">${ic('chevron-right')}</span></a>`;
-  const sw=(t,s,on)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></span></div>`;
+  const sw=(t,s,on)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"><i></i></button></span></div>`;
   return wrap(h,`${h.bar(L('Rules','Regeln'))}<main class="scroll">
     <h2 class="t-sec">${L('Home country and tax year','Heimatland und Steuerjahr')}</h2>
     <div class="card">${val(L('Home country','Heimatland'),'',L('Portugal','Portugal'))}${val(L('Tax-year start','Beginn des Steuerjahres'),'',L('1 January','1. Januar'))}</div>
@@ -355,11 +365,10 @@ function backup(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state;
     <h2 class="t-sec">${L('Export','Export')}</h2><div class="card">${r('file-down',L('Evidence report (PDF)','Nachweisbericht (PDF)'),L('Stays, days per country, confidence','Aufenthalte, Tage je Land, Konfidenz'))}${r('file-down',L('Stays and days (CSV)','Aufenthalte und Tage (CSV)'),L('For your tax adviser','Für deine Steuerberatung'))}</div></main>`);}
 
 function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
-  const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"></button></span></div>`;
+  const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"><i></i></button></span></div>`;
   const val=(t,vv)=>`<a class="row" href="#"><div class="grow"><div class="mid">${t}</div></div><span class="v" style="font-weight:500;color:var(--text-2)">${vv}</span><span class="chev">${ic('chevron-right')}</span></a>`;
   return wrap(h,`${h.bar(L('App lock','App-Sperre'))}<main class="scroll"><div class="card">${sw(L('Lock NomadTrack','NomadTrack sperren'),L('Ask for biometrics or your PIN when the app opens','Beim Öffnen nach Biometrie oder PIN fragen'),on)}
-    ${on?sw(L('Use biometrics','Biometrie verwenden'),L('Fingerprint or face, as set on this phone','Fingerabdruck oder Gesicht, wie auf diesem Gerät eingerichtet'),true)+val(L('Change PIN','PIN ändern'),'')+val(L('Lock after','Sperren nach'),L('Immediately','Sofort')):''}</div>
-    <div class="notice info">${ic('info')}<div><strong>${L('Not part of a backup','Nicht Teil eines Backups')}</strong>${L('App lock is not saved in a backup. Set it up again after a restore.','Die App-Sperre wird nicht im Backup gespeichert. Richte sie nach einer Wiederherstellung neu ein.')}</div></div></main>`);}
+    ${on?sw(L('Use biometrics','Biometrie verwenden'),L('Fingerprint or face, as set on this phone','Fingerabdruck oder Gesicht, wie auf diesem Gerät eingerichtet'),true)+val(L('Change PIN','PIN ändern'),'')+val(L('Lock after','Sperren nach'),L('Immediately','Sofort')):''}</div></main>`);}
 
 /* ---- Tracking health: one page with sections ---- */
 function health(v){const h=H(v);const {L,ic,lv,dt}=h;const st=v.state; if(!['default','attention','off','no-pings'].includes(st)) return na(v);
@@ -417,16 +426,15 @@ const MOCK={
   langs:['en','de'], longestLang:'de',
   states:['default','past-open','only-past','expired-here','empty','loading','long','many','calm','over','overlap','no-data','ok','draft','attention','check-warn','off','no-pings','attention-empty'],
   // a / b: Past group as a collapsed section (a) or a filter chip (b); f200 = font scale 200 %
-  variants:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],
-  // round 2: Visas with type subheads (a) and without (a-flat: type as a quiet label in each row)
-  stateVariants:{visas:['a','a-flat','a-f200','a-flat-f200']},
-  screenVariants:{visas:['a','b','a-f200','b-f200','a-flat','a-flat-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
+  variants:['a','a-f200'],
+  // a = Past group as a collapsed section (owner: final), f200 = font scale 200 %
+  screenVariants:{visas:['a','a-f200'],trips:['a','a-f200'],trip:['a','a-f200'],settings:['a','a-f200'],rules:['a','a-f200'],backup:['a','a-f200'],applock:['a','a-f200'],health:['a','a-f200'],stays:['a','a-f200']},
   screenStates:{visas:['default','past-open','only-past','expired-here','empty','loading','long','many'],trips:['default','calm','over','overlap','no-data','empty','loading'],
     trip:['default','ok','over','overlap','no-data','draft'],settings:['default','attention'],rules:['default'],backup:['default','check-warn'],applock:['default','off'],
     health:['default','attention','off','no-pings'],stays:['default','attention','attention-empty','empty','loading','long']},
   // Status of every state a switch offers (docs/design/states.md): exists | new | unverified | unreachable. Checked against the code on 2026-12-15.
   stateInfo:{
-    visas:{default:['exists','Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. The Past group, inline Add button and missing FAB are the design, not states.'],
+    visas:{default:['exists','Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. Category order (stay permission, residence, passport, other) is already the build order; Past group, inline Add button and missing FAB are the design, not states.'],
       'past-open':['new','Past group of FAH-701. The build has no Past group: VisasDocuments.kt has no expired/superseded rule.'],
       'only-past':['new','Follows from the Past group: every document is past, none active.'],
       'expired-here':['new','Owner rule 2026-12-15 (expired is a problem only in the country you are in, with no newer document). The build has no in-country rule.'],

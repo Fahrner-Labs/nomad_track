@@ -38,7 +38,7 @@ Restore replaces all data on the device, with a confirmation, so the row is alwa
 
 | State | Status | Source or reason |
 |---|---|---|
-| `default` | `exists` | Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. The Past group, inline Add button and missing FAB are the design, not states. |
+| `default` | `exists` | Visas tab: VisasScreen.kt, loud card and sections by type; debug scenario documents-all-levels. Category order (stay permission, residence, passport, other) is already the build order; Past group, inline Add button and missing FAB are the design, not states. |
 | `past-open` | `new in this design` | Past group of FAH-701. The build has no Past group: VisasDocuments.kt has no expired/superseded rule. |
 | `only-past` | `new in this design` | Follows from the Past group: every document is past, none active. |
 | `expired-here` | `new in this design` | Owner rule 2026-12-15 (expired is a problem only in the country you are in, with no newer document). The build has no in-country rule. |
