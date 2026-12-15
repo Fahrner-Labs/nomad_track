@@ -11,6 +11,7 @@ Durable product knowledge lives here; work state (tasks, plans, discussion) live
 ([ADR 0001](decisions/0001-work-runs-through-paperclip.md)). Search a folder instead of reading it through.
 
 - [../PRODUCT.md](../PRODUCT.md) and [../DESIGN.md](../DESIGN.md): the design contract (users and principles; tokens, direction, decisions with status).
+- [design/components.md](design/components.md), [design/icons.md](design/icons.md), [design/screens.md](design/screens.md), [design/styleguide.html](design/styleguide.html): the component kit and its names, the Lucide icon mapping, the register of every screen with its mockup, the style guide.
 - [spec/architecture.md](spec/architecture.md): modules, layers, the tracking pipeline and where the data model lives.
 - [spec/schengen-forecast.md](spec/schengen-forecast.md): the Schengen forecast (Estimate · if you keep staying), its no-forecast cases and spec tests.
 - [glossary.md](glossary.md): domain language. Tests and interfaces use its terms.
