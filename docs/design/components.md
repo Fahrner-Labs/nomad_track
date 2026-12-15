@@ -35,7 +35,7 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 | `OptionsSheet` | Single-choice sheet (visa type, PDF language, re-lock): 56 dp rows, check on the selected row. Replaces `OptionsBottomSheet`. |
 | `CountrySearchSheet` | Search field plus country rows (flag badge or code badge, name, check) and a no-match state. Keeps its name; restyled. |
 | `NomadDialog` | Confirm and destructive dialogs: title, body, optional status mark, buttons (stacked when the font is large or labels are long). Replaces `ConfirmDangerDialog` and raw `AlertDialog`. |
-| `HoldToConfirmButton` | The one hold-to-confirm control, for the two irreversible data-wide actions only (restore that replaces local data, Delete all data). Danger outline at rest; a solid danger fill grows left to right over 3 s while pressed; release early resets it and cancels. Inside a bottom sheet (`HoldToConfirmSheet`), never a dialog. Needs a screen-reader action and a reduced-motion form, see Dialogs. 56 dp tall. |
+| `HoldToConfirmButton` | The one hold-to-confirm control, for the two irreversible data-wide actions only (restore that replaces local data, Delete all data). Danger outline at rest; a solid danger fill grows left to right over 3 s while pressed; release early resets it and cancels. Inside a bottom sheet (`HoldToConfirmSheet`), never a dialog. Needs a screen-reader action and a reduced-motion form, see Dialogs. 48 dp tall (kit Regular), 14 sp semibold label, 12 dp radius; the label wraps and the button grows at large font. No tick marks or thirds on the bar: the fill alone shows progress. |
 | `NomadDatePickerDialog` | The date picker with German labels from string resources (`Cancel`/`Done`); wraps the M3 picker. Replaces `AppDatePickerDialog`'s copy. |
 | `SystemPickerHandoff` | Screen that explains an Android file picker (backup, export), shows the chosen file, and handles "no file chosen". |
 | `EmptyState` | Icon tile, one sentence, one primary button; inline variant left-aligned with a Secondary button. |
@@ -86,7 +86,7 @@ trip or visa can be entered again; a hold on every delete would become a habit a
   action "Replace all data" (German "Alle Daten ersetzen"), which opens a `NomadDialog` with the filled Destructive
   button and Cancel. The action is always present; the dialog is its extra confirm. The button's role is "button" and its
   label states what it does, including "hold".
-- **Reduced motion:** no smooth fill; three steps (one per second) and a counted label "Keep holding · 2 of 3 s".
+- **Reduced motion:** no smooth fill; the fill steps once a second and the label counts "Keep holding · 2 of 3 s" (the counted label exists only in this variant).
 - **Haptics:** a light tick at each second, a strong confirm on completion, a short reject if released early.
 - **Large font:** the label wraps to two lines, the button grows, the fill stays a fraction of the width.
 - **Sheet content:** what is replaced, as counts on the phone now against in the backup. What does not come back belongs to

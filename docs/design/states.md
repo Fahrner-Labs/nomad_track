@@ -105,7 +105,7 @@ Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
 | `hold-3` | `new in this design` | Almost complete. |
 | `done` | `new in this design` | Hold completed: restore starts, button shows work in progress. |
 | `cancelled` | `new in this design` | Released early: fill resets, nothing replaced, a status line says so. |
-| `reduced` | `new in this design` | Reduced motion (animator duration scale 0): three steps and a counted label instead of a smooth fill. |
+| `reduced` | `new in this design` | Reduced motion (animator duration scale 0): the fill steps once a second and a counted label replaces the smooth fill. |
 | `a11y-confirm` | `new in this design` | TalkBack or switch access: the custom action "Replace all data" on the hold button opens an extra confirm dialog; no hold needed. |
 
 ### `applock`
@@ -128,7 +128,7 @@ Delete-all-data confirm in `SettingsScreen.kt`; this design changes neither.
 
 | State | Status | Source or reason |
 |---|---|---|
-| `default` | `exists` | StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and filter chips are the design. |
+| `default` | `exists` | StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and the All / Needs attention segmented control (kit component, 12 dp, 48 dp) are the design. |
 | `attention` | `new in this design` | Needs-attention filter replaces the Weak days screen (WeakDaysScreen.kt, reached from the Today weak-days row). |
 | `attention-empty` | `new in this design` | Empty result of the new filter. WeakDaysScreen.kt has its own empty branch (entries.isEmpty). |
 | `empty` | `exists` | EmptyState (stays_empty_title) in StaysScreen.kt; reached after deleting the only stay, debug scenario empty not checked: unverified. |

@@ -16,15 +16,15 @@
 :root[data-theme=dark]{
   --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
   --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
-  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26; --on-danger:#2B0A10; --scrim:#000000B3;
-  --good:#5FC58A; --good-bg:#14301F; --on-fill-2:#D2D7DF;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26; --on-danger:#2B0A10; --on-warn:#1F1500; --scrim:#000000B3;
+  --good:#5FC58A; --good-bg:#14301F; --sup:#D2D7DF;
   --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
 }
 :root[data-theme=light]{
   --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
   --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
-  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB; --on-danger:#FFFFFF; --scrim:#00000099;
-  --good:#1F7A4A; --good-bg:#E4F4EB; --on-fill-2:#44505B;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB; --on-danger:#FFFFFF; --on-warn:#FFFFFF; --scrim:#00000099;
+  --good:#1F7A4A; --good-bg:#E4F4EB; --sup:#44505B;
   --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
 }
 
@@ -63,7 +63,7 @@ html.squint #frame{filter:blur(6px)}
 .app.fs200{--fs:2}
 .app h1,.app h2,.app p{margin:0}
 .app a{color:inherit;text-decoration:none}
-.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600}
+.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600;letter-spacing:-.2px}
 .app .t-title{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500}
 .app .t-body{font-size:calc(14px*var(--fs));line-height:1.4}
 .app .t-label{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2)}
@@ -73,16 +73,17 @@ html.squint #frame{filter:blur(6px)}
 .app .scroll.center{align-items:center;text-align:center;padding-top:40px;gap:14px}
 .app .sb{height:24px;flex:none;display:flex;align-items:center;justify-content:flex-end;padding:0 12px}
 .app .smp{font-size:10px;color:var(--text-2);letter-spacing:.2px}
-.app .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 12px 4px 20px}
-.app .top>div:first-child{min-width:0;padding-top:6px;flex:1 1 8em}
+.app .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 14px 6px 20px}
+.app .top>div:first-child{min-width:0;padding-top:calc(5px*var(--fs));flex:1 1 8em}
 .app .top .tr{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .app .top{flex-wrap:wrap}
 .app .pill.ov{display:inline-flex;align-items:center;gap:4px}
 .app .pill.ov svg{width:12px;height:12px}
-.app .bar{display:flex;align-items:center;gap:4px;padding:0 8px;min-height:56px}
-.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500;flex:1;min-width:0}
+.app .bar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;padding:0 4px 4px 4px;min-height:56px}
+.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500;flex:1 1 5em;min-width:0;padding:10px 4px 6px}
+.app .bar .tbtn{margin-left:auto}
 .app .ibtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;color:var(--text);border-radius:24px;padding:0;flex:none;font:inherit}
-.app .ibtn.av{background:var(--badge);color:var(--text-2)}
+.app .ibtn.av{background:none;color:var(--text-2)} .app .ibtn .avc{width:36px;height:36px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center}
 .app .tbtn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:calc(14px*var(--fs));border-radius:12px;flex:none}
 .app svg.i{width:20px;height:20px;flex:none}
 .app .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px;min-width:0}
@@ -90,14 +91,15 @@ html.squint #frame{filter:blur(6px)}
 .app .card.q-warn{background:var(--warn-bg);border-color:var(--warn-bg)}
 .app .card.q-danger{background:var(--danger-bg);border-color:var(--danger-bg)}
 .app .card.past{background:none;border-style:dashed}
-.app .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs));line-height:1.3;min-width:0}
+.app .row{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:56px;border-top:1px solid var(--line);font-size:calc(14px*var(--fs));line-height:1.3;min-width:0}
+.app .row[style*="padding:0"]{min-height:0} /* the row inside a self-contained list card (visa, trip, stay) is not a kit row */
 .app .row:first-child{border-top:0}
 .app .row .grow{flex:1;min-width:0}
 .app .row .v{font-weight:600;white-space:nowrap}
 .app .mid{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;overflow-wrap:anywhere}
 .app .sub{font-size:calc(13px*var(--fs));line-height:1.35;color:var(--text-2);overflow-wrap:anywhere}
 .app .chev{color:var(--text-2)}
-.app .tile{width:40px;height:40px;border-radius:12px;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
+.app .tile{width:36px;height:36px;border-radius:10px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
 .app .fl{width:40px;height:40px;border-radius:50%;flex:none;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .app .cb{width:40px;height:40px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:600;letter-spacing:.3px}
 .app .cb.sm{width:32px;height:32px;font-size:11px}
@@ -115,16 +117,17 @@ html.squint #frame{filter:blur(6px)}
 .app .loud .lab{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:calc(14px*var(--fs));line-height:1.3}
 .app .loud.warn .lab{color:var(--warn)} .app .loud.danger .lab{color:var(--danger)}
 .app .loud .lab svg{width:22px;height:22px;flex:none}
-.app .loud .big{font-size:calc(40px*var(--fs));line-height:1.1;font-weight:600;margin-top:4px}
-.app .loud .big small{font-size:calc(16px*var(--fs));font-weight:500;margin-left:6px;color:var(--on-fill-2)}
-.app .loud .sub{color:var(--on-fill-2);font-size:calc(14px*var(--fs))}
-.app .loud .track{background:#0003} .app .loud .track u{border-color:var(--on-fill-2)}
+.app .loud .big{font-size:calc(34px*var(--fs));line-height:1.05;font-weight:600;letter-spacing:-.4px;margin-top:4px}
+.app .loud .big small{font-size:calc(16px*var(--fs));font-weight:500;margin-left:6px;color:var(--sup)}
+.app .loud .sub{color:var(--sup);font-size:calc(14px*var(--fs))}
+.app .loud .track{background:#0003} .app .loud .track u{border-color:var(--sup)}
 .app .loud .link{margin-top:6px}
 .app .link{display:inline-flex;align-items:center;gap:4px;min-height:48px;color:var(--accent);font-weight:600;font-size:calc(14px*var(--fs));background:none;border:0;padding:0;font-family:inherit}
 .app .loud .link{color:var(--text)}
 /* Button shape decided by the owner 2026-12-15: 12 dp rectangle, kit size (48 dp, 14 sp, padding 10/16). width:100% is placement (kit .btn.block). */
 .app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:var(--accent);color:var(--on-accent);font-family:inherit;font-weight:600;min-height:48px;width:100%;font-size:calc(14px*var(--fs));line-height:1.2;border-radius:12px;padding:calc(10px*var(--fs)) 16px;text-align:center}
-.app .btn.out{background:none;color:var(--accent);border:1px solid var(--outline)}
+.app .btn.out{background:var(--surface);color:var(--text);border:1px solid var(--outline)}
+.app .btn.quiet{background:none;color:var(--accent);border-color:transparent}
 .app.ovl{background:var(--scrim);display:flex;flex-direction:column;justify-content:flex-end;position:relative}
 .app .sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px}
 .app .sheet .grip{width:32px;height:4px;border-radius:2px;background:var(--outline);align-self:center;margin:4px 0 6px}
@@ -136,15 +139,15 @@ html.squint #frame{filter:blur(6px)}
 .app .cmp>.n{text-align:right;font-weight:600}
 .app .cmp>.n.b{color:var(--danger)}
 .app .cmp>:nth-child(-n+3){border-top:0}
-.app .hold{position:relative;overflow:hidden;container-type:inline-size;width:100%;min-height:56px;border:0;box-shadow:inset 0 0 0 2px var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:0;font-family:inherit;font-weight:600;font-size:calc(16px*var(--fs));display:block}
-.app .hold .hl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 16px;text-align:center;line-height:1.2}
+.app .hold{position:relative;overflow:hidden;container-type:inline-size;width:100%;min-height:48px;border:0;box-shadow:inset 0 0 0 2px var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:0;font-family:inherit;font-weight:600;font-size:calc(14px*var(--fs));display:block}
+.app .hold .hl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:calc(10px*var(--fs)) 16px;line-height:1.2;text-align:center;line-height:1.2}
 .app .hold .hf{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--danger);color:var(--on-danger);overflow:hidden}
 .app .hold .hf .hl{box-sizing:border-box;width:100cqw;position:absolute;left:0;top:0;bottom:0}
-.app .hold .seg{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex;gap:2px}
-.app .hold .seg i{flex:1;background:var(--danger-fill)} .app .hold .seg i.on{background:var(--danger)}
 .app .holdhint{font-size:calc(13px*var(--fs));line-height:1.35;text-align:center;color:var(--text-2);margin-top:-6px}
 .app .holdhint.w{color:var(--text)}
-.app .dlg{background:var(--surface);border-radius:28px;padding:22px 20px 16px;margin:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.app .dlg{background:var(--surface);border-radius:28px;padding:24px;margin:0 16px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.app .dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.app .dlg .acts .btn{width:auto}
+.app.fs200 .dlg .acts,.app .dlg .acts.stack1{flex-direction:column-reverse;align-items:stretch}.app.fs200 .dlg .acts .btn,.app .dlg .acts.stack1 .btn{width:100%}
 .app .dlg h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
 .app .btn.destructive{background:var(--danger);color:var(--on-danger)}
 .app .anno{position:absolute;top:34px;left:12px;right:12px;font:600 11px/1.3 system-ui,sans-serif;color:#ffd54a;background:#000000CC;border-radius:6px;padding:5px 8px;z-index:2}
@@ -157,9 +160,8 @@ html.squint #frame{filter:blur(6px)}
 .app .disc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--text-2);font-family:inherit;text-align:left}
 .app .disc .mid{color:var(--text-2);font-weight:500}
 .app .nav{flex:none;display:flex;border-top:1px solid var(--line);background:var(--surface)}
-.app .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:6px 0;color:var(--text-2);font-size:calc(12px*var(--fs));text-decoration:none;position:relative}
+.app .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:6px 0;color:var(--text-2);font-size:calc(12px*var(--fs));text-decoration:none;position:relative}
 .app .nav a[aria-current=page]{color:var(--text);font-weight:600}
-.app .nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 .app .sw{width:52px;min-height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .app .sw i{display:block;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);position:relative}
 .app .sw i:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--text-2)}
@@ -168,13 +170,22 @@ html.squint #frame{filter:blur(6px)}
 .app .swh{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;flex:none}
 .app .pill{display:inline-block;font-size:calc(11px*var(--fs));font-weight:500;letter-spacing:.4px;border-radius:8px;padding:2px 8px;background:var(--badge);color:var(--text-2)}
 .app .pill.g{background:var(--good-bg);color:var(--good)} .app .pill.w{background:var(--warn-bg);color:var(--warn)} .app .pill.d{background:var(--danger-bg);color:var(--danger)}
-.app .field{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-top:1px solid var(--line)}
-.app .field:first-child{border-top:0}
-.app .field .k{font-size:calc(12px*var(--fs));color:var(--text-2)}
-.app .field .val{font-size:calc(16px*var(--fs));font-weight:500}
+.app .fld{display:flex;flex-direction:column;gap:6px}
+.app .fld>label,.app .fld>.lbl{font-size:calc(13px*var(--fs));line-height:1.3;color:var(--text-2);font-weight:500}
+.app .ctl{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:12px;font:inherit;font-size:calc(15px*var(--fs));width:100%;text-align:left}
+.app .ctl .ph{color:var(--text-2)}
+.app .ctl .fill{flex:1;min-width:0;overflow-wrap:anywhere}
+.app .ctl svg.i{color:var(--text-2);width:20px;height:20px}
+.app .seg{display:flex;border:1px solid var(--outline);border-radius:12px;overflow:hidden;background:var(--surface)}
+.app .seg button{flex:1;min-height:48px;border:0;background:none;color:var(--text-2);font:inherit;font-size:calc(14px*var(--fs));font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;line-height:1.2}
+.app .seg button+button{border-left:1px solid var(--outline)}
+.app .seg button[aria-checked=true]{background:var(--badge);color:var(--text);font-weight:600}
+.app .seg svg.i{width:16px;height:16px}
+.app.fs200 .seg{flex-direction:column}
+.app.fs200 .seg button+button{border-left:0;border-top:1px solid var(--outline)}
 .app .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 12px 8px}
-.app .empty .big-b{width:72px;height:72px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center}
-.app .empty .big-b svg{width:34px;height:34px}
+.app .empty .big-b{width:56px;height:56px;border-radius:16px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center}
+.app .empty .big-b svg{width:26px;height:26px}
 .app .gap{height:4px}
 .app .skr{display:flex;gap:12px;align-items:center;padding:14px 16px}
 .app .skr .cb{background:var(--skeleton)}
@@ -205,7 +216,7 @@ function H(v){
   const lv=(k,text,icon)=>`<div class="lv ${k==='info'?'normal':k}">${(k==='normal'&&!icon)?'':ic(icon||lvIcon[k])}<span>${text}</span></div>`;
   const cb=(code,sm)=>(!sm&&FLAG[code])?`<img class="fl" alt="" src="data:image/svg+xml,${encodeURIComponent(FLAG[code])}">`:`<span class="cb ${sm?'sm':''}" aria-hidden="true">${code}</span>`;
   const sb=`<div class="sb"><span class="smp">${L('Sample data, invented','Beispieldaten, erfunden')}</span></div>`;
-  const avatar=`<button class="ibtn av" aria-label="${L('Profile and settings','Profil und Einstellungen')}">${ic('user-round')}</button>`;
+  const avatar=`<button class="ibtn av" aria-label="${L('Profile and settings','Profil und Einstellungen')}"><span class="avc">${ic('user-round')}</span></button>`;
   const top=(t,s,av=true,act='')=>`<header class="top"><div><h1 class="t-head">${t}</h1>${s?`<p class="t-label" style="margin-top:2px">${s}</p>`:''}</div><div class="tr">${act}${av?avatar:''}</div></header>`;
   const bar=(t,trail='',icon='chevron-left',lab)=>`<header class="bar"><button class="ibtn" aria-label="${lab||L('Back','Zurück')}">${ic(icon)}</button><h1>${t}</h1>${trail}</header>`;
   const nav=on=>`<nav class="nav" aria-label="${L('Main navigation','Hauptnavigation')}">${[['house',L('Today','Heute')],['luggage',L('Trips','Reisen')],['id-card',L('Visas','Visa')]].map((x,i)=>`<a href="#" ${i===on?'aria-current="page"':''}>${ic(x[0])}${x[1]}</a>`).join('')}</nav>`;
@@ -333,8 +344,8 @@ function trips(v){const h=H(v);const {L,ic}=h;const st=v.state;
 function trip(v){const h=H(v);const {L,ic,lv,dt,rg}=h;const st=v.state;
   if(!['default','ok','over','overlap','no-data','draft'].includes(st)) return na(v);
   const dates={default:['2027-03-03','2027-04-14',43],ok:['2027-03-03','2027-03-10',8],over:['2027-03-03','2027-04-30',59],overlap:['2027-02-05','2027-02-12',8],'no-data':['2027-03-03','2027-03-10',8]}[st];
-  const field=(k,val,empty,lead='')=>`<a class="field" href="#" style="color:inherit;text-decoration:none">${lead}<div class="grow" style="flex:1;min-width:0"><div class="k">${k}</div><div class="val" ${empty?'style="color:var(--text-2)"':''}>${val}</div></div><span class="chev">${ic('chevron-right')}</span></a>`;
-  const form=`<div class="card">${field(L('Country','Land'),dates?L('Spain','Spanien'):L('Choose a country','Land wählen'),!dates,dates?h.cb('ES'):'')}${field(L('From','Von'),dates?dt(dates[0]):L('Choose a date','Datum wählen'),!dates)}${field(L('To','Bis'),dates?dt(dates[1]):L('Choose a date','Datum wählen'),!dates)}</div>
+  const field=(k,val,empty,lead='',icon='chevron-down')=>`<div class="fld"><label>${k}</label><button class="ctl" aria-haspopup="dialog">${lead}<span class="fill ${empty?'ph':''}">${val}</span>${ic(icon)}</button></div>`;
+  const form=`${field(L('Country','Land'),dates?L('Spain','Spanien'):L('Choose a country','Land wählen'),!dates,dates?h.cb('ES'):'')}${field(L('From','Von'),dates?dt(dates[0]):L('Choose a date','Datum wählen'),!dates,'','calendar-days')}${field(L('To','Bis'),dates?dt(dates[1]):L('Choose a date','Datum wählen'),!dates,'','calendar-days')}
     ${dates?`<p class="t-body muted" style="margin:0 4px">${h.days(dates[2])}</p>`:''}`;
   const sec=`<h2 class="t-sec">${L('If you save this trip','Wenn du diese Reise speicherst')}</h2><p class="t-label" style="margin:0 4px">${L('Updates while you change the dates. Nothing is saved yet.','Aktualisiert sich, während du die Daten änderst. Noch nichts ist gespeichert.')}</p>`;
   const noOverlap=lv('good',L('No overlap with your planned trips','Keine Überschneidung mit deinen geplanten Reisen'));
@@ -409,14 +420,13 @@ function restore(v){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sh
   const labDone=L('Replacing …','Wird ersetzt …');
   const labRed=L('Keep holding · 2 of 3 s','Weiter halten · 2 von 3 s');
   const text=st==='done'?`${ic('loader-circle')}${labDone}`:st==='reduced'?`${ic('archive-restore')}${labRed}`:`${ic('archive-restore')}${lab}`;
-  const seg=st==='reduced'?`<span class="seg" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span>`:'';
   const hint={'sheet':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.'),
     'hold-1':L('Keep holding …','Weiter halten …'),'hold-2':L('Keep holding …','Weiter halten …'),'hold-3':L('Almost there …','Gleich geschafft …'),
     'done':L('Restoring your backup. Do not close the app.','Dein Backup wird eingespielt. App nicht schließen.'),
     'cancelled':L('Released too early. Nothing was replaced.','Zu früh losgelassen. Es wurde nichts ersetzt.'),
     'reduced':L('Reduced motion: the bar moves once a second and the label counts. Keep holding.','Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.'),
     'a11y-confirm':L('Press and hold for 3 seconds. Letting go stops it.','3 Sekunden gedrückt halten. Loslassen bricht ab.')}[st];
-  const btn=`<button class="hold" style="--p:${pct}%" ${st==='done'?'aria-busy="true"':''} aria-label="${lab}"><span class="hl">${text}</span><span class="hf" aria-hidden="true"><span class="hl">${text}</span></span>${seg}</button>`;
+  const btn=`<button class="hold" style="--p:${pct}%" ${st==='done'?'aria-busy="true"':''} aria-label="${lab}"><span class="hl">${text}</span><span class="hf" aria-hidden="true"><span class="hl">${text}</span></span></button>`;
   const row=(a,b,c)=>`<div>${a}</div><div class="n">${b}</div><div class="n b">${c}</div>`;
   const sheet=`<section class="sheet" role="dialog" aria-label="${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}"><span class="grip"></span>
     <h2>${L('Replace all data on this phone?','Alle Daten auf diesem Gerät ersetzen?')}</h2>
@@ -427,10 +437,10 @@ function restore(v){const h=H(v);const {L,ic}=h;const st=v.state==='default'?'sh
     <button class="btn out" style="min-height:52px">${L('Cancel','Abbrechen')}</button></section>`;
   const dlg=`<section class="dlg" role="alertdialog" aria-label="${L('Replace all data?','Alle Daten ersetzen?')}"><h2>${L('Replace all data?','Alle Daten ersetzen?')}</h2>
     <p class="t-body">${L('Your 214 stays, 9 trips and 11 documents are replaced by the backup. This cannot be undone.','Deine 214 Aufenthalte, 9 Reisen und 11 Dokumente werden durch das Backup ersetzt. Das lässt sich nicht rückgängig machen.')}</p>
-    <button class="btn destructive">${L('Replace all data','Alle Daten ersetzen')}</button><button class="btn out">${L('Cancel','Abbrechen')}</button></section>`;
+    <div class="acts ${L('Replace all data','Alle Daten ersetzen').length>18?'stack1':''}"><button class="btn quiet">${L('Cancel','Abbrechen')}</button><button class="btn destructive">${L('Replace all data','Alle Daten ersetzen')}</button></div></section>`;
   const anno=st==='a11y-confirm'?`<div class="anno" data-target-exempt>${L('TalkBack or switch access: the action “Replace all data” on the hold button opens this extra confirm. No hold needed.','TalkBack oder Schaltersteuerung: Die Aktion „Alle Daten ersetzen“ am Halte-Button öffnet diese zusätzliche Bestätigung. Kein Halten nötig.')}</div>`:'';
   return `${tall(v)}<div style="display:grid;flex:1;position:relative;min-height:915px;grid-template-rows:1fr"><div style="grid-area:1/1;display:flex;flex-direction:column">${base}</div>
-    <div class="app ${h.cls} ovl" style="position:absolute;inset:0;min-height:0">${anno}${st==='a11y-confirm'?`<div style="display:flex;flex-direction:column;justify-content:flex-end;flex:1">${dlg}</div>`:sheet}</div></div>`;}
+    <div class="app ${h.cls} ovl" style="position:absolute;inset:0;min-height:0">${anno}${st==='a11y-confirm'?`<div style="display:flex;flex-direction:column;justify-content:center;flex:1;padding:24px 0">${dlg}</div>`:sheet}</div></div>`;}
 
 function applock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','off'].includes(st)) return na(v);const on=st==='default';
   const sw=(t,s,o)=>`<div class="row"><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="swh"><button class="sw" role="switch" aria-checked="${o}" aria-label="${t}"><i></i></button></span></div>`;
@@ -481,7 +491,7 @@ function stays(v){const h=H(v);const {L,ic,lv,dt,rg}=h;const st=v.state; if(!['d
   const list=(att?S.filter(s=>s.weak):S);
   const row=s=>`<a class="card" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0;align-items:flex-start">${h.cb(s.c)}<div class="grow"><div class="mid">${s.n}</div><div class="sub">${s.d}</div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="pill ${conf[s.k][0]}">${s.k==='L'?ic('triangle-alert','i" style="width:12px;height:12px;vertical-align:-2px;margin-right:4px'):''}${L('Confidence','Konfidenz')}: ${conf[s.k][1]}</span></div>${att&&s.weak?lv('warn',s.weak):''}</div><span class="chev" style="align-self:center">${ic('chevron-right')}</span></div></a>`;
-  const chips=`<div class="chips" role="group" aria-label="${L('Filter','Filter')}"><button class="chip" aria-pressed="${!att}">${!att?ic('check'):''}${L('All','Alle')} <span class="n">24</span></button><button class="chip" aria-pressed="${att}">${att?ic('check'):''}${L('Needs attention','Braucht Aufmerksamkeit')} <span class="n">3</span></button></div>`;
+  const chips=`<div class="seg" role="radiogroup" aria-label="${L('Filter','Filter')}"><button role="radio" aria-checked="${!att}">${!att?ic('check'):''}${L('All','Alle')} (24)</button><button role="radio" aria-checked="${att}">${att?ic('check'):''}${L('Needs attention','Braucht Aufmerksamkeit')} (3)</button></div>`;
   const body=st==='attention-empty'?`<div class="empty"><div class="big-b" style="color:var(--good);background:var(--good-bg)">${ic('circle-check')}</div><h2 class="t-title">${L('No stays need attention','Kein Aufenthalt braucht Aufmerksamkeit')}</h2><p class="t-body muted">${L('Every stay has enough evidence for its days.','Jeder Aufenthalt hat genug Nachweise für seine Tage.')}</p></div>`
     :(att?`<p class="t-body muted" style="margin:0 4px">${L('Stays with days that are backed by little evidence. Open one to add evidence or correct it.','Aufenthalte mit Tagen, die kaum belegt sind. Öffne einen, um Nachweise zu ergänzen oder ihn zu korrigieren.')}</p>`:'')+(att?list:list).map(row).join('');
   return wrap(h,`${hd}<main class="scroll">${chips}${body}</main>`);}
@@ -542,7 +552,7 @@ const MOCK={
       attention:['new','The build shows Setup incomplete for missing permissions (errorContainer); a battery-restricted status card is new (battery is only a row with Fix today).'],
       off:['exists','Status Tracking off (diag_status_tracking_off); every debug scenario runs with tracking off. The build colours it tertiary (warning); the mockup uses danger.'],
       'no-pings':['exists','Status Waiting for first fix + No pings yet (diag_no_pings_yet); debug scenarios have 0 pings.']},
-    stays:{default:['exists','StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and filter chips are the design.'],
+    stays:{default:['exists','StaysScreen.kt list (debug sample data); the build has a FAB and no filter. Back arrow, no FAB and the All / Needs attention segmented control are the design.'],
       attention:['new','Needs-attention filter replaces the Weak days screen (WeakDaysScreen.kt, reached from the Today weak-days row).'],
       'attention-empty':['new','Empty result of the new filter. WeakDaysScreen.kt has its own empty branch (entries.isEmpty).'],
       empty:['exists','EmptyState (stays_empty_title) in StaysScreen.kt; reached after deleting the only stay, debug scenario empty not checked: unverified.'],
@@ -551,7 +561,7 @@ const MOCK={
   },
   pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
     ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],['--accent','--badge','non-text'],
-    ['--text','--warn-fill','text'],['--text','--danger-fill','text'],['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--on-fill-2','--warn-fill','text'],['--on-fill-2','--danger-fill','text'],
+    ['--text','--warn-fill','text'],['--text','--danger-fill','text'],['--warn','--warn-fill','text'],['--danger','--danger-fill','text'],['--sup','--warn-fill','text'],['--sup','--danger-fill','text'],
     ['--warn','--warn-bg','text'],['--danger','--danger-bg','text'],['--good','--good-bg','text'],['--text','--warn-bg','text'],['--text','--danger-bg','text'],['--text-2','--warn-bg','text'],['--text-2','--danger-bg','text'],
     ['--warn','--surface','text'],['--danger','--surface','text'],['--good','--surface','text'],['--warn','--bg','text'],['--danger','--bg','text'],
     ['--on-danger','--danger','text'],['--danger','--danger-bg','text'],['--text-2','--track','non-text'],['--warn','--track','non-text'],['--danger','--track','non-text'],['--text-2','--skeleton','non-text']],
@@ -616,7 +626,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
    <label><input type="checkbox" id="liveRed" ${reduced?'checked':''}> reduced motion (follows the system setting at start)</label>
    <button id="liveReset" style="font:inherit">Reset</button>
    <span style="flex-basis:100%;color:#bbb">Press and hold the red button: mouse, touch, or Space / Enter. Leaving the button, a pointer cancel and losing focus count as release.
-   Haptics cannot be felt in a browser: tick marks show each second, and <code>navigator.vibrate</code> is called at each second and at the end where the browser has it (Android Chrome). Not tested as a real haptic.</span>`;
+   Haptics cannot be felt in a browser: <code>navigator.vibrate</code> is called at each second and at the end where the browser has it (Android Chrome); other browsers do nothing. Not tested as a real haptic.</span>`;
   document.getElementById('bar').after(panel);
   const $=id=>document.getElementById(id);
   $('liveN').onchange=e=>{N=+e.target.value; draw();};
@@ -624,7 +634,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
   $('liveReset').onclick=()=>draw();
   const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
   const css=document.createElement('style');
-  css.textContent='.app .hold[data-live]{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.app .hold .tk{position:absolute;bottom:0;width:2px;height:9px;background:var(--text);opacity:.55;z-index:2;transition:transform .15s}.app .hold .tk.fl{transform:scaleY(2.2);opacity:1}.app .hold:focus-visible{outline:3px solid var(--accent);outline-offset:3px}';
+  css.textContent='.app .hold[data-live]{touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.app .hold:focus-visible{outline:3px solid var(--accent);outline-offset:3px}';
   document.head.appendChild(css);
 
   function bind(btn){
@@ -643,9 +653,6 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
     const setLabel=(html,ic)=>labs.forEach(l=>l.innerHTML=(ic||ico)+html);
     const setHint=(t,w)=>{hint.textContent=t; hint.classList.toggle('w',!!w)};
     const setP=pct=>btn.style.setProperty('--p',pct+'%');
-    // tick marks, one per second inside the bar; reduced motion also gets three steps
-    for(let i=1;i<N;i++){const t=document.createElement('i'); t.className='tk'; t.style.left=(i/N*100)+'%'; t.setAttribute('aria-hidden','true'); btn.appendChild(t);}
-    const ticks=[...btn.querySelectorAll('.tk')];
     setHint(T.hRest); setP(0); setLabel(T.rest);
     let mode='rest', t0=0, raf=0, lastK=0, p0=0;
     function stop(){cancelAnimationFrame(raf)}
@@ -654,7 +661,7 @@ const RUNBACK_MS=250;            // early release: the fill runs back in about t
       if(reduced){pct=k/N*100; setLabel(T.count(k)); setHint(T.hRed);}
       else {pct=el/N*100; setHint(el/N>.85?T.hAlmost:T.hHold);}
       setP(pct); p0=pct;
-      if(k>lastK){lastK=k; vib(15); const tk=ticks[k-1]; if(tk){tk.classList.add('fl'); setTimeout(()=>tk.classList.remove('fl'),160);}}
+      if(k>lastK){lastK=k; vib(15);}
     }
     function loop(now){ if(mode!=='hold') return; const el=(now-t0)/1000; if(el>=N) return finish(); render(el); raf=requestAnimationFrame(loop); }
     function start(){
