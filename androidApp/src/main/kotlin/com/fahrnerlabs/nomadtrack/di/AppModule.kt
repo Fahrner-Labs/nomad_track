@@ -5,11 +5,14 @@ import com.fahrnerlabs.nomadtrack.applock.AppLockManager
 import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.AutoBackupScheduler
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.backup.BackupOperations
+import com.fahrnerlabs.nomadtrack.backup.ReminderStoresCleanup
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
+import com.fahrnerlabs.nomadtrack.domain.repository.StayChangeListener
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
@@ -113,21 +116,26 @@ val appModule = module {
         )
     }
     single { LimitReminderTriggers(androidContext(), get()) }
+    single<StayChangeListener> { get<LimitReminderTriggers>() }
     single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single {
         BackupController(
             context = androidContext(),
             contentResolver = androidContext().contentResolver,
-            backupBuilder = get(),
-            backupRestorer = get(),
-            inspectBackup = get(),
-            evidenceFileStore = get(),
+            operations = BackupOperations(
+                backupBuilder = get(),
+                backupRestorer = get(),
+                inspectBackup = get(),
+                evidenceFileStore = get(),
+            ),
             userPreferences = get(),
-            visaReminderStore = get(),
-            documentReminderStore = get(),
-            tripVisaReminderStore = get(),
-            limitReminderStore = get(),
+            reminderStores = ReminderStoresCleanup(
+                visaReminderStore = get(),
+                documentReminderStore = get(),
+                tripVisaReminderStore = get(),
+                limitReminderStore = get(),
+            ),
         )
     }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
@@ -138,7 +146,7 @@ val appModule = module {
     factory { TrackingHealthViewModel(get(), get(), get(), get()) }
     factory { MapViewModel(get(), get()) }
     factory { (stayId: Long) ->
-        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get(), get())
+        StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
     factory { (visaId: Long?, initialCountryCode: String?) ->
         VisaEditorViewModel(visaId, initialCountryCode, get(), get(), get())
