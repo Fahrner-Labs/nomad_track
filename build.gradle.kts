@@ -1,3 +1,4 @@
+import com.fahrnerlabs.nomadtrack.quality.VerifyMainHasNoDebugReferences
 import com.fahrnerlabs.nomadtrack.release.AndroidVersion
 
 buildscript {
@@ -82,11 +83,23 @@ tasks.register<GradleBuild>("buildSrcTest") {
     tasks = listOf("test")
 }
 
+// `gate` builds debug only, so a src/main reference to a class that exists only in
+// src/debug would pass the gate and break the release build. This cheap source scan
+// catches that without needing the release signing setup.
+tasks.register<VerifyMainHasNoDebugReferences>("verifyMainHasNoDebugReferences") {
+    group = "verification"
+    description = "Fails when androidApp/src/main references a declaration or package that exists only in src/debug."
+    mainSources.from(fileTree("androidApp/src/main") { include("**/*.kt", "**/*.xml", "**/*.java") })
+    debugSources.from(fileTree("androidApp/src/debug") { include("**/*.kt") })
+    projectRoot.set(layout.projectDirectory)
+}
+
 tasks.register("gate") {
     group = "verification"
     description = "The full check of every module, the buildSrc tests and the debug build."
     dependsOn(subprojects.map { "${it.path}:check" })
     dependsOn("buildSrcTest")
+    dependsOn("verifyMainHasNoDebugReferences")
     dependsOn(":androidApp:assembleDebug")
     // The screenshot tests also run under `check`, but without verification; this
     // makes a pixel change in the committed goldens fail the gate.

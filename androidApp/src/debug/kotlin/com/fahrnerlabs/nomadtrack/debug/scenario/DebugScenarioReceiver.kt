@@ -26,16 +26,16 @@ class DebugScenarioReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val koin = GlobalContext.get()
-                val userPreferences = koin.get<UserPreferences>()
-                val trackingPreferences = koin.get<TrackingPreferences>()
-                userPreferences.setOnboardingCompleted(true)
-                trackingPreferences.setEnabled(false)
-                context.stopService(Intent(context, LocationTrackingService::class.java))
                 val applied = koin.get<DebugScenarioSeeder>().apply(key)
                 if (applied) {
+                    val userPreferences = koin.get<UserPreferences>()
+                    val trackingPreferences = koin.get<TrackingPreferences>()
+                    userPreferences.setOnboardingCompleted(true)
+                    trackingPreferences.setEnabled(false)
+                    context.stopService(Intent(context, LocationTrackingService::class.java))
                     Log.i(TAG, "Debug scenario seeded: $key")
                 } else {
-                    Log.w(TAG, "Unknown debug scenario: $key")
+                    Log.w(TAG, "Debug scenario not applied: $key")
                 }
             } finally {
                 pendingResult.finish()

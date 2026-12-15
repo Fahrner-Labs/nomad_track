@@ -36,6 +36,14 @@ adb shell am broadcast \
   --es scenario <key>
 ```
 
+The receiver is protected with `android:permission="android.permission.DUMP"`. `adb shell` holds that permission, so
+the commands here still work; ordinary apps do not, so another installed app cannot trigger the wipe.
+
+The seeder only replaces disposable data: an empty database, the normal debug sample data, or an active scenario. If
+the database holds real tracking data or any user record (a stay, ping, evidence, visa, document or trip), it refuses
+and logs `Debug scenario not applied: <key>` under tag `DebugScenario`, leaving the data and the active scenario
+untouched.
+
 The command clears stays, pings, visas, personal documents, planned trips and crossings, seeds the scenario, disables
 tracking, and marks onboarding complete so the app opens on Today. The receiver logs the result under tag
 `DebugScenario` (`Debug scenario seeded: <key>`). A scenario switch on a running app updates the screens when its

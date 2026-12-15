@@ -29,6 +29,8 @@ import org.koin.core.module.Module
 open class NomadTrackApplication : Application() {
     protected open fun extraModules(): List<Module> = emptyList()
 
+    protected open fun allowKoinOverrides(): Boolean = false
+
     override fun onCreate() {
         super.onCreate()
         // Keep verbose/debug/info logs — which can carry coordinates and other
@@ -38,7 +40,7 @@ open class NomadTrackApplication : Application() {
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.DEBUG else Level.ERROR)
             androidContext(this@NomadTrackApplication)
-            allowOverride(true)
+            allowOverride(allowKoinOverrides())
             modules(
                 databaseModule,
                 androidPlatformModule,

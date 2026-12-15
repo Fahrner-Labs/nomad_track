@@ -18,8 +18,12 @@ import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
+import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
+import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
+import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.model.deriveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
@@ -58,6 +62,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,6 +88,9 @@ class ScenarioSeedingTest {
     private lateinit var visas: SqlDelightVisaRepository
     private lateinit var documents: SqlDelightPersonalDocumentRepository
     private lateinit var trips: SqlDelightPlannedTripRepository
+    private lateinit var pings: SqlDelightLocationPingRepository
+    private lateinit var clearAll: ClearAllData
+    private lateinit var sampleSeeder: SampleDataSeeder
     private lateinit var seeder: DebugScenarioSeeder
 
     private val now = OverviewSampleData.now
@@ -97,7 +106,7 @@ class ScenarioSeedingTest {
         clock = DebugScenarioClock(state)
         val crossings = SqlDelightBorderCrossingRepository(database.database, Dispatchers.Unconfined)
         val evidence = SqlDelightEvidenceRepository(database.database, Dispatchers.Unconfined)
-        val pings = SqlDelightLocationPingRepository(database.database, Dispatchers.Unconfined)
+        pings = SqlDelightLocationPingRepository(database.database, Dispatchers.Unconfined)
         val visaEvidence = SqlDelightVisaEvidenceRepository(database.database, Dispatchers.Unconfined)
         val documentEvidence =
             SqlDelightPersonalDocumentEvidenceRepository(database.database, Dispatchers.Unconfined)
@@ -111,7 +120,7 @@ class ScenarioSeedingTest {
         visas = SqlDelightVisaRepository(database.database, Dispatchers.Unconfined, clock)
         documents = SqlDelightPersonalDocumentRepository(database.database, Dispatchers.Unconfined, clock)
         trips = SqlDelightPlannedTripRepository(database.database, Dispatchers.Unconfined, clock)
-        val clearAll = ClearAllData(
+        clearAll = ClearAllData(
             stays,
             evidence,
             pings,
@@ -123,19 +132,27 @@ class ScenarioSeedingTest {
             chains,
             trips,
         )
-        val sampleSeeder = SampleDataSeeder(
+        sampleSeeder = SampleDataSeeder(
             stayRepository = stays,
             enabled = true,
             clock = clock,
             seedGate = { state.active == null },
         )
-        seeder = DebugScenarioSeeder(
+        seeder = newSeeder()
+    }
+
+    private fun newSeeder(staysRepo: CountryStayRepository = stays): DebugScenarioSeeder =
+        DebugScenarioSeeder(
             clearAllData = clearAll,
-            stores = ScenarioStores(stays, visas, documents, trips),
+            stores = ScenarioStores(staysRepo, visas, documents, trips),
             state = state,
             sampleDataSeeder = sampleSeeder,
+            dataGuard = DebugScenarioDataGuard(
+                state = state,
+                database = database.database,
+                stays = staysRepo,
+            ),
         )
-    }
 
     @After
     fun tearDown() {
@@ -390,6 +407,75 @@ class ScenarioSeedingTest {
         assertFalse(seeder.apply("not-a-scenario"))
         val loaded = load()
         assertTrue(loaded.stays.isEmpty())
+    }
+
+    @Test
+    fun `a scenario can replace the normal sample data`() = runBlocking {
+        sampleSeeder.seedIfEmpty()
+        assertEquals(6, stays.count())
+
+        assertTrue(seeder.apply("inside-schengen-warning"))
+
+        assertEquals(DebugScenario.INSIDE_SCHENGEN_WARNING, state.active)
+        assertEquals(1, stays.getAll().size)
+    }
+
+    @Test
+    fun `refuses to replace real tracking data`() = runBlocking {
+        stays.insertOpenStay(
+            countryCode = "FR",
+            entryAt = now - 10.days,
+            entryLat = null,
+            entryLng = null,
+            confidence = StayConfidence.HIGH,
+        )
+
+        assertFalse(seeder.apply("empty"))
+        assertNull(state.active)
+        assertEquals("FR", stays.getAll().single().countryCode)
+    }
+
+    @Test
+    fun `refuses to replace sample data after the user adds a ping`() = runBlocking {
+        sampleSeeder.seedIfEmpty()
+        pings.insert(
+            timestamp = now,
+            latitude = 52.52,
+            longitude = 13.40,
+            accuracyMeters = null,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+
+        assertFalse(seeder.apply("empty"))
+        assertNull(state.active)
+        assertEquals(6, stays.getAll().size)
+        assertEquals(1, pings.count())
+    }
+
+    @Test
+    fun `a failed seed does not activate the scenario`() = runBlocking {
+        val failingStays = object : CountryStayRepository by stays {
+            override suspend fun insertOpenStay(
+                countryCode: String,
+                entryAt: Instant,
+                entryLat: Double?,
+                entryLng: Double?,
+                confidence: StayConfidence,
+                source: StaySource,
+                notes: String?,
+            ): Long = error("seed failed")
+        }
+        val failingSeeder = newSeeder(failingStays)
+
+        val result = runCatching { failingSeeder.apply("inside-schengen-warning") }
+
+        assertTrue(result.isFailure)
+        assertNull(state.active)
+        assertTrue(load().stays.isEmpty())
+        assertEquals(0L, database.database.visasQueries.countAll().executeAsOne())
+        assertTrue(seeder.apply("inside-schengen-warning"))
+        assertEquals(DebugScenario.INSIDE_SCHENGEN_WARNING, state.active)
     }
 
     private suspend fun load(): Loaded = Loaded(
