@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,6 +77,7 @@ fun RestoreScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val colors = MaterialTheme.nomadColors
+    BackHandler(enabled = ui is RestoreUiState.Restoring) {}
     androidx.compose.foundation.layout.Box(
         modifier = modifier
             .fillMaxSize()
@@ -83,7 +85,7 @@ fun RestoreScreen(
             .padding(contentPadding),
     ) {
         when (ui) {
-            RestoreUiState.Idle -> Unit
+            RestoreUiState.Idle -> IdleScreen(actions)
             is RestoreUiState.Checking -> CheckingScreen(ui, actions)
             is RestoreUiState.Summary -> SummaryScreen(ui, actions)
             is RestoreUiState.Restoring -> RestoringScreen(ui, actions)
@@ -132,6 +134,21 @@ private fun RestoreFrame(
             )
         }
     }
+}
+
+@Composable
+private fun IdleScreen(actions: RestoreActions) {
+    RestoreFrame(
+        title = stringResource(R.string.restore_title),
+        onBack = actions.onBack,
+        actions = {
+            RestorePrimaryButton(
+                text = stringResource(R.string.restore_another_file),
+                onClick = actions.onChooseAnotherFile,
+                modifier = Modifier.testTag("restore_choose_file"),
+            )
+        },
+    ) {}
 }
 
 @Composable

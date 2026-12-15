@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
+import com.fahrnerlabs.nomadtrack.backup.hasDataOrAssumePresent
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
@@ -54,7 +55,7 @@ class OnboardingViewModel(
 
     init {
         viewModelScope.launch {
-            _hasExistingData.value = runCatching { userDataPresence.hasData() }.getOrDefault(false)
+            _hasExistingData.value = userDataPresence.hasDataOrAssumePresent()
         }
     }
 

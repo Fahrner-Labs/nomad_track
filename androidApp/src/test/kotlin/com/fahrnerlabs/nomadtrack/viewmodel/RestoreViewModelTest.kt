@@ -13,6 +13,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.RestoreUiState
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.zip.ZipException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -255,6 +256,42 @@ class RestoreViewModelTest {
         val state = vm.state.value as RestoreUiState.Summary
         assertEquals(true, state.databaseNotEmpty)
         assertEquals(true, state.inspection.settingsIncluded)
+    }
+
+    @Test
+    fun `presence query failure assumes existing data so the destructive warning stays`() = runTest(dispatcher) {
+        val gateway = FakeGateway(
+            inspectResult = Result.success(inspection()),
+            importResult = Result.success(result()),
+        )
+        val vm = RestoreViewModel(
+            backup = gateway,
+            userDataPresence = UserDataPresence { throw IllegalStateException("database is locked") },
+            fileNameOf = { fileName },
+        )
+
+        vm.inspect(uri)
+
+        val state = vm.state.value as RestoreUiState.Summary
+        assertEquals(true, state.databaseNotEmpty)
+    }
+
+    @Test
+    fun `cancellation while checking presence is not swallowed as an empty database`() = runTest(dispatcher) {
+        val gateway = FakeGateway(
+            inspectResult = Result.success(inspection()),
+            importResult = Result.success(result()),
+        )
+        val vm = RestoreViewModel(
+            backup = gateway,
+            userDataPresence = UserDataPresence { throw CancellationException("cancelled") },
+            fileNameOf = { fileName },
+        )
+
+        vm.inspect(uri)
+
+        assertEquals(RestoreUiState.Checking(fileName), vm.state.value)
+        assertEquals(0, gateway.inspectCalls)
     }
 
     @Test

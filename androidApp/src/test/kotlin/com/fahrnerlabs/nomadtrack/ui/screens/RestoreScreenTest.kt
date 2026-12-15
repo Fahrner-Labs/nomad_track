@@ -3,11 +3,12 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 import android.app.Application
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,6 +22,7 @@ import com.fahrnerlabs.nomadtrack.screenshot.RestoreSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +35,7 @@ import org.robolectric.annotation.Config
 class RestoreScreenTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private fun setContent(
         state: RestoreUiState,
@@ -107,6 +109,54 @@ class RestoreScreenTest {
         assertTrue(another)
         composeRule.onNodeWithContentDescription("Back").performClick()
         assertTrue(backs)
+    }
+
+    @Test
+    fun `system back is swallowed while restoring so the import is not cancelled`() {
+        var backs = 0
+        val actions = RestoreActions(
+            onBack = { backs++ },
+            onCancelChecking = {},
+            onChooseAnotherFile = {},
+            onRestore = {},
+            onRetry = {},
+            onOpenToday = {},
+            onSetupTracking = {},
+        )
+        setContent(RestoreSampleData.restoring, actions)
+
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.waitForIdle()
+
+        assertTrue(composeRule.activity.onBackPressedDispatcher.hasEnabledCallbacks())
+        assertFalse(composeRule.activity.isFinishing)
+        assertEquals(0, backs)
+    }
+
+    @Test
+    fun `idle after process death shows the header and a way to pick a file`() {
+        var backs = false
+        var another = false
+        setContent(
+            RestoreUiState.Idle,
+            RestoreActions(
+                onBack = { backs = true },
+                onCancelChecking = {},
+                onChooseAnotherFile = { another = true },
+                onRestore = {},
+                onRetry = {},
+                onOpenToday = {},
+                onSetupTracking = {},
+            ),
+        )
+
+        composeRule.onNodeWithText("Restore from a backup").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        assertTrue(backs)
+        composeRule.onNodeWithTag("restore_choose_file").performClick()
+        assertTrue(another)
     }
 
     @Test

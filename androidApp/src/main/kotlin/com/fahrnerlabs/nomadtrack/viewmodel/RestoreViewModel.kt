@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.backup.BackupGateway
 import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
+import com.fahrnerlabs.nomadtrack.backup.hasDataOrAssumePresent
 import com.fahrnerlabs.nomadtrack.domain.backup.BACKUP_FORMAT_VERSION
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailure
+import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureAction
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureKind
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RestoredCounts
@@ -49,7 +51,7 @@ class RestoreViewModel(
         databaseNotEmpty = false
         _state.value = RestoreUiState.Checking(fileName)
         checkingJob = viewModelScope.launch {
-            val hasData = runCatching { userDataPresence.hasData() }.getOrDefault(false)
+            val hasData = userDataPresence.hasDataOrAssumePresent()
             databaseNotEmpty = hasData
             backup.inspect(uri).fold(
                 onSuccess = { inspected ->
@@ -72,54 +74,40 @@ class RestoreViewModel(
         val currentUri = uri ?: return
         val inspected = summary.inspection
         inspection = inspected
-        _state.value = RestoreUiState.Restoring(summary.fileName, inspected)
+        runImport(summary.fileName, inspected, currentUri)
+    }
+
+    fun retry() {
+        val failed = _state.value as? RestoreUiState.Failed ?: return
+        if (failed.failure.action != RestoreFailureAction.RETRY) return
+        val currentUri = uri ?: return
+        val inspected = inspection
+        if (inspected != null) {
+            runImport(failed.fileName, inspected, currentUri)
+        } else {
+            inspect(currentUri)
+        }
+    }
+
+    private fun runImport(fileName: String, inspected: BackupInspection, currentUri: Uri) {
+        _state.value = RestoreUiState.Restoring(fileName, inspected)
         viewModelScope.launch {
             backup.import(currentUri).fold(
                 onSuccess = { restored ->
                     _state.value = RestoreUiState.Done(
-                        fileName = summary.fileName,
+                        fileName = fileName,
                         inspection = inspected,
                         counts = restored.toCounts(),
                     )
                 },
                 onFailure = { error ->
                     _state.value = RestoreUiState.Failed(
-                        fileName = summary.fileName,
+                        fileName = fileName,
                         failure = classifyError(error),
                         databaseNotEmpty = databaseNotEmpty,
                     )
                 },
             )
-        }
-    }
-
-    fun retry() {
-        val failed = _state.value as? RestoreUiState.Failed ?: return
-        if (failed.failure.action != com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureAction.RETRY) return
-        val currentUri = uri ?: return
-        val inspected = inspection
-        if (inspected != null) {
-            _state.value = RestoreUiState.Restoring(failed.fileName, inspected)
-            viewModelScope.launch {
-                backup.import(currentUri).fold(
-                    onSuccess = { restored ->
-                        _state.value = RestoreUiState.Done(
-                            fileName = failed.fileName,
-                            inspection = inspected,
-                            counts = restored.toCounts(),
-                        )
-                    },
-                    onFailure = { error ->
-                        _state.value = RestoreUiState.Failed(
-                            fileName = failed.fileName,
-                            failure = classifyError(error),
-                            databaseNotEmpty = databaseNotEmpty,
-                        )
-                    },
-                )
-            }
-        } else {
-            inspect(currentUri)
         }
     }
 
