@@ -511,6 +511,7 @@ class ScenarioSeedingTest {
                 computePeriodStats(loaded.stays, 1, now, TimeZone.UTC).daysByCountry[current.countryCode]
             } ?: 0,
             schengenDays = schengenDays(loaded),
+            recordedDays = countRecordedDays(loaded.stays, today, now),
             schengenApplies = !isSchengenExempt(deriveCitizenships(loaded.documents, now)),
             visas = loaded.visas,
             personalDocuments = loaded.documents,

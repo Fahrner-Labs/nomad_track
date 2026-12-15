@@ -95,6 +95,11 @@ progress bar and the forecast agree.
 
 The current Stay is the open Stay with the latest arrival. Normally there is one.
 
+Today shows the Schengen card (and with it the no-forecast sentence) only when Schengen applies and either the
+current Stay is in the area or there are at least 14 Recorded Days. When the current Stay is outside the area or
+there is no open Stay, that card is a calm (Normal) row, never the hero, and its `daysUsed` is still the recorded
+Schengen count.
+
 ## Copy keys
 
 These are Android string resources in the `strings` file of the Today screen. FAH-671 adds them in English and

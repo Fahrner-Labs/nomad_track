@@ -55,6 +55,7 @@ class TodayLimitsTest {
                 currentStay = stay(1, "DE", "2026-12-01", null),
                 daysInCurrentCountry = 150,
                 schengenDays = 78,
+                recordedDays = 30,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -133,7 +134,7 @@ class TodayLimitsTest {
     }
 
     @Test
-    fun `outside Schengen the stay permission is a candidate and Schengen is not`() {
+    fun `outside Schengen keeps the stay permission hero and a calm Schengen no-forecast candidate`() {
         val stay = stay(1, "TH", "2026-11-20", null)
         val visa = visa(
             id = 3,
@@ -148,13 +149,18 @@ class TodayLimitsTest {
                 now = now,
                 currentStay = stay,
                 daysInCurrentCountry = 41,
-                schengenDays = 78,
+                schengenDays = 41,
+                recordedDays = 30,
                 schengenApplies = true,
                 visas = listOf(visa),
                 personalDocuments = emptyList(),
             ),
         )
-        assertTrue(candidates.none { it is TodayCandidate.Limit && it.limitKind == TodayLimitKind.SCHENGEN })
+        val schengen = assertIs<TodayCandidate.Limit>(
+            candidates.single { it is TodayCandidate.Limit && it.limitKind == TodayLimitKind.SCHENGEN },
+        )
+        assertEquals(StatusLevel.NORMAL, schengen.level)
+        assertEquals(41, schengen.daysUsed)
         val selection = selectTodayHero(candidates)!!
         val hero = assertIs<TodayCandidate.Limit>(selection.hero)
         assertEquals(TodayLimitKind.STAY_PERMISSION, hero.limitKind)
@@ -163,10 +169,65 @@ class TodayLimitsTest {
         assertEquals(30, hero.limitDays)
         assertEquals(25, hero.daysUsed)
         assertEquals(3L, hero.visaId)
-        val other = assertIs<TodayCandidate.Limit>(selection.others.single())
-        assertEquals(TodayLimitKind.RULE_183, other.limitKind)
-        assertEquals(StatusLevel.NORMAL, other.level)
-        assertEquals("TH", other.countryCode)
+        val others = selection.others.filterIsInstance<TodayCandidate.Limit>()
+        assertEquals(
+            listOf(TodayLimitKind.SCHENGEN, TodayLimitKind.RULE_183),
+            others.map { it.limitKind },
+        )
+        assertEquals(StatusLevel.NORMAL, others.last().level)
+        assertEquals("TH", others.last().countryCode)
+    }
+
+    @Test
+    fun `outside Schengen keeps a near Schengen count calm so the stay permission stays hero`() {
+        val stay = stay(1, "TH", "2026-11-20", null)
+        val visa = visa(
+            id = 3,
+            country = "TH",
+            type = VisaType.NO_VISA_REQUIRED,
+            maxStayDays = 30,
+            validUntil = "2027-01-31",
+        )
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay,
+                daysInCurrentCountry = 25,
+                schengenDays = 86,
+                recordedDays = 30,
+                schengenApplies = true,
+                visas = listOf(visa),
+                personalDocuments = emptyList(),
+            ),
+        )
+        val schengen = assertIs<TodayCandidate.Limit>(
+            candidates.single { it is TodayCandidate.Limit && it.limitKind == TodayLimitKind.SCHENGEN },
+        )
+        assertEquals(StatusLevel.NORMAL, schengen.level)
+        assertEquals(86, schengen.daysUsed)
+        val selection = selectTodayHero(candidates)!!
+        val hero = assertIs<TodayCandidate.Limit>(selection.hero)
+        assertEquals(TodayLimitKind.STAY_PERMISSION, hero.limitKind)
+        assertEquals(StatusLevel.WARNING, hero.level)
+    }
+
+    @Test
+    fun `outside Schengen before 14 recorded days has no Schengen candidate yet`() {
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay(1, "TH", "2026-12-10", null),
+                daysInCurrentCountry = 5,
+                schengenDays = 0,
+                recordedDays = 5,
+                schengenApplies = true,
+                visas = emptyList(),
+                personalDocuments = emptyList(),
+            ),
+        )
+        assertTrue(candidates.none { it is TodayCandidate.Limit && it.limitKind == TodayLimitKind.SCHENGEN })
     }
 
     @Test
@@ -178,6 +239,7 @@ class TodayLimitsTest {
                 currentStay = stay(1, "DE", "2026-12-01", null),
                 daysInCurrentCountry = 150,
                 schengenDays = 78,
+                recordedDays = 30,
                 schengenApplies = false,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -195,6 +257,7 @@ class TodayLimitsTest {
                 currentStay = stay(1, "TH", "2026-01-01", null),
                 daysInCurrentCountry = 185,
                 schengenDays = 0,
+                recordedDays = 0,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -234,6 +297,7 @@ class TodayLimitsTest {
                 currentStay = stay,
                 daysInCurrentCountry = 10,
                 schengenDays = 0,
+                recordedDays = 0,
                 schengenApplies = true,
                 visas = listOf(inactive, otherCountry),
                 personalDocuments = emptyList(),
@@ -253,6 +317,7 @@ class TodayLimitsTest {
                 currentStay = stay,
                 daysInCurrentCountry = 183,
                 schengenDays = 95,
+                recordedDays = 30,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -290,6 +355,7 @@ class TodayLimitsTest {
                 currentStay = stay,
                 daysInCurrentCountry = 10,
                 schengenDays = 41,
+                recordedDays = 30,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = listOf(passport),
@@ -312,6 +378,7 @@ class TodayLimitsTest {
                 currentStay = stay(1, "DE", "2026-12-01", null),
                 daysInCurrentCountry = 80,
                 schengenDays = 41,
+                recordedDays = 30,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -325,7 +392,7 @@ class TodayLimitsTest {
     }
 
     @Test
-    fun `no current stay means no today limits`() {
+    fun `no current stay without recorded days means no today limits`() {
         val candidates = buildTodayCandidates(
             TodayLimitInputs(
                 today = today,
@@ -333,6 +400,7 @@ class TodayLimitsTest {
                 currentStay = null,
                 daysInCurrentCountry = 0,
                 schengenDays = 0,
+                recordedDays = 0,
                 schengenApplies = true,
                 visas = emptyList(),
                 personalDocuments = emptyList(),
@@ -340,6 +408,28 @@ class TodayLimitsTest {
         )
         assertTrue(candidates.isEmpty())
         assertNull(selectTodayHero(candidates))
+    }
+
+    @Test
+    fun `no current stay with recorded days keeps a calm Schengen no-forecast candidate`() {
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = null,
+                daysInCurrentCountry = 0,
+                schengenDays = 21,
+                recordedDays = 21,
+                schengenApplies = true,
+                visas = emptyList(),
+                personalDocuments = emptyList(),
+            ),
+        )
+        val hero = assertIs<TodayCandidate.Limit>(selectTodayHero(candidates)!!.hero)
+        assertEquals(TodayLimitKind.SCHENGEN, hero.limitKind)
+        assertEquals(StatusLevel.NORMAL, hero.level)
+        assertEquals(21, hero.daysUsed)
+        assertEquals(69, hero.daysLeft)
     }
 
     private fun LocalDate.limit(

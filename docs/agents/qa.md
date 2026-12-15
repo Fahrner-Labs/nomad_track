@@ -53,15 +53,15 @@ flows emit; kill and reopen the app if a screen was already open on old data.
 |---|---|
 | `inside-schengen-warning` | Today: Schengen warning hero, 78 of 90 used, forecast estimate. |
 | `inside-schengen-danger` | Today: Schengen danger hero, 86 of 90 used, 4 days left. |
-| `outside-visa-on-arrival` | Today: Thailand current stay, stay permission warning (25 of 30, 5 left); no Schengen card; forecast reason `OUTSIDE_AREA`. |
+| `outside-visa-on-arrival` | Today: Thailand current stay, stay permission warning (25 of 30, 5 left) as hero; calm Schengen row with the outside no-forecast sentence (`OUTSIDE_AREA`). |
 | `all-clear` | Today: calm Schengen hero, All clear row, no loud item; forecast reason `NOT_WITHIN_HORIZON`. |
 | `little-data` | Today: day 9 little-data state, no chart, "Charts and forecasts appear after 14 days" (`TOO_FEW_RECORDED_DAYS`). |
 | `empty` | Today: "Nothing recorded yet" empty state. |
 | `forecast-shown` | Today: Schengen warning, dashed forecast estimate where old days leave the window (straight line 7 Jun, limit 23 Jun 2024). |
 | `forecast-not-applicable` | Valid German passport: no Schengen card, Today shows the 183-day rule only (`NOT_APPLICABLE`). |
 | `forecast-too-few-recorded-days` | Same data as `little-data` under an explicit reason name (`TOO_FEW_RECORDED_DAYS`). |
-| `forecast-no-current-stay` | 21 recorded days in a closed Germany stay, no open stay; forecast reason `NO_CURRENT_STAY`. |
-| `forecast-outside-area` | Current stay in Thailand outside Schengen, 46 recorded days; forecast reason `OUTSIDE_AREA`. |
+| `forecast-no-current-stay` | 21 recorded days in a closed Germany stay, no open stay; Today shows the calm Schengen card with the no-current-stay sentence (`NO_CURRENT_STAY`). |
+| `forecast-outside-area` | Current stay in Thailand outside Schengen, 46 recorded days; Today shows the calm Schengen card with the outside no-forecast sentence (`OUTSIDE_AREA`). |
 | `forecast-limit-already-reached` | Today: Schengen danger hero, 90 of 90 used; forecast reason `LIMIT_ALREADY_REACHED`. |
 | `forecast-not-within-horizon` | Current Germany stay, 28 recorded days and 13 Schengen days, all quiet; forecast reason `NOT_WITHIN_HORIZON`. |
 | `documents-all-levels` | Visas: every document type (passport, residence permit/long-term visa, stay permission, other) at normal, warning, danger and expired; loud expired/danger card plus quiet warning rows (16 entries, includes every personal document type). |

@@ -86,6 +86,7 @@ data class TodayLimitInputs(
     val currentStay: CountryStay?,
     val daysInCurrentCountry: Int,
     val schengenDays: Int,
+    val recordedDays: Int,
     val schengenApplies: Boolean,
     val visas: List<Visa>,
     val personalDocuments: List<PersonalDocument>,
@@ -94,17 +95,24 @@ data class TodayLimitInputs(
 )
 
 fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
-    val current = inputs.currentStay ?: return emptyList()
-    val country = current.countryCode
+    val current = inputs.currentStay
     val today = inputs.today
     val candidates = mutableListOf<TodayCandidate>()
 
-    if (inputs.schengenApplies && country in inputs.schengenCountries) {
+    val inSchengenArea = current != null && current.countryCode in inputs.schengenCountries
+    val showSchengen = inputs.schengenApplies &&
+        (inSchengenArea || inputs.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS)
+    if (showSchengen) {
         val limit = SCHENGEN_THRESHOLD_DAYS
         val used = inputs.schengenDays
+        val level = if (inSchengenArea) {
+            statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), inputs.thresholds)
+        } else {
+            StatusLevel.NORMAL
+        }
         candidates += TodayCandidate.Limit(
             limitKind = TodayLimitKind.SCHENGEN,
-            level = statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), inputs.thresholds),
+            level = level,
             limitDays = limit,
             daysUsed = used,
             daysLeft = limit - used,
@@ -112,6 +120,8 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
         )
     }
 
+    if (current == null) return candidates
+    val country = current.countryCode
     val taxUsed = inputs.daysInCurrentCountry
     candidates += TodayCandidate.Limit(
         limitKind = TodayLimitKind.RULE_183,

@@ -11,9 +11,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason
+import com.fahrnerlabs.nomadtrack.debug.scenario.scenarioOverviewState
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
+import com.fahrnerlabs.nomadtrack.ui.model.DebugScenario
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.TodayForecastUi
@@ -138,8 +139,8 @@ class TodayScreenTest {
     }
 
     @Test
-    fun `outside the area shows the outside no-forecast sentence`() {
-        setContent(heroWithForecastUnavailable(NoSchengenForecastReason.OUTSIDE_AREA))
+    fun `outside the area seeded scenario shows the outside no-forecast sentence`() {
+        setContent(scenarioOverviewState(DebugScenario.FORECAST_OUTSIDE_AREA))
 
         composeRule.onNodeWithText(
             "No forecast. You are outside the Schengen area now; a forecast needs a current stay. " +
@@ -148,11 +149,22 @@ class TodayScreenTest {
     }
 
     @Test
-    fun `no current stay shows the no-current-stay no-forecast sentence`() {
-        setContent(heroWithForecastUnavailable(NoSchengenForecastReason.NO_CURRENT_STAY))
+    fun `no current stay seeded scenario shows the no-current-stay no-forecast sentence`() {
+        setContent(scenarioOverviewState(DebugScenario.FORECAST_NO_CURRENT_STAY))
 
         composeRule.onNodeWithText(
             "No forecast. No current stay is recorded; a forecast needs one.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `outside visa on arrival seeded scenario shows the outside sentence on the Schengen row`() {
+        setContent(scenarioOverviewState(DebugScenario.OUTSIDE_VISA_ON_ARRIVAL))
+
+        assertHeroLevel("Warning")
+        composeRule.onNodeWithText(
+            "No forecast. You are outside the Schengen area now; a forecast needs a current stay. " +
+                "Planned trips are projected on Trips.",
         ).assertIsDisplayed()
     }
 
@@ -247,16 +259,6 @@ class TodayScreenTest {
         assertHeroLevel("Danger")
         composeRule.onNodeWithText("Overstay · 95 of 90 days used").assertIsDisplayed()
         composeRule.onNodeWithText("Limit reached · 183 days in Germany").assertIsDisplayed()
-    }
-
-    private fun heroWithForecastUnavailable(reason: NoSchengenForecastReason): OverviewUiState {
-        val limits = OverviewSampleData.clearState.todayLimits!!
-        val hero = limits.hero as TodayItemUi.Limit
-        return OverviewSampleData.clearState.copy(
-            todayLimits = limits.copy(
-                hero = hero.copy(forecast = TodayForecastUi.Unavailable(reason, recordedDays = 106)),
-            ),
-        )
     }
 
     private fun assertHeroLevel(level: String) {

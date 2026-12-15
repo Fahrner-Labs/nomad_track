@@ -255,38 +255,21 @@ class OverviewViewModel(
             )
         }
         val recordedDays = countRecordedDays(all, today, nowInstant)
-        val candidates = buildTodayCandidates(
-            TodayLimitInputs(
+        val todayLimits = buildTodayLimitsUi(
+            TodayLimitsUiInputs(
+                all = all,
                 today = today,
                 now = nowInstant,
-                currentStay = current,
-                daysInCurrentCountry = currentCode?.let { daysByCountry[it] } ?: 0,
+                taxWindow = taxWindow,
+                recordedDays = recordedDays,
+                daysByCountry = daysByCountry,
                 schengenDays = periodStats.schengenDays,
                 schengenApplies = schengenApplies,
                 visas = visas,
-                personalDocuments = documents,
+                documents = documents,
                 thresholds = prefs.warningThresholds,
             ),
         )
-        val selection = selectTodayHero(candidates)
-        val mapContext = TodayUiMapContext(
-            all = all,
-            today = today,
-            now = nowInstant,
-            taxWindow = taxWindow,
-            recordedDays = recordedDays,
-            current = current,
-            schengenApplies = schengenApplies,
-            visas = visas,
-            documents = documents,
-        )
-        val todayLimits = selection?.let { selected ->
-            TodayLimitsUi(
-                hero = selected.hero.toUiItem(mapContext),
-                others = selected.others.map { candidate -> candidate.toUiItem(mapContext) },
-                allClear = selected.allClear,
-            )
-        }
         return OverviewUiState(
             currentStay = current?.toCurrentUi(nowInstant, lastPing),
             recentStays = all
@@ -333,105 +316,6 @@ class OverviewViewModel(
         )
     }
 
-    private fun TodayCandidate.toUiItem(context: TodayUiMapContext): TodayItemUi = when (this) {
-        is TodayCandidate.Limit -> {
-            val historyReady = context.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS
-            val limitCountry = countryCode
-            val forecast = if (limitKind == TodayLimitKind.SCHENGEN) {
-                forecastSchengenLimit(
-                    stays = context.all,
-                    today = context.today,
-                    schengenApplies = context.schengenApplies,
-                    now = context.now,
-                )
-            } else {
-                null
-            }
-            val forecastUi = forecast?.let { result ->
-                when (result) {
-                    is SchengenForecast.Estimate -> TodayForecastUi.Estimate(
-                        limitDate = result.limitDate,
-                        straightLineDate = result.straightLineDate,
-                        today = context.today,
-                    )
-                    is SchengenForecast.Unavailable -> TodayForecastUi.Unavailable(
-                        reason = result.reason,
-                        recordedDays = result.recordedDays,
-                    )
-                }
-            }
-            val chart = when {
-                !historyReady -> null
-                limitKind == TodayLimitKind.SCHENGEN -> TodayChartUi(
-                    points = schengenDailyHistory(context.all, context.today, context.now)
-                        .map { (date, count) -> TodayChartPointUi(date, count) },
-                    limit = SCHENGEN_THRESHOLD_DAYS,
-                    windowStart = context.today.minus(89, DateTimeUnit.DAY),
-                    windowEnd = context.today.plus(SCHENGEN_FORECAST_HORIZON_DAYS, DateTimeUnit.DAY),
-                    today = context.today,
-                    forecastPoints = (forecast as? SchengenForecast.Estimate)
-                        ?.projection
-                        ?.map { point -> TodayChartPointUi(point.date, point.count) }
-                        .orEmpty(),
-                )
-                limitKind == TodayLimitKind.RULE_183 && limitCountry != null -> TodayChartUi(
-                    points = countryCumulativeHistory(
-                        context.all,
-                        limitCountry,
-                        context.taxWindow,
-                        context.today,
-                        context.now,
-                    ).map { (date, count) -> TodayChartPointUi(date, count) },
-                    limit = RESIDENCY_THRESHOLD_DAYS,
-                    windowStart = context.taxWindow.start,
-                    windowEnd = context.taxWindow.endInclusive,
-                    today = context.today,
-                )
-                else -> null
-            }
-            TodayItemUi.Limit(
-                kind = limitKind,
-                level = level,
-                limitDays = limitDays,
-                daysUsed = daysUsed,
-                daysLeft = daysLeft,
-                countryCode = countryCode,
-                countryName = countryCode?.let { CountryCatalog.nameFor(it) },
-                visaId = visaId,
-                entryEpochMs = if (limitKind == TodayLimitKind.STAY_PERMISSION) {
-                    context.current?.entryAt?.toEpochMilliseconds()
-                } else {
-                    null
-                },
-                chart = chart,
-                forecast = forecastUi,
-            )
-        }
-
-        is TodayCandidate.Document -> {
-            val documentCountry = countryCode
-            TodayItemUi.Document(
-                kind = documentKind,
-                id = id,
-                level = level,
-                daysLeft = daysLeft,
-                countryCode = documentCountry,
-                countryName = CountryCatalog.nameFor(documentCountry),
-                documentType = if (documentKind == TodayDocumentKind.PERSONAL_DOCUMENT) {
-                    documentType ?: context.documents.firstOrNull { it.id == id }?.type
-                } else {
-                    null
-                },
-                validUntilEpochMs = when (documentKind) {
-                    TodayDocumentKind.VISA ->
-                        context.visas.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
-                    TodayDocumentKind.PERSONAL_DOCUMENT ->
-                        context.documents.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
-                },
-            )
-        }
-    }
-
     private fun CountryStay.toCurrentUi(now: kotlin.time.Instant, lastPing: LocationPing?): CurrentStayUi {
         return CurrentStayUi(
             countryCode = countryCode,
@@ -448,18 +332,6 @@ class OverviewViewModel(
         isLoading = true,
     )
 
-    private data class TodayUiMapContext(
-        val all: List<CountryStay>,
-        val today: LocalDate,
-        val now: kotlin.time.Instant,
-        val taxWindow: ClosedRange<LocalDate>,
-        val recordedDays: Int,
-        val current: CountryStay?,
-        val schengenApplies: Boolean,
-        val visas: List<Visa>,
-        val documents: List<PersonalDocument>,
-    )
-
     private data class PrefsSnapshot(
         val homeCountryCode: String?,
         val taxYearStartMonth: Int,
@@ -470,6 +342,166 @@ class OverviewViewModel(
         val isTrackingEnabled: Boolean,
     )
 }
+
+internal data class TodayLimitsUiInputs(
+    val all: List<CountryStay>,
+    val today: LocalDate,
+    val now: kotlin.time.Instant,
+    val taxWindow: ClosedRange<LocalDate>,
+    val recordedDays: Int,
+    val daysByCountry: Map<String, Int>,
+    val schengenDays: Int,
+    val schengenApplies: Boolean,
+    val visas: List<Visa>,
+    val documents: List<PersonalDocument>,
+    val thresholds: StatusThresholds,
+)
+
+internal fun buildTodayLimitsUi(inputs: TodayLimitsUiInputs): TodayLimitsUi? {
+    val current = inputs.all.firstOrNull { it.exitAt == null }
+    val candidates = buildTodayCandidates(
+        TodayLimitInputs(
+            today = inputs.today,
+            now = inputs.now,
+            currentStay = current,
+            daysInCurrentCountry = current?.countryCode?.let { inputs.daysByCountry[it] } ?: 0,
+            schengenDays = inputs.schengenDays,
+            recordedDays = inputs.recordedDays,
+            schengenApplies = inputs.schengenApplies,
+            visas = inputs.visas,
+            personalDocuments = inputs.documents,
+            thresholds = inputs.thresholds,
+        ),
+    )
+    val selection = selectTodayHero(candidates) ?: return null
+    val mapContext = TodayUiMapContext(
+        all = inputs.all,
+        today = inputs.today,
+        now = inputs.now,
+        taxWindow = inputs.taxWindow,
+        recordedDays = inputs.recordedDays,
+        current = current,
+        schengenApplies = inputs.schengenApplies,
+        visas = inputs.visas,
+        documents = inputs.documents,
+    )
+    return TodayLimitsUi(
+        hero = selection.hero.toUiItem(mapContext),
+        others = selection.others.map { candidate -> candidate.toUiItem(mapContext) },
+        allClear = selection.allClear,
+    )
+}
+
+private fun TodayCandidate.toUiItem(context: TodayUiMapContext): TodayItemUi = when (this) {
+    is TodayCandidate.Limit -> {
+        val historyReady = context.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS
+        val limitCountry = countryCode
+        val forecast = if (limitKind == TodayLimitKind.SCHENGEN) {
+            forecastSchengenLimit(
+                stays = context.all,
+                today = context.today,
+                schengenApplies = context.schengenApplies,
+                now = context.now,
+            )
+        } else {
+            null
+        }
+        val forecastUi = forecast?.let { result ->
+            when (result) {
+                is SchengenForecast.Estimate -> TodayForecastUi.Estimate(
+                    limitDate = result.limitDate,
+                    straightLineDate = result.straightLineDate,
+                    today = context.today,
+                )
+                is SchengenForecast.Unavailable -> TodayForecastUi.Unavailable(
+                    reason = result.reason,
+                    recordedDays = result.recordedDays,
+                )
+            }
+        }
+        val chart = when {
+            !historyReady -> null
+            limitKind == TodayLimitKind.SCHENGEN -> TodayChartUi(
+                points = schengenDailyHistory(context.all, context.today, context.now)
+                    .map { (date, count) -> TodayChartPointUi(date, count) },
+                limit = SCHENGEN_THRESHOLD_DAYS,
+                windowStart = context.today.minus(89, DateTimeUnit.DAY),
+                windowEnd = context.today.plus(SCHENGEN_FORECAST_HORIZON_DAYS, DateTimeUnit.DAY),
+                today = context.today,
+                forecastPoints = (forecast as? SchengenForecast.Estimate)
+                    ?.projection
+                    ?.map { point -> TodayChartPointUi(point.date, point.count) }
+                    .orEmpty(),
+            )
+            limitKind == TodayLimitKind.RULE_183 && limitCountry != null -> TodayChartUi(
+                points = countryCumulativeHistory(
+                    context.all,
+                    limitCountry,
+                    context.taxWindow,
+                    context.today,
+                    context.now,
+                ).map { (date, count) -> TodayChartPointUi(date, count) },
+                limit = RESIDENCY_THRESHOLD_DAYS,
+                windowStart = context.taxWindow.start,
+                windowEnd = context.taxWindow.endInclusive,
+                today = context.today,
+            )
+            else -> null
+        }
+        TodayItemUi.Limit(
+            kind = limitKind,
+            level = level,
+            limitDays = limitDays,
+            daysUsed = daysUsed,
+            daysLeft = daysLeft,
+            countryCode = countryCode,
+            countryName = countryCode?.let { CountryCatalog.nameFor(it) },
+            visaId = visaId,
+            entryEpochMs = if (limitKind == TodayLimitKind.STAY_PERMISSION) {
+                context.current?.entryAt?.toEpochMilliseconds()
+            } else {
+                null
+            },
+            chart = chart,
+            forecast = forecastUi,
+        )
+    }
+
+    is TodayCandidate.Document -> {
+        val documentCountry = countryCode
+        TodayItemUi.Document(
+            kind = documentKind,
+            id = id,
+            level = level,
+            daysLeft = daysLeft,
+            countryCode = documentCountry,
+            countryName = CountryCatalog.nameFor(documentCountry),
+            documentType = if (documentKind == TodayDocumentKind.PERSONAL_DOCUMENT) {
+                documentType ?: context.documents.firstOrNull { it.id == id }?.type
+            } else {
+                null
+            },
+            validUntilEpochMs = when (documentKind) {
+                TodayDocumentKind.VISA ->
+                    context.visas.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
+                TodayDocumentKind.PERSONAL_DOCUMENT ->
+                    context.documents.firstOrNull { it.id == id }?.validUntil?.toEpochMilliseconds()
+            },
+        )
+    }
+}
+
+private data class TodayUiMapContext(
+    val all: List<CountryStay>,
+    val today: LocalDate,
+    val now: kotlin.time.Instant,
+    val taxWindow: ClosedRange<LocalDate>,
+    val recordedDays: Int,
+    val current: CountryStay?,
+    val schengenApplies: Boolean,
+    val visas: List<Visa>,
+    val documents: List<PersonalDocument>,
+)
 
 internal fun backupStatus(
     lastBackupAt: kotlin.time.Instant?,
