@@ -9,6 +9,11 @@
     <string name="onboarding_welcome_privacy">Your location data stays on this device. Cloud sync is optional and off by default.</string>
     <string name="onboarding_welcome_disclaimer">Not tax or legal advice — always keep your own supporting evidence.</string>
     <string name="onboarding_welcome_cta">Get started</string>
+    <string name="onboarding_begin">How do you want to begin?</string>
+    <string name="onboarding_fresh_title">Start fresh</string>
+    <string name="onboarding_fresh_subtitle">Set up tracking on this phone</string>
+    <string name="onboarding_restore_title">Restore from a backup</string>
+    <string name="onboarding_restore_subtitle">Bring back stays, documents and trips from a NomadTrack backup file</string>
     <!-- Wizard navigation -->
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_back">Back</string>

@@ -7,7 +7,6 @@ import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
-import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
@@ -52,63 +51,6 @@ class SettingsViewModel(
 
     private val _backupStatus = MutableStateFlow<BackupStatus>(BackupStatus.Idle)
     val backupStatus: StateFlow<BackupStatus> = _backupStatus.asStateFlow()
-
-    private val _backupCheck = MutableStateFlow<BackupCheckStatus>(BackupCheckStatus.Idle)
-    val backupCheck: StateFlow<BackupCheckStatus> = _backupCheck.asStateFlow()
-
-    /** Read-only inspection of a backup archive — never touches live data. */
-    fun checkBackup(uri: Uri) {
-        viewModelScope.launch {
-            _backupCheck.value = BackupCheckStatus.InProgress
-            backupController.inspect(uri).fold(
-                onSuccess = { inspection -> _backupCheck.value = BackupCheckStatus.Done(inspection) },
-                onFailure = { error ->
-                    _backupCheck.value = BackupCheckStatus.Failed(
-                        error.message ?: "Couldn't read the backup file.",
-                    )
-                },
-            )
-        }
-    }
-
-    fun dismissBackupCheck() {
-        _backupCheck.value = BackupCheckStatus.Idle
-    }
-
-    private val _pendingRestore = MutableStateFlow<PendingRestore?>(null)
-    val pendingRestore: StateFlow<PendingRestore?> = _pendingRestore.asStateFlow()
-
-    /**
-     * Restore step 1: dry-run the picked archive so the confirmation dialog
-     * can show what the user is about to replace their data with. Nothing is
-     * restored until [confirmPendingRestore].
-     */
-    fun prepareRestore(uri: Uri) {
-        viewModelScope.launch {
-            _pendingRestore.value = PendingRestore(uri = uri, inspecting = true)
-            backupController.inspect(uri).fold(
-                onSuccess = { inspection ->
-                    _pendingRestore.value = PendingRestore(uri = uri, inspection = inspection)
-                },
-                onFailure = { error ->
-                    _pendingRestore.value = PendingRestore(
-                        uri = uri,
-                        error = error.message ?: "Couldn't read the backup file.",
-                    )
-                },
-            )
-        }
-    }
-
-    fun confirmPendingRestore() {
-        val pending = _pendingRestore.value ?: return
-        _pendingRestore.value = null
-        restoreFrom(pending.uri)
-    }
-
-    fun cancelPendingRestore() {
-        _pendingRestore.value = null
-    }
 
     fun setTrackingEnabled(enabled: Boolean) {
         if (enabled) trackingController.start() else trackingController.stop()
@@ -186,28 +128,6 @@ class SettingsViewModel(
         }
     }
 
-    fun restoreFrom(uri: Uri) {
-        viewModelScope.launch {
-            _backupStatus.value = BackupStatus.Importing
-            backupController.import(uri).fold(
-                onSuccess = { result ->
-                    _backupStatus.value = BackupStatus.ImportSuccess(
-                        stays = result.staysRestored,
-                        evidence = result.evidenceRestored,
-                        pings = result.pingsRestored,
-                        visas = result.visasRestored,
-                        visaEvidence = result.visaEvidenceRestored,
-                        personalDocuments = result.personalDocumentsRestored,
-                        personalDocumentEvidence = result.personalDocumentEvidenceRestored,
-                    )
-                },
-                onFailure = { error ->
-                    _backupStatus.value = BackupStatus.Failed(error.message ?: "Restore failed")
-                },
-            )
-        }
-    }
-
     private fun runExport(uri: Uri, block: suspend () -> Result<Int>) {
         viewModelScope.launch {
             _exportStatus.value = ExportStatus.InProgress
@@ -233,7 +153,6 @@ sealed interface ExportStatus {
 sealed interface BackupStatus {
     data object Idle : BackupStatus
     data object Exporting : BackupStatus
-    data object Importing : BackupStatus
     data class ExportSuccess(
         val stays: Int,
         val evidence: Int,
@@ -244,28 +163,5 @@ sealed interface BackupStatus {
         val personalDocumentEvidence: Int,
         val savedUri: Uri,
     ) : BackupStatus
-    data class ImportSuccess(
-        val stays: Int,
-        val evidence: Int,
-        val pings: Int,
-        val visas: Int,
-        val visaEvidence: Int,
-        val personalDocuments: Int,
-        val personalDocumentEvidence: Int,
-    ) : BackupStatus
     data class Failed(val message: String) : BackupStatus
 }
-
-sealed interface BackupCheckStatus {
-    data object Idle : BackupCheckStatus
-    data object InProgress : BackupCheckStatus
-    data class Done(val inspection: BackupInspection) : BackupCheckStatus
-    data class Failed(val message: String) : BackupCheckStatus
-}
-
-data class PendingRestore(
-    val uri: Uri,
-    val inspecting: Boolean = false,
-    val inspection: BackupInspection? = null,
-    val error: String? = null,
-)

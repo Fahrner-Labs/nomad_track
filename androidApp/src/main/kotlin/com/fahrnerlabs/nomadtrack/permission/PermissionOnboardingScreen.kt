@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahrnerlabs.nomadtrack.ui.screens.OnboardingWelcomeScreen
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
@@ -83,6 +84,7 @@ private data class Step(
 @Composable
 fun PermissionOnboardingScreen(
     onFinished: () -> Unit,
+    onRestoreFromBackup: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -90,6 +92,7 @@ fun PermissionOnboardingScreen(
     val state = rememberLocationPermissionsState()
     val onboardingVm: OnboardingViewModel = koinViewModel()
     val baselineState by onboardingVm.state.collectAsStateWithLifecycle()
+    val hasExistingData by onboardingVm.hasExistingData.collectAsStateWithLifecycle()
     // Kick off the country resolve the first time the user has granted the
     // foreground permission. The resolve is one-shot and idempotent.
     LaunchedEffect(state.foregroundGranted, baselineState) {
@@ -162,85 +165,63 @@ fun PermissionOnboardingScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             key = { it },
         ) { page ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 28.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                when (page) {
-                    PAGE_WELCOME -> WelcomePage()
-                    PAGE_FOREGROUND ->
-                        PermissionPage(foreground, R.string.onboarding_section_required, escapeHatch = true)
-                    PAGE_BACKGROUND ->
-                        PermissionPage(background, R.string.onboarding_section_required, escapeHatch = true)
-                    PAGE_NOTIFICATIONS ->
-                        PermissionPage(notifications, R.string.onboarding_section_required, escapeHatch = true)
-                    PAGE_BATTERY ->
-                        PermissionPage(battery, R.string.onboarding_section_recommended, escapeHatch = false)
-                    PAGE_BASELINE -> BaselinePage(
-                        state = baselineState,
-                        onConfirm = onboardingVm::confirmBaseline,
-                        onRetry = onboardingVm::resolveCurrentCountry,
-                        onSkip = onboardingVm::skip,
-                    )
+            if (page == PAGE_WELCOME) {
+                OnboardingWelcomeScreen(
+                    hasData = hasExistingData,
+                    onStartFresh = {
+                        scope.launch { pagerState.animateScrollToPage(PAGE_FOREGROUND) }
+                    },
+                    onRestore = onRestoreFromBackup,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 28.dp, vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    when (page) {
+                        PAGE_FOREGROUND ->
+                            PermissionPage(foreground, R.string.onboarding_section_required, escapeHatch = true)
+                        PAGE_BACKGROUND ->
+                            PermissionPage(background, R.string.onboarding_section_required, escapeHatch = true)
+                        PAGE_NOTIFICATIONS ->
+                            PermissionPage(notifications, R.string.onboarding_section_required, escapeHatch = true)
+                        PAGE_BATTERY ->
+                            PermissionPage(battery, R.string.onboarding_section_recommended, escapeHatch = false)
+                        PAGE_BASELINE -> BaselinePage(
+                            state = baselineState,
+                            onConfirm = onboardingVm::confirmBaseline,
+                            onRetry = onboardingVm::resolveCurrentCountry,
+                            onSkip = onboardingVm::skip,
+                        )
+                    }
                 }
             }
         }
-        OnboardingNav(
-            current = current,
-            primaryEnabled = when (current) {
-                PAGE_FOREGROUND -> state.foregroundGranted
-                PAGE_BACKGROUND -> state.backgroundGranted
-                PAGE_NOTIFICATIONS -> state.notificationsGranted
-                PAGE_BASELINE -> state.isFullyGranted && baselineState.isResolvedOrSkipped
-                else -> true // Welcome and the recommended battery page are skippable
-            },
-            allSet = state.isFullyConfigured && baselineState is BaselineResolveState.Confirmed,
-            onBack = { scope.launch { pagerState.animateScrollToPage(current - 1) } },
-            onNext = { scope.launch { pagerState.animateScrollToPage(current + 1) } },
-            onFinish = onFinished,
-        )
+        if (current != PAGE_WELCOME) {
+            OnboardingNav(
+                current = current,
+                primaryEnabled = when (current) {
+                    PAGE_FOREGROUND -> state.foregroundGranted
+                    PAGE_BACKGROUND -> state.backgroundGranted
+                    PAGE_NOTIFICATIONS -> state.notificationsGranted
+                    PAGE_BASELINE -> state.isFullyGranted && baselineState.isResolvedOrSkipped
+                    else -> true // The recommended battery page is skippable
+                },
+                allSet = state.isFullyConfigured && baselineState is BaselineResolveState.Confirmed,
+                onBack = { scope.launch { pagerState.animateScrollToPage(current - 1) } },
+                onNext = { scope.launch { pagerState.animateScrollToPage(current + 1) } },
+                onFinish = onFinished,
+            )
+        }
     }
 }
 
 private val BaselineResolveState.isResolvedOrSkipped: Boolean
     get() = this is BaselineResolveState.Confirmed || this is BaselineResolveState.Skipped
-
-@Composable
-private fun WelcomePage() {
-    Spacer(Modifier.height(24.dp))
-    IconBadge(Icons.Outlined.Public)
-    Spacer(Modifier.height(28.dp))
-    Text(
-        text = stringResource(R.string.onboarding_welcome_title),
-        style = MaterialTheme.typography.headlineMedium,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(14.dp))
-    Text(
-        text = stringResource(R.string.onboarding_welcome_body),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(18.dp))
-    Text(
-        text = stringResource(R.string.onboarding_welcome_privacy),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(14.dp))
-    Text(
-        text = stringResource(R.string.onboarding_welcome_disclaimer),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
 
 @Composable
 private fun PermissionPage(

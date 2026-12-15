@@ -6,6 +6,7 @@ import android.location.Location
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
@@ -39,6 +40,7 @@ class OnboardingViewModel(
     private val context: Context,
     private val reverseGeocoder: ReverseGeocoder,
     private val crossingsRepository: BorderCrossingRepository,
+    private val userDataPresence: UserDataPresence,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -46,6 +48,15 @@ class OnboardingViewModel(
 
     private val _state = MutableStateFlow<BaselineResolveState>(BaselineResolveState.Idle)
     val state: StateFlow<BaselineResolveState> = _state.asStateFlow()
+
+    private val _hasExistingData = MutableStateFlow(false)
+    val hasExistingData: StateFlow<Boolean> = _hasExistingData.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _hasExistingData.value = runCatching { userDataPresence.hasData() }.getOrDefault(false)
+        }
+    }
 
     /**
      * Skips the baseline step. The user proceeds without seeding a crossing

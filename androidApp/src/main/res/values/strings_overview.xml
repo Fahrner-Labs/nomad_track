@@ -112,6 +112,7 @@
     <string name="today_tracking_off">Tracking is off</string>
     <string name="today_tracking_waiting">Waiting for the first location</string>
     <string name="today_tracking_off_caption">Turn on tracking in Settings to record stays automatically</string>
+    <string name="today_tracking_off_setup_body">NomadTrack records nothing new until you set up tracking on this phone.</string>
     <string name="today_documents_label">Documents</string>
     <string name="today_document_valid_until">Valid until %1$s</string>
     <string name="today_document_expired">Expired %1$s</string>

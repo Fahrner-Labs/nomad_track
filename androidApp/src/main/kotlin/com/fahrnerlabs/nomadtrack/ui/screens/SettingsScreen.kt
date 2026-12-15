@@ -3,7 +3,6 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,14 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
-import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
-import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
@@ -62,7 +55,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -95,9 +87,6 @@ data class SettingsUi(
     val exportMessage: String?,
     val backupInProgress: Boolean,
     val backupMessage: String?,
-    val backupCheckInProgress: Boolean = false,
-    val backupCheckResult: BackupInspection? = null,
-    val backupCheckError: String? = null,
     val appVersion: String,
     val pdfExportLanguage: PdfExportLanguage = PdfExportLanguage.ENGLISH,
 )
@@ -124,7 +113,6 @@ data class SettingsActions(
     val onBackupClick: () -> Unit,
     val onRestoreClick: () -> Unit,
     val onCheckBackupClick: () -> Unit,
-    val onDismissBackupCheck: () -> Unit = {},
     val onOpenExport: (() -> Unit)? = null,
     val onOpenBackup: (() -> Unit)? = null,
     val onBack: () -> Unit,
@@ -225,15 +213,6 @@ fun SettingsScreen(
         AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
         Spacer(Modifier.height(8.dp))
     }
-    }
-
-    if (ui.backupCheckInProgress || ui.backupCheckResult != null || ui.backupCheckError != null) {
-        BackupCheckDialog(
-            inProgress = ui.backupCheckInProgress,
-            inspection = ui.backupCheckResult,
-            error = ui.backupCheckError,
-            onDismiss = actions.onDismissBackupCheck,
-        )
     }
 
     if (showPdfLanguagePicker) {
@@ -633,42 +612,5 @@ private fun AboutRow(version: String) {
         icon = Icons.Outlined.Info,
         title = "NomadTrack",
         subtitle = stringResource(R.string.settings_version, version),
-    )
-}
-
-
-
-/**
- * Result of the read-only backup dry run (task: backup checker). The verdict
- * is honest: "restorable" means the real restore code succeeded against a
- * throwaway database, and the chain verdict re-proves the archive's pings.
- */
-@Composable
-private fun BackupCheckDialog(
-    inProgress: Boolean,
-    inspection: BackupInspection?,
-    error: String?,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_close)) } },
-        title = { Text(stringResource(R.string.settings_backup_check_title)) },
-        text = {
-            when {
-                inProgress -> Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text(stringResource(R.string.settings_backup_check_running))
-                }
-                error != null -> Text(error)
-                inspection != null -> BackupInspectionSummary(
-                    inspection = inspection,
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                )
-            }
-        },
     )
 }
