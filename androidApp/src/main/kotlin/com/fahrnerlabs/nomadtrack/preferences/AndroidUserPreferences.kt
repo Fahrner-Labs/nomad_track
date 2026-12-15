@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.preferences
 
 import android.content.Context
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
@@ -101,6 +102,13 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val limitRemindersEnabled: StateFlow<Boolean> = _limitRemindersEnabled.asStateFlow()
 
+    private val _pdfExportLanguage = MutableStateFlow(
+        PdfExportLanguage.entries.firstOrNull {
+            it.languageTag == prefs.getString(KEY_PDF_EXPORT_LANGUAGE, null)
+        } ?: PdfExportLanguage.ENGLISH,
+    )
+    override val pdfExportLanguage: StateFlow<PdfExportLanguage> = _pdfExportLanguage.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -188,6 +196,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _limitRemindersEnabled.value = enabled
     }
 
+    override fun setPdfExportLanguage(language: PdfExportLanguage) {
+        prefs.edit().putString(KEY_PDF_EXPORT_LANGUAGE, language.languageTag).apply()
+        _pdfExportLanguage.value = language
+    }
+
     private fun readWarningLead(key: String, kind: WarningLeadKind): Int? =
         if (prefs.contains(key)) prefs.getInt(key, kind.defaultValue).coerceIn(kind.range) else null
 
@@ -221,6 +234,7 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         const val KEY_VISA_REMINDERS_ENABLED = "visa_reminders_enabled"
         const val KEY_TRIP_VISA_REMINDERS_ENABLED = "trip_visa_reminders_enabled"
         const val KEY_LIMIT_REMINDERS_ENABLED = "limit_reminders_enabled"
+        const val KEY_PDF_EXPORT_LANGUAGE = "pdf_export_language"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
         const val DEFAULT_AUTO_BACKUP_INTERVAL_DAYS = 7

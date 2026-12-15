@@ -14,7 +14,11 @@ import kotlinx.serialization.Serializable
 // they never affect the historical counters; they ride along so a plan survives
 // a device move.
 // v8: crossings carry the previous entry/exit instants of an edited stay.
-const val BACKUP_FORMAT_VERSION = 8
+// v9: portable user settings (warning leads, reminder switches, auto-backup
+// schedule, languages, tracking choice) travel in an optional settings block.
+// Device-bound state (auto-backup folder, app lock, notification channels,
+// permissions, onboarding completion) is deliberately left out.
+const val BACKUP_FORMAT_VERSION = 9
 
 @Serializable
 data class BackupManifest(
@@ -37,6 +41,7 @@ data class BackupManifest(
     val plannedTrips: List<BackupPlannedTrip> = emptyList(),
     @SerialName("planned_trip_evidence")
     val plannedTripEvidence: List<BackupPlannedTripEvidence> = emptyList(),
+    val settings: BackupSettings? = null,
 )
 
 @Serializable

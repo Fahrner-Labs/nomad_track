@@ -616,6 +616,7 @@ private fun SettingsRoute(
     val autoBackupEnabled by settingsVm.autoBackupEnabled.collectAsStateWithLifecycle()
     val autoBackupIntervalDays by settingsVm.autoBackupIntervalDays.collectAsStateWithLifecycle()
     val autoBackupFolderUri by settingsVm.autoBackupFolderUri.collectAsStateWithLifecycle()
+    val pdfExportLanguage by settingsVm.pdfExportLanguage.collectAsStateWithLifecycle()
     val permissions = rememberLocationPermissionsState()
 
     val csvLauncher = rememberLauncherForActivityResult(
@@ -680,6 +681,7 @@ private fun SettingsRoute(
             backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
             backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.message,
             appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
+            pdfExportLanguage = pdfExportLanguage,
         ),
         actions = SettingsActions(
             onToggleTracking = settingsVm::setTrackingEnabled,

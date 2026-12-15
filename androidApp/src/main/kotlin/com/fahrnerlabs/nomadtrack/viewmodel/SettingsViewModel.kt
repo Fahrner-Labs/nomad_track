@@ -45,6 +45,7 @@ class SettingsViewModel(
     val autoBackupEnabled: StateFlow<Boolean> = userPreferences.autoBackupEnabled
     val autoBackupIntervalDays: StateFlow<Int> = userPreferences.autoBackupIntervalDays
     val autoBackupFolderUri: StateFlow<String?> = userPreferences.autoBackupFolderUri
+    val pdfExportLanguage: StateFlow<PdfExportLanguage> = userPreferences.pdfExportLanguage
 
     private val _exportStatus = MutableStateFlow<ExportStatus>(ExportStatus.Idle)
     val exportStatus: StateFlow<ExportStatus> = _exportStatus.asStateFlow()
@@ -157,8 +158,10 @@ class SettingsViewModel(
 
     fun exportToCsv(uri: Uri) = runExport(uri) { csvExportController.export(uri) }
 
-    fun exportToPdf(uri: Uri, language: PdfExportLanguage) =
+    fun exportToPdf(uri: Uri, language: PdfExportLanguage) {
+        userPreferences.setPdfExportLanguage(language)
         runExport(uri) { pdfExportController.export(uri, language) }
+    }
 
     fun backupTo(uri: Uri) {
         viewModelScope.launch {

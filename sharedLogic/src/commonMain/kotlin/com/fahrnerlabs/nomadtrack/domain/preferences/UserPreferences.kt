@@ -1,5 +1,6 @@
 package com.fahrnerlabs.nomadtrack.domain.preferences
 
+import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import kotlinx.coroutines.flow.StateFlow
@@ -72,6 +73,9 @@ interface UserPreferences {
     val tripVisaRemindersEnabled: StateFlow<Boolean>
     val limitRemindersEnabled: StateFlow<Boolean>
 
+    /** Language last chosen for PDF exports; restored from a format-9 backup. */
+    val pdfExportLanguage: StateFlow<PdfExportLanguage>
+
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
@@ -87,4 +91,5 @@ interface UserPreferences {
     fun setVisaRemindersEnabled(enabled: Boolean)
     fun setTripVisaRemindersEnabled(enabled: Boolean)
     fun setLimitRemindersEnabled(enabled: Boolean)
+    fun setPdfExportLanguage(language: PdfExportLanguage)
 }

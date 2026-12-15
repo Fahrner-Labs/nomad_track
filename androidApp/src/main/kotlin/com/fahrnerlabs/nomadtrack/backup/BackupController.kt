@@ -12,6 +12,8 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupPersonalDocumentEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupPlannedTripEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupSettingsStore
+import com.fahrnerlabs.nomadtrack.domain.backup.applySettingsTo
 import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
 import com.fahrnerlabs.nomadtrack.data.database.InMemoryDatabase
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
@@ -43,6 +45,7 @@ data class BackupOperations(
     val backupRestorer: BackupRestorer,
     val inspectBackup: InspectBackup,
     val evidenceFileStore: EvidenceFileStore,
+    val backupSettings: BackupSettingsStore,
 )
 
 class ReminderStoresCleanup(
@@ -73,7 +76,7 @@ class BackupController(
 
     suspend fun export(uri: Uri): Result<BackupSummary> = withContext(ioDispatcher) {
         runCatching {
-            val manifest = operations.backupBuilder.build()
+            val manifest = operations.backupBuilder.build(settings = operations.backupSettings.snapshot())
             val stream = contentResolver.openOutputStream(uri)
                 ?: error("Could not open output stream for $uri")
             stream.use { output ->
@@ -140,6 +143,7 @@ class BackupController(
                     // forever and restored records would re-notify buckets the user
                     // already acknowledged. Start clean.
                     reminderStores.clearAll()
+                    manifest.applySettingsTo(operations.backupSettings)
                     result
                 }
             } finally {

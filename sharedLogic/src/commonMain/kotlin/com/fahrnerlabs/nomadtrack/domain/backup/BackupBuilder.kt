@@ -26,7 +26,7 @@ class BackupBuilder(
     private val plannedTripRepository: PlannedTripRepository,
     private val clock: Clock = Clock.System,
 ) {
-    suspend fun build(now: Instant = clock.now()): BackupManifest {
+    suspend fun build(now: Instant = clock.now(), settings: BackupSettings? = null): BackupManifest {
         val stays = stayRepository.getAll().map {
             BackupStay(
                 id = it.id,
@@ -178,6 +178,7 @@ class BackupBuilder(
             },
             plannedTrips = plannedTrips,
             plannedTripEvidence = plannedTripEvidence,
+            settings = settings,
         )
     }
 }

@@ -199,8 +199,8 @@ _Avoid_: simulation, what-if, forecast
 ## Data
 
 **Backup**:
-A self-contained export of everything NomadTrack stores, which a restore replaces the device's data with. Not
-encrypted today.
+A self-contained export of NomadTrack's records and portable user settings, which a restore replaces the device's
+data with. Device-bound state (permissions, app lock, backup folder) stays on the device. Not encrypted today.
 _Avoid_: export, sync, snapshot
 
 **Backup Format Version**:
