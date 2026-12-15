@@ -11,6 +11,13 @@ val StatusLevel.isLoud: Boolean
 
 enum class LimitKind { SCHENGEN, TAX, STAY_PERMISSION }
 
+enum class LimitReminderStepKind { WARNING, DANGER, SEVEN_DAYS, REACHED }
+
+data class LimitReminderStep(
+    val kind: LimitReminderStepKind,
+    val atDaysUsed: Int,
+)
+
 enum class DocumentKind {
     PASSPORT,
     RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
@@ -229,9 +236,33 @@ private fun limitStatus(
     thresholds: StatusThresholds,
 ): StatusLevel {
     val limitDays = check.limitDays.coerceAtLeast(0)
-    val dangerLead = StatusThresholdDefaults.limitDangerDays(limitDays)
-    val defaultWarningLead = StatusThresholdDefaults.limitWarningDays(limitDays)
-    val warningLead = when (check.kind) {
+    val dangerLead = limitDangerLead(limitDays)
+    val warningLead = limitWarningLead(check.kind, limitDays, thresholds)
+    val daysLeft = limitDays - check.daysUsed
+    val level = when {
+        daysLeft <= dangerLead -> StatusLevel.DANGER
+        daysLeft <= warningLead -> StatusLevel.WARNING
+        else -> StatusLevel.NORMAL
+    }
+    return if (check.kind == LimitKind.TAX && level == StatusLevel.DANGER) {
+        StatusLevel.WARNING
+    } else {
+        level
+    }
+}
+
+private fun limitDangerLead(limitDays: Int): Int =
+    StatusThresholdDefaults.limitDangerDays(limitDays.coerceAtLeast(0))
+
+private fun limitWarningLead(
+    kind: LimitKind,
+    limitDays: Int,
+    thresholds: StatusThresholds,
+): Int {
+    val days = limitDays.coerceAtLeast(0)
+    val dangerLead = limitDangerLead(days)
+    val defaultWarningLead = StatusThresholdDefaults.limitWarningDays(days)
+    return when (kind) {
         LimitKind.SCHENGEN -> resolveLimitWarningDays(
             stored = thresholds.schengenWarningDays,
             default = defaultWarningLead,
@@ -249,21 +280,44 @@ private fun limitStatus(
                 thresholds.stayPermissionWarningPercent
                     ?: StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT
                 ).coerceIn(StatusThresholdDefaults.STAY_PERMISSION_WARNING_PERCENT_RANGE)
-            val days = maxOf(limitDays * percent / 100, minOf(7, limitDays / 3))
-            maxOf(days, dangerLead)
+            val warningDays = maxOf(days * percent / 100, minOf(7, days / 3))
+            maxOf(warningDays, dangerLead)
         }
     }
-    val daysLeft = limitDays - check.daysUsed
-    val level = when {
-        daysLeft <= dangerLead -> StatusLevel.DANGER
-        daysLeft <= warningLead -> StatusLevel.WARNING
-        else -> StatusLevel.NORMAL
+}
+
+/** Warning lead in days-left for a limit reminder; mirrors [limitStatus]'s warning point. */
+fun limitReminderWarningLead(
+    check: StatusCheck.Limit,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): Int = limitWarningLead(check.kind, check.limitDays, thresholds)
+
+/**
+ * Limit reminder steps in days used, earliest first: the warning point, the danger point
+ * (when the limit has one; tax-type limits cap at Warning and have no danger step),
+ * 7 days, and the day the limit is reached.
+ */
+fun limitReminderSteps(
+    check: StatusCheck.Limit,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): List<LimitReminderStep> {
+    val limitDays = check.limitDays.coerceAtLeast(0)
+    val warningLead = limitReminderWarningLead(check, thresholds)
+    val reachedUsed = if (check.kind == LimitKind.TAX) limitDays + 1 else limitDays
+    val byThreshold = linkedMapOf<Int, LimitReminderStep>()
+    fun addIfAbsent(step: LimitReminderStep) {
+        if (step.atDaysUsed !in byThreshold) byThreshold[step.atDaysUsed] = step
     }
-    return if (check.kind == LimitKind.TAX && level == StatusLevel.DANGER) {
-        StatusLevel.WARNING
-    } else {
-        level
+    addIfAbsent(LimitReminderStep(LimitReminderStepKind.REACHED, reachedUsed))
+    if (check.kind != LimitKind.TAX) {
+        val dangerUsed = (limitDays - limitDangerLead(limitDays)).coerceAtLeast(0)
+        addIfAbsent(LimitReminderStep(LimitReminderStepKind.DANGER, dangerUsed))
     }
+    val warningUsed = (limitDays - warningLead).coerceAtLeast(0)
+    addIfAbsent(LimitReminderStep(LimitReminderStepKind.WARNING, warningUsed))
+    val sevenUsed = (limitDays - 7).coerceAtLeast(0)
+    addIfAbsent(LimitReminderStep(LimitReminderStepKind.SEVEN_DAYS, sevenUsed))
+    return byThreshold.values.sortedBy { it.atDaysUsed }
 }
 
 private fun resolveLimitWarningDays(

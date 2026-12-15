@@ -66,6 +66,7 @@ data class RemindersAndWarningsUi(
     val documentRemindersEnabled: Boolean,
     val visaRemindersEnabled: Boolean,
     val tripVisaRemindersEnabled: Boolean,
+    val limitRemindersEnabled: Boolean,
 )
 
 data class RemindersAndWarningsActions(
@@ -74,6 +75,7 @@ data class RemindersAndWarningsActions(
     val onDocumentRemindersChange: (Boolean) -> Unit,
     val onVisaRemindersChange: (Boolean) -> Unit,
     val onTripVisaRemindersChange: (Boolean) -> Unit,
+    val onLimitRemindersChange: (Boolean) -> Unit,
     val onBack: () -> Unit,
 )
 
@@ -121,14 +123,7 @@ fun RemindersAndWarningsScreen(
                 thresholds = ui.warningLeads,
                 onRowClick = { kind -> editingKind = kind },
             )
-            RemindMeSection(
-                documentRemindersEnabled = ui.documentRemindersEnabled,
-                visaRemindersEnabled = ui.visaRemindersEnabled,
-                tripVisaRemindersEnabled = ui.tripVisaRemindersEnabled,
-                onDocumentRemindersChange = actions.onDocumentRemindersChange,
-                onVisaRemindersChange = actions.onVisaRemindersChange,
-                onTripVisaRemindersChange = actions.onTripVisaRemindersChange,
-            )
+            RemindMeSection(ui = ui, actions = actions)
             FixedRulesCard()
             TextButton(
                 onClick = actions.onResetWarningLeads,
@@ -236,12 +231,8 @@ private fun WarningLeadRow(
 
 @Composable
 private fun RemindMeSection(
-    documentRemindersEnabled: Boolean,
-    visaRemindersEnabled: Boolean,
-    tripVisaRemindersEnabled: Boolean,
-    onDocumentRemindersChange: (Boolean) -> Unit,
-    onVisaRemindersChange: (Boolean) -> Unit,
-    onTripVisaRemindersChange: (Boolean) -> Unit,
+    ui: RemindersAndWarningsUi,
+    actions: RemindersAndWarningsActions,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroup(title = stringResource(R.string.reminders_remind_section)) {
@@ -249,24 +240,32 @@ private fun RemindMeSection(
                 icon = Icons.Outlined.Description,
                 title = stringResource(R.string.reminders_documents_title),
                 subtitle = stringResource(R.string.reminders_documents_steps),
-                checked = documentRemindersEnabled,
-                onCheckedChange = onDocumentRemindersChange,
+                checked = ui.documentRemindersEnabled,
+                onCheckedChange = actions.onDocumentRemindersChange,
             )
             SettingsDivider()
             ReminderSwitchRow(
                 icon = Icons.Outlined.Badge,
                 title = stringResource(R.string.reminders_visas_title),
                 subtitle = stringResource(R.string.reminders_visas_steps),
-                checked = visaRemindersEnabled,
-                onCheckedChange = onVisaRemindersChange,
+                checked = ui.visaRemindersEnabled,
+                onCheckedChange = actions.onVisaRemindersChange,
+            )
+            SettingsDivider()
+            ReminderSwitchRow(
+                icon = Icons.Outlined.Timer,
+                title = stringResource(R.string.reminders_limits_title),
+                subtitle = stringResource(R.string.reminders_limits_steps),
+                checked = ui.limitRemindersEnabled,
+                onCheckedChange = actions.onLimitRemindersChange,
             )
             SettingsDivider()
             ReminderSwitchRow(
                 icon = Icons.Outlined.Luggage,
                 title = stringResource(R.string.reminders_trips_title),
                 subtitle = stringResource(R.string.reminders_trips_steps),
-                checked = tripVisaRemindersEnabled,
-                onCheckedChange = onTripVisaRemindersChange,
+                checked = ui.tripVisaRemindersEnabled,
+                onCheckedChange = actions.onTripVisaRemindersChange,
             )
         }
         SectionNote(stringResource(R.string.reminders_remind_note))

@@ -11,6 +11,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.VisaEvidenceType
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.VisaReminderTriggers
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceOwner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +29,7 @@ class VisaDetailViewModel(
     private val visaEvidenceRepository: VisaEvidenceRepository,
     private val evidenceFileStore: EvidenceFileStore,
     private val reminderTriggers: VisaReminderTriggers,
+    private val limitReminderTriggers: LimitReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -67,6 +69,7 @@ class VisaDetailViewModel(
             evidenceFileStore.deleteAllFor(EvidenceOwner.Visa(visaId))
             visaRepository.deleteById(visaId)
             reminderTriggers.onVisaDeleted(visaId)
+            limitReminderTriggers.onVisaDeleted(visaId)
             _deleted.value = true
         }
     }

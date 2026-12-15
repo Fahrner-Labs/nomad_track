@@ -26,6 +26,8 @@
     <string name="reminders_documents_steps">Bei 180, 90, 30 Tagen und am Tag selbst</string>
     <string name="reminders_visas_title">Visa und Aufenthaltstitel</string>
     <string name="reminders_visas_steps">Bei Warnstufe, Gefahrenstufe, 7 Tagen und am Tag selbst</string>
+    <string name="reminders_limits_title">Limits</string>
+    <string name="reminders_limits_steps">Bei Warnstufe, Gefahrenstufe, 7 Tagen und wenn das Limit erreicht ist</string>
     <string name="reminders_trips_title">Geplante Reisen mit Visumpflicht</string>
     <string name="reminders_trips_steps">60, 30 und 14 Tage vor der Reise</string>
     <string name="reminders_remind_note">Erinnerungen werden einmal pro Stufe gesendet. Sie folgen den Benachrichtigungseinstellungen deines Telefons.</string>

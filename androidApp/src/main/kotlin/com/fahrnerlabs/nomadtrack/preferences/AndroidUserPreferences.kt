@@ -96,6 +96,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val tripVisaRemindersEnabled: StateFlow<Boolean> = _tripVisaRemindersEnabled.asStateFlow()
 
+    private val _limitRemindersEnabled = MutableStateFlow(
+        prefs.getBoolean(KEY_LIMIT_REMINDERS_ENABLED, false),
+    )
+    override val limitRemindersEnabled: StateFlow<Boolean> = _limitRemindersEnabled.asStateFlow()
+
     override fun setHomeCountryCode(code: String?) {
         prefs.edit().apply {
             if (code.isNullOrBlank()) remove(KEY_HOME_COUNTRY) else putString(KEY_HOME_COUNTRY, code)
@@ -178,6 +183,11 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _tripVisaRemindersEnabled.value = enabled
     }
 
+    override fun setLimitRemindersEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_LIMIT_REMINDERS_ENABLED, enabled).apply()
+        _limitRemindersEnabled.value = enabled
+    }
+
     private fun readWarningLead(key: String, kind: WarningLeadKind): Int? =
         if (prefs.contains(key)) prefs.getInt(key, kind.defaultValue).coerceIn(kind.range) else null
 
@@ -210,6 +220,7 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         const val KEY_DOCUMENT_REMINDERS_ENABLED = "document_reminders_enabled"
         const val KEY_VISA_REMINDERS_ENABLED = "visa_reminders_enabled"
         const val KEY_TRIP_VISA_REMINDERS_ENABLED = "trip_visa_reminders_enabled"
+        const val KEY_LIMIT_REMINDERS_ENABLED = "limit_reminders_enabled"
         const val DEFAULT_TAX_YEAR_START_MONTH = 1
         const val DEFAULT_USE_SIMPLIFIED = true
         const val DEFAULT_AUTO_BACKUP_INTERVAL_DAYS = 7
