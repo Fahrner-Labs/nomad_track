@@ -19,3 +19,53 @@ Project rules for verifying NomadTrack on the Android test device.
 - Never grant permissions with `adb` when the issue is about the permission flow: tap through it as a user would.
 - Name the build in every report: the release tag, or the commit for a debug build.
 - Test data only. Never put real personal documents, passport scans or real location history on the test device.
+
+## Debug sample-data scenarios
+
+Debug builds only (release builds contain neither the receiver nor the scenario classes) can replace the local
+database with a named scenario. The scenario data lives in `ScenarioSampleData` next to `OverviewSampleData`; while a
+scenario is active the debug build uses the pinned golden "today" (`OverviewSampleData.now`, 26 May 2024 UTC) so
+counts and forecast dates are reproducible. Reset to the normal sample data returns to the real clock.
+
+Seed a scenario, or reset to the normal sample data, without touching the UI:
+
+```sh
+adb shell am broadcast \
+  -a com.fahrnerlabs.nomadtrack.debug.SET_SCENARIO \
+  -n com.fahrnerlabs.nomadtrack/.debug.scenario.DebugScenarioReceiver \
+  --es scenario <key>
+```
+
+The command clears stays, pings, visas, personal documents, planned trips and crossings, seeds the scenario, disables
+tracking, and marks onboarding complete so the app opens on Today. The receiver logs the result under tag
+`DebugScenario` (`Debug scenario seeded: <key>`). A scenario switch on a running app updates the screens when its
+flows emit; kill and reopen the app if a screen was already open on old data.
+
+| Key | What to check |
+|---|---|
+| `inside-schengen-warning` | Today: Schengen warning hero, 78 of 90 used, forecast estimate. |
+| `inside-schengen-danger` | Today: Schengen danger hero, 86 of 90 used, 4 days left. |
+| `outside-visa-on-arrival` | Today: Thailand current stay, stay permission warning (25 of 30, 5 left); no Schengen card; forecast reason `OUTSIDE_AREA`. |
+| `all-clear` | Today: calm Schengen hero, All clear row, no loud item; forecast reason `NOT_WITHIN_HORIZON`. |
+| `little-data` | Today: day 9 little-data state, no chart, "Charts and forecasts appear after 14 days" (`TOO_FEW_RECORDED_DAYS`). |
+| `empty` | Today: "Nothing recorded yet" empty state. |
+| `forecast-shown` | Today: Schengen warning, dashed forecast estimate where old days leave the window (straight line 7 Jun, limit 23 Jun 2024). |
+| `forecast-not-applicable` | Valid German passport: no Schengen card, Today shows the 183-day rule only (`NOT_APPLICABLE`). |
+| `forecast-too-few-recorded-days` | Same data as `little-data` under an explicit reason name (`TOO_FEW_RECORDED_DAYS`). |
+| `forecast-no-current-stay` | 21 recorded days in a closed Germany stay, no open stay; forecast reason `NO_CURRENT_STAY`. |
+| `forecast-outside-area` | Current stay in Thailand outside Schengen, 46 recorded days; forecast reason `OUTSIDE_AREA`. |
+| `forecast-limit-already-reached` | Today: Schengen danger hero, 90 of 90 used; forecast reason `LIMIT_ALREADY_REACHED`. |
+| `forecast-not-within-horizon` | Current Germany stay, 28 recorded days and 13 Schengen days, all quiet; forecast reason `NOT_WITHIN_HORIZON`. |
+| `documents-all-levels` | Visas: every document type (passport, residence permit/long-term visa, stay permission, other) at normal, warning, danger and expired; loud expired/danger card plus quiet warning rows (16 entries, includes every personal document type). |
+| `planned-trip-visa-conflict` | Trips: Japan visa-expires-before-trip danger loud card and Spain trip warning line with 85 of 90 Schengen days, 5 left; Planned label and "never count" footer. |
+
+Reset to the normal store sample data (clears the active scenario, seeds the default sample stays, real clock):
+
+```sh
+adb shell am broadcast \
+  -a com.fahrnerlabs.nomadtrack.debug.SET_SCENARIO \
+  -n com.fahrnerlabs.nomadtrack/.debug.scenario.DebugScenarioReceiver \
+  --es scenario normal
+```
+
+`pm clear` also removes the active scenario and returns the app to its default debug sample data on next launch.

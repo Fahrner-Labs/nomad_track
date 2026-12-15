@@ -478,9 +478,11 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
     val viewModel: OverviewViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val clock: Clock = koinInject()
     OverviewScreen(
         state = state,
         busy = busy,
+        clock = clock,
         actions = OverviewScreenActions(
             onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
             on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },

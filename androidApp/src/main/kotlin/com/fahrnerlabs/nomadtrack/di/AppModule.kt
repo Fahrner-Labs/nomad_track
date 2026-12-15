@@ -67,7 +67,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     single { FileLogWriter(androidContext().filesDir) }
-    single { SampleDataSeeder(get(), enabled = BuildConfig.SEED_SAMPLE_DATA) }
+    single { SampleDataSeeder(get(), enabled = BuildConfig.SEED_SAMPLE_DATA, clock = get()) }
     single { TrackingPreferences(androidContext()) }
     single { AppLockPreferences(androidContext()) }
     single { AppLockManager(get()) }
@@ -143,8 +143,8 @@ val appModule = module {
     factory { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { RemindersAndWarningsViewModel(get()) }
     factory { DiagnosticsViewModel(get()) }
-    factory { TrackingHealthViewModel(get(), get(), get(), get()) }
-    factory { MapViewModel(get(), get()) }
+    factory { TrackingHealthViewModel(get(), get(), get(), get(), get()) }
+    factory { MapViewModel(get(), get(), get()) }
     factory { (stayId: Long) ->
         StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
@@ -156,7 +156,7 @@ val appModule = module {
         PersonalDocumentEditorViewModel(documentId, get(), get())
     }
     factory { (documentId: Long) ->
-        PersonalDocumentDetailViewModel(documentId, get(), get(), get(), get())
+        PersonalDocumentDetailViewModel(documentId, get(), get(), get(), get(), get())
     }
     factory {
         ShareReceiverViewModel(
@@ -166,10 +166,10 @@ val appModule = module {
             reverseGeocoder = get(),
         )
     }
-    factory { OnboardingViewModel(androidContext(), get(), get()) }
-    factory { PlannerViewModel(get(), get(), get(), get(), get()) }
+    factory { OnboardingViewModel(androidContext(), get(), get(), get()) }
+    factory { PlannerViewModel(get(), get(), get(), get(), get(), get()) }
     factory { (tripId: Long?) ->
-        PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get())
+        PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get(), get())
     }
-    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 }
