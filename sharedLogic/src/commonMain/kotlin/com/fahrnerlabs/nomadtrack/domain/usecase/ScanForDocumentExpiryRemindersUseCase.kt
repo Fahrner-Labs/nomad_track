@@ -22,7 +22,17 @@ class ScanForDocumentExpiryRemindersUseCase(
     // freeze the timezone at first-injection time.
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
 ) {
-    suspend operator fun invoke(): List<DocumentExpiryReminder> {
+    suspend operator fun invoke(): List<DocumentExpiryReminder> = scan()
+
+    /**
+     * Records the currently reached buckets as already sent without notifying, so a
+     * restore does not replay them.
+     */
+    suspend fun seedMarkers() {
+        scan()
+    }
+
+    private suspend fun scan(): List<DocumentExpiryReminder> {
         val now = clock.now()
         val zone = timeZone()
         val reminders = mutableListOf<DocumentExpiryReminder>()

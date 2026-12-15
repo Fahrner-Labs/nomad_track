@@ -115,6 +115,14 @@ class SqlDelightCountryStayRepository(
         deriveStays(crossingsRepository.getAll(), clock.now()).size.toLong()
     }
 
+    internal fun countInTransaction(): Long =
+        deriveStays(
+            crossingsQueries.selectAll().executeAsList().map(
+                com.fahrnerlabs.nomadtrack.data.database.Border_crossings::toDomain,
+            ),
+            clock.now(),
+        ).size.toLong()
+
     override suspend fun deleteAll() {
         withContext(ioDispatcher) { crossingsQueries.deleteAll() }
         stayChangeListener.onStaysChanged()
@@ -143,15 +151,24 @@ class SqlDelightCountryStayRepository(
         @Suppress("UNUSED_PARAMETER") val unusedEntryLat = entryLat      // dropped with stays
         @Suppress("UNUSED_PARAMETER") val unusedEntryLng = entryLng
         database.transactionWithResult {
-            val id = insertEntryCrossing(
-                countryCode = countryCode,
-                entryAt = entryAt,
-                source = source.toCrossingSource(),
-                notes = notes,
-            )
-            reconcileAdjacentCrossings()
-            id
+            insertOpenStayInTransaction(countryCode, entryAt, source, notes)
         }.also { stayChangeListener.onStaysChanged() }
+    }
+
+    internal fun insertOpenStayInTransaction(
+        countryCode: String,
+        entryAt: Instant,
+        source: StaySource,
+        notes: String?,
+    ): Long {
+        val id = insertEntryCrossing(
+            countryCode = countryCode,
+            entryAt = entryAt,
+            source = source.toCrossingSource(),
+            notes = notes,
+        )
+        reconcileAdjacentCrossings()
+        return id
     }
 
     override suspend fun insertClosedStay(
@@ -172,19 +189,29 @@ class SqlDelightCountryStayRepository(
         @Suppress("UNUSED_PARAMETER") val unusedExitLat = exitLat
         @Suppress("UNUSED_PARAMETER") val unusedExitLng = exitLng
         database.transactionWithResult {
-            val entryId = insertEntryCrossing(
-                countryCode = countryCode,
-                entryAt = entryAt,
-                notes = notes,
-                source = source.toCrossingSource(),
-            )
-            // Closing a stay manually emits an exit-only crossing (to_country
-            // = null, "destination unknown"). The next entry crossing — if/when
-            // it arrives — supersedes this marker's role.
-            insertExitMarker(countryCode, exitAt, source.toCrossingSource())
-            reconcileAdjacentCrossings()
-            entryId
+            insertClosedStayInTransaction(countryCode, entryAt, exitAt, source, notes)
         }.also { stayChangeListener.onStaysChanged() }
+    }
+
+    internal fun insertClosedStayInTransaction(
+        countryCode: String,
+        entryAt: Instant,
+        exitAt: Instant,
+        source: StaySource,
+        notes: String?,
+    ): Long {
+        val entryId = insertEntryCrossing(
+            countryCode = countryCode,
+            entryAt = entryAt,
+            notes = notes,
+            source = source.toCrossingSource(),
+        )
+        // Closing a stay manually emits an exit-only crossing (to_country
+        // = null, "destination unknown"). The next entry crossing — if/when
+        // it arrives — supersedes this marker's role.
+        insertExitMarker(countryCode, exitAt, source.toCrossingSource())
+        reconcileAdjacentCrossings()
+        return entryId
     }
 
     override suspend fun closeStay(id: Long, exitAt: Instant, exitLat: Double?, exitLng: Double?) {

@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.data.database.InMemoryDatabase
+import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBackupRestoreTransaction
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightBorderCrossingRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightCountryStayRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightEvidenceRepository
@@ -18,9 +19,28 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestoreTransaction
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestoreTransactionScope
 import com.fahrnerlabs.nomadtrack.domain.backup.InspectBackup
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
+import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
+import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
+import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PingSource
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
+import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
+import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderConfig
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderKeys
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStepKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForLimitRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.notifications.SharedPrefsDocumentReminderStore
@@ -32,6 +52,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -45,6 +68,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 import java.util.zip.ZipFile
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], application = Application::class)
@@ -58,7 +83,7 @@ class BackupControllerTest {
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        context.getSharedPreferences("nomadtrack_user", Context.MODE_PRIVATE).edit().clear().commit()
+        clearPrefs()
         database = InMemoryDatabase(context)
         file = File(context.cacheDir, "controller-test-${System.nanoTime()}.zip")
     }
@@ -67,7 +92,19 @@ class BackupControllerTest {
     fun tearDown() {
         database.close()
         file.delete()
-        context.getSharedPreferences("nomadtrack_user", Context.MODE_PRIVATE).edit().clear().commit()
+        clearPrefs()
+    }
+
+    private fun clearPrefs() {
+        listOf(
+            "nomadtrack_user",
+            "limit_reminders",
+            "visa_reminders",
+            "document_reminders",
+            "trip_visa_reminders",
+        ).forEach { name ->
+            context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
+        }
     }
 
     @Test
@@ -122,67 +159,291 @@ class BackupControllerTest {
         assertEquals("de", appLanguage.tag)
     }
 
-    private fun controller(
+    @Test
+    fun restoredEvidenceFilesArePromotedOnlyAfterTheRestoreCommits() = runBlocking {
+        val clock = MutableClock(Instant.parse("2026-12-14T12:00:00Z"))
+        val preferences = AndroidUserPreferences(context)
+        val settings = AndroidBackupSettingsStore(preferences, FakeTracking(false), FakeAppLanguage(null))
+        val harness = Harness(preferences, settings, clock)
+        val source = File(context.filesDir, "evidence/1/photo.jpg").apply {
+            parentFile?.mkdirs()
+            writeText("scan")
+        }
+        harness.evidence.insert(
+            type = EvidenceType.VISUAL,
+            filePath = "evidence/1/photo.jpg",
+            createdAt = clock.now,
+            countryCode = "US",
+        )
+        val uri = Uri.fromFile(file)
+        assertTrue(harness.controller.export(uri).isSuccess)
+
+        assertTrue(harness.controller.import(uri).isSuccess)
+
+        val restored = harness.evidence.getAll().single()
+        val restoredFile = File(context.filesDir, restored.filePath)
+        assertTrue("restored evidence file must exist", restoredFile.exists())
+        assertEquals("scan", restoredFile.readText())
+        assertTrue("the old evidence file is left alone", source.exists())
+        assertTrue(
+            "staging directories must be cleaned up",
+            context.cacheDir.listFiles().orEmpty().none { it.name.startsWith("restore-staging-") },
+        )
+    }
+
+    @Test
+    fun failedRestoreLeavesNoStagedEvidenceFilesAndRollsBackTheDatabase() = runBlocking {
+        val clock = MutableClock(Instant.parse("2026-12-14T12:00:00Z"))
+        val preferences = AndroidUserPreferences(context)
+        val settings = AndroidBackupSettingsStore(preferences, FakeTracking(false), FakeAppLanguage(null))
+        val harness = Harness(preferences, settings, clock, failOnPings = true)
+        File(context.filesDir, "evidence/1/photo.jpg").apply {
+            parentFile?.mkdirs()
+            writeText("old scan")
+        }
+        harness.evidence.insert(
+            type = EvidenceType.VISUAL,
+            filePath = "evidence/1/photo.jpg",
+            createdAt = clock.now,
+            countryCode = "US",
+        )
+        harness.pings.insert(
+            timestamp = clock.now,
+            latitude = 10.0,
+            longitude = 20.0,
+            accuracyMeters = 5.0,
+            countryCode = "US",
+            source = PingSource.GPS,
+        )
+        val uri = Uri.fromFile(file)
+        assertTrue(harness.controller.export(uri).isSuccess)
+
+        assertTrue(harness.controller.import(uri).isFailure)
+
+        assertEquals(listOf("evidence/1/photo.jpg"), harness.evidence.getAll().map { it.filePath })
+        assertEquals(1, harness.pings.count().toInt())
+        assertTrue(
+            "no evidence file may be promoted by a rolled-back restore",
+            !File(context.filesDir, "evidence/0/photo.jpg").exists(),
+        )
+        assertTrue(
+            "staging directories must be cleaned up",
+            context.cacheDir.listFiles().orEmpty().none { it.name.startsWith("restore-staging-") },
+        )
+    }
+
+    @Test
+    fun restoreReseedsReminderMarkersSoPassedStepsDoNotRefireAndLaterStepsDo() = runBlocking {
+        val now = Instant.parse("2026-12-14T12:00:00Z")
+        val clock = MutableClock(now)
+        val preferences = AndroidUserPreferences(context)
+        val settings = AndroidBackupSettingsStore(preferences, FakeTracking(false), FakeAppLanguage(null))
+        val harness = Harness(preferences, settings, clock)
+
+        val entry = Instant.parse("2026-09-28T12:00:00Z")
+        harness.crossings.insert(
+            departureAt = entry,
+            arrivalAt = entry,
+            fromCountryCode = null,
+            toCountryCode = "DE",
+            source = CrossingSource.BASELINE,
+            createdAt = entry,
+        )
+        harness.visas.insert(
+            countryCode = "DE",
+            type = VisaType.TOURIST,
+            scope = VisaScope.SINGLE,
+            documentNumber = null,
+            issuedAt = null,
+            validFrom = now,
+            validUntil = now + 25.days,
+            maxStayDays = null,
+            multiEntry = true,
+            notes = null,
+            createdAt = now,
+        )
+        harness.documents.insert(
+            type = PersonalDocumentType.PASSPORT,
+            countryCode = "US",
+            documentNumber = null,
+            fullName = null,
+            nationality = null,
+            issuedAt = null,
+            validUntil = now + 100.days,
+            notes = null,
+            createdAt = now,
+        )
+        val today = now.toLocalDateTime(TimeZone.UTC).date
+        harness.plannedTrips.insert(
+            countryCode = "VN",
+            startDate = LocalDate.fromEpochDays(today.toEpochDays() + 45),
+            endDate = LocalDate.fromEpochDays(today.toEpochDays() + 55),
+            status = PlannedTripStatus.BOOKED,
+            notes = null,
+            createdAt = now,
+        )
+        preferences.setWarningLead(WarningLeadKind.SCHENGEN, 25)
+
+        val uri = Uri.fromFile(file)
+        assertTrue(harness.controller.export(uri).isSuccess)
+
+        // Change the lead before restore: the seed must use the restored 25-day lead.
+        preferences.setWarningLead(WarningLeadKind.SCHENGEN, 18)
+        clock.now = now
+        assertTrue(harness.controller.import(uri).isSuccess)
+        assertEquals(25, preferences.warningLeads.value.warningLead(WarningLeadKind.SCHENGEN))
+
+        val visaId = harness.visas.getAll().single().id
+        val documentId = harness.documents.getAll().single().id
+        val tripId = harness.plannedTrips.getAll().single().id
+        val schengenMarker = checkNotNull(harness.limitStore.marker(LimitReminderKeys.SCHENGEN))
+        assertEquals(25, schengenMarker.warningLead)
+        assertEquals(30, harness.visaStore.lastFiredBucket(visaId))
+        assertEquals(180, harness.documentStore.lastFiredBucket(documentId))
+        assertEquals(60, harness.tripStore.lastFiredBucket(tripId))
+
+        assertTrue("passed limit step must not re-fire after restore", harness.scanLimits().isEmpty())
+        assertTrue("passed visa step must not re-fire after restore", harness.scanVisas().isEmpty())
+        assertTrue("passed document step must not re-fire after restore", harness.scanDocuments().isEmpty())
+        assertTrue("passed trip step must not re-fire after restore", harness.scanTrips().isEmpty())
+
+        clock.now = now + 19.days
+        val limit = harness.scanLimits().single()
+        assertEquals(LimitReminderKind.SCHENGEN, limit.reminder.kind)
+        assertEquals(LimitReminderStepKind.REACHED, limit.reminder.stepKind)
+        assertEquals(1, harness.scanVisas().size)
+        assertEquals(1, harness.scanDocuments().size)
+        assertEquals(1, harness.scanTrips().size)
+    }
+
+    private inner class Harness(
         preferences: AndroidUserPreferences,
         settings: AndroidBackupSettingsStore,
-    ): BackupController {
-        val db = database.database
+        clock: Clock,
+        failOnPings: Boolean = false,
+    ) {
+        private val db = database.database
         val crossings = SqlDelightBorderCrossingRepository(db, Dispatchers.Unconfined)
-        val stays = SqlDelightCountryStayRepository(db, crossings, Dispatchers.Unconfined, Clock.System)
+        val stays = SqlDelightCountryStayRepository(db, crossings, Dispatchers.Unconfined, clock)
+        val evidence = SqlDelightEvidenceRepository(db, Dispatchers.Unconfined)
         val pings = SqlDelightLocationPingRepository(db, Dispatchers.Unconfined)
-        val chain = SqlDelightPingChainRepository(db, Dispatchers.Unconfined)
-        val plannedTrips = SqlDelightPlannedTripRepository(db, Dispatchers.Unconfined, Clock.System)
-        return BackupController(
+        private val chain = SqlDelightPingChainRepository(db, Dispatchers.Unconfined)
+        val visas = SqlDelightVisaRepository(db, Dispatchers.Unconfined, clock)
+        private val visaEvidence = SqlDelightVisaEvidenceRepository(db, Dispatchers.Unconfined)
+        val documents = SqlDelightPersonalDocumentRepository(db, Dispatchers.Unconfined, clock)
+        private val documentEvidence = SqlDelightPersonalDocumentEvidenceRepository(db, Dispatchers.Unconfined)
+        val plannedTrips = SqlDelightPlannedTripRepository(db, Dispatchers.Unconfined, clock)
+        val visaStore = SharedPrefsVisaReminderStore(context)
+        val documentStore = SharedPrefsDocumentReminderStore(context)
+        val tripStore = SharedPrefsTripVisaReminderStore(context)
+        val limitStore = SharedPrefsLimitReminderStore(context)
+        private val citizenships = ObserveCitizenships(documents, clock)
+        private val limitScanner = ScanForLimitRemindersUseCase(
+            stayRepository = stays,
+            visaRepository = visas,
+            observeCitizenships = citizenships,
+            store = limitStore,
+            config = {
+                LimitReminderConfig(
+                    taxYearStartMonth = preferences.taxYearStartMonth.value,
+                    thresholds = preferences.warningLeads.value,
+                )
+            },
+            clock = clock,
+            timeZone = { TimeZone.UTC },
+        )
+        private val visaScanner = ScanForExpiryRemindersUseCase(
+            visaRepository = visas,
+            store = visaStore,
+            clock = clock,
+            timeZone = { TimeZone.UTC },
+            thresholds = { preferences.warningLeads.value },
+        )
+        private val documentScanner = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = documents,
+            store = documentStore,
+            clock = clock,
+            timeZone = { TimeZone.UTC },
+        )
+        private val tripScanner = ScanForTripVisaRemindersUseCase(
+            plannedTripRepository = plannedTrips,
+            visaRepository = visas,
+            observeCitizenships = citizenships,
+            store = tripStore,
+            clock = clock,
+            timeZone = { TimeZone.UTC },
+        )
+
+        val controller = BackupController(
             context = context,
             contentResolver = context.contentResolver,
             operations = BackupOperations(
                 backupBuilder = BackupBuilder(
                     stayRepository = stays,
-                    evidenceRepository = SqlDelightEvidenceRepository(db, Dispatchers.Unconfined),
+                    evidenceRepository = evidence,
                     pingRepository = pings,
-                    visaRepository = SqlDelightVisaRepository(db, Dispatchers.Unconfined, Clock.System),
-                    visaEvidenceRepository = SqlDelightVisaEvidenceRepository(db, Dispatchers.Unconfined),
-                    personalDocumentRepository = SqlDelightPersonalDocumentRepository(
-                        db, Dispatchers.Unconfined, Clock.System,
-                    ),
-                    personalDocumentEvidenceRepository = SqlDelightPersonalDocumentEvidenceRepository(
-                        db, Dispatchers.Unconfined,
-                    ),
+                    visaRepository = visas,
+                    visaEvidenceRepository = visaEvidence,
+                    personalDocumentRepository = documents,
+                    personalDocumentEvidenceRepository = documentEvidence,
                     crossingsRepository = crossings,
                     chainRepository = chain,
                     plannedTripRepository = plannedTrips,
-                    clock = Clock.System,
+                    clock = clock,
                 ),
-                backupRestorer = BackupRestorer(
-                    stayRepository = stays,
-                    evidenceRepository = SqlDelightEvidenceRepository(db, Dispatchers.Unconfined),
-                    pingRepository = pings,
-                    visaRepository = SqlDelightVisaRepository(db, Dispatchers.Unconfined, Clock.System),
-                    visaEvidenceRepository = SqlDelightVisaEvidenceRepository(db, Dispatchers.Unconfined),
-                    personalDocumentRepository = SqlDelightPersonalDocumentRepository(
-                        db, Dispatchers.Unconfined, Clock.System,
-                    ),
-                    personalDocumentEvidenceRepository = SqlDelightPersonalDocumentEvidenceRepository(
-                        db, Dispatchers.Unconfined,
-                    ),
-                    crossingsRepository = crossings,
-                    chainRepository = chain,
-                    plannedTripRepository = plannedTrips,
-                ),
+                backupRestorer = BackupRestorer(restoreTransaction(failOnPings, clock)),
                 inspectBackup = InspectBackup(com.fahrnerlabs.nomadtrack.data.integrity.MessageDigestHasher()),
                 evidenceFileStore = EvidenceFileStore(context),
                 backupSettings = settings,
             ),
             userPreferences = preferences,
-            reminderStores = ReminderStoresCleanup(
-                visaReminderStore = SharedPrefsVisaReminderStore(context),
-                documentReminderStore = SharedPrefsDocumentReminderStore(context),
-                tripVisaReminderStore = SharedPrefsTripVisaReminderStore(context),
-                limitReminderStore = SharedPrefsLimitReminderStore(context),
+            reminderReseeder = ReminderReseeder(
+                stores = ReminderStores(
+                    visaReminderStore = visaStore,
+                    documentReminderStore = documentStore,
+                    tripVisaReminderStore = tripStore,
+                    limitReminderStore = limitStore,
+                ),
+                scanForLimitReminders = limitScanner,
+                scanForExpiryReminders = visaScanner,
+                scanForDocumentExpiryReminders = documentScanner,
+                scanForTripVisaReminders = tripScanner,
             ),
-            clock = Clock.System,
+            clock = clock,
             ioDispatcher = Dispatchers.Unconfined,
         )
+
+        private fun restoreTransaction(failOnPings: Boolean, clock: Clock): BackupRestoreTransaction {
+            val real = SqlDelightBackupRestoreTransaction(db, Dispatchers.Unconfined, clock)
+            if (!failOnPings) return real
+            return object : BackupRestoreTransaction {
+                override suspend fun <T> run(block: BackupRestoreTransactionScope.() -> T): T =
+                    real.run {
+                        val proxy = object : BackupRestoreTransactionScope by this {
+                            override fun insertPings(pings: List<LocationPing>) {
+                                error("disk full")
+                            }
+                        }
+                        proxy.block()
+                    }
+            }
+        }
+
+        suspend fun scanLimits() = limitScanner()
+        suspend fun scanVisas() = visaScanner()
+        suspend fun scanDocuments() = documentScanner()
+        suspend fun scanTrips() = tripScanner()
+    }
+
+    private fun controller(
+        preferences: AndroidUserPreferences,
+        settings: AndroidBackupSettingsStore,
+    ): BackupController {
+        return Harness(preferences, settings, Clock.System).controller
+    }
+
+    private class MutableClock(var now: Instant) : Clock {
+        override fun now(): Instant = now
     }
 
     private class FakeTracking(enabled: Boolean) : TrackingController {

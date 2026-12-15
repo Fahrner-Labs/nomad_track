@@ -20,6 +20,10 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupVisaEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForExpiryRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForLimitRemindersUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
@@ -48,7 +52,13 @@ data class BackupOperations(
     val backupSettings: BackupSettingsStore,
 )
 
-class ReminderStoresCleanup(
+/**
+ * After a restore the old markers are keyed by the pre-restore record ids and are
+ * stale. Clear them, then re-seed one marker per item from the restored data using the
+ * restored settings, so steps already passed at restore time are recorded as sent
+ * without notifying and only later steps fire.
+ */
+class ReminderStores(
     private val visaReminderStore: VisaReminderStore,
     private val documentReminderStore: DocumentReminderStore,
     private val tripVisaReminderStore: TripVisaReminderStore,
@@ -62,12 +72,28 @@ class ReminderStoresCleanup(
     }
 }
 
+class ReminderReseeder(
+    private val stores: ReminderStores,
+    private val scanForLimitReminders: ScanForLimitRemindersUseCase,
+    private val scanForExpiryReminders: ScanForExpiryRemindersUseCase,
+    private val scanForDocumentExpiryReminders: ScanForDocumentExpiryRemindersUseCase,
+    private val scanForTripVisaReminders: ScanForTripVisaRemindersUseCase,
+) {
+    suspend fun resetAfterRestore() {
+        stores.clearAll()
+        scanForLimitReminders.seedMarkers()
+        scanForExpiryReminders.seedMarkers()
+        scanForDocumentExpiryReminders.seedMarkers()
+        scanForTripVisaReminders.seedMarkers()
+    }
+}
+
 class BackupController(
     private val context: Context,
     private val contentResolver: ContentResolver,
     private val operations: BackupOperations,
     private val userPreferences: UserPreferences,
-    private val reminderStores: ReminderStoresCleanup,
+    private val reminderReseeder: ReminderReseeder,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
@@ -115,6 +141,11 @@ class BackupController(
     suspend fun import(uri: Uri): Result<RestoreResult> = withContext(ioDispatcher) {
         runCatching {
             val cacheFile = stageToCache(uri)
+            // Evidence files are extracted into a cache staging directory while the
+            // single DB restore transaction is running, then promoted into filesDir only
+            // after restore returns (commit). A rollback therefore never leaves evidence
+            // files orphaned in their live directories.
+            val stagingDir = File(context.cacheDir, "restore-staging-${System.nanoTime()}")
             try {
                 ZipFile(cacheFile).use { zipFile ->
                     val manifestEntry = zipFile.getEntry(MANIFEST_NAME)
@@ -126,27 +157,25 @@ class BackupController(
                     val result = operations.backupRestorer.restore(
                         manifest = manifest,
                         stayEvidenceFileResolver = { newStayId, backupEvidence ->
-                            extractStayEvidence(zipFile, backupEvidence, newStayId)
+                            extractStayEvidence(zipFile, backupEvidence, newStayId, stagingDir)
                         },
                         visaEvidenceFileResolver = { newVisaId, backupEvidence ->
-                            extractVisaEvidence(zipFile, backupEvidence, newVisaId)
+                            extractVisaEvidence(zipFile, backupEvidence, newVisaId, stagingDir)
                         },
                         personalDocumentEvidenceFileResolver = { newDocumentId, backupEvidence ->
-                            extractPersonalDocumentEvidence(zipFile, backupEvidence, newDocumentId)
+                            extractPersonalDocumentEvidence(zipFile, backupEvidence, newDocumentId, stagingDir)
                         },
                         plannedTripEvidenceFileResolver = { newTripId, backupEvidence ->
-                            extractPlannedTripEvidence(zipFile, backupEvidence, newTripId)
+                            extractPlannedTripEvidence(zipFile, backupEvidence, newTripId, stagingDir)
                         },
                     )
-                    // Restore assigns fresh AUTOINCREMENT ids, so the reminder stores'
-                    // per-id "last fired bucket" entries are stale: old keys leak
-                    // forever and restored records would re-notify buckets the user
-                    // already acknowledged. Start clean.
-                    reminderStores.clearAll()
+                    promoteStagedEvidence(stagingDir)
                     manifest.applySettingsTo(operations.backupSettings)
+                    reminderReseeder.resetAfterRestore()
                     result
                 }
             } finally {
+                stagingDir.deleteRecursively()
                 cacheFile.delete()
             }
         }
@@ -205,58 +234,80 @@ class BackupController(
         zipFile: ZipFile,
         backupEvidence: BackupEvidence,
         newStayId: Long,
+        stagingDir: File,
     ): String? = extractFileEntry(
         zipFile = zipFile,
         backupFilePath = backupEvidence.filePath,
         newRelPath = "${EVIDENCE_PREFIX}$newStayId/${backupEvidence.filePath.substringAfterLast('/')}",
+        stagingDir = stagingDir,
     )
 
     private fun extractVisaEvidence(
         zipFile: ZipFile,
         backupEvidence: BackupVisaEvidence,
         newVisaId: Long,
+        stagingDir: File,
     ): String? = extractFileEntry(
         zipFile = zipFile,
         backupFilePath = backupEvidence.filePath,
         newRelPath = "${VISA_EVIDENCE_PREFIX}$newVisaId/${backupEvidence.filePath.substringAfterLast('/')}",
+        stagingDir = stagingDir,
     )
 
     private fun extractPersonalDocumentEvidence(
         zipFile: ZipFile,
         backupEvidence: BackupPersonalDocumentEvidence,
         newDocumentId: Long,
+        stagingDir: File,
     ): String? = extractFileEntry(
         zipFile = zipFile,
         backupFilePath = backupEvidence.filePath,
         newRelPath = "${PERSONAL_DOCUMENT_EVIDENCE_PREFIX}$newDocumentId/${backupEvidence.filePath.substringAfterLast('/')}",
+        stagingDir = stagingDir,
     )
 
     private fun extractPlannedTripEvidence(
         zipFile: ZipFile,
         backupEvidence: BackupPlannedTripEvidence,
         newTripId: Long,
+        stagingDir: File,
     ): String? = extractFileEntry(
         zipFile = zipFile,
         backupFilePath = backupEvidence.filePath,
         newRelPath = "${PLANNED_TRIP_EVIDENCE_PREFIX}$newTripId/${backupEvidence.filePath.substringAfterLast('/')}",
+        stagingDir = stagingDir,
     )
 
     private fun extractFileEntry(
         zipFile: ZipFile,
         backupFilePath: String,
         newRelPath: String,
+        stagingDir: File,
     ): String? {
         val entry = zipFile.getEntry(backupFilePath) ?: run {
             log.w { "evidence file missing in backup: $backupFilePath" }
             return null
         }
-        val target = File(context.filesDir, newRelPath).apply { parentFile?.mkdirs() }
+        val target = File(stagingDir, newRelPath).apply { parentFile?.mkdirs() }
         zipFile.getInputStream(entry).use { src ->
             target.outputStream().use { dst ->
                 src.copyTo(dst, BUFFER_SIZE)
             }
         }
         return newRelPath
+    }
+
+    private fun promoteStagedEvidence(stagingDir: File) {
+        if (!stagingDir.exists()) return
+        stagingDir.walkTopDown().filter { it.isFile }.forEach { source ->
+            val relativePath = source.relativeTo(stagingDir).path
+            val target = File(context.filesDir, relativePath)
+            target.parentFile?.mkdirs()
+            if (!source.renameTo(target)) {
+                source.copyTo(target, overwrite = true)
+                source.delete()
+            }
+        }
     }
 
     private companion object {

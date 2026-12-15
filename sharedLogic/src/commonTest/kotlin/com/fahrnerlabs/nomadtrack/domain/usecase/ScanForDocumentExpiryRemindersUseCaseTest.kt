@@ -105,6 +105,39 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
         }
     }
 
+    @Test
+    fun seedMarkersRecordsTheCurrentBucketSilentlyAndATighterBucketStillFires() = runTest {
+        val now = Instant.parse("2026-06-18T00:00:00Z")
+        val doc = doc(id = 1, validUntilDaysFromNow = 150, now = now)
+        val store = InMemoryStore()
+        ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(doc)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+        ).seedMarkers()
+        assertEquals(180, store.lastFiredBucket(1))
+        assertTrue(
+            ScanForDocumentExpiryRemindersUseCase(
+                documentRepository = StubRepo(listOf(doc)),
+                store = store,
+                clock = fixedClock(now),
+                timeZone = { TimeZone.UTC },
+            )().isEmpty(),
+            "the already-passed bucket must not notify after restore",
+        )
+
+        val later = now + 90.days
+        val next = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(doc)),
+            store = store,
+            clock = fixedClock(later),
+            timeZone = { TimeZone.UTC },
+        )()
+        assertEquals(90, store.lastFiredBucket(1))
+        assertEquals(60, next.single().daysUntilExpiry)
+    }
+
     private fun harness(
         docs: List<PersonalDocument>,
         now: Instant,

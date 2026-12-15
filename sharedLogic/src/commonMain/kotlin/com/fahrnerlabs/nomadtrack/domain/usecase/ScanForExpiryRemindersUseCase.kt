@@ -37,7 +37,17 @@ class ScanForExpiryRemindersUseCase(
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
     private val thresholds: () -> StatusThresholds = { StatusThresholds.Default },
 ) {
-    suspend operator fun invoke(): List<ExpiryReminder> {
+    suspend operator fun invoke(): List<ExpiryReminder> = scan()
+
+    /**
+     * Records the currently reached buckets as already sent without notifying, so a
+     * restore does not replay them.
+     */
+    suspend fun seedMarkers() {
+        scan()
+    }
+
+    private suspend fun scan(): List<ExpiryReminder> {
         val now = clock.now()
         val zone = timeZone()
         val currentThresholds = thresholds()

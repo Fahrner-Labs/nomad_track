@@ -8,7 +8,8 @@ import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.backup.AndroidBackupSettingsStore
 import com.fahrnerlabs.nomadtrack.backup.AndroidLocaleManagerAppLanguage
 import com.fahrnerlabs.nomadtrack.backup.BackupOperations
-import com.fahrnerlabs.nomadtrack.backup.ReminderStoresCleanup
+import com.fahrnerlabs.nomadtrack.backup.ReminderReseeder
+import com.fahrnerlabs.nomadtrack.backup.ReminderStores
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.data.seed.SampleDataSeeder
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
@@ -121,7 +122,7 @@ val appModule = module {
     single { LimitReminderTriggers(androidContext(), get()) }
     single<StayChangeListener> { get<LimitReminderTriggers>() }
     single { BackupBuilder(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single { BackupRestorer(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { BackupRestorer(get()) }
     single<BackupSettingsStore> {
         AndroidBackupSettingsStore(
             userPreferences = get(),
@@ -141,11 +142,17 @@ val appModule = module {
                 backupSettings = get(),
             ),
             userPreferences = get(),
-            reminderStores = ReminderStoresCleanup(
-                visaReminderStore = get(),
-                documentReminderStore = get(),
-                tripVisaReminderStore = get(),
-                limitReminderStore = get(),
+            reminderReseeder = ReminderReseeder(
+                stores = ReminderStores(
+                    visaReminderStore = get(),
+                    documentReminderStore = get(),
+                    tripVisaReminderStore = get(),
+                    limitReminderStore = get(),
+                ),
+                scanForLimitReminders = get(),
+                scanForExpiryReminders = get(),
+                scanForDocumentExpiryReminders = get(),
+                scanForTripVisaReminders = get(),
             ),
         )
     }

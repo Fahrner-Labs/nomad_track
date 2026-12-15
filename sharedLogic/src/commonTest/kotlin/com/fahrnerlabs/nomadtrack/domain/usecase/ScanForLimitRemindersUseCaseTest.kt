@@ -326,6 +326,23 @@ class ScanForLimitRemindersUseCaseTest {
         assertTrue(scan(stays = stays, now = at, store = store).isEmpty())
     }
 
+    @Test
+    fun `seedMarkers records passed steps silently and the next step still fires`() = runTest {
+        // Entry 28 Sep: 78 Schengen days on 14 Dec — warning step already passed.
+        val stays = listOf(stay(1, "DE", "2026-09-28"))
+        val store = InMemoryLimitReminderStore()
+        val (useCase, _) = scanPending(stays = stays, now = now, store = store)
+
+        useCase.seedMarkers()
+
+        assertTrue(
+            scan(stays = stays, now = now, store = store).isEmpty(),
+            "a step already passed at restore time must be recorded as sent without notifying",
+        )
+        val next = scan(stays = stays, now = Instant.parse("2026-12-20T12:00:00Z"), store = store)
+        assertEquals(LimitReminderStepKind.SEVEN_DAYS, next.single().stepKind)
+    }
+
     private suspend fun scan(
         stays: List<CountryStay>,
         visas: List<Visa> = emptyList(),
