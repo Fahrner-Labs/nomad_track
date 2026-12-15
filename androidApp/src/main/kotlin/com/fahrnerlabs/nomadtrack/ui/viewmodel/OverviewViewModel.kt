@@ -45,7 +45,6 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.inclusiveStayDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.schengenDailyHistory
 import com.fahrnerlabs.nomadtrack.domain.usecase.selectTodayHero
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
-import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
@@ -98,14 +97,13 @@ data class OverviewSources(
     val documents: PersonalDocumentRepository,
 )
 
-class OverviewViewModel @Suppress("LongParameterList") constructor(
+class OverviewViewModel(
     private val sources: OverviewSources,
     private val addManualStayUseCase: AddManualStayUseCase,
     private val sampleDataSeeder: SampleDataSeeder,
     private val userPreferences: UserPreferences,
     private val observeCitizenships: ObserveCitizenships,
     private val trackingPreferences: TrackingPreferences,
-    private val limitReminderTriggers: LimitReminderTriggers,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
 
@@ -126,7 +124,6 @@ class OverviewViewModel @Suppress("LongParameterList") constructor(
         viewModelScope.launch {
             _busy.value = true
             val result = addManualStayUseCase(countryCode, entryAt, exitAt, notes)
-            if (result.isSuccess) limitReminderTriggers.onStaysChanged()
             _busy.value = false
             onResult(result)
         }
