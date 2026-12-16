@@ -194,8 +194,10 @@ class TrackingSetupScreenTest {
             actions = actions(onClose = { closed++ }),
         )
         composeRule.onNodeWithText("Tracking is on").assertIsDisplayed()
+        composeRule.onNodeWithTag("tracking_done_battery_note").assertIsDisplayed()
         composeRule.onNodeWithText("Battery optimization is still on — Android may stretch poll intervals.")
             .assertIsDisplayed()
+        composeRule.onNodeWithTag("tracking_done_notifications_note").assertIsDisplayed()
         composeRule.onNodeWithText(
             "Notifications are off — the tracking notice and border-crossing prompts stay silent.",
         ).assertIsDisplayed()

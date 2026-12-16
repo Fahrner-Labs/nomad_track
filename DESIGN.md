@@ -441,6 +441,10 @@ permanently denied offers app settings). Restore applies settings without starti
 only when the backup had tracking on and permissions are missing. The boot receiver component is enabled only while
 tracking is on.
 
+First-stay and guided tracking setup keep the content in a scrollable upper area and pin the step's actions at the
+bottom within thumb reach, so a tall screen does not leave the buttons stranded in the middle. Optional follow-up
+notes on the done screen are neutral tonal rows with a leading icon, visually separate from the lead paragraph.
+
 Goldens: `permission_*` in `androidApp/src/test/screenshots/` cover first-stay and tracking-setup states in en and de,
 light and dark, with large-font samples.
 

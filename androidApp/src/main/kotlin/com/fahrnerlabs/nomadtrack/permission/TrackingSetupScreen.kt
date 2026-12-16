@@ -4,9 +4,11 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -158,64 +161,84 @@ fun TrackingSetupContent(
     denied: TrackingSetupDenied = TrackingSetupDenied(),
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        when (step) {
-            TrackingSetupStep.Intro -> IntroStep(actions.onTurnOnClick, actions.onClose)
-            TrackingSetupStep.ForegroundDenied -> DeniedStep(
-                icon = NomadIcons.MapPin,
-                title = stringResource(R.string.tracking_setup_foreground_denied_title),
-                body = stringResource(R.string.tracking_setup_foreground_denied_body),
-                permanentlyDenied = denied.foregroundPermanentlyDenied,
-                tagPrefix = "tracking_foreground",
-                actions = DeniedActions(
-                    onRetry = actions.onRetryForeground,
-                    onOpenSettings = actions.onOpenSettings,
-                    onClose = actions.onClose,
-                ),
-            )
-            TrackingSetupStep.Background -> BackgroundStep(actions.onAllowBackground, actions.onClose)
-            TrackingSetupStep.BackgroundDenied -> DeniedStep(
-                icon = NomadIcons.Globe,
-                title = stringResource(R.string.tracking_setup_background_denied_title),
-                body = stringResource(R.string.tracking_setup_background_denied_body),
-                permanentlyDenied = denied.backgroundPermanentlyDenied,
-                tagPrefix = "tracking_background",
-                actions = DeniedActions(
-                    onRetry = actions.onRetryBackground,
-                    onOpenSettings = actions.onOpenSettings,
-                    onClose = actions.onClose,
-                ),
-            )
-            TrackingSetupStep.Battery -> BatteryStep(
-                ignored = permissions.batteryOptimizationIgnored,
-                onAllow = actions.onAllowBattery,
-                onSkip = actions.onSkipBattery,
-                onContinue = actions.onContinueBattery,
-            )
-            TrackingSetupStep.Notifications -> NotificationsStep(
-                onAllow = actions.onAllowNotifications,
-                onSkip = actions.onSkipNotifications,
-            )
-            TrackingSetupStep.Done -> DoneStep(
-                permissions = permissions,
-                onClose = actions.onClose,
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            when (step) {
+                TrackingSetupStep.Intro -> IntroContent()
+                TrackingSetupStep.ForegroundDenied -> DeniedContent(
+                    icon = NomadIcons.MapPin,
+                    title = stringResource(R.string.tracking_setup_foreground_denied_title),
+                    body = stringResource(R.string.tracking_setup_foreground_denied_body),
+                )
+                TrackingSetupStep.Background -> BackgroundContent()
+                TrackingSetupStep.BackgroundDenied -> DeniedContent(
+                    icon = NomadIcons.Globe,
+                    title = stringResource(R.string.tracking_setup_background_denied_title),
+                    body = stringResource(R.string.tracking_setup_background_denied_body),
+                )
+                TrackingSetupStep.Battery -> BatteryContent(permissions.batteryOptimizationIgnored)
+                TrackingSetupStep.Notifications -> NotificationsContent()
+                TrackingSetupStep.Done -> DoneContent(permissions)
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+        ) {
+            when (step) {
+                TrackingSetupStep.Intro -> IntroActions(actions.onTurnOnClick, actions.onClose)
+                TrackingSetupStep.ForegroundDenied -> DeniedActions(
+                    permanentlyDenied = denied.foregroundPermanentlyDenied,
+                    tagPrefix = "tracking_foreground",
+                    actions = DeniedCallbacks(
+                        onRetry = actions.onRetryForeground,
+                        onOpenSettings = actions.onOpenSettings,
+                        onClose = actions.onClose,
+                    ),
+                )
+                TrackingSetupStep.Background -> BackgroundActions(actions.onAllowBackground, actions.onClose)
+                TrackingSetupStep.BackgroundDenied -> DeniedActions(
+                    permanentlyDenied = denied.backgroundPermanentlyDenied,
+                    tagPrefix = "tracking_background",
+                    actions = DeniedCallbacks(
+                        onRetry = actions.onRetryBackground,
+                        onOpenSettings = actions.onOpenSettings,
+                        onClose = actions.onClose,
+                    ),
+                )
+                TrackingSetupStep.Battery -> BatteryActions(
+                    ignored = permissions.batteryOptimizationIgnored,
+                    onAllow = actions.onAllowBattery,
+                    onSkip = actions.onSkipBattery,
+                    onContinue = actions.onContinueBattery,
+                )
+                TrackingSetupStep.Notifications -> NotificationsActions(
+                    onAllow = actions.onAllowNotifications,
+                    onSkip = actions.onSkipNotifications,
+                )
+                TrackingSetupStep.Done -> DoneActions(actions.onClose)
+            }
         }
     }
 }
 
 @Composable
-private fun IntroStep(onTurnOnClick: () -> Unit, onClose: () -> Unit) {
+private fun IntroContent() {
     StepIcon(NomadIcons.LocateFixed)
     StepTitle(stringResource(R.string.tracking_setup_intro_title))
     StepBody(stringResource(R.string.tracking_setup_intro_body))
-    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun IntroActions(onTurnOnClick: () -> Unit, onClose: () -> Unit) {
     NomadButton(
         text = stringResource(R.string.tracking_setup_turn_on),
         onClick = onTurnOnClick,
@@ -233,11 +256,14 @@ private fun IntroStep(onTurnOnClick: () -> Unit, onClose: () -> Unit) {
 }
 
 @Composable
-private fun BackgroundStep(onAllow: () -> Unit, onClose: () -> Unit) {
+private fun BackgroundContent() {
     StepIcon(NomadIcons.Globe)
     StepTitle(stringResource(R.string.tracking_setup_background_title))
     StepBody(stringResource(R.string.tracking_setup_background_body))
-    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun BackgroundActions(onAllow: () -> Unit, onClose: () -> Unit) {
     NomadButton(
         text = stringResource(R.string.tracking_setup_background_allow),
         onClick = onAllow,
@@ -254,25 +280,25 @@ private fun BackgroundStep(onAllow: () -> Unit, onClose: () -> Unit) {
     )
 }
 
-private data class DeniedActions(
+private data class DeniedCallbacks(
     val onRetry: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onClose: () -> Unit,
 )
 
 @Composable
-private fun DeniedStep(
-    icon: ImageVector,
-    title: String,
-    body: String,
-    permanentlyDenied: Boolean,
-    tagPrefix: String,
-    actions: DeniedActions,
-) {
+private fun DeniedContent(icon: ImageVector, title: String, body: String) {
     StepIcon(icon)
     StepTitle(title)
     StepBody(body)
-    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun DeniedActions(
+    permanentlyDenied: Boolean,
+    tagPrefix: String,
+    actions: DeniedCallbacks,
+) {
     if (!permanentlyDenied) {
         NomadButton(
             text = stringResource(R.string.tracking_setup_retry),
@@ -299,19 +325,24 @@ private fun DeniedStep(
 }
 
 @Composable
-private fun BatteryStep(
+private fun BatteryContent(ignored: Boolean) {
+    StepIcon(NomadIcons.BatteryWarning)
+    StepTitle(stringResource(R.string.tracking_setup_battery_title))
+    StepBody(stringResource(R.string.tracking_setup_battery_body))
+    if (ignored) {
+        Spacer(Modifier.height(16.dp))
+        StatusLine(stringResource(R.string.tracking_setup_battery_allowed))
+    }
+}
+
+@Composable
+private fun BatteryActions(
     ignored: Boolean,
     onAllow: () -> Unit,
     onSkip: () -> Unit,
     onContinue: () -> Unit,
 ) {
-    StepIcon(NomadIcons.BatteryWarning)
-    StepTitle(stringResource(R.string.tracking_setup_battery_title))
-    StepBody(stringResource(R.string.tracking_setup_battery_body))
-    Spacer(Modifier.height(24.dp))
     if (ignored) {
-        StatusLine(stringResource(R.string.tracking_setup_battery_allowed))
-        Spacer(Modifier.height(12.dp))
         NomadButton(
             text = stringResource(R.string.tracking_setup_continue),
             onClick = onContinue,
@@ -337,11 +368,14 @@ private fun BatteryStep(
 }
 
 @Composable
-private fun NotificationsStep(onAllow: () -> Unit, onSkip: () -> Unit) {
+private fun NotificationsContent() {
     StepIcon(NomadIcons.BellRing)
     StepTitle(stringResource(R.string.tracking_setup_notifications_title))
     StepBody(stringResource(R.string.tracking_setup_notifications_body))
-    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun NotificationsActions(onAllow: () -> Unit, onSkip: () -> Unit) {
     NomadButton(
         text = stringResource(R.string.tracking_setup_notifications_allow),
         onClick = onAllow,
@@ -359,7 +393,7 @@ private fun NotificationsStep(onAllow: () -> Unit, onSkip: () -> Unit) {
 }
 
 @Composable
-private fun DoneStep(permissions: LocationPermissionsState, onClose: () -> Unit) {
+private fun DoneContent(permissions: LocationPermissionsState) {
     Box(
         modifier = Modifier
             .size(96.dp)
@@ -378,20 +412,61 @@ private fun DoneStep(permissions: LocationPermissionsState, onClose: () -> Unit)
     StepTitle(stringResource(R.string.tracking_setup_done_title))
     StepBody(stringResource(R.string.tracking_setup_done_body))
     if (!permissions.batteryOptimizationIgnored) {
-        Spacer(Modifier.height(12.dp))
-        StatusLine(stringResource(R.string.tracking_setup_done_battery_note))
+        Spacer(Modifier.height(16.dp))
+        SetupNote(
+            icon = NomadIcons.BatteryWarning,
+            text = stringResource(R.string.tracking_setup_done_battery_note),
+            modifier = Modifier.testTag("tracking_done_battery_note"),
+        )
     }
     if (!permissions.notificationsGranted) {
-        Spacer(Modifier.height(12.dp))
-        StatusLine(stringResource(R.string.tracking_setup_done_notifications_note))
+        Spacer(Modifier.height(8.dp))
+        SetupNote(
+            icon = NomadIcons.Bell,
+            text = stringResource(R.string.tracking_setup_done_notifications_note),
+            modifier = Modifier.testTag("tracking_done_notifications_note"),
+        )
     }
-    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun DoneActions(onClose: () -> Unit) {
     NomadButton(
         text = stringResource(R.string.tracking_setup_done_cta),
         onClick = onClose,
         block = true,
         modifier = Modifier.testTag("tracking_done"),
     )
+}
+
+@Composable
+private fun SetupNote(
+    icon: ImageVector,
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        NomadIcon(
+            icon = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            size = 20.dp,
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+    }
 }
 
 @Composable
