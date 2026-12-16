@@ -12,15 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,9 +43,9 @@ import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import kotlin.math.roundToInt
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.IconTile
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 
 data class RemindersAndWarningsUi(
     val warningLeads: StatusThresholds,
@@ -70,7 +65,6 @@ data class RemindersAndWarningsActions(
     val onBack: () -> Unit,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RemindersAndWarningsScreen(
     ui: RemindersAndWarningsUi,
@@ -79,26 +73,15 @@ fun RemindersAndWarningsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var editingKind by remember { mutableStateOf<WarningLeadKind?>(null) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+            .padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.reminders_title)) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onBack) {
-                        NomadIcon(
-                            NomadIcons.ChevronLeft,
-                            contentDescription = stringResource(R.string.reminders_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.reminders_title),
+                onNavigationClick = actions.onBack,
             )
         },
     ) { innerPadding ->

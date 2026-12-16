@@ -28,10 +28,6 @@ import com.fahrnerlabs.nomadtrack.ui.components.BackupFailureMessage
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
@@ -49,12 +45,12 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private const val AUTO_BACKUP_INTERVAL_MIN_DAYS = 1
@@ -148,27 +144,15 @@ fun SettingsScreen(
             action()
         }
     }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+            .padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            // The one tab without a LargeTopAppBar until now (audit 6.5.4).
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onBack) {
-                        NomadIcon(
-                            NomadIcons.ChevronLeft,
-                            contentDescription = stringResource(R.string.settings_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.settings_title),
+                onNavigationClick = actions.onBack,
             )
         },
         snackbarHost = {

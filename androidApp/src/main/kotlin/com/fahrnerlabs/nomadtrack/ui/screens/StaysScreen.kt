@@ -8,14 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -27,9 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderLabelledAction
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
@@ -40,14 +35,13 @@ import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlin.time.Instant
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StaysScreen(
     state: StaysUiState,
     busy: Boolean,
+    onBack: () -> Unit,
     onStayClick: (Long) -> Unit,
     onAddStay: (
         countryCode: String,
@@ -59,35 +53,25 @@ fun StaysScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var showAddSheet by remember { mutableStateOf(false) }
     Scaffold(
-        modifier = modifier
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.stays_title))
-                        if (state.stays.isNotEmpty()) {
-                            Text(
-                                text = pluralStringResource(R.plurals.stays_recorded, state.stays.size, state.stays.size),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.stays_title),
+                onNavigationClick = onBack,
+                subtitle = if (state.stays.isEmpty()) {
+                    null
+                } else {
+                    pluralStringResource(R.plurals.stays_recorded, state.stays.size, state.stays.size)
                 },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
+                labelledAction = ScreenHeaderLabelledAction(
+                    label = stringResource(R.string.stays_add),
+                    onClick = { showAddSheet = true },
+                    icon = NomadIcons.Plus,
+                ),
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddSheet = true }) {
-                NomadIcon(icon = NomadIcons.Plus, contentDescription = stringResource(R.string.stays_add))
-            }
         },
     ) { innerPadding ->
         val graceExpired = rememberSkeletonGraceExpired()
@@ -101,11 +85,13 @@ fun StaysScreen(
                     icon = NomadIcons.Map,
                     title = stringResource(R.string.stays_empty_title),
                     caption = stringResource(R.string.stays_empty_caption),
-                    contentPadding = innerPadding.plusBottom(88.dp),
+                    contentPadding = innerPadding,
+                    actionLabel = stringResource(R.string.stays_add),
+                    onAction = { showAddSheet = true },
                 )
                 ListPhase.CONTENT -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = innerPadding.plusBottom(88.dp),
+                    contentPadding = innerPadding.plusBottom(24.dp),
                 ) {
                     items(state.stays, key = { it.id }) { stay ->
                         Column(Modifier.animateItem()) {

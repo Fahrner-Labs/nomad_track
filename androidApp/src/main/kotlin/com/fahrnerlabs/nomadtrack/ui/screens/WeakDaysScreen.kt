@@ -17,12 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -39,8 +37,8 @@ import com.fahrnerlabs.nomadtrack.ui.model.WeakDaysUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeakDaysScreen(
     state: WeakDaysUiState,
@@ -53,31 +51,15 @@ fun WeakDaysScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.weakdays_title))
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.weakdays_count_in_lookback,
-                                state.entries.size,
-                                state.entries.size,
-                                state.lookbackDays,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = onBack) {
-                        NomadIcon(
-                            icon = NomadIcons.ChevronLeft,
-                            contentDescription = stringResource(R.string.weakdays_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.weakdays_title),
+                onNavigationClick = onBack,
+                subtitle = pluralStringResource(
+                    R.plurals.weakdays_count_in_lookback,
+                    state.entries.size,
+                    state.entries.size,
+                    state.lookbackDays,
+                ),
             )
         },
     ) { inner ->

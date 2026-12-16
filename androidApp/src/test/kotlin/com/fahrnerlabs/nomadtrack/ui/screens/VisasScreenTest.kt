@@ -46,6 +46,8 @@ class VisasScreenTest {
         val nodes = rows.fetchSemanticsNodes()
         assertEquals(3, nodes.size)
         val loudTop = loud.fetchSemanticsNode().boundsInRoot.top
+        val addTop = composeRule.onNodeWithTag("visas_add_button").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("add button ($addTop) must be above the loud card ($loudTop)", addTop < loudTop)
         assertTrue("loud card ($loudTop) must be above the rows (${nodes[0].boundsInRoot.top})", loudTop < nodes[0].boundsInRoot.top)
 
         rows[0].assertContentDescriptionEquals("Good")

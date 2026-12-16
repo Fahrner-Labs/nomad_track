@@ -58,7 +58,9 @@ class TripsScreenTest {
         composeRule.onNodeWithText("Open visa").assertIsDisplayed()
 
         val loudTop = loud.fetchSemanticsNode().boundsInRoot.top
+        val addTop = composeRule.onNodeWithTag("trips_plan_button").fetchSemanticsNode().boundsInRoot.top
         val rowTop = composeRule.onNodeWithTag("trip_row_1").fetchSemanticsNode().boundsInRoot.top
+        assertTrue("add button ($addTop) must be above the loud card ($loudTop)", addTop < loudTop)
         assertTrue("loud card ($loudTop) must be above the trip rows ($rowTop)", loudTop < rowTop)
         assertEquals(2, composeRule.onAllNodesWithText("PLANNED").fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Visa expires before this trip").assertIsDisplayed()

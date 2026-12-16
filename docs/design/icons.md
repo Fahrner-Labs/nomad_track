@@ -27,6 +27,7 @@ licences list and in `THIRD_PARTY_NOTICES.md`.
 |---|---|---|---|
 | ArrowBack | chevron-left | exact | Back, every pushed header (the first mockup draws a chevron, FAH-658; the Material arrow has a shaft) |
 | Close | x | exact | Close sheet or editor |
+| More | ellipsis-vertical | exact | Overflow menu in a pushed header |
 | Add | plus | exact | Add |
 | Remove | minus | exact | Stepper minus |
 | Check | check | exact | Selected row, done |

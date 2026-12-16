@@ -155,6 +155,7 @@ fun NomadTrackNavHost(
                 StaysScreen(
                     state = state,
                     busy = busy,
+                    onBack = { navController.popBackStack() },
                     onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
                     onAddStay = { country, entry, exit, notes, onResult ->
                         staysVm.addManualStay(country, entry, exit, notes, onResult)
