@@ -17,26 +17,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.LabelChip
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateRangePickerDialog
@@ -71,6 +68,8 @@ import com.fahrnerlabs.nomadtrack.viewmodel.ShareTarget
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,8 +91,8 @@ fun ShareReceiverScreen(
                 title = { Text(stringResource(R.string.share_title)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(
-                            Icons.Filled.Close,
+                        NomadIcon(
+                            NomadIcons.X,
                             contentDescription = stringResource(R.string.comp_cancel),
                         )
                     }
@@ -173,7 +172,11 @@ private fun EmptyState(modifier: Modifier, onClose: () -> Unit) {
                 text = stringResource(R.string.share_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.share_close)) }
+            NomadButton(
+                text = stringResource(R.string.share_close),
+                onClick = onClose,
+                style = NomadButtonStyle.Secondary,
+            )
         }
     }
 }
@@ -187,7 +190,11 @@ private fun FailureState(modifier: Modifier, message: String, onClose: () -> Uni
             modifier = Modifier.padding(24.dp),
         ) {
             Text(text = message, style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.share_close)) }
+            NomadButton(
+                text = stringResource(R.string.share_close),
+                onClick = onClose,
+                style = NomadButtonStyle.Secondary,
+            )
         }
     }
 }
@@ -285,21 +292,22 @@ private fun ReadyContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                OutlinedButton(onClick = onCancel, enabled = !state.busy) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onCancel,
+                    enabled = !state.busy,
+                    style = NomadButtonStyle.Secondary,
+                )
+                NomadButton(
+                    text = if (state.busy) {
+                        stringResource(R.string.share_attaching)
+                    } else {
+                        stringResource(R.string.share_attach)
+                    },
                     enabled = !state.busy && state.canConfirm,
+                    loading = state.busy,
                     onClick = onConfirm,
-                ) {
-                    Text(
-                        if (state.busy) {
-                            stringResource(R.string.share_attaching)
-                        } else {
-                            stringResource(R.string.share_attach)
-                        },
-                    )
-                }
+                )
             }
         }
     }
@@ -571,9 +579,14 @@ private fun EvidenceDateRow(
             )
         }
         if (start != null || end != null) {
-            TextButton(onClick = {
-                if (isRange) onSelectRange(null, null) else onSelectStart(null)
-            }) { Text(stringResource(R.string.share_clear)) }
+            NomadButton(
+                text = stringResource(R.string.share_clear),
+                onClick = {
+                    if (isRange) onSelectRange(null, null) else onSelectStart(null)
+                },
+                style = NomadButtonStyle.Quiet,
+                size = NomadButtonSize.Compact,
+            )
         }
     }
     if (showPicker) {

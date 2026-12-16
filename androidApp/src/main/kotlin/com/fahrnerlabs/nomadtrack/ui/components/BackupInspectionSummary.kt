@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
@@ -187,16 +185,19 @@ fun RestoreConfirmDialog(
         },
         confirmButton = {
             if (inspection?.restorable == true) {
-                TextButton(
+                NomadButton(
+                    text = stringResource(R.string.comp_restore_confirm),
                     onClick = onConfirm,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) { Text(stringResource(R.string.comp_restore_confirm)) }
+                    style = NomadButtonStyle.Destructive,
+                )
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.comp_cancel)) }
+            NomadButton(
+                text = stringResource(R.string.comp_cancel),
+                onClick = onCancel,
+                style = NomadButtonStyle.Quiet,
+            )
         },
     )
 }

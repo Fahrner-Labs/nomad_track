@@ -10,7 +10,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
@@ -53,16 +52,28 @@ fun AppDatePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = {
-                state.selectedDateMillis?.let { onPicked(pickerMillisToLocalDate(it)) }
-                    ?: (onSkip ?: onDismiss)()
-            }) { Text(confirmText) }
+            NomadButton(
+                text = confirmText,
+                onClick = {
+                    state.selectedDateMillis?.let { onPicked(pickerMillisToLocalDate(it)) }
+                        ?: (onSkip ?: onDismiss)()
+                },
+                style = NomadButtonStyle.Quiet,
+            )
         },
         dismissButton = {
             if (onSkip != null) {
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.comp_skip)) }
+                NomadButton(
+                    text = stringResource(R.string.comp_skip),
+                    onClick = onSkip,
+                    style = NomadButtonStyle.Quiet,
+                )
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onDismiss,
+                    style = NomadButtonStyle.Quiet,
+                )
             }
         },
     ) {
@@ -90,7 +101,8 @@ fun AppDateRangePickerDialog(
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            NomadButton(
+                text = confirmText,
                 enabled = state.selectedStartDateMillis != null && state.selectedEndDateMillis != null,
                 onClick = {
                     val s = state.selectedStartDateMillis
@@ -101,13 +113,22 @@ fun AppDateRangePickerDialog(
                         (onSkip ?: onDismiss)()
                     }
                 },
-            ) { Text(confirmText) }
+                style = NomadButtonStyle.Quiet,
+            )
         },
         dismissButton = {
             if (onSkip != null) {
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.comp_skip)) }
+                NomadButton(
+                    text = stringResource(R.string.comp_skip),
+                    onClick = onSkip,
+                    style = NomadButtonStyle.Quiet,
+                )
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onDismiss,
+                    style = NomadButtonStyle.Quiet,
+                )
             }
         },
     ) {

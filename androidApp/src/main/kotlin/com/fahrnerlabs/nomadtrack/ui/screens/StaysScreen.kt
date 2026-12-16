@@ -21,10 +21,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.components.rememberSkeletonGraceExpired
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +40,8 @@ import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,7 +86,7 @@ fun StaysScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddSheet = true }) {
-                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.stays_add))
+                NomadIcon(icon = NomadIcons.Plus, contentDescription = stringResource(R.string.stays_add))
             }
         },
     ) { innerPadding ->
@@ -100,7 +98,7 @@ fun StaysScreen(
             when (phase) {
                 ListPhase.LOADING -> SkeletonList(contentPadding = innerPadding)
                 ListPhase.EMPTY -> EmptyState(
-                    icon = Icons.Outlined.Map,
+                    icon = NomadIcons.Map,
                     title = stringResource(R.string.stays_empty_title),
                     caption = stringResource(R.string.stays_empty_caption),
                     contentPadding = innerPadding.plusBottom(88.dp),

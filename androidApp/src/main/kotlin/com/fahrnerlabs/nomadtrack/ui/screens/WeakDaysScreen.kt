@@ -29,10 +29,6 @@ import androidx.compose.ui.res.pluralStringResource
 import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.outlined.TaskAlt
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDayUi
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDaysUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,8 +71,8 @@ fun WeakDaysScreen(
                 },
                 navigationIcon = {
                     androidx.compose.material3.IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        NomadIcon(
+                            icon = NomadIcons.ChevronLeft,
                             contentDescription = stringResource(R.string.weakdays_back),
                         )
                     }
@@ -160,11 +158,11 @@ private fun EmptyWeakDays(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.TaskAlt,
+                NomadIcon(
+                    icon = NomadIcons.CircleCheckBig,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(48.dp),
+                    size = 48.dp,
                 )
                 Text(
                     text = stringResource(R.string.weakdays_empty_title),

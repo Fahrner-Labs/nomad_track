@@ -5,14 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CardMembership
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Luggage
 import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -44,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlinx.coroutines.launch
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private data class BottomTab(
     @StringRes val label: Int,
@@ -54,9 +51,9 @@ private data class BottomTab(
 // Profile and Settings live in the account avatar (see AccountAvatarAction), so
 // the bar stays at three swipeable destinations.
 private val bottomTabs = listOf(
-    BottomTab(R.string.shell_tab_today, Icons.Filled.Home),
-    BottomTab(R.string.shell_tab_trips, Icons.Filled.Luggage),
-    BottomTab(R.string.shell_tab_visas, Icons.Filled.CardMembership),
+    BottomTab(R.string.shell_tab_today, NomadIcons.House),
+    BottomTab(R.string.shell_tab_trips, NomadIcons.Luggage),
+    BottomTab(R.string.shell_tab_visas, NomadIcons.IdCard),
 )
 
 @Composable
@@ -130,7 +127,7 @@ fun NomadTrackApp() {
                                                 }
                                             },
                                         ) {
-                                            Icon(tab.icon, contentDescription = null)
+                                            NomadIcon(tab.icon, contentDescription = null)
                                         }
                                     },
                                     label = { Text(stringResource(tab.label)) },

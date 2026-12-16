@@ -20,28 +20,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
@@ -61,6 +51,8 @@ import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private const val PAGE_WELCOME = 0
 private const val PAGE_FOREGROUND = 1
@@ -105,7 +97,7 @@ fun PermissionOnboardingScreen(
     ) { }
 
     val foreground = Step(
-        icon = Icons.Outlined.LocationOn,
+        icon = NomadIcons.MapPin,
         title = stringResource(R.string.onboarding_step_foreground_title),
         description = stringResource(R.string.onboarding_step_foreground_desc),
         granted = state.foregroundGranted,
@@ -121,7 +113,7 @@ fun PermissionOnboardingScreen(
         },
     )
     val background = Step(
-        icon = Icons.Outlined.Public,
+        icon = NomadIcons.Globe,
         title = stringResource(R.string.onboarding_step_background_title),
         description = stringResource(R.string.onboarding_step_background_desc),
         granted = state.backgroundGranted,
@@ -130,7 +122,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
     )
     val notifications = Step(
-        icon = Icons.Outlined.NotificationsActive,
+        icon = NomadIcons.BellRing,
         title = stringResource(R.string.onboarding_step_notifications_title),
         description = stringResource(R.string.onboarding_step_notifications_desc),
         granted = state.notificationsGranted,
@@ -139,7 +131,7 @@ fun PermissionOnboardingScreen(
         onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
     )
     val battery = Step(
-        icon = Icons.Outlined.BatteryAlert,
+        icon = NomadIcons.BatteryWarning,
         title = stringResource(R.string.onboarding_step_battery_title),
         description = stringResource(R.string.onboarding_step_battery_desc),
         granted = state.batteryOptimizationIgnored,
@@ -211,7 +203,7 @@ private val BaselineResolveState.isResolvedOrSkipped: Boolean
 @Composable
 private fun WelcomePage() {
     Spacer(Modifier.height(24.dp))
-    IconBadge(Icons.Outlined.Public)
+    IconBadge(NomadIcons.Globe)
     Spacer(Modifier.height(28.dp))
     Text(
         text = stringResource(R.string.onboarding_welcome_title),
@@ -273,11 +265,11 @@ private fun PermissionPage(
     Spacer(Modifier.height(24.dp))
     if (step.granted) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.Check,
+            NomadIcon(
+                icon = NomadIcons.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
+                size = 20.dp,
             )
             Spacer(Modifier.width(8.dp))
             Text(
@@ -288,13 +280,12 @@ private fun PermissionPage(
             )
         }
     } else {
-        FilledTonalButton(
+        NomadButton(
+            text = step.cta,
             onClick = step.onCta,
             enabled = step.active,
-            modifier = Modifier.sizeIn(minHeight = 52.dp),
-        ) {
-            Text(step.cta)
-        }
+            style = NomadButtonStyle.Secondary,
+        )
     }
     if (escapeHatch) {
         Spacer(Modifier.height(28.dp))
@@ -317,7 +308,7 @@ private fun BaselinePage(
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(24.dp))
-    IconBadge(Icons.Outlined.Public)
+    IconBadge(NomadIcons.Globe)
     Spacer(Modifier.height(24.dp))
     when (state) {
         BaselineResolveState.Idle ->
@@ -347,15 +338,20 @@ private fun BaselinePage(
             CenterText(stringResource(R.string.onboarding_baseline_resolved_caption))
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onConfirm) {
-                    Text(stringResource(R.string.onboarding_confirm))
-                }
-                OutlinedButton(onClick = onRetry) {
-                    Text(stringResource(R.string.onboarding_retry))
-                }
-                TextButton(onClick = onSkip) {
-                    Text(stringResource(R.string.onboarding_skip))
-                }
+                NomadButton(
+                    text = stringResource(R.string.onboarding_confirm),
+                    onClick = onConfirm,
+                )
+                NomadButton(
+                    text = stringResource(R.string.onboarding_retry),
+                    onClick = onRetry,
+                    style = NomadButtonStyle.Secondary,
+                )
+                NomadButton(
+                    text = stringResource(R.string.onboarding_skip),
+                    onClick = onSkip,
+                    style = NomadButtonStyle.Quiet,
+                )
             }
         }
         is BaselineResolveState.Confirmed ->
@@ -373,12 +369,15 @@ private fun BaselinePage(
             CenterText(stringResource(state.messageRes))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onRetry) {
-                    Text(stringResource(R.string.onboarding_try_again))
-                }
-                TextButton(onClick = onSkip) {
-                    Text(stringResource(R.string.onboarding_skip))
-                }
+                NomadButton(
+                    text = stringResource(R.string.onboarding_try_again),
+                    onClick = onRetry,
+                )
+                NomadButton(
+                    text = stringResource(R.string.onboarding_skip),
+                    onClick = onSkip,
+                    style = NomadButtonStyle.Quiet,
+                )
             }
         }
         BaselineResolveState.Skipped ->
@@ -405,11 +404,11 @@ private fun IconBadge(icon: ImageVector) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
+        NomadIcon(
+            icon = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(44.dp),
+            size = 44.dp,
         )
     }
 }
@@ -452,27 +451,24 @@ private fun OnboardingNav(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (current > 0) {
-                TextButton(onClick = onBack) {
-                    Text(stringResource(R.string.onboarding_back))
-                }
+                NomadButton(
+                    text = stringResource(R.string.onboarding_back),
+                    onClick = onBack,
+                    style = NomadButtonStyle.Quiet,
+                )
             } else {
                 Spacer(Modifier.width(1.dp))
             }
-            Button(
+            NomadButton(
+                text = when {
+                    current == PAGE_WELCOME -> stringResource(R.string.onboarding_welcome_cta)
+                    isLast && allSet -> stringResource(R.string.onboarding_all_set)
+                    isLast -> stringResource(R.string.onboarding_finish_setup)
+                    else -> stringResource(R.string.onboarding_continue)
+                },
                 onClick = { if (isLast) onFinish() else onNext() },
                 enabled = primaryEnabled,
-                modifier = Modifier.sizeIn(minHeight = 52.dp),
-            ) {
-                Text(
-                    text = when {
-                        current == PAGE_WELCOME -> stringResource(R.string.onboarding_welcome_cta)
-                        isLast && allSet -> stringResource(R.string.onboarding_all_set)
-                        isLast -> stringResource(R.string.onboarding_finish_setup)
-                        else -> stringResource(R.string.onboarding_continue)
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+            )
         }
     }
 }
@@ -486,16 +482,16 @@ private fun EscapeHatch() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
     )
-    TextButton(
+    NomadButton(
+        text = stringResource(R.string.onboarding_open_app_settings),
         onClick = {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = Uri.fromParts("package", context.packageName, null)
             }
             context.startActivity(intent)
         },
-    ) {
-        Text(stringResource(R.string.onboarding_open_app_settings))
-    }
+        style = NomadButtonStyle.Quiet,
+    )
 }
 
 @Suppress("DEPRECATION")

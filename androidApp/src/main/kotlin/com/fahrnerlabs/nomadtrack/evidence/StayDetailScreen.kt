@@ -19,30 +19,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.CallSplit
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
@@ -88,6 +81,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Clock
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,26 +155,26 @@ fun StayDetailScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.staydetail_back))
+                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.staydetail_back))
                     }
                 },
                 actions = {
                     if (!isEditing && state != null) {
                         IconButton(onClick = { isEditing = true }) {
-                            Icon(
-                                Icons.Filled.Edit,
+                            NomadIcon(
+                                NomadIcons.Pencil,
                                 contentDescription = stringResource(R.string.staydetail_action_edit),
                             )
                         }
                         IconButton(onClick = { showSplitPicker = true }) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.CallSplit,
+                            NomadIcon(
+                                NomadIcons.Split,
                                 contentDescription = stringResource(R.string.staydetail_action_split),
                             )
                         }
                         IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(
-                                Icons.Filled.Delete,
+                            NomadIcon(
+                                NomadIcons.Trash2,
                                 contentDescription = stringResource(R.string.staydetail_action_delete),
                             )
                         }
@@ -317,30 +312,29 @@ fun StayDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    NomadButton(
+                        text = if (busy) {
+                            stringResource(R.string.staydetail_adding)
+                        } else {
+                            stringResource(R.string.staydetail_add_photo)
+                        },
                         enabled = !busy,
+                        loading = busy,
                         onClick = {
                             photoLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                             )
                         },
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text(
-                            if (busy) {
-                                stringResource(R.string.staydetail_adding)
-                            } else {
-                                stringResource(R.string.staydetail_add_photo)
-                            },
-                        )
-                    }
-                    Button(
+                        style = NomadButtonStyle.Secondary,
+                    )
+                    NomadButton(
+                        text = stringResource(R.string.staydetail_add_document),
                         enabled = !busy,
                         onClick = { documentLauncher.launch(arrayOf("application/pdf")) },
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(R.string.staydetail_add_document))
-                    }
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
             if (current.evidence.isEmpty()) {
@@ -601,7 +595,7 @@ private fun VisaLinkRow(visa: Visa, onClick: () -> Unit) {
 @Composable
 private fun EvidenceEmptyState() {
     InlineEmptyState(
-        icon = Icons.Outlined.PhotoLibrary,
+        icon = NomadIcons.Images,
         text = stringResource(R.string.staydetail_evidence_empty),
     )
 }
@@ -656,18 +650,21 @@ private fun MergeSection(
                 )
             },
             confirmButton = {
-                TextButton(
+                NomadButton(
+                    text = stringResource(R.string.staydetail_merge_confirm),
                     enabled = !busy,
                     onClick = {
                         onConfirmMerge(other.id)
                         pendingMerge = null
                     },
-                ) { Text(stringResource(R.string.staydetail_merge_confirm)) }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingMerge = null }) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = { pendingMerge = null },
+                    style = NomadButtonStyle.Quiet,
+                )
             },
         )
     }

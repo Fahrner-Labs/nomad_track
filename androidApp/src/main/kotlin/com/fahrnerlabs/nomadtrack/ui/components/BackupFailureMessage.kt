@@ -2,10 +2,8 @@ package com.fahrnerlabs.nomadtrack.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,12 +45,12 @@ fun BackupFailureDetails(failure: BackupFailure, modifier: Modifier = Modifier) 
     if (detail.isNullOrBlank()) return
     var expanded by rememberSaveable(failure) { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        TextButton(
+        NomadButton(
+            text = stringResource(R.string.comp_backup_technical_details),
             onClick = { expanded = !expanded },
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            Text(stringResource(R.string.comp_backup_technical_details))
-        }
+            style = NomadButtonStyle.Quiet,
+            size = NomadButtonSize.Compact,
+        )
         if (expanded) {
             Text(
                 text = detail,
