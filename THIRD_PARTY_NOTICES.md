@@ -29,8 +29,8 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 The following icons used by NomadTrack are Lucide icons derived from the Feather project:
-check, chevron-left, chevron-right, circle, clock, download, external-link, info, lock, minus, plus,
-share, trash-2, x.
+check, chevron-down, chevron-left, chevron-right, circle, clock, download, external-link, info, layers, lock,
+minus, plus, share, trash-2, x.
 
 The MIT License (MIT) (for the icons listed above)
 

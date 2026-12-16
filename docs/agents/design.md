@@ -32,6 +32,7 @@ Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate 
 | `country_badge_light.png`, `country_badge_dark.png` | Country badge component (three sizes, neutral fallback) |
 | `restore_*` | Restore flow and onboarding welcome choices: every state in en and de at default and 200 % font scale, light and dark (FAH-702) |
 | `permission_*` | First-stay setup (no permission on entry, current-location, manual pick, denied) and guided tracking setup (intro, background rationale, battery, notifications, done) in en and de, light and dark (FAH-703) |
+| `trips_*`, `trip_*` | Trips list (default, calm, over, overlap, no-data, empty, loading) and trip editor (default, ok, over, overlap, no-data, draft, edit) in en and de at 1.0x and 2.0x font, light and dark (FAH-723) |
 
 They are rendered with `OverviewSampleData` and `ScreenshotSampleData` — the sample countries, dates, visas and
 documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light and dark `NomadTrackTheme`. The sample

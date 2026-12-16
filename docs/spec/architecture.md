@@ -19,7 +19,6 @@ Multiplatform against the same shared modules.
 | Database | SQLDelight, local source of truth |
 | DI | Koin |
 | HTTP / sync (planned) | Ktor client, supabase-kt; sync is opt-in |
-| Maps | MapLibre |
 | Location (Android) | `FusedLocationProviderClient` + Geofencing API |
 | Reverse geocoding | Offline point-in-polygon against bundled Natural Earth 1:50m country boundaries (`androidApp/src/main/assets/ne_50m_admin_0_countries.geojson`) |
 | Logging / lint | Kermit / Detekt |

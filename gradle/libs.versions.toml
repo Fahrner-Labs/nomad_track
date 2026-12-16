@@ -32,7 +32,6 @@ koin = "4.1.0"
 kermit = "2.0.6"
 sqldelight = "2.1.0"
 playServicesLocation = "21.3.0"
-maplibre = "11.7.1"
 androidx-work = "2.10.0"
 androidx-documentfile = "1.1.0"
 androidx-exifinterface = "1.4.1"
@@ -106,7 +105,6 @@ sqldelight-driver-sqlite = { module = "app.cash.sqldelight:sqlite-driver", versi
 
 # Android-only platform libs
 playServices-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
-maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 haze = { module = "dev.chrisbanes.haze:haze", version = "1.6.2" }
 haze-materials = { module = "dev.chrisbanes.haze:haze-materials", version = "1.6.2" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }

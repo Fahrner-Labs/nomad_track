@@ -33,38 +33,39 @@ class TripsScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `danger state puts the visa loud card first and opens the visa`() {
-        var openedVisa: Long? = null
+    fun `default state puts Add trip above the loud card and opens the trip`() {
         var openedTrip: Long? = null
         setContent(
-            PlannerSampleData.dangerState,
-            actions(
-                onVisaClick = { openedVisa = it },
-                onTripClick = { openedTrip = it },
-            ),
+            PlannerSampleData.defaultState,
+            actions(onTripClick = { openedTrip = it }),
         )
 
         val loud = composeRule.onNodeWithTag("trips_loud")
         loud.assertIsDisplayed()
-        loud.assertContentDescriptionEquals("Danger")
-        composeRule.onNodeWithText("JAPAN VISA · BEFORE YOUR TRIP").assertIsDisplayed()
-        composeRule.onNodeWithText("16").assertIsDisplayed()
-        composeRule.onNodeWithText("days too late").assertIsDisplayed()
-        composeRule.onNodeWithText("Your visa expires 4 Jan, your trip starts 20 Jan.").assertIsDisplayed()
+        loud.assertContentDescriptionEquals("Warning")
+        composeRule.onNodeWithText("Schengen 90/180 · after planned trips").assertIsDisplayed()
+        composeRule.onNodeWithText("6").assertIsDisplayed()
+        composeRule.onNodeWithText("days left after Spain").assertIsDisplayed()
+        composeRule.onNodeWithText("Spain, 3 Mar – 14 Apr 2027, brings the count to 84 of 90.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Open trip").assertIsDisplayed()
         composeRule.onNodeWithTag("trips_loud_action")
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        assertEquals(10L, openedVisa)
-        composeRule.onNodeWithText("Open visa").assertIsDisplayed()
+        assertEquals(2L, openedTrip)
 
         val loudTop = loud.fetchSemanticsNode().boundsInRoot.top
         val addTop = composeRule.onNodeWithTag("trips_plan_button").fetchSemanticsNode().boundsInRoot.top
-        val rowTop = composeRule.onNodeWithTag("trip_row_1").fetchSemanticsNode().boundsInRoot.top
+        val rowTop = composeRule.onNodeWithTag("trip_row_2").fetchSemanticsNode().boundsInRoot.top
         assertTrue("add button ($addTop) must be above the loud card ($loudTop)", addTop < loudTop)
         assertTrue("loud card ($loudTop) must be above the trip rows ($rowTop)", loudTop < rowTop)
-        assertEquals(2, composeRule.onAllNodesWithText("PLANNED").fetchSemanticsNodes().size)
-        composeRule.onNodeWithText("Visa expires before this trip").assertIsDisplayed()
-        composeRule.onNodeWithText("Schengen after this trip: 85 of 90 · 5 left").assertIsDisplayed()
+        composeRule.onNodeWithText("Add trip").assertIsDisplayed()
+        composeRule.onNodeWithText("PLANNED").assertIsDisplayed()
+        assertEquals(2, composeRule.onAllNodesWithText("Planned").fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Visa valid for the whole trip").assertIsDisplayed()
+        composeRule.onNodeWithText("Schengen after this trip: 84 of 90 · 6 left").assertIsDisplayed()
+        composeRule.onNodeWithText("20 Jan – 10 Feb 2027 · 22 days").assertIsDisplayed()
+        composeRule.onNodeWithText("3 Mar – 14 Apr 2027 · 43 days").assertIsDisplayed()
         composeRule.onNodeWithText("Planned trips are projections. They never count in your recorded days.")
             .assertIsDisplayed()
         composeRule.onNodeWithTag("trip_row_1").assertHeightIsAtLeast(48.dp).performClick()
@@ -72,24 +73,44 @@ class TripsScreenTest {
     }
 
     @Test
-    fun `warning state shows the Schengen loud card and opens its trip`() {
-        var openedTrip: Long? = null
-        setContent(
-            PlannerSampleData.warningState,
-            actions(onTripClick = { openedTrip = it }),
-        )
+    fun `over state names the breach day and tints the row`() {
+        setContent(PlannerSampleData.overState)
 
-        composeRule.onNodeWithTag("trips_loud").assertContentDescriptionEquals("Warning")
-        composeRule.onNodeWithText("SCHENGEN 90/180 · AFTER PLANNED TRIPS").assertIsDisplayed()
-        composeRule.onNodeWithText("5").assertIsDisplayed()
-        composeRule.onNodeWithText("days left after Spain").assertIsDisplayed()
-        composeRule.onNodeWithText("Spain, 3 – 10 Mar 2027, brings the count to 85 of 90.")
+        composeRule.onNodeWithTag("trips_loud").assertContentDescriptionEquals("Danger")
+        composeRule.onNodeWithText("10").assertIsDisplayed()
+        composeRule.onNodeWithText("days over").assertIsDisplayed()
+        composeRule.onNodeWithText("Spain, 3 Mar – 30 Apr 2027, passes 90 days on 20 Apr 2027.")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Open trip").performClick()
-        assertEquals(2L, openedTrip)
-        composeRule.onNodeWithText("Visa valid until 4 Jul 2027").assertIsDisplayed()
-        composeRule.onNodeWithText("Schengen after this trip: 85 of 90 · 5 left").assertIsDisplayed()
-        composeRule.onNodeWithText("2 planned · projections only").assertIsDisplayed()
+        composeRule.onNodeWithText("Schengen after this trip: 100 of 90 · 10 over").assertIsDisplayed()
+    }
+
+    @Test
+    fun `overlap state marks both trips and explains who gets the shared days`() {
+        setContent(PlannerSampleData.overlapState)
+
+        assertTrue(composeRule.onAllNodesWithTag("trips_loud").fetchSemanticsNodes().isEmpty())
+        assertEquals(2, composeRule.onAllNodesWithText("Overlap").fetchSemanticsNodes().size)
+        composeRule.onNodeWithText(
+            "Overlaps Spain, 5 Feb – 12 Feb 2027, on 6 days (5 Feb – 10 Feb 2027). " +
+                "Those days count for Spain; Japan counts 16.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Overlaps Japan, 20 Jan – 10 Feb 2027, on 6 days (5 Feb – 10 Feb 2027). " +
+                "Counted once, for Spain.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Planned trips are projections. They never count in your recorded days. " +
+                "A day that lies in two trips counts once, for the trip that starts later.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `no-data state says only this trip counts`() {
+        setContent(PlannerSampleData.noDataState)
+
+        composeRule.onNodeWithText(
+            "Schengen after this trip: 8 of 90 · only this trip counts, no recorded days yet",
+        ).assertIsDisplayed()
     }
 
     @Test
@@ -97,29 +118,32 @@ class TripsScreenTest {
         setContent(PlannerSampleData.calmState)
 
         assertTrue(composeRule.onAllNodesWithTag("trips_loud").fetchSemanticsNodes().isEmpty())
-        composeRule.onNodeWithText("Visa valid until 4 Jul 2027").assertIsDisplayed()
-        composeRule.onNodeWithText("Schengen after this trip: 41 of 90").assertIsDisplayed()
+        composeRule.onNodeWithText("Visa valid for the whole trip").assertIsDisplayed()
+        composeRule.onNodeWithText("Schengen after this trip: 49 of 90 · 41 left").assertIsDisplayed()
         composeRule.onNodeWithText("20 Jan – 10 Feb 2027 · 22 days").assertIsDisplayed()
-        composeRule.onNodeWithText("3 – 10 Mar 2027 · 8 days").assertIsDisplayed()
+        composeRule.onNodeWithText("3 Mar – 10 Mar 2027 · 8 days").assertIsDisplayed()
         composeRule.onNodeWithTag("trips_plan_button").assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithText("Planned trips are projections. They never count in your recorded days.")
             .assertIsDisplayed()
     }
 
     @Test
-    fun `Schengen breach uses the planned-trip Breach wording`() {
-        setContent(PlannerSampleData.breachState)
+    fun `visa danger loud card still opens the visa`() {
+        var openedVisa: Long? = null
+        setContent(
+            PlannerSampleData.dangerState,
+            actions(onVisaClick = { openedVisa = it }),
+        )
 
         composeRule.onNodeWithTag("trips_loud").assertContentDescriptionEquals("Danger")
-        composeRule.onNodeWithText("3").assertIsDisplayed()
-        composeRule.onNodeWithText("days over").assertIsDisplayed()
-        composeRule.onNodeWithText("Spain, 3 – 10 Mar 2027, brings the count to 93 of 90.")
+        composeRule.onNodeWithText("Japan visa · before your trip").assertIsDisplayed()
+        composeRule.onNodeWithText("16").assertIsDisplayed()
+        composeRule.onNodeWithText("days too late").assertIsDisplayed()
+        composeRule.onNodeWithText("Your visa expires 4 Jan, your trip starts 20 Jan.")
             .assertIsDisplayed()
-        assertEquals(
-            2,
-            composeRule.onAllNodesWithText("Breach · 3 days over (projection)")
-                .fetchSemanticsNodes().size,
-        )
+        composeRule.onNodeWithTag("trips_loud_action").performClick()
+        assertEquals(10L, openedVisa)
+        composeRule.onNodeWithText("Open visa").assertIsDisplayed()
     }
 
     @Test
@@ -131,7 +155,7 @@ class TripsScreenTest {
         )
 
         composeRule.onNodeWithText("No planned trips").assertIsDisplayed()
-        composeRule.onNodeWithText("Planned trips are projections. They never count in your recorded days.")
+        composeRule.onNodeWithText("Plan a trip to see what it does to your limits before you save it.")
             .assertIsDisplayed()
         composeRule.onNodeWithTag("trips_plan_button")
             .assertHeightIsAtLeast(48.dp)
@@ -148,7 +172,7 @@ class TripsScreenTest {
         assertTrue(composeRule.onAllNodesWithTag("trips_loud").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithText("Warning").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithText("Danger").fetchSemanticsNodes().isEmpty())
-        assertTrue(composeRule.onAllNodesWithText("Plan a trip").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Add trip").fetchSemanticsNodes().isEmpty())
     }
 
     private fun setContent(
@@ -169,7 +193,6 @@ class TripsScreenTest {
     ) = PlannerScreenActions(
         onAddTrip = onAddTrip,
         onTripClick = onTripClick,
-        onWhatIfClick = {},
         onVisaClick = onVisaClick,
         onProfileClick = {},
         onSettingsClick = {},

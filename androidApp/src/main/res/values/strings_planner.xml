@@ -3,28 +3,42 @@
     <string name="planner_title">Trips</string>
     <string name="planner_add">Add trip</string>
     <string name="planner_plan_trip">Plan a trip</string>
-    <string name="planner_empty_title">No planned trips</string>
-    <string name="planner_empty_body">Plan a future trip and attach its booking confirmations.</string>
-    <string name="planner_wall_note">Planned days don’t affect your recorded day counts or exports.</string>
-    <string name="planner_header_subtitle">%1$d planned · projections only</string>
+    <string name="planner_planned_section">Planned</string>
     <string name="planner_planned_label">Planned</string>
+    <string name="planner_overlap_tag">Overlap</string>
+    <string name="planner_empty_title">No planned trips</string>
+    <string name="planner_empty_body">Plan a trip to see what it does to your limits before you save it.</string>
+    <string name="planner_wall_note">A planned trip never counts in your recorded days.</string>
+    <string name="planner_header_subtitle">%1$d planned · projections only</string>
     <string name="planner_footer_note">Planned trips are projections. They never count in your recorded days.</string>
+    <string name="planner_footer_note_overlap">A day that lies in two trips counts once, for the trip that starts later.</string>
     <string name="planner_loading">Loading</string>
     <plurals name="planner_trip_length">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="planner_line_visa_valid_until">Visa valid until %1$s</string>
+    <string name="planner_line_visa_valid">Visa valid for the whole trip</string>
     <string name="planner_line_visa_expires_before">Visa expires before this trip</string>
     <string name="planner_line_visa_needed">Visa needed</string>
-    <string name="planner_line_schengen">Schengen after this trip: %1$d of %2$d</string>
     <string name="planner_line_schengen_left">Schengen after this trip: %1$d of %2$d · %3$d left</string>
-    <plurals name="planner_line_schengen_breach">
-        <item quantity="one">Breach · %1$d day over (projection)</item>
-        <item quantity="other">Breach · %1$d days over (projection)</item>
-    </plurals>
+    <string name="planner_line_schengen_over">Schengen after this trip: %1$d of %2$d · %3$d over</string>
+    <string name="planner_line_schengen_no_data">Schengen after this trip: %1$d of %2$d · only this trip counts, no recorded days yet</string>
     <string name="planner_line_residency_warning">183-day rule: %1$d of %2$d days</string>
     <string name="planner_line_residency_limit">Limit reached · %1$d days in %2$s</string>
+    <plurals name="planner_overlap_earlier">
+        <item quantity="one">Overlaps %1$s, %2$s, on %3$d day (%4$s). That day counts for %1$s; %5$s counts %6$d.</item>
+        <item quantity="other">Overlaps %1$s, %2$s, on %3$d days (%4$s). Those days count for %1$s; %5$s counts %6$d.</item>
+    </plurals>
+    <plurals name="planner_overlap_counted">
+        <item quantity="one">Overlaps %1$s, %2$s, on %3$d day (%4$s). Counted once, for %5$s.</item>
+        <item quantity="other">Overlaps %1$s, %2$s, on %3$d days (%4$s). Counted once, for %5$s.</item>
+    </plurals>
+    <plurals name="planner_editor_overlap_later">
+        <item quantity="one">Overlaps %1$s, %2$s, on %3$d day (%4$s). That day counts once, for %5$s, because it starts later.</item>
+        <item quantity="other">Overlaps %1$s, %2$s, on %3$d days (%4$s). Those days count once, for %5$s, because it starts later.</item>
+    </plurals>
+    <string name="planner_overlap_note">Change the dates, or save anyway. Both trips stay in the list, each with an Overlap marker.</string>
+    <string name="planner_no_overlap">No overlap with your planned trips</string>
     <string name="planner_loud_visa_title">%1$s visa · before your trip</string>
     <plurals name="planner_loud_visa_unit">
         <item quantity="one">day too late</item>
@@ -38,6 +52,7 @@
         <item quantity="other">days until your trip</item>
     </plurals>
     <string name="planner_loud_schengen_title">Schengen 90/180 · after planned trips</string>
+    <string name="planner_loud_schengen_over_sub">%1$s, %2$s, passes %3$d days on %4$s.</string>
     <plurals name="planner_loud_schengen_unit">
         <item quantity="one">day left after %1$s</item>
         <item quantity="other">days left after %1$s</item>
@@ -57,57 +72,50 @@
     <string name="planner_open_visa">Open visa</string>
     <string name="planner_open_trip">Open trip</string>
 
-    <string name="planner_status_tentative">Tentative</string>
-    <string name="planner_status_booked">Booked</string>
 
     <string name="planner_editor_title_add">New trip</string>
     <string name="planner_editor_title_edit">Edit trip</string>
-    <string name="planner_back">Back</string>
-    <string name="planner_edit">Edit</string>
-    <string name="planner_delete">Delete</string>
+    <string name="planner_delete_trip">Delete trip</string>
 
-    <string name="planner_country">Destination</string>
-    <string name="planner_country_sheet_title">Destination</string>
-    <string name="planner_pick_country">Pick a country</string>
-    <string name="planner_section_dates">Dates</string>
-    <string name="planner_start">Start</string>
-    <string name="planner_end">End</string>
-    <string name="planner_pick_date">Pick a date</string>
-    <string name="planner_section_status">Status</string>
-    <string name="planner_notes">Notes</string>
-    <string name="planner_notes_placeholder">Anything worth remembering about this trip</string>
+    <string name="planner_country">Country</string>
+    <string name="planner_country_sheet_title">Country</string>
+    <string name="planner_pick_country">Choose a country</string>
+    <string name="planner_start">From</string>
+    <string name="planner_end">To</string>
+    <string name="planner_pick_date">Choose a date</string>
     <string name="planner_save">Save trip</string>
+
+    <string name="planner_section_if_save">If you save this trip</string>
+    <string name="planner_section_live_note">Updates while you change the dates. Nothing is saved yet.</string>
+    <string name="planner_editor_draft_hint">Choose a country and dates to see what this trip does to your limits.</string>
+    <string name="planner_editor_no_data_title">Based on this trip only</string>
+    <string name="planner_editor_no_data_body">You have no recorded days yet, so earlier days are not counted. Saving the trip is still possible.</string>
+    <string name="planner_editor_length">Length of the trip</string>
+    <string name="planner_editor_conflicts">Conflicts</string>
+    <string name="planner_editor_schengen_title">Schengen 90/180</string>
+    <string name="planner_editor_schengen_line">%1$d of %2$d days after this trip · %3$d left</string>
+    <string name="planner_editor_schengen_loud_title">Schengen 90/180 · after this trip</string>
+    <string name="planner_editor_schengen_warn_sub">%1$d of %2$d days. Your other planned trip, %3$s, does not use Schengen days.</string>
+    <string name="planner_editor_schengen_warn_sub_no_other">%1$d of %2$d days.</string>
+    <string name="planner_editor_schengen_over_sub">You pass %1$d days on %2$s. End the trip on that day or earlier to stay within the limit.</string>
+    <string name="planner_editor_183_title">183-day rule · %1$s %2$d</string>
+    <string name="planner_editor_183_sub">Days in %1$s this tax year, with this trip</string>
+    <string name="planner_editor_183_value">%1$d of %2$d</string>
 
     <string name="planner_invalid_country">Pick a destination country.</string>
     <string name="planner_invalid_dates">Pick start and end dates.</string>
     <string name="planner_invalid_range">The end date must be on or after the start.</string>
 
     <string name="planner_delete_title">Delete trip?</string>
-    <string name="planner_delete_body">This removes the planned trip and its attachments.</string>
+    <string name="planner_delete_body">This removes the planned trip and its attachments. This cannot be undone.</string>
     <string name="planner_delete_confirm">Delete</string>
 
     <string name="planner_evidence_section">Booking confirmations</string>
-    <string name="planner_evidence_hint_new">Save the trip first, then attach booking confirmations.</string>
     <string name="planner_add_photo">Add photo</string>
     <string name="planner_add_document">Add PDF</string>
     <string name="planner_adding">Adding…</string>
     <string name="planner_evidence_empty">No attachments yet.</string>
     <string name="planner_evidence_kind_title">What kind of attachment?</string>
-
-    <!-- Projected impact ("what-if") -->
-    <string name="planner_projection_title">Projected impact</string>
-    <string name="planner_projection_caption">If you take these trips — this doesn’t change your recorded days.</string>
-    <string name="planner_projection_schengen">Schengen 90/180</string>
-    <string name="planner_schengen_ok">%1$d / %2$d days at peak</string>
-    <string name="planner_schengen_breach">Over limit — %1$d / %2$d days by %3$s</string>
-    <string name="planner_projection_residency">183-day residency</string>
-    <string name="planner_residency_crosses">%1$s — %2$d days, crosses %3$d</string>
-    <string name="planner_residency_ok">%1$s — %2$d / %3$d days</string>
-    <string name="planner_projection_visas">Visas</string>
-    <string name="planner_visa_needs">%1$s — visa needed</string>
-    <string name="planner_visa_expires_before">%1$s — visa expires before the trip</string>
-    <string name="planner_visa_covered">%1$s — visa covers it</string>
-    <string name="planner_visa_none">%1$s — no visa needed</string>
 
     <!-- Evidence graduation (realized trip → recorded stay) -->
     <string name="planner_graduate_title">This trip happened</string>
@@ -119,41 +127,4 @@
     <string name="planner_graduate_confirm_title">Move to records?</string>
     <string name="planner_graduate_confirm_body">The attachments move onto your recorded stay and this planned trip is removed.</string>
     <string name="planner_graduate_confirm_ok">Move</string>
-
-    <!-- Ephemeral what-if scratchpad -->
-    <string name="planner_whatif_title">What-if</string>
-    <string name="planner_whatif_entry">What-if planner</string>
-    <string name="planner_whatif_caption">Try trips without saving — they only affect this projection until you commit them.</string>
-    <plurals name="planner_whatif_baseline">
-        <item quantity="one">On top of your %1$d saved trip.</item>
-        <item quantity="other">On top of your %1$d saved trips.</item>
-    </plurals>
-    <string name="planner_whatif_drafts_section">Draft trips</string>
-    <string name="planner_whatif_empty">Add a trip below to see its projected impact.</string>
-    <string name="planner_whatif_add_section">Add a hypothetical trip</string>
-    <string name="planner_whatif_add_button">Add to what-if</string>
-    <string name="planner_whatif_remove">Remove</string>
-    <string name="planner_whatif_commit">Save changes</string>
-    <plurals name="planner_whatif_gap">
-        <item quantity="one">%1$d day free — tap to fill</item>
-        <item quantity="other">%1$d days free — tap to fill</item>
-    </plurals>
-    <string name="planner_whatif_conflict_title">Adjust overlapping trips?</string>
-    <string name="planner_whatif_conflict_body">Your change overlaps other trips. They’ll be adjusted as shown.</string>
-    <string name="planner_whatif_conflict_now">Now</string>
-    <string name="planner_whatif_conflict_after">After</string>
-    <string name="planner_whatif_conflict_apply">Apply</string>
-    <string name="planner_whatif_remove_ev_title">Remove trip with attachments?</string>
-    <string name="planner_whatif_remove_ev_body">This trip has booking confirmations. Removing it and saving will delete them.</string>
-    <string name="planner_whatif_clash_removed">%1$s removed</string>
-    <string name="planner_whatif_clash_shrunk">%1$s moved to %2$s – %3$s</string>
-    <string name="planner_whatif_clash_split">%1$s split in two around this trip</string>
-
-    <!-- Breach-fix optimizer -->
-    <string name="planner_fix_section">Ways to get under</string>
-    <plurals name="planner_fix_shorten">
-        <item quantity="one">Shorten %1$s by %2$d day</item>
-        <item quantity="other">Shorten %1$s by %2$d days</item>
-    </plurals>
-    <string name="planner_fix_remove">Remove %1$s</string>
 </resources>

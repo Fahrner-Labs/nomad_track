@@ -460,6 +460,28 @@ The revised failure screen uses a status mark (warning for storage full, unreada
 
 The done screen shows the restored counts, the settings notice (included or missing) and the not-part notice, with **Open Today** and **Set up tracking**. The tracking-permission notice appears only when the restored settings had tracking on and tracking permissions are missing; restoring settings never auto-starts tracking. Goldens cover every state in en and de at default and 200 % font scale in light and dark (`restore_*` in `androidApp/src/test/screenshots/`). The old Settings restore confirmation and backup-check dialogs are deleted; Settings > Check a backup opens the same restore flow at its read-only checking/summary step.
 
+### Trips and trip editor (FAH-707 frames, built in FAH-723)
+
+The Trips tab is built to `docs/design/FAH-707/mockup.html` (`trips` and `trip`, with `delete` confirm from
+`docs/design/FAH-706/mockup.html`). The What-If screen and its route and entry point are removed: the unsaved editor
+is the what-if, and the "If you save this trip" column updates live while country or dates change. The Map screen, its
+route, view model, Koin binding, MapLibre dependency and map strings are removed because nothing reached it.
+
+Overlapping planned trips are allowed with a warning and stay in the list. **Owner decision, 2026-12-15:** a calendar
+day inside two trips counts once in every total, for the trip that starts later (same start day: the later-saved
+trip, higher id); both trips carry an Overlap tag and an info line, and the footer adds the day rule when any trip
+overlaps. The domain simulation assigns each shared day to the later-starting trip before Schengen and 183-day counts
+(`TripOverlap` in `SimulateTrips.kt`; no schema or ADR change).
+
+Deviations from the frames: the inline add button reads **Add trip** (`planner_add`, per the FAH-723 issue text) where
+the frame reads "Plan a trip" (the empty state keeps "Plan a trip"); country names come from `CountryCatalog` in
+English in both languages, as on the rest of the app; the edit screen keeps the existing booking-confirmation and
+graduation sections below the projection (the frame for row 56 is FAH-719) and the status and notes fields are no
+longer edited in the form (stored values are preserved on save); the delete action is a Quiet danger button at the
+end of the edit screen, per the kit rule that delete is not a header icon, and opens the kit destructive `NomadDialog`.
+Goldens: `trips_*` and `trip_*` in `androidApp/src/test/screenshots/` cover en and de, 1.0x and 2.0x font, light
+and dark.
+
 *Decided (owner, 2026-12-14):* the **183-day hero and row use the current country**. The glossary names the current country as the subject of the 183-day card on Today ([183-day Rule](docs/glossary.md#183-day-rule), [Home Country](docs/glossary.md#home-country)).
 
 ## Decisions
@@ -493,6 +515,7 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Kotlin Multiplatform with native UI per platform | **fixed** | [ADR 0005](docs/decisions/0005-kotlin-multiplatform-with-native-ui.md) | none |
 | Local-first, no server: no screen implies an account or a cloud | **fixed** | [ADR 0008](docs/decisions/0008-local-first-no-server.md) | none |
 | Day attribution in the timezone of record | **fixed** | [ADR 0012](docs/decisions/0012-day-attribution-timezone-of-record.md) | none |
+| Overlapping planned trips | **fixed** (owner, 2026-12-15) | Owner: overlaps are allowed with a warning and marked in the Trips list, not only in the editor; a calendar day inside two trips counts once, for the trip that starts later (same start: later-saved). See Trips and trip editor | Implemented in FAH-723, `TripOverlap` in `SimulateTrips.kt`; no schema or ADR change |
 | Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
 | No dynamic colour (Material You) | **fixed** | Owner, 2026-12-14. No ADR; this file is the record (`NomadTrackTheme.kt` already does not offer it) | none |
 | Icon set | **fixed**, in code (FAH-711) | Owner, 2026-12-15: one set, Lucide 1.92.0 (ISC; Feather-derived icons MIT), no mix with Material or hand-drawn icons; the near substitutes and the 11 different shapes in [docs/design/icons.md](docs/design/icons.md) are accepted. Status marks (circle-check, triangle, octagon) stay the Dive Hub shapes. Stroke 2 or 1.75 is open until the owner picks on the device; one constant (`NomadIcons.StrokeWidth`). Notices in About and `THIRD_PARTY_NOTICES.md` | Built in FAH-711 (`ui/components/NomadIcons.kt`, `NomadIcon.kt`, `IconTile.kt`); Material icons removed |
