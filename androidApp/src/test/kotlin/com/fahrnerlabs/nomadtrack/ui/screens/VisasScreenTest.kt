@@ -109,6 +109,58 @@ class VisasScreenTest {
     }
 
     @Test
+    fun `past group is collapsed by default and expands to quiet history cards`() {
+        var pastClick: Long? = null
+        setContent(
+            state = ScreenshotSampleData.visasPastState,
+            onVisaClick = { pastClick = it },
+        )
+
+        composeRule.onNodeWithText("Past · 2").assertIsDisplayed()
+        composeRule.onNodeWithText("Expired, replaced or in countries you have not visited").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithTag("visas_past_card").fetchSemanticsNodes().isEmpty())
+
+        composeRule.onNodeWithTag("visas_past_toggle").performClick()
+        val cards = composeRule.onAllNodesWithTag("visas_past_card")
+        assertEquals(2, cards.fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Replaced by a newer visa").assertIsDisplayed()
+        composeRule.onNodeWithText("You are not in Thailand and have no trip planned there").assertIsDisplayed()
+
+        cards[0].performClick()
+        assertEquals(5L, pastClick)
+        composeRule.onNodeWithText("Vietnam · Tourist").assertIsDisplayed()
+    }
+
+    @Test
+    fun `expired attention stays the loud card and is not in the past group`() {
+        setContent(ScreenshotSampleData.visasExpiredAttentionState)
+
+        val loud = composeRule.onNodeWithTag("visas_loud_card")
+        loud.assertIsDisplayed()
+        loud.assertContentDescriptionEquals("Danger")
+        composeRule.onNodeWithText("THAILAND · TOURIST").assertIsDisplayed()
+        assertTrue(
+            composeRule.onAllNodesWithText("Expired", substring = true).fetchSemanticsNodes().isNotEmpty(),
+        )
+        composeRule.onNodeWithText("Past · 1").assertIsDisplayed()
+        composeRule.onNodeWithTag("visas_past_toggle").performClick()
+        assertEquals(1, composeRule.onAllNodesWithTag("visas_past_card").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun `only past shows the calm message and the past group`() {
+        setContent(ScreenshotSampleData.visasOnlyPastState)
+
+        composeRule.onNodeWithText("No active visas").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Your documents are all in the past. Add a new one to see its days.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Past · 2").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithTag("visas_loud_card").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithTag("visas_document_row").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
     fun `loading keeps static text, marks the area busy and shows no status or loud element`() {
         setContent(ScreenshotSampleData.visasLoadingState)
 

@@ -4,6 +4,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -21,6 +22,7 @@ class ScanForDocumentExpiryRemindersUseCase(
     // Provider, not value — see ScanForExpiryRemindersUseCase: singletons must not
     // freeze the timezone at first-injection time.
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
+    private val context: ExpiredDocumentContextLoaders = ExpiredDocumentContextLoaders(),
 ) {
     suspend operator fun invoke(): List<DocumentExpiryReminder> = scan()
 
@@ -35,10 +37,23 @@ class ScanForDocumentExpiryRemindersUseCase(
     private suspend fun scan(): List<DocumentExpiryReminder> {
         val now = clock.now()
         val zone = timeZone()
+        val today = now.toLocalDateTime(zone).date
+        val documents = documentRepository.getAll()
+        val expiredStates = expiredDocumentStates(
+            today = today,
+            now = now,
+            currentStayCountryCode = context.openStayCountry(),
+            plannedTrips = context.plannedTrips(),
+            visas = context.visas(),
+            personalDocuments = documents,
+            tz = zone,
+        )
         val reminders = mutableListOf<DocumentExpiryReminder>()
-        for (doc in documentRepository.getAll()) {
+        for (doc in documents) {
             val daysLeft = doc.daysRemaining(now, zone) ?: continue
             if (daysLeft < -GRACE_PERIOD_DAYS) continue
+            val ref = ExpiredDocumentRef(VisasDocumentSource.PERSONAL_DOCUMENT, doc.id)
+            if (expiredStates[ref]?.isQuiet == true) continue
             val bucket = BUCKETS.firstOrNull { daysLeft <= it } ?: continue
             val lastFired = store.lastFiredBucket(doc.id)
             if (lastFired != null && lastFired <= bucket) continue

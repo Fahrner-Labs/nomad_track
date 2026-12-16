@@ -3,6 +3,8 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
@@ -367,6 +369,143 @@ class TodayLimitsTest {
         assertEquals(StatusLevel.DANGER, hero.level)
         assertEquals(-10, hero.daysLeft)
         assertFalse(selection.allClear)
+    }
+
+    @Test
+    fun `expired documents away from here are quiet and stay off Today`() {
+        val stay = stay(1, "TH", "2026-11-20", null)
+        val expiredJapanVisa = visa(
+            id = 1,
+            country = "JP",
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+            validUntil = "2026-12-10",
+        )
+        val expiredLicence = PersonalDocument(
+            id = 2,
+            type = PersonalDocumentType.DRIVERS_LICENSE,
+            countryCode = "JP",
+            documentNumber = null,
+            fullName = null,
+            nationality = null,
+            issuedAt = null,
+            validUntil = LocalDate(2026, 12, 10).atStartOfDayIn(tz),
+            notes = null,
+            createdAt = now,
+        )
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay,
+                daysInCurrentCountry = 25,
+                schengenDays = 0,
+                recordedDays = 25,
+                schengenApplies = true,
+                visas = listOf(expiredJapanVisa),
+                personalDocuments = listOf(expiredLicence),
+            ),
+        )
+        assertTrue(candidates.none { it is TodayCandidate.Document })
+    }
+
+    @Test
+    fun `expired documents where the user is or is going still need attention on Today`() {
+        val stay = stay(1, "TH", "2026-11-20", null)
+        val expiredHere = visa(
+            id = 1,
+            country = "TH",
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+            validUntil = "2026-12-10",
+        )
+        val expiredJapanVisa = visa(
+            id = 2,
+            country = "JP",
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+            validUntil = "2026-12-10",
+        )
+        val trip = PlannedTrip(
+            id = 1,
+            countryCode = "JP",
+            startDate = today.plusDays(5),
+            endDate = today.plusDays(10),
+            status = PlannedTripStatus.TENTATIVE,
+            notes = null,
+            createdAt = now,
+        )
+        val passport = PersonalDocument(
+            id = 3,
+            type = PersonalDocumentType.PASSPORT,
+            countryCode = "US",
+            documentNumber = null,
+            fullName = null,
+            nationality = null,
+            issuedAt = null,
+            validUntil = LocalDate(2026, 12, 10).atStartOfDayIn(tz),
+            notes = null,
+            createdAt = now,
+        )
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay,
+                daysInCurrentCountry = 25,
+                schengenDays = 0,
+                recordedDays = 25,
+                schengenApplies = true,
+                visas = listOf(expiredHere, expiredJapanVisa),
+                personalDocuments = listOf(passport),
+                plannedTrips = listOf(trip),
+            ),
+        )
+        assertEquals(
+            setOf(
+                TodayDocumentKind.VISA to 1L,
+                TodayDocumentKind.VISA to 2L,
+                TodayDocumentKind.PERSONAL_DOCUMENT to 3L,
+            ),
+            candidates.filterIsInstance<TodayCandidate.Document>().map { it.documentKind to it.id }.toSet(),
+        )
+        assertTrue(candidates.filterIsInstance<TodayCandidate.Document>().all { it.level == StatusLevel.DANGER })
+    }
+
+    @Test
+    fun `an expired document superseded by a newer valid one is not a Today candidate`() {
+        val stay = stay(1, "TH", "2026-11-20", null)
+        val expired = visa(
+            id = 1,
+            country = "TH",
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+            validUntil = "2026-12-10",
+        )
+        val newer = visa(
+            id = 2,
+            country = "TH",
+            type = VisaType.TOURIST,
+            maxStayDays = 30,
+            validFrom = "2026-12-01",
+            validUntil = "2027-06-01",
+        )
+        val candidates = buildTodayCandidates(
+            TodayLimitInputs(
+                today = today,
+                now = now,
+                currentStay = stay,
+                daysInCurrentCountry = 25,
+                schengenDays = 0,
+                recordedDays = 25,
+                schengenApplies = true,
+                visas = listOf(expired, newer),
+                personalDocuments = emptyList(),
+            ),
+        )
+        assertTrue(
+            candidates.filterIsInstance<TodayCandidate.Document>().none { it.id == 1L },
+        )
     }
 
     @Test

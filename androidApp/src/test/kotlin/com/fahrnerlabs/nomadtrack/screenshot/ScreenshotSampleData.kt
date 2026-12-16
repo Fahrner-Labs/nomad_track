@@ -7,6 +7,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 import com.fahrnerlabs.nomadtrack.domain.model.StaySource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
 import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.computePeriodStats
 import com.fahrnerlabs.nomadtrack.domain.usecase.countRecordedDays
@@ -148,6 +149,66 @@ object ScreenshotSampleData {
             ),
             VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
         ),
+    )
+
+    private val vietnamPastStay = VisasDocumentUi(
+        source = VisasDocumentSource.VISA,
+        id = 5,
+        countryCode = "VN",
+        countryName = "Vietnam",
+        kind = DocumentKind.STAY_PERMISSION,
+        level = StatusLevel.NORMAL,
+        expiryLevel = StatusLevel.DANGER,
+        daysLeft = -30,
+        validUntilEpochMs = now - 30 * MS_PER_DAY,
+        visaType = VisaType.TOURIST,
+        expiredState = ExpiredDocumentState.QUIET_SUPERSEDED,
+    )
+
+    private val thailandPastStay = VisasDocumentUi(
+        source = VisasDocumentSource.VISA,
+        id = 6,
+        countryCode = "TH",
+        countryName = "Thailand",
+        kind = DocumentKind.STAY_PERMISSION,
+        level = StatusLevel.NORMAL,
+        expiryLevel = StatusLevel.DANGER,
+        daysLeft = -60,
+        validUntilEpochMs = now - 60 * MS_PER_DAY,
+        visaType = VisaType.TOURIST,
+        expiredState = ExpiredDocumentState.QUIET_NOT_RELEVANT,
+    )
+
+    private val expiredAttention = VisasDocumentUi(
+        source = VisasDocumentSource.VISA,
+        id = 7,
+        countryCode = "TH",
+        countryName = "Thailand",
+        kind = DocumentKind.STAY_PERMISSION,
+        level = StatusLevel.DANGER,
+        expiryLevel = StatusLevel.DANGER,
+        daysLeft = -5,
+        validUntilEpochMs = now - 5 * MS_PER_DAY,
+        maxStayDays = 30,
+        visaType = VisaType.TOURIST,
+        expiredState = ExpiredDocumentState.NEEDS_ATTENTION,
+    )
+
+    val visasPastState = VisasUiState(
+        sections = visasClearState.sections,
+        past = listOf(vietnamPastStay, thailandPastStay),
+    )
+
+    val visasOnlyPastState = VisasUiState(
+        past = listOf(vietnamPastStay, thailandPastStay),
+    )
+
+    val visasExpiredAttentionState = VisasUiState(
+        loud = expiredAttention,
+        sections = listOf(
+            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
+        ),
+        past = listOf(vietnamPastStay),
     )
 
     val visasEmptyState = VisasUiState()

@@ -17,6 +17,9 @@ import kotlin.time.Instant
 val Visa.expiryDate: LocalDate
     get() = validUntil.toLocalDateTime(TimeZone.UTC).date
 
+val Visa.validFromDate: LocalDate
+    get() = validFrom.toLocalDateTime(TimeZone.UTC).date
+
 fun Visa.daysRemaining(
     now: Instant,
     tz: TimeZone = TimeZone.currentSystemDefault(),

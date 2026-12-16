@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -36,6 +37,7 @@ class ScanForExpiryRemindersUseCase(
     // in — wrong for an app whose user changes zones routinely.
     private val timeZone: () -> TimeZone = TimeZone.Companion::currentSystemDefault,
     private val thresholds: () -> StatusThresholds = { StatusThresholds.Default },
+    private val context: ExpiredDocumentContextLoaders = ExpiredDocumentContextLoaders(),
 ) {
     suspend operator fun invoke(): List<ExpiryReminder> = scan()
 
@@ -50,11 +52,24 @@ class ScanForExpiryRemindersUseCase(
     private suspend fun scan(): List<ExpiryReminder> {
         val now = clock.now()
         val zone = timeZone()
+        val today = now.toLocalDateTime(zone).date
         val currentThresholds = thresholds()
+        val visas = visaRepository.getAll()
+        val expiredStates = expiredDocumentStates(
+            today = today,
+            now = now,
+            currentStayCountryCode = context.openStayCountry(),
+            plannedTrips = context.plannedTrips(),
+            visas = visas,
+            personalDocuments = context.personalDocuments(),
+            tz = zone,
+        )
         val reminders = mutableListOf<ExpiryReminder>()
-        for (visa in visaRepository.getAll()) {
+        for (visa in visas) {
             val daysLeft = visa.daysRemaining(now, zone)
             if (daysLeft < -GRACE_PERIOD_DAYS) continue
+            val ref = ExpiredDocumentRef(VisasDocumentSource.VISA, visa.id)
+            if (expiredStates[ref]?.isQuiet == true) continue
             val kind = visa.type.documentKind(visa.maxStayDays)
             val warningDays = expiryWarningDays(kind, currentThresholds)
             val steps = expiryReminderSteps(kind, currentThresholds)

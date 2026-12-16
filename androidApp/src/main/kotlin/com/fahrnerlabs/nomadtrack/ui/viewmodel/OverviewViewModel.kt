@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
@@ -20,9 +21,13 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentRef
 import com.fahrnerlabs.nomadtrack.domain.usecase.RESIDENCY_THRESHOLD_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
+import com.fahrnerlabs.nomadtrack.domain.usecase.expiredDocumentStates
 import com.fahrnerlabs.nomadtrack.domain.usecase.SchengenForecast
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_HORIZON_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_FORECAST_MIN_RECORDED_DAYS
@@ -95,6 +100,7 @@ data class OverviewSources(
     val evidence: EvidenceRepository,
     val visas: VisaRepository,
     val documents: PersonalDocumentRepository,
+    val trips: PlannedTripRepository,
 )
 
 class OverviewViewModel(
@@ -175,14 +181,19 @@ class OverviewViewModel(
             val pingsStart = recentStays.minOfOrNull { it.entryAt }
                 ?.let { minOf(it, recentPingsWindowStart) }
                 ?: recentPingsWindowStart
+            val documentsAndTrips = combine(
+                sources.documents.observeAll(),
+                sources.trips.observeAll(),
+            ) { documents, trips -> documents to trips }
             combine(
                 sources.pings.observeSince(pingsStart),
                 prefsFlow,
                 sources.visas.observeAll(),
                 sources.evidence.observeAll(),
-                sources.documents.observeAll(),
-            ) { recentPings, prefs, visas, evidence, documents ->
-                buildUiState(all, recentPings, prefs, visas, evidence, documents)
+                documentsAndTrips,
+            ) { recentPings, prefs, visas, evidence, documentsAndTrips ->
+                val (documents, plannedTrips) = documentsAndTrips
+                buildUiState(all, recentPings, prefs, visas, evidence, documents, plannedTrips)
             }
         }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
@@ -197,6 +208,7 @@ class OverviewViewModel(
         visas: List<Visa>,
         evidence: List<Evidence>,
         documents: List<PersonalDocument>,
+        plannedTrips: List<PlannedTrip>,
     ): OverviewUiState {
         val homeCountryCode = prefs.homeCountryCode
         val taxYearStartMonth = prefs.taxYearStartMonth
@@ -267,7 +279,9 @@ class OverviewViewModel(
                 schengenApplies = schengenApplies,
                 visas = visas,
                 documents = documents,
+                plannedTrips = plannedTrips,
                 thresholds = prefs.warningThresholds,
+                tz = timeZone,
             ),
         )
         return OverviewUiState(
@@ -302,17 +316,15 @@ class OverviewViewModel(
                 .take(4)
                 .map { (code, days) -> CountryDaysUi(code, CountryCatalog.nameFor(code), days) },
             period = periodStats.period,
-            documents = documents.map { document ->
-                DocumentCardUi(
-                    id = document.id,
-                    type = document.type,
-                    countryCode = document.countryCode,
-                    countryName = CountryCatalog.nameFor(document.countryCode),
-                    validUntilEpochMs = document.validUntil?.toEpochMilliseconds(),
-                    daysRemaining = document.daysRemaining(nowInstant),
-                    isExpired = document.isExpired(nowInstant),
-                )
-            },
+            documents = buildTodayDocumentCards(
+                documents = documents,
+                visas = visas,
+                currentStay = current,
+                plannedTrips = plannedTrips,
+                today = today,
+                now = nowInstant,
+                tz = timeZone,
+            ),
         )
     }
 
@@ -343,6 +355,42 @@ class OverviewViewModel(
     )
 }
 
+internal fun buildTodayDocumentCards(
+    documents: List<PersonalDocument>,
+    visas: List<Visa>,
+    currentStay: CountryStay?,
+    plannedTrips: List<PlannedTrip>,
+    today: LocalDate,
+    now: kotlin.time.Instant,
+    tz: TimeZone,
+): List<DocumentCardUi> {
+    val expiredStates = expiredDocumentStates(
+        today = today,
+        now = now,
+        currentStayCountryCode = currentStay?.countryCode,
+        plannedTrips = plannedTrips,
+        visas = visas,
+        personalDocuments = documents,
+        tz = tz,
+    )
+    return documents
+        .filter { document ->
+            val ref = ExpiredDocumentRef(VisasDocumentSource.PERSONAL_DOCUMENT, document.id)
+            expiredStates[ref]?.isQuiet != true
+        }
+        .map { document ->
+            DocumentCardUi(
+                id = document.id,
+                type = document.type,
+                countryCode = document.countryCode,
+                countryName = CountryCatalog.nameFor(document.countryCode),
+                validUntilEpochMs = document.validUntil?.toEpochMilliseconds(),
+                daysRemaining = document.daysRemaining(now, tz),
+                isExpired = document.isExpired(now, tz),
+            )
+        }
+}
+
 internal data class TodayLimitsUiInputs(
     val all: List<CountryStay>,
     val today: LocalDate,
@@ -354,7 +402,9 @@ internal data class TodayLimitsUiInputs(
     val schengenApplies: Boolean,
     val visas: List<Visa>,
     val documents: List<PersonalDocument>,
+    val plannedTrips: List<PlannedTrip> = emptyList(),
     val thresholds: StatusThresholds,
+    val tz: TimeZone = TimeZone.currentSystemDefault(),
 )
 
 internal fun buildTodayLimitsUi(inputs: TodayLimitsUiInputs): TodayLimitsUi? {
@@ -370,7 +420,9 @@ internal fun buildTodayLimitsUi(inputs: TodayLimitsUiInputs): TodayLimitsUi? {
             schengenApplies = inputs.schengenApplies,
             visas = inputs.visas,
             personalDocuments = inputs.documents,
+            plannedTrips = inputs.plannedTrips,
             thresholds = inputs.thresholds,
+            tz = inputs.tz,
         ),
     )
     val selection = selectTodayHero(candidates) ?: return null

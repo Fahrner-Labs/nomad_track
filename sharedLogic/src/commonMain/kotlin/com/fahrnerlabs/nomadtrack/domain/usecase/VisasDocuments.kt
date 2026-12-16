@@ -2,6 +2,7 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
@@ -25,6 +26,7 @@ data class VisasDocumentCandidate(
     val stayLevel: StatusLevel? = null,
     val maxStayDays: Int? = null,
     val daysUsedOnStay: Int? = null,
+    val expiredState: ExpiredDocumentState? = null,
 ) {
     val daysUntilStayLimit: Int?
         get() = if (maxStayDays != null && daysUsedOnStay != null) {
@@ -40,6 +42,7 @@ data class VisasDocumentsInput(
     val currentStay: CountryStay?,
     val visas: List<Visa>,
     val personalDocuments: List<PersonalDocument>,
+    val plannedTrips: List<PlannedTrip> = emptyList(),
     val thresholds: StatusThresholds = StatusThresholds.Default,
     val tz: TimeZone = TimeZone.currentSystemDefault(),
 )
@@ -47,15 +50,38 @@ data class VisasDocumentsInput(
 data class VisasDocumentSelection(
     val loud: VisasDocumentCandidate?,
     val others: List<VisasDocumentCandidate>,
+    val past: List<VisasDocumentCandidate> = emptyList(),
 )
 
-fun buildVisasDocuments(input: VisasDocumentsInput): List<VisasDocumentCandidate> =
-    input.visas.map { visa -> visaCandidate(visa, input) } +
-        input.personalDocuments.map { document -> documentCandidate(document, input) }
+fun buildVisasDocuments(input: VisasDocumentsInput): List<VisasDocumentCandidate> {
+    val expiredStates = expiredDocumentStates(
+        today = input.today,
+        now = input.now,
+        currentStayCountryCode = input.currentStay?.countryCode,
+        plannedTrips = input.plannedTrips,
+        visas = input.visas,
+        personalDocuments = input.personalDocuments,
+        tz = input.tz,
+    )
+    return input.visas.map { visa ->
+        visaCandidate(
+            visa,
+            input,
+            expiredStates[ExpiredDocumentRef(VisasDocumentSource.VISA, visa.id)],
+        )
+    } + input.personalDocuments.map { document ->
+        documentCandidate(
+            document,
+            input,
+            expiredStates[ExpiredDocumentRef(VisasDocumentSource.PERSONAL_DOCUMENT, document.id)],
+        )
+    }
+}
 
 fun selectVisasDocuments(candidates: List<VisasDocumentCandidate>): VisasDocumentSelection {
+    val active = candidates.filter { it.expiredState?.isQuiet != true }
     val loud = selectLoudElement(
-        candidates
+        active
             .filter { it.level.isLoud }
             .map { candidate ->
                 StatusCandidate(
@@ -70,7 +96,7 @@ fun selectVisasDocuments(candidates: List<VisasDocumentCandidate>): VisasDocumen
                 )
             },
     )?.item
-    val others = candidates
+    val others = active
         .filter { it !== loud }
         .sortedWith(
             compareBy(
@@ -79,13 +105,24 @@ fun selectVisasDocuments(candidates: List<VisasDocumentCandidate>): VisasDocumen
                 { if (it.kind == DocumentKind.STAY_PERMISSION) 0 else 1 },
             ),
         )
-    return VisasDocumentSelection(loud = loud, others = others)
+    val past = candidates
+        .filter { it.expiredState?.isQuiet == true }
+        .sortedWith(
+            compareByDescending<VisasDocumentCandidate> { it.daysUntilExpiry ?: Int.MIN_VALUE }
+                .thenByDescending { it.id },
+        )
+    return VisasDocumentSelection(loud = loud, others = others, past = past)
 }
 
-private fun visaCandidate(visa: Visa, input: VisasDocumentsInput): VisasDocumentCandidate {
+private fun visaCandidate(
+    visa: Visa,
+    input: VisasDocumentsInput,
+    expiredState: ExpiredDocumentState?,
+): VisasDocumentCandidate {
     val kind = visa.type.documentKind(visa.maxStayDays)
     val days = visa.daysRemaining(input.now, input.tz)
     val expiryLevel = statusLevel(StatusCheck.Expiry(kind, days), input.thresholds)
+    val quiet = expiredState?.isQuiet == true
     if (kind == DocumentKind.STAY_PERMISSION && visa.maxStayDays != null) {
         val daysUsed = input.currentStay
             ?.takeIf { visa.isActiveFor(it.countryCode, input.now) }
@@ -96,7 +133,11 @@ private fun visaCandidate(visa: Visa, input: VisasDocumentsInput): VisasDocument
                 input.thresholds,
             )
         }
-        val level = if (stayLevel != null) maxOf(expiryLevel, stayLevel) else expiryLevel
+        val level = when {
+            quiet -> StatusLevel.NORMAL
+            stayLevel != null -> maxOf(expiryLevel, stayLevel)
+            else -> expiryLevel
+        }
         val stayLeft = daysUsed?.let { visa.maxStayDays - it }
         val consequenceDate = when {
             stayLevel == null -> input.today.plusDays(maxOf(0, days))
@@ -115,6 +156,7 @@ private fun visaCandidate(visa: Visa, input: VisasDocumentsInput): VisasDocument
             stayLevel = stayLevel,
             maxStayDays = visa.maxStayDays,
             daysUsedOnStay = daysUsed,
+            expiredState = expiredState,
         )
     }
     return VisasDocumentCandidate(
@@ -122,32 +164,36 @@ private fun visaCandidate(visa: Visa, input: VisasDocumentsInput): VisasDocument
         id = visa.id,
         countryCode = visa.countryCode,
         kind = kind,
-        level = expiryLevel,
+        level = if (quiet) StatusLevel.NORMAL else expiryLevel,
         expiryLevel = expiryLevel,
         daysUntilExpiry = days,
         consequenceDate = input.today.plusDays(maxOf(0, days)),
+        expiredState = expiredState,
     )
 }
 
 private fun documentCandidate(
     document: PersonalDocument,
     input: VisasDocumentsInput,
+    expiredState: ExpiredDocumentState?,
 ): VisasDocumentCandidate {
     val days = document.daysRemaining(input.now, input.tz)
-    val level = personalDocumentStatusLevel(document.type, days, input.thresholds)
+    val expiryLevel = personalDocumentStatusLevel(document.type, days, input.thresholds)
+    val quiet = expiredState?.isQuiet == true
     return VisasDocumentCandidate(
         source = VisasDocumentSource.PERSONAL_DOCUMENT,
         id = document.id,
         countryCode = document.countryCode,
         kind = document.type.documentKind(),
-        level = level,
-        expiryLevel = level,
+        level = if (quiet) StatusLevel.NORMAL else expiryLevel,
+        expiryLevel = expiryLevel,
         daysUntilExpiry = days,
         consequenceDate = if (days == null) {
             input.today
         } else {
             input.today.plusDays(maxOf(0, days))
         },
+        expiredState = expiredState,
     )
 }
 
