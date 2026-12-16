@@ -196,25 +196,13 @@ fun WhatIfScreen(
 
     pendingRemoval?.let { trip ->
         NomadDialog(
+            title = stringResource(R.string.planner_whatif_remove_ev_title),
+            body = stringResource(R.string.planner_whatif_remove_ev_body),
             onDismissRequest = { pendingRemoval = null },
-            title = { Text(stringResource(R.string.planner_whatif_remove_ev_title)) },
-            text = { Text(stringResource(R.string.planner_whatif_remove_ev_body)) },
-            confirmButton = {
-                NomadButton(
-                    text = stringResource(R.string.planner_delete_confirm),
-                    onClick = {
-                        viewModel.removeTrip(trip.key)
-                        pendingRemoval = null
-                    },
-                    style = NomadButtonStyle.Destructive,
-                )
-            },
-            dismissButton = {
-                NomadButton(
-                    text = stringResource(R.string.comp_cancel),
-                    onClick = { pendingRemoval = null },
-                    style = NomadButtonStyle.Quiet,
-                )
+            confirmLabel = stringResource(R.string.planner_delete_confirm),
+            onConfirm = {
+                viewModel.removeTrip(trip.key)
+                pendingRemoval = null
             },
         )
     }

@@ -632,34 +632,20 @@ private fun MergeSection(
         val exit = other.exitAt?.toLocalDateTime(tz)?.date?.toString()
             ?: stringResource(R.string.comp_now)
         NomadDialog(
+            title = stringResource(R.string.staydetail_merge_dialog_title),
+            body = stringResource(
+                R.string.staydetail_merge_dialog_body,
+                CountryCatalog.nameFor(other.countryCode),
+                entry.toString(),
+                exit,
+            ),
             onDismissRequest = { pendingMerge = null },
-            title = { Text(stringResource(R.string.staydetail_merge_dialog_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.staydetail_merge_dialog_body,
-                        CountryCatalog.nameFor(other.countryCode),
-                        entry.toString(),
-                        exit,
-                    ),
-                )
-            },
-            confirmButton = {
-                NomadButton(
-                    text = stringResource(R.string.staydetail_merge_confirm),
-                    enabled = !busy,
-                    onClick = {
-                        onConfirmMerge(other.id)
-                        pendingMerge = null
-                    },
-                )
-            },
-            dismissButton = {
-                NomadButton(
-                    text = stringResource(R.string.comp_cancel),
-                    onClick = { pendingMerge = null },
-                    style = NomadButtonStyle.Quiet,
-                )
+            confirmLabel = stringResource(R.string.staydetail_merge_confirm),
+            confirmStyle = NomadButtonStyle.Primary,
+            confirmEnabled = !busy,
+            onConfirm = {
+                onConfirmMerge(other.id)
+                pendingMerge = null
             },
         )
     }

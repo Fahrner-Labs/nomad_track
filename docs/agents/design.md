@@ -30,6 +30,7 @@ Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate 
 | `settings_light.png`, `settings_dark.png` | Settings |
 | `reminders_light.png`, `reminders_dark.png` | Reminders and warnings |
 | `country_badge_light.png`, `country_badge_dark.png` | Country badge component (three sizes, neutral fallback) |
+| `restore_*` | Restore flow and onboarding welcome choices: every state in en and de at default and 200 % font scale, light and dark (FAH-702) |
 
 They are rendered with `OverviewSampleData` and `ScreenshotSampleData` — the sample countries, dates, visas and
 documents the debug build seeds — at 411 × 891 dp, 420 dpi, English, light and dark `NomadTrackTheme`. The sample

@@ -221,7 +221,7 @@ class BackupRestorer(
     ) {
         // Bulk insert: pings dominate a real backup by count.
         insertPings(
-            manifest.pings.map { backup ->
+            manifest.pings.sortedBy { it.id }.map { backup ->
                 LocationPing(
                     id = 0L, // assigned on insert
                     timestamp = Instant.fromEpochMilliseconds(backup.timestampEpochMs),

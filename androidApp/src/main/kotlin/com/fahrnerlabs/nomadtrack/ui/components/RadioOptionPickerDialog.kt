@@ -39,9 +39,12 @@ fun <T : Any> RadioOptionPickerDialog(
 ) {
     var selection by remember { mutableStateOf(initialSelection) }
     NomadDialog(
+        title = title,
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+        confirmLabel = stringResource(R.string.comp_save),
+        confirmStyle = NomadButtonStyle.Primary,
+        onConfirm = { onConfirm(selection) },
+        content = {
             LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
                 items(options, key = { it }) { option ->
                     val isSelected = option == selection
@@ -58,19 +61,6 @@ fun <T : Any> RadioOptionPickerDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_save),
-                onClick = { onConfirm(selection) },
-            )
-        },
-        dismissButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_cancel),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
         },
     )
 }

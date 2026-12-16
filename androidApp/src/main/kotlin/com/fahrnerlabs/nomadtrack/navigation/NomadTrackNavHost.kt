@@ -37,6 +37,7 @@ import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
 import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
+import com.fahrnerlabs.nomadtrack.restore.RestoreRoute
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentDetailScreen
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentEditorScreen
 import com.fahrnerlabs.nomadtrack.share.ShareReceiverScreen
@@ -84,8 +85,6 @@ import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
 import com.fahrnerlabs.nomadtrack.visa.VisaEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.BackupStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.ExportStatus
-import com.fahrnerlabs.nomadtrack.ui.components.RestoreConfirmDialog
-import com.fahrnerlabs.nomadtrack.viewmodel.BackupCheckStatus
 import com.fahrnerlabs.nomadtrack.viewmodel.RemindersAndWarningsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import kotlinx.datetime.TimeZone
@@ -326,8 +325,12 @@ fun NomadTrackNavHost(
                         }
                     }
                 },
+                onRestoreFromBackup = { navController.navigate(NomadTrackRoute.Restore) },
                 contentPadding = contentPadding,
             )
+        }
+        composable<NomadTrackRoute.Restore> {
+            RestoreRoute(navController = navController, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.Diagnostics> {
             DiagnosticsScreen(
@@ -505,6 +508,7 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
             onAddStay = { country, entry, exit, notes, onResult ->
                 viewModel.addManualStay(country, entry, exit, notes, onResult)
             },
+            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
         ),
         contentPadding = contentPadding,
     )
@@ -635,18 +639,6 @@ private fun SettingsRoute(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri -> uri?.let(settingsVm::backupTo) }
 
-    // Restore is pick-first: the picked archive is dry-run inspected and the
-    // confirmation shows the report, so consent is informed instead of blind.
-    val restoreLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let(settingsVm::prepareRestore) }
-    val pendingRestore by settingsVm.pendingRestore.collectAsStateWithLifecycle()
-
-    val checkBackupLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri -> uri?.let(settingsVm::checkBackup) }
-    val backupCheck by settingsVm.backupCheck.collectAsStateWithLifecycle()
-
     val autoBackupFolderLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
@@ -675,12 +667,8 @@ private fun SettingsRoute(
             autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
             exportInProgress = exportStatus is ExportStatus.InProgress,
             exportMessage = exportStatus.toMessage(),
-            backupInProgress = backupStatus is BackupStatus.Exporting ||
-                backupStatus is BackupStatus.Importing,
+            backupInProgress = backupStatus is BackupStatus.Exporting,
             backupMessage = backupStatus.toMessage(),
-            backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
-            backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
-            backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.failure,
             appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
             pdfExportLanguage = pdfExportLanguage,
         ),
@@ -723,9 +711,8 @@ private fun SettingsRoute(
                 pdfLauncher.launch(defaultFilename("pdf"))
             },
             onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
-            onRestoreClick = { restoreLauncher.launch(arrayOf("application/zip")) },
-            onCheckBackupClick = { checkBackupLauncher.launch(arrayOf("application/zip")) },
-            onDismissBackupCheck = settingsVm::dismissBackupCheck,
+            onRestoreClick = { navController.navigate(NomadTrackRoute.Restore) },
+            onCheckBackupClick = { navController.navigate(NomadTrackRoute.Restore) },
             onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
             onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
             onBack = { navController.popBackStack() },
@@ -733,15 +720,6 @@ private fun SettingsRoute(
         contentPadding = contentPadding,
     )
 
-    pendingRestore?.let { pending ->
-        RestoreConfirmDialog(
-            inspecting = pending.inspecting,
-            inspection = pending.inspection,
-            error = pending.error,
-            onConfirm = settingsVm::confirmPendingRestore,
-            onCancel = settingsVm::cancelPendingRestore,
-        )
-    }
 }
 
 private fun ExportStatus.toMessage(): String? = when (this) {
@@ -753,13 +731,8 @@ private fun ExportStatus.toMessage(): String? = when (this) {
 private fun BackupStatus.toMessage(): String? = when (this) {
     BackupStatus.Idle -> null
     BackupStatus.Exporting -> "Building backup…"
-    BackupStatus.Importing -> "Restoring from backup…"
     is BackupStatus.ExportSuccess -> backupCountsLine(
         verb = "Saved",
-        counts = BackupCounts(stays, evidence, visas, visaEvidence, personalDocuments, personalDocumentEvidence, pings),
-    )
-    is BackupStatus.ImportSuccess -> backupCountsLine(
-        verb = "Restored",
         counts = BackupCounts(stays, evidence, visas, visaEvidence, personalDocuments, personalDocumentEvidence, pings),
     )
     is BackupStatus.Failed -> "Failed: $message"

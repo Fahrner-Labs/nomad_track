@@ -3,7 +3,6 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,18 +14,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
-import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
-import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
-import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
-import com.fahrnerlabs.nomadtrack.ui.components.BackupFailureMessage
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
@@ -36,15 +28,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
-import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
@@ -74,9 +62,6 @@ data class SettingsUi(
     val exportMessage: String?,
     val backupInProgress: Boolean,
     val backupMessage: String?,
-    val backupCheckInProgress: Boolean = false,
-    val backupCheckResult: BackupInspection? = null,
-    val backupCheckError: BackupFailure? = null,
     val appVersion: String,
     val pdfExportLanguage: PdfExportLanguage = PdfExportLanguage.ENGLISH,
 )
@@ -103,7 +88,6 @@ data class SettingsActions(
     val onBackupClick: () -> Unit,
     val onRestoreClick: () -> Unit,
     val onCheckBackupClick: () -> Unit,
-    val onDismissBackupCheck: () -> Unit = {},
     val onOpenExport: (() -> Unit)? = null,
     val onOpenBackup: (() -> Unit)? = null,
     val onBack: () -> Unit,
@@ -192,15 +176,6 @@ fun SettingsScreen(
         AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
         Spacer(Modifier.height(8.dp))
     }
-    }
-
-    if (ui.backupCheckInProgress || ui.backupCheckResult != null || ui.backupCheckError != null) {
-        BackupCheckDialog(
-            inProgress = ui.backupCheckInProgress,
-            inspection = ui.backupCheckResult,
-            error = ui.backupCheckError,
-            onDismiss = actions.onDismissBackupCheck,
-        )
     }
 
     if (showPdfLanguagePicker) {
@@ -600,48 +575,5 @@ private fun AboutRow(version: String) {
         icon = NomadIcons.Info,
         title = "NomadTrack",
         subtitle = stringResource(R.string.settings_version, version),
-    )
-}
-
-
-
-/**
- * Result of the read-only backup dry run (task: backup checker). The verdict
- * is honest: "restorable" means the real restore code succeeded against a
- * throwaway database, and the chain verdict re-proves the archive's pings.
- */
-@Composable
-private fun BackupCheckDialog(
-    inProgress: Boolean,
-    inspection: BackupInspection?,
-    error: BackupFailure?,
-    onDismiss: () -> Unit,
-) {
-    NomadDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            NomadButton(
-                text = stringResource(R.string.settings_close),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
-        },
-        title = { Text(stringResource(R.string.settings_backup_check_title)) },
-        text = {
-            when {
-                inProgress -> Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                    Text(stringResource(R.string.settings_backup_check_running))
-                }
-                error != null -> BackupFailureMessage(error)
-                inspection != null -> BackupInspectionSummary(
-                    inspection = inspection,
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                )
-            }
-        },
     )
 }

@@ -283,7 +283,27 @@ class TodayScreenTest {
         }
     }
 
-    private fun actions(checkTracking: () -> Unit = {}) = OverviewScreenActions(
+    @Test
+    fun `tracking off with recorded data explains it and offers the setup path`() {
+        var setup = false
+        setContent(
+            OverviewSampleData.insideState.copy(isTrackingEnabled = false),
+            actions(onSetupTracking = { setup = true }),
+        )
+
+        composeRule.onNodeWithTag("today_tracking_off").assertIsDisplayed()
+        composeRule.onNodeWithText("Tracking is off").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "NomadTrack records nothing new until you set up tracking on this phone.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithTag("today_tracking_off").performClick()
+        assertTrue(setup)
+    }
+
+    private fun actions(
+        checkTracking: () -> Unit = {},
+        onSetupTracking: () -> Unit = {},
+    ) = OverviewScreenActions(
         onSeeAllStaysClick = {},
         on183DayCardClick = {},
         onSchengenCardClick = {},
@@ -298,5 +318,6 @@ class TodayScreenTest {
         onSettingsClick = {},
         onCheckTrackingClick = checkTracking,
         onAddStay = { _, _, _, _, _ -> },
+        onSetupTrackingClick = onSetupTracking,
     )
 }

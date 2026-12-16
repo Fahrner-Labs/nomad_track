@@ -41,7 +41,7 @@
     <string name="settings_restore_title">Restore from backup</string>
     <string name="settings_restore_subtitle">Replaces all data on this device</string>
     <string name="settings_check_backup_title">Check a backup</string>
-    <string name="settings_check_backup_subtitle">Inspect contents and verify integrity — nothing is restored</string>
+    <string name="settings_check_backup_subtitle">Inspect contents and verify integrity before restoring</string>
     <string name="settings_troubleshoot_section">Troubleshoot</string>
     <string name="settings_tracking_health_title">Tracking health</string>
     <string name="settings_tracking_health_subtitle">System status, permissions, last ping, ping counts</string>
@@ -51,8 +51,5 @@
     <string name="settings_share_logs_subtitle">Export the on-device log to send for support. No location coordinates are included.</string>
     <string name="settings_about_section">About</string>
     <string name="settings_version">Version %1$s</string>
-    <string name="settings_close">Close</string>
-    <string name="settings_backup_check_title">Backup check</string>
-    <string name="settings_backup_check_running">Dry-running the restore…</string>
     <string name="settings_pdf_language_title">PDF language</string>
 </resources>

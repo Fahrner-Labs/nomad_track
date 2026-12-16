@@ -73,4 +73,10 @@
     <string name="comp_numeric_hint_plus_minus">Use + and −, or type a value.</string>
     <string name="comp_numeric_range">Range %1$s to %2$s%3$s, step %4$s</string>
     <string name="comp_numeric_few_values">\u0020· few values, so plus and minus only</string>
+    <!-- Hold to confirm (docs/design/components.md, FAH-707) -->
+    <string name="comp_hold_hint">Press and hold for %1$d seconds. Letting go stops it.</string>
+    <string name="comp_hold_holding">Keep holding …</string>
+    <string name="comp_hold_almost">Almost there …</string>
+    <string name="comp_hold_count">Keep holding · %1$d of %2$d s</string>
+    <string name="comp_hold_reduced">Reduced motion: the bar moves once a second and the label counts. Keep holding.</string>
 </resources>

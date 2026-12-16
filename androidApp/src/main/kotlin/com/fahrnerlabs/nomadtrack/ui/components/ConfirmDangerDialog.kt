@@ -1,10 +1,7 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.fahrnerlabs.nomadtrack.R
 
 /**
  * The destructive-action confirmation dialog (review §4.16) — warning icon,
@@ -21,30 +18,13 @@ fun ConfirmDangerDialog(
     confirmEnabled: Boolean = true,
 ) {
     NomadDialog(
+        title = title,
+        body = body,
         onDismissRequest = onDismiss,
-        icon = {
-            NomadIcon(
-                icon = NomadIcons.StatusWarn,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-            )
-        },
-        title = { Text(title) },
-        text = { Text(body) },
-        confirmButton = {
-            NomadButton(
-                text = confirmLabel,
-                enabled = confirmEnabled,
-                onClick = onConfirm,
-                style = NomadButtonStyle.Destructive,
-            )
-        },
-        dismissButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_cancel),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
-        },
+        confirmLabel = confirmLabel,
+        confirmEnabled = confirmEnabled,
+        onConfirm = onConfirm,
+        statusMark = NomadIcons.StatusWarn,
+        statusTint = MaterialTheme.colorScheme.error,
     )
 }

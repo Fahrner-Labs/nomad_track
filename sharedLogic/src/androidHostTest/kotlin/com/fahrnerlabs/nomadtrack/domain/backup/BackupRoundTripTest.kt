@@ -19,6 +19,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PingSource
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.integrity.ChainBreakReason
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.integrity.SealPingChainUseCase
@@ -464,6 +465,99 @@ class BackupRoundTripTest {
     // ---- backup checker (InspectBackup) ----
 
     private val inspector = InspectBackup(com.fahrnerlabs.nomadtrack.data.integrity.MessageDigestHasher())
+
+    @Test
+    fun legacyManifestWithEqualTimestampTiePingsVerifiesAfterRestore() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        val tieTimestamp = Instant.fromEpochMilliseconds(day(399) + 1_000)
+        source.pings.insert(
+            timestamp = tieTimestamp,
+            latitude = 48.2,
+            longitude = 16.3,
+            accuracyMeters = 10.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+        source.pings.insert(
+            timestamp = tieTimestamp,
+            latitude = 49.2,
+            longitude = 17.3,
+            accuracyMeters = 10.0,
+            countryCode = "DE",
+            source = PingSource.GPS,
+        )
+        val hasher = MessageDigestHasher()
+        SealPingChainUseCase(
+            pingRepository = source.pings,
+            chainRepository = source.chain,
+            hasher = hasher,
+            clock = fixedClock,
+            minInterval = kotlin.time.Duration.ZERO,
+        )()
+        val manifest = builder(source).build()
+        val legacyManifest = manifest.copy(pings = manifest.pings.reversed())
+
+        val report = inspector.inspect(legacyManifest, newDb().database) { true }
+        assertTrue(assertIs<ChainVerification.Segments>(report.chain).allVerified)
+
+        val target = repos(newDb(), fixedClock)
+        restorer(target).restore(
+            manifest = legacyManifest,
+            stayEvidenceFileResolver = { _, e -> e.filePath },
+            visaEvidenceFileResolver = { _, e -> e.filePath },
+            personalDocumentEvidenceFileResolver = { _, e -> e.filePath },
+        )
+        val restored = assertIs<ChainVerification.Segments>(
+            VerifyPingChainUseCase(target.pings, target.chain, hasher)(),
+        )
+        assertTrue(restored.allVerified)
+    }
+
+    @Test
+    fun tamperingOnePingInBackupFlagsOnlyThatDayAsData() = runBlocking {
+        val source = repos(newDb(), fixedClock)
+        for (dayNumber in listOf(397, 398, 399)) {
+            source.pings.insert(
+                timestamp = Instant.fromEpochMilliseconds(day(dayNumber) + 1_000),
+                latitude = 48.2,
+                longitude = 16.3,
+                accuracyMeters = 10.0,
+                countryCode = "DE",
+                source = PingSource.GPS,
+            )
+        }
+        SealPingChainUseCase(
+            pingRepository = source.pings,
+            chainRepository = source.chain,
+            hasher = MessageDigestHasher(),
+            clock = fixedClock,
+            minInterval = kotlin.time.Duration.ZERO,
+        )()
+        val manifest = builder(source).build()
+        val tampered = manifest.copy(
+            pings = manifest.pings.map { ping ->
+                if (ping.timestampEpochMs in day(398) until day(399)) {
+                    ping.copy(latitude = ping.latitude + 0.01)
+                } else {
+                    ping
+                }
+            },
+        )
+
+        val report = inspector.inspect(tampered, newDb().database) { true }
+        val segments = assertIs<ChainVerification.Segments>(report.chain)
+        assertFalse(segments.allVerified)
+        val broken = segments.segments.filterIsInstance<ChainSegment.Broken>()
+        assertEquals(1, broken.size)
+        assertEquals(ChainBreakReason.DATA, broken.single().reason)
+        assertEquals(398, broken.single().fromDay.toEpochDays().toInt())
+        assertEquals(
+            listOf(397, 399),
+            segments.segments.filterIsInstance<ChainSegment.Verified>().flatMap { segment ->
+                (segment.fromDay.toEpochDays().toInt()..segment.toDay.toEpochDays().toInt()).toList()
+            },
+        )
+    }
 
     @Test
     fun `inspect reports counts, verifies the chain, and flags missing files`() = runBlocking {

@@ -130,6 +130,7 @@ object ScreenHeader {
         actions: List<ScreenHeaderAction> = emptyList(),
         overflowActions: List<ScreenHeaderAction> = emptyList(),
         labelledAction: ScreenHeaderLabelledAction? = null,
+        navigationEnabled: Boolean = true,
     ) {
         val colors = MaterialTheme.nomadColors
         val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
@@ -164,6 +165,7 @@ object ScreenHeader {
                     contentDescription = navDescription,
                     onClick = onNavigationClick,
                     tint = colors.ink,
+                    enabled = navigationEnabled,
                 )
                 HeaderTitleArea(
                     modifier = Modifier.weight(1f),
