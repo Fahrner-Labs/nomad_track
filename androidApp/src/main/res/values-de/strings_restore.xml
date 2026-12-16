@@ -59,7 +59,7 @@
     <string name="restore_done_title">Backup wiederhergestellt</string>
     <string name="restore_done_body">Deine Einträge sind wieder auf diesem Gerät.</string>
     <string name="restore_tracking_title">Tracking braucht wieder Berechtigungen</string>
-    <string name="restore_tracking_body">NomadTrack erfasst nichts Neues, bis du Standort, Benachrichtigungen und Akku-Nutzung auf diesem Gerät erlaubst.</string>
+    <string name="restore_tracking_body">In diesem Backup war Tracking an. NomadTrack erfasst nichts Neues, bis du Tracking auf diesem Gerät wieder einschaltest.</string>
     <string name="restore_open_today">Heute öffnen</string>
     <string name="restore_setup_tracking">Tracking einrichten</string>
     <string name="restore_settings_included_title">Einstellungen kommen mit zurück</string>

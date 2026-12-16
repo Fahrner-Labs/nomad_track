@@ -52,6 +52,7 @@ object RestoreSampleData {
         chain = null,
         firstCrossingAt = firstCrossingAt,
         lastCrossingAt = lastCrossingAt,
+        trackingEnabled = true,
     )
 
     val warningInspection = defaultInspection.copy(

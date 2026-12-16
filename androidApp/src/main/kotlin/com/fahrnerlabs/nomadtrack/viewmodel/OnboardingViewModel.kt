@@ -70,6 +70,14 @@ class OnboardingViewModel(
         _state.value = BaselineResolveState.Skipped
     }
 
+    /** Sets the starting country from the manual country picker. */
+    fun selectCountry(countryCode: String) {
+        _state.value = BaselineResolveState.Resolved(
+            countryCode = countryCode,
+            countryName = CountryCatalog.nameFor(countryCode),
+        )
+    }
+
     /**
      * One-shot location resolve. Caller is expected to have already
      * granted the foreground location permission — onboarding's gating

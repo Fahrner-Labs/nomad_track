@@ -39,6 +39,8 @@ data class BackupInspection(
     val lastCrossingAt: Instant?,
     /** Non-null when the dry-run restore failed; the UI localizes its kind. */
     val failure: BackupFailure? = null,
+    /** Tracking choice carried by the backup's settings, if any. Never auto-started. */
+    val trackingEnabled: Boolean? = null,
 ) {
     val restorable: Boolean get() = supported && failure == null
 }
@@ -82,6 +84,7 @@ class InspectBackup(private val hasher: Hasher) {
             firstCrossingAt = null,
             lastCrossingAt = null,
             failure = failure,
+            trackingEnabled = manifest.settings?.trackingEnabled,
         )
 
         if (manifest.formatVersion !in 1..BACKUP_FORMAT_VERSION) {
@@ -158,6 +161,7 @@ class InspectBackup(private val hasher: Hasher) {
             },
             firstCrossingAt = restoredCrossings.minOfOrNull { it.departureAt },
             lastCrossingAt = restoredCrossings.maxOfOrNull { it.departureAt },
+            trackingEnabled = manifest.settings?.trackingEnabled,
         )
     }
 }

@@ -259,7 +259,7 @@ private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
                 subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
                 onClick = actions.onSetupTrackingClick,
             )
-        } else if (!ui.batteryOptimizationIgnored) {
+        } else if (ui.isTrackingEnabled && !ui.batteryOptimizationIgnored) {
             SettingsDivider()
             SettingsActionRow(
                 icon = NomadIcons.BatteryWarning,
@@ -529,7 +529,7 @@ private fun TrackingToggleRow(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggle(it)
                 },
-                enabled = hasAllPermissions,
+                enabled = true,
             )
         },
     )

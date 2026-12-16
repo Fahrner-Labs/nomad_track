@@ -65,6 +65,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureAction
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureKind
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
+import com.fahrnerlabs.nomadtrack.permission.rememberLocationPermissionsState
 import java.text.NumberFormat
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -481,6 +482,9 @@ private fun SettingsNotice(inspection: BackupInspection, modifier: Modifier = Mo
 @Composable
 private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
     val colors = MaterialTheme.nomadColors
+    val permissions = rememberLocationPermissionsState()
+    val restoresTracking = ui.inspection.settingsIncluded && ui.inspection.trackingEnabled == true
+    val showTrackingNotice = restoresTracking && !permissions.isTrackingReady
     RestoreFrame(
         title = null,
         onBack = null,
@@ -538,13 +542,15 @@ private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
                 RestoreDataRow(label = label, value = value, valueIsZero = value == "0")
             }
         }
-        RestoreNotice(
-            icon = NomadIcons.Info,
-            tone = RestoreNoticeTone.INFO,
-            title = stringResource(R.string.restore_tracking_title),
-            body = stringResource(R.string.restore_tracking_body),
-            modifier = Modifier.testTag("restore_tracking_notice"),
-        )
+        if (showTrackingNotice) {
+            RestoreNotice(
+                icon = NomadIcons.Info,
+                tone = RestoreNoticeTone.INFO,
+                title = stringResource(R.string.restore_tracking_title),
+                body = stringResource(R.string.restore_tracking_body),
+                modifier = Modifier.testTag("restore_tracking_notice"),
+            )
+        }
         SettingsNotice(ui.inspection, Modifier.testTag("restore_settings_notice"))
         RestoreNotice(
             icon = NomadIcons.Info,

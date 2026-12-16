@@ -26,6 +26,9 @@ sealed interface NomadTrackRoute {
     data object PermissionOnboarding : NomadTrackRoute
 
     @Serializable
+    data class TrackingSetup(val startAtBattery: Boolean = false) : NomadTrackRoute
+
+    @Serializable
     data object Restore : NomadTrackRoute
 
     @Serializable

@@ -1,12 +1,7 @@
 package com.fahrnerlabs.nomadtrack.permission
 
 import android.Manifest
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,61 +12,40 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.screens.OnboardingWelcomeScreen
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.viewmodel.BaselineResolveState
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
-import androidx.compose.ui.res.stringResource
-import com.fahrnerlabs.nomadtrack.R
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private const val PAGE_WELCOME = 0
-private const val PAGE_FOREGROUND = 1
-private const val PAGE_BACKGROUND = 2
-private const val PAGE_NOTIFICATIONS = 3
-private const val PAGE_BATTERY = 4
-private const val PAGE_BASELINE = 5
-private const val PAGE_COUNT = 6
-
-private data class Step(
-    val icon: ImageVector,
-    val title: String,
-    val description: String,
-    val granted: Boolean,
-    val active: Boolean,
-    val cta: String,
-    val onCta: () -> Unit,
-)
+private const val PAGE_BASELINE = 1
+private const val PAGE_COUNT = 2
 
 @Composable
 fun PermissionOnboardingScreen(
@@ -81,71 +55,60 @@ fun PermissionOnboardingScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val state = rememberLocationPermissionsState()
+    val permissions = rememberLocationPermissionsState()
     val onboardingVm: OnboardingViewModel = koinViewModel()
     val baselineState by onboardingVm.state.collectAsStateWithLifecycle()
     val hasExistingData by onboardingVm.hasExistingData.collectAsStateWithLifecycle()
-    // Kick off the country resolve the first time the user has granted the
-    // foreground permission. The resolve is one-shot and idempotent.
-    LaunchedEffect(state.foregroundGranted, baselineState) {
-        if (state.foregroundGranted && baselineState is BaselineResolveState.Idle) {
+    var permissionDenied by rememberSaveable { mutableStateOf(false) }
+    var permissionPermanentlyDenied by rememberSaveable { mutableStateOf(false) }
+    var showCountryPicker by rememberSaveable { mutableStateOf(false) }
+
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        val granted = result[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            result[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            LocationPermissionsState.read(context).foregroundGranted
+        if (granted) {
+            permissionDenied = false
+            permissionPermanentlyDenied = false
             onboardingVm.resolveCurrentCountry()
+        } else {
+            permissionDenied = true
+            permissionPermanentlyDenied = !context.canAskForForegroundAgain()
         }
     }
-    val foregroundLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { }
-    val singlePermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { }
 
-    val foreground = Step(
-        icon = NomadIcons.MapPin,
-        title = stringResource(R.string.onboarding_step_foreground_title),
-        description = stringResource(R.string.onboarding_step_foreground_desc),
-        granted = state.foregroundGranted,
-        active = state.nextNeeded == PermissionStep.Foreground,
-        cta = stringResource(R.string.onboarding_step_foreground_cta),
-        onCta = {
-            foregroundLauncher.launch(
+    LaunchedEffect(permissions.foregroundGranted) {
+        if (permissions.foregroundGranted) {
+            permissionDenied = false
+            permissionPermanentlyDenied = false
+        }
+    }
+
+    val useCurrentLocation: () -> Unit = {
+        if (permissions.foregroundGranted) {
+            onboardingVm.resolveCurrentCountry()
+        } else if (permissionPermanentlyDenied) {
+            context.openAppSettings()
+        } else {
+            locationLauncher.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION,
                 ),
             )
-        },
-    )
-    val background = Step(
-        icon = NomadIcons.Globe,
-        title = stringResource(R.string.onboarding_step_background_title),
-        description = stringResource(R.string.onboarding_step_background_desc),
-        granted = state.backgroundGranted,
-        active = state.nextNeeded == PermissionStep.Background,
-        cta = stringResource(R.string.onboarding_step_background_cta),
-        onCta = { singlePermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
-    )
-    val notifications = Step(
-        icon = NomadIcons.BellRing,
-        title = stringResource(R.string.onboarding_step_notifications_title),
-        description = stringResource(R.string.onboarding_step_notifications_desc),
-        granted = state.notificationsGranted,
-        active = state.nextNeeded == PermissionStep.Notifications,
-        cta = stringResource(R.string.onboarding_step_notifications_cta),
-        onCta = { singlePermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
-    )
-    val battery = Step(
-        icon = NomadIcons.BatteryWarning,
-        title = stringResource(R.string.onboarding_step_battery_title),
-        description = stringResource(R.string.onboarding_step_battery_desc),
-        granted = state.batteryOptimizationIgnored,
-        active = state.nextNeeded == PermissionStep.BatteryOptimization,
-        cta = stringResource(R.string.onboarding_step_battery_cta),
-        onCta = { launchBatteryOptimizationRequest(context) },
-    )
+        }
+    }
+    val retryResolve: () -> Unit = {
+        if (permissions.foregroundGranted) onboardingVm.resolveCurrentCountry() else useCurrentLocation()
+    }
 
     val pagerState = rememberPagerState(pageCount = { PAGE_COUNT })
     val scope = rememberCoroutineScope()
     val current = pagerState.currentPage
+    val baselineReady = baselineState is BaselineResolveState.Confirmed ||
+        baselineState is BaselineResolveState.Skipped
 
     Column(
         modifier = modifier
@@ -161,235 +124,46 @@ fun PermissionOnboardingScreen(
                 OnboardingWelcomeScreen(
                     hasData = hasExistingData,
                     onStartFresh = {
-                        scope.launch { pagerState.animateScrollToPage(PAGE_FOREGROUND) }
+                        scope.launch { pagerState.animateScrollToPage(PAGE_BASELINE) }
                     },
                     onRestore = onRestoreFromBackup,
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 28.dp, vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    when (page) {
-                        PAGE_FOREGROUND ->
-                            PermissionPage(foreground, R.string.onboarding_section_required, escapeHatch = true)
-                        PAGE_BACKGROUND ->
-                            PermissionPage(background, R.string.onboarding_section_required, escapeHatch = true)
-                        PAGE_NOTIFICATIONS ->
-                            PermissionPage(notifications, R.string.onboarding_section_required, escapeHatch = true)
-                        PAGE_BATTERY ->
-                            PermissionPage(battery, R.string.onboarding_section_recommended, escapeHatch = false)
-                        PAGE_BASELINE -> BaselinePage(
-                            state = baselineState,
-                            onConfirm = onboardingVm::confirmBaseline,
-                            onRetry = onboardingVm::resolveCurrentCountry,
-                            onSkip = onboardingVm::skip,
-                        )
-                    }
-                }
+                OnboardingBaselineScreen(
+                    state = baselineState,
+                    permissionDenied = permissionDenied,
+                    permissionPermanentlyDenied = permissionPermanentlyDenied,
+                    actions = OnboardingBaselineActions(
+                        onUseCurrentLocation = useCurrentLocation,
+                        onPickCountry = { showCountryPicker = true },
+                        onConfirm = onboardingVm::confirmBaseline,
+                        onRetryResolve = retryResolve,
+                        onSkip = onboardingVm::skip,
+                        onOpenSettings = context::openAppSettings,
+                    ),
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
         if (current != PAGE_WELCOME) {
             OnboardingNav(
                 current = current,
-                primaryEnabled = when (current) {
-                    PAGE_FOREGROUND -> state.foregroundGranted
-                    PAGE_BACKGROUND -> state.backgroundGranted
-                    PAGE_NOTIFICATIONS -> state.notificationsGranted
-                    PAGE_BASELINE -> state.isFullyGranted && baselineState.isResolvedOrSkipped
-                    else -> true // The recommended battery page is skippable
-                },
-                allSet = state.isFullyConfigured && baselineState is BaselineResolveState.Confirmed,
+                finishEnabled = baselineReady,
                 onBack = { scope.launch { pagerState.animateScrollToPage(current - 1) } },
-                onNext = { scope.launch { pagerState.animateScrollToPage(current + 1) } },
                 onFinish = onFinished,
             )
         }
     }
-}
 
-private val BaselineResolveState.isResolvedOrSkipped: Boolean
-    get() = this is BaselineResolveState.Confirmed || this is BaselineResolveState.Skipped
-
-@Composable
-private fun PermissionPage(
-    step: Step,
-    @StringRes sectionLabel: Int,
-    escapeHatch: Boolean,
-) {
-    Spacer(Modifier.height(16.dp))
-    Text(
-        text = stringResource(sectionLabel).uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-    )
-    Spacer(Modifier.height(20.dp))
-    IconBadge(step.icon)
-    Spacer(Modifier.height(24.dp))
-    Text(
-        text = step.title,
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(12.dp))
-    Text(
-        text = step.description,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(24.dp))
-    if (step.granted) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            NomadIcon(
-                icon = NomadIcons.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                size = 20.dp,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.onboarding_granted),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-    } else {
-        NomadButton(
-            text = step.cta,
-            onClick = step.onCta,
-            enabled = step.active,
-            style = NomadButtonStyle.Secondary,
-        )
-    }
-    if (escapeHatch) {
-        Spacer(Modifier.height(28.dp))
-        EscapeHatch()
-    }
-}
-
-@Composable
-private fun BaselinePage(
-    state: BaselineResolveState,
-    onConfirm: () -> Unit,
-    onRetry: () -> Unit,
-    onSkip: () -> Unit,
-) {
-    Spacer(Modifier.height(16.dp))
-    Text(
-        text = stringResource(R.string.onboarding_section_baseline),
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.SemiBold,
-        textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(24.dp))
-    IconBadge(NomadIcons.Globe)
-    Spacer(Modifier.height(24.dp))
-    when (state) {
-        BaselineResolveState.Idle ->
-            CenterText(stringResource(R.string.onboarding_baseline_waiting))
-        BaselineResolveState.Resolving -> {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_baseline_resolving),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        is BaselineResolveState.Resolved -> {
-            Text(
-                text = stringResource(
-                    R.string.onboarding_baseline_resolved,
-                    countryCodeToFlag(state.countryCode),
-                    state.countryName,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(4.dp))
-            CenterText(stringResource(R.string.onboarding_baseline_resolved_caption))
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NomadButton(
-                    text = stringResource(R.string.onboarding_confirm),
-                    onClick = onConfirm,
-                )
-                NomadButton(
-                    text = stringResource(R.string.onboarding_retry),
-                    onClick = onRetry,
-                    style = NomadButtonStyle.Secondary,
-                )
-                NomadButton(
-                    text = stringResource(R.string.onboarding_skip),
-                    onClick = onSkip,
-                    style = NomadButtonStyle.Quiet,
-                )
-            }
-        }
-        is BaselineResolveState.Confirmed ->
-            Text(
-                text = stringResource(
-                    R.string.onboarding_baseline_confirmed,
-                    countryCodeToFlag(state.countryCode),
-                    state.countryName,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-            )
-        is BaselineResolveState.Failed -> {
-            CenterText(stringResource(state.messageRes))
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NomadButton(
-                    text = stringResource(R.string.onboarding_try_again),
-                    onClick = onRetry,
-                )
-                NomadButton(
-                    text = stringResource(R.string.onboarding_skip),
-                    onClick = onSkip,
-                    style = NomadButtonStyle.Quiet,
-                )
-            }
-        }
-        BaselineResolveState.Skipped ->
-            CenterText(stringResource(R.string.onboarding_baseline_skipped))
-    }
-}
-
-@Composable
-private fun CenterText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}
-
-@Composable
-private fun IconBadge(icon: ImageVector) {
-    Box(
-        modifier = Modifier
-            .size(96.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) {
-        NomadIcon(
-            icon = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            size = 44.dp,
+    if (showCountryPicker) {
+        CountrySearchSheet(
+            currentSelection = null,
+            title = stringResource(R.string.onboarding_baseline_pick_country),
+            onDismiss = { showCountryPicker = false },
+            onSelect = { code ->
+                if (code != null) onboardingVm.selectCountry(code)
+            },
         )
     }
 }
@@ -397,13 +171,10 @@ private fun IconBadge(icon: ImageVector) {
 @Composable
 private fun OnboardingNav(
     current: Int,
-    primaryEnabled: Boolean,
-    allSet: Boolean,
+    finishEnabled: Boolean,
     onBack: () -> Unit,
-    onNext: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    val isLast = current == PAGE_BASELINE
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
@@ -441,44 +212,10 @@ private fun OnboardingNav(
                 Spacer(Modifier.width(1.dp))
             }
             NomadButton(
-                text = when {
-                    current == PAGE_WELCOME -> stringResource(R.string.onboarding_welcome_cta)
-                    isLast && allSet -> stringResource(R.string.onboarding_all_set)
-                    isLast -> stringResource(R.string.onboarding_finish_setup)
-                    else -> stringResource(R.string.onboarding_continue)
-                },
-                onClick = { if (isLast) onFinish() else onNext() },
-                enabled = primaryEnabled,
+                text = stringResource(R.string.onboarding_finish_setup),
+                onClick = onFinish,
+                enabled = finishEnabled,
             )
         }
     }
-}
-
-@Composable
-private fun EscapeHatch() {
-    val context = LocalContext.current
-    Text(
-        text = stringResource(R.string.onboarding_escape_hatch_question),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-    NomadButton(
-        text = stringResource(R.string.onboarding_open_app_settings),
-        onClick = {
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(intent)
-        },
-        style = NomadButtonStyle.Quiet,
-    )
-}
-
-@Suppress("DEPRECATION")
-private fun launchBatteryOptimizationRequest(context: Context) {
-    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-        data = Uri.fromParts("package", context.packageName, null)
-    }
-    context.startActivity(intent)
 }

@@ -59,7 +59,7 @@
     <string name="restore_done_title">Backup restored</string>
     <string name="restore_done_body">Your records are back on this phone.</string>
     <string name="restore_tracking_title">Tracking needs permission again</string>
-    <string name="restore_tracking_body">NomadTrack records nothing new until you allow location, notifications and battery use on this phone.</string>
+    <string name="restore_tracking_body">Tracking was on in this backup. NomadTrack records nothing new until you turn tracking on again on this phone.</string>
     <string name="restore_open_today">Open Today</string>
     <string name="restore_setup_tracking">Set up tracking</string>
     <string name="restore_settings_included_title">Settings come back too</string>

@@ -63,6 +63,8 @@ The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` ta
 - `minSdk 34`: no version branching for permissions, foreground service types or the photo picker.
 - Background location: foreground permission first, background permission requested separately with a rationale
   screen in between; the tracking service declares `FOREGROUND_SERVICE_LOCATION`.
+- Permission timing: ask only at the moment the feature needs it, with the reason shown first; see
+  [docs/agents/permissions.md](docs/agents/permissions.md).
 - Battery: Significant Location Changes / geofencing and low-priority fused location, never continuous GPS. The
   battery-optimization exemption is explained in-app before it is requested.
 - Reverse geocoding is offline (bundled Natural Earth boundaries). No network on the tracking path.

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Permission onboarding screen -->
-    <string name="onboarding_hero_title">Tracking einrichten</string>
-    <string name="onboarding_hero_body">NomadTrack zeichnet auf, in welchem Land du bist, damit du Aufenthaltstage nachweisen kannst. Die Daten bleiben auf diesem Gerät.</string>
     <!-- Welcome (first wizard page) -->
     <string name="onboarding_welcome_title">Deine Reisehistorie – vollautomatisch</string>
     <string name="onboarding_welcome_body">NomadTrack erfasst unauffällig, in welchem Land du dich an welchem Tag befindest – akkuschonend und komplett offline – damit du jederzeit einen Nachweis deiner Aufenthaltstage für Banken und Finanzbehörden hast.</string>
@@ -11,43 +8,56 @@
     <string name="onboarding_welcome_cta">Los geht’s</string>
     <string name="onboarding_begin">Wie möchtest du beginnen?</string>
     <string name="onboarding_fresh_title">Neu starten</string>
-    <string name="onboarding_fresh_subtitle">Tracking auf diesem Gerät einrichten</string>
+    <string name="onboarding_fresh_subtitle">Startland und ersten Aufenthalt einrichten</string>
     <string name="onboarding_restore_title">Aus Backup wiederherstellen</string>
     <string name="onboarding_restore_subtitle">Aufenthalte, Dokumente und Reisen aus einer NomadTrack-Backup-Datei zurückholen</string>
-    <!-- Wizard navigation -->
-    <string name="onboarding_continue">Weiter</string>
-    <string name="onboarding_back">Zurück</string>
-    <string name="onboarding_section_required">Erforderlich</string>
-    <string name="onboarding_section_recommended">Empfohlen</string>
+    <!-- First-stay setup (second wizard page) -->
     <string name="onboarding_section_baseline">Wo startest du?</string>
-    <string name="onboarding_step_foreground_title">Standort bei geöffneter App</string>
-    <string name="onboarding_step_foreground_desc">Erkennt dein Land, während du die App verwendest.</string>
-    <string name="onboarding_step_foreground_cta">Standort erlauben</string>
-    <string name="onboarding_step_background_title">Standort im Hintergrund</string>
-    <string name="onboarding_step_background_desc">NomadTrack erfasst Standortdaten, um Grenzübertritte zu erkennen und deine Tage pro Land zu zählen – auch wenn die App geschlossen ist oder nicht verwendet wird. Die Daten werden nie geteilt. Wähle im nächsten Schritt \"Immer zulassen\".</string>
-    <string name="onboarding_step_background_cta">Im Hintergrund erlauben</string>
-    <string name="onboarding_step_notifications_title">Benachrichtigungen</string>
-    <string name="onboarding_step_notifications_desc">Erforderlich für die dauerhafte Tracking-Benachrichtigung.</string>
-    <string name="onboarding_step_notifications_cta">Benachrichtigungen erlauben</string>
-    <string name="onboarding_step_battery_title">Akku-Optimierung deaktivieren</string>
-    <string name="onboarding_step_battery_desc">Verhindert, dass Android Doze den Tracker pausiert. Ohne diese Ausnahme dehnen sich die Ping-Intervalle von 30 min auf mehrere Stunden.</string>
-    <string name="onboarding_step_battery_cta">Optimierung deaktivieren</string>
-    <string name="onboarding_granted">Erteilt</string>
-    <string name="onboarding_baseline_waiting">Warten auf die Standort-Berechtigung…</string>
+    <string name="onboarding_baseline_choose_body">Ermittle dein Startland einmal mit deinem aktuellen Standort, wähle es manuell oder überspringe diesen Schritt und ergänze Aufenthalte später.</string>
+    <string name="onboarding_baseline_use_location">Meinen aktuellen Standort verwenden</string>
+    <string name="onboarding_baseline_pick_country">Land manuell wählen</string>
+    <string name="onboarding_baseline_permission_denied">Die Standort-Berechtigung wurde nicht erteilt. Du kannst ein Land manuell wählen oder überspringen.</string>
+    <string name="onboarding_baseline_permission_blocked">Die Standort-Berechtigung ist blockiert. Erlaube sie in den App-Einstellungen oder wähle ein Land manuell bzw. überspringe den Schritt.</string>
     <string name="onboarding_baseline_resolving">Dein aktuelles Land wird ermittelt…</string>
     <string name="onboarding_baseline_resolved">Du scheinst in %1$s %2$s zu sein.</string>
     <string name="onboarding_baseline_resolved_caption">Wir verwenden das als Ausgangspunkt für deinen Aufenthaltsverlauf.</string>
     <string name="onboarding_baseline_confirmed">Start in %1$s %2$s ✓</string>
     <string name="onboarding_baseline_skipped">Übersprungen — du kannst Aufenthalte später manuell hinzufügen.</string>
-    <string name="onboarding_baseline_error_location">Kein Standort ermittelt. Du kannst ein Land später manuell in den Einstellungen auswählen.</string>
-    <string name="onboarding_baseline_error_country">Dein Standort ließ sich keinem Land zuordnen. Versuche es mit einer besseren Ortung erneut.</string>
+    <string name="onboarding_baseline_error_location">Kein Standort ermittelt. Wähle ein Land manuell oder überspringe den Schritt.</string>
+    <string name="onboarding_baseline_error_country">Dein Standort ließ sich keinem Land zuordnen. Versuche es erneut oder wähle ein Land manuell.</string>
     <string name="onboarding_baseline_error_save">Das Startland konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="onboarding_confirm">Bestätigen</string>
     <string name="onboarding_retry">Erneut versuchen</string>
     <string name="onboarding_try_again">Erneut versuchen</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_escape_hatch_question">Möchtest du eine \"Nicht mehr fragen\"-Entscheidung ändern?</string>
-    <string name="onboarding_open_app_settings">App-Einstellungen öffnen</string>
-    <string name="onboarding_all_set">Alles bereit</string>
+    <string name="onboarding_back">Zurück</string>
     <string name="onboarding_finish_setup">Einrichtung abschließen</string>
+    <string name="onboarding_open_app_settings">App-Einstellungen öffnen</string>
+    <!-- Guided tracking setup (only opened when the user turns tracking on) -->
+    <string name="tracking_setup_title">Tracking einrichten</string>
+    <string name="tracking_setup_intro_title">Tracking einschalten</string>
+    <string name="tracking_setup_intro_body">NomadTrack erfasst, in welchem Land du bist, prüft alle 6 Stunden deinen Standort und wacht bei Grenzübertritten auf. Alles bleibt auf diesem Gerät.</string>
+    <string name="tracking_setup_turn_on">Tracking einschalten</string>
+    <string name="tracking_setup_not_now">Nicht jetzt</string>
+    <string name="tracking_setup_foreground_denied_title">Standort-Berechtigung erforderlich</string>
+    <string name="tracking_setup_foreground_denied_body">Ohne Standortzugriff bleibt Tracking aus. Du kannst Aufenthalte weiterhin manuell hinzufügen.</string>
+    <string name="tracking_setup_background_title">Standort im Hintergrund</string>
+    <string name="tracking_setup_background_body">Um Grenzübertritte zu bemerken, während du die App nicht verwendest, braucht Android Hintergrund-Standort. Wähle im nächsten Schritt „Immer zulassen“. Bis dahin bleibt Tracking aus.</string>
+    <string name="tracking_setup_background_allow">Im Hintergrund erlauben</string>
+    <string name="tracking_setup_background_denied_title">Hintergrund-Standort erforderlich</string>
+    <string name="tracking_setup_background_denied_body">Tracking bleibt aus, weil das Aufwachen bei Grenzübertritten Hintergrund-Standort braucht. Du kannst Aufenthalte weiterhin manuell hinzufügen.</string>
+    <string name="tracking_setup_retry">Erneut versuchen</string>
+    <string name="tracking_setup_battery_title">Akku-Optimierung</string>
+    <string name="tracking_setup_battery_body">Android Doze kann die 6-Stunden-Abfragen auf mehrere Stunden dehnen. Eine Ausnahme für NomadTrack hält den Zeitplan; Tracking funktioniert auch ohne.</string>
+    <string name="tracking_setup_battery_allow">Akku-Ausnahme erlauben</string>
+    <string name="tracking_setup_battery_allowed">Die Akku-Optimierung ist für NomadTrack aus.</string>
+    <string name="tracking_setup_continue">Weiter</string>
+    <string name="tracking_setup_notifications_title">Benachrichtigungen</string>
+    <string name="tracking_setup_notifications_body">Erlaube Benachrichtigungen, damit Android den dauerhaften Tracking-Hinweis und Grenzübertritts-Hinweise anzeigen kann.</string>
+    <string name="tracking_setup_notifications_allow">Benachrichtigungen erlauben</string>
+    <string name="tracking_setup_done_title">Tracking ist an</string>
+    <string name="tracking_setup_done_body">NomadTrack prüft alle 6 Stunden dein Land und wacht bei Grenzübertritten auf. Standortdaten bleiben auf diesem Gerät.</string>
+    <string name="tracking_setup_done_battery_note">Die Akku-Optimierung ist noch an — Android kann Abfrageintervalle dehnen.</string>
+    <string name="tracking_setup_done_notifications_note">Benachrichtigungen sind aus — Tracking-Hinweis und Grenzübertritts-Hinweise bleiben stumm.</string>
+    <string name="tracking_setup_done_cta">Fertig</string>
 </resources>

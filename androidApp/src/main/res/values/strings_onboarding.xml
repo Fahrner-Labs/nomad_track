@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Permission onboarding screen -->
-    <string name="onboarding_hero_title">Set up tracking</string>
-    <string name="onboarding_hero_body">NomadTrack records which country you are in so you can prove residence days. Data stays on this device.</string>
     <!-- Welcome (first wizard page) -->
     <string name="onboarding_welcome_title">Your travel history, on autopilot</string>
     <string name="onboarding_welcome_body">NomadTrack quietly records which country you are in each day — battery-light and fully offline — so you always have proof of your days for banks and tax authorities.</string>
@@ -11,43 +8,56 @@
     <string name="onboarding_welcome_cta">Get started</string>
     <string name="onboarding_begin">How do you want to begin?</string>
     <string name="onboarding_fresh_title">Start fresh</string>
-    <string name="onboarding_fresh_subtitle">Set up tracking on this phone</string>
+    <string name="onboarding_fresh_subtitle">Set up your starting country and first stay</string>
     <string name="onboarding_restore_title">Restore from a backup</string>
     <string name="onboarding_restore_subtitle">Bring back stays, documents and trips from a NomadTrack backup file</string>
-    <!-- Wizard navigation -->
-    <string name="onboarding_continue">Continue</string>
-    <string name="onboarding_back">Back</string>
-    <string name="onboarding_section_required">Required</string>
-    <string name="onboarding_section_recommended">Recommended</string>
+    <!-- First-stay setup (second wizard page) -->
     <string name="onboarding_section_baseline">Where are you starting from?</string>
-    <string name="onboarding_step_foreground_title">Location while app is open</string>
-    <string name="onboarding_step_foreground_desc">Detects your country when you are using the app.</string>
-    <string name="onboarding_step_foreground_cta">Allow location</string>
-    <string name="onboarding_step_background_title">Location in the background</string>
-    <string name="onboarding_step_background_desc">NomadTrack collects location data to detect border crossings and count your days in each country — even when the app is closed or not in use. It is never shared. On the next screen, choose \"Allow all the time\".</string>
-    <string name="onboarding_step_background_cta">Allow in background</string>
-    <string name="onboarding_step_notifications_title">Notifications</string>
-    <string name="onboarding_step_notifications_desc">Required for the persistent tracking notification.</string>
-    <string name="onboarding_step_notifications_cta">Allow notifications</string>
-    <string name="onboarding_step_battery_title">Disable battery optimization</string>
-    <string name="onboarding_step_battery_desc">Stops Android Doze from pausing the tracker. Without this, ping intervals stretch from 30 min to several hours.</string>
-    <string name="onboarding_step_battery_cta">Disable optimization</string>
-    <string name="onboarding_granted">Granted</string>
-    <string name="onboarding_baseline_waiting">Waiting for location permission…</string>
+    <string name="onboarding_baseline_choose_body">Use your current location once to find your starting country, pick it manually, or skip this and add stays later.</string>
+    <string name="onboarding_baseline_use_location">Use my current location</string>
+    <string name="onboarding_baseline_pick_country">Pick a country manually</string>
+    <string name="onboarding_baseline_permission_denied">Location permission wasn’t granted. You can pick a country manually or skip.</string>
+    <string name="onboarding_baseline_permission_blocked">Location permission is blocked. Allow it in app settings, or pick a country manually or skip.</string>
     <string name="onboarding_baseline_resolving">Resolving your current country…</string>
     <string name="onboarding_baseline_resolved">You appear to be in %1$s %2$s.</string>
     <string name="onboarding_baseline_resolved_caption">We’ll use this as the starting point for your stay history.</string>
     <string name="onboarding_baseline_confirmed">Starting in %1$s %2$s ✓</string>
     <string name="onboarding_baseline_skipped">Skipped — you can add stays manually later.</string>
-    <string name="onboarding_baseline_error_location">Couldn’t get a location fix. You can pick a country manually in Settings later.</string>
-    <string name="onboarding_baseline_error_country">Couldn’t match your location to a country. Try again with a better fix.</string>
+    <string name="onboarding_baseline_error_location">Couldn’t get a location fix. Pick a country manually or skip.</string>
+    <string name="onboarding_baseline_error_country">Couldn’t match your location to a country. Try again or pick a country manually.</string>
     <string name="onboarding_baseline_error_save">Couldn’t save the starting country. Try again.</string>
     <string name="onboarding_confirm">Confirm</string>
     <string name="onboarding_retry">Retry</string>
     <string name="onboarding_try_again">Try again</string>
     <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_escape_hatch_question">Need to change a \"don’t ask again\" choice?</string>
-    <string name="onboarding_open_app_settings">Open app settings</string>
-    <string name="onboarding_all_set">All set</string>
+    <string name="onboarding_back">Back</string>
     <string name="onboarding_finish_setup">Finish setup</string>
+    <string name="onboarding_open_app_settings">Open app settings</string>
+    <!-- Guided tracking setup (only opened when the user turns tracking on) -->
+    <string name="tracking_setup_title">Set up tracking</string>
+    <string name="tracking_setup_intro_title">Turn on tracking</string>
+    <string name="tracking_setup_intro_body">NomadTrack records which country you are in with a location check every 6 hours and wakes when you cross a border. Everything stays on this device.</string>
+    <string name="tracking_setup_turn_on">Turn on tracking</string>
+    <string name="tracking_setup_not_now">Not now</string>
+    <string name="tracking_setup_foreground_denied_title">Location permission needed</string>
+    <string name="tracking_setup_foreground_denied_body">Tracking stays off without location access. You can still add stays manually.</string>
+    <string name="tracking_setup_background_title">Location in the background</string>
+    <string name="tracking_setup_background_body">To notice border crossings while you are not using the app, Android needs background location. Choose “Allow all the time” on the next screen. Tracking stays off until you do.</string>
+    <string name="tracking_setup_background_allow">Allow in background</string>
+    <string name="tracking_setup_background_denied_title">Background location needed</string>
+    <string name="tracking_setup_background_denied_body">Tracking stays off because border-crossing wake-ups need background location. You can still add stays manually.</string>
+    <string name="tracking_setup_retry">Try again</string>
+    <string name="tracking_setup_battery_title">Battery optimization</string>
+    <string name="tracking_setup_battery_body">Android Doze can stretch the 6-hour polls to several hours. Exempting NomadTrack keeps the schedule, but tracking works without it.</string>
+    <string name="tracking_setup_battery_allow">Allow battery exemption</string>
+    <string name="tracking_setup_battery_allowed">Battery optimization is off for NomadTrack.</string>
+    <string name="tracking_setup_continue">Continue</string>
+    <string name="tracking_setup_notifications_title">Notifications</string>
+    <string name="tracking_setup_notifications_body">Allow notifications so Android can show the ongoing tracking notice and border-crossing prompts.</string>
+    <string name="tracking_setup_notifications_allow">Allow notifications</string>
+    <string name="tracking_setup_done_title">Tracking is on</string>
+    <string name="tracking_setup_done_body">NomadTrack checks your country every 6 hours and wakes at border crossings. Location data stays on this device.</string>
+    <string name="tracking_setup_done_battery_note">Battery optimization is still on — Android may stretch poll intervals.</string>
+    <string name="tracking_setup_done_notifications_note">Notifications are off — the tracking notice and border-crossing prompts stay silent.</string>
+    <string name="tracking_setup_done_cta">Done</string>
 </resources>
