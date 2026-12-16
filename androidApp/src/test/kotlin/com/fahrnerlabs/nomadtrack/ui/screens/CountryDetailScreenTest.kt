@@ -153,7 +153,7 @@ class CountryDetailScreenTest {
         ).assertIsDisplayed()
         assertTrue(composeRule.onAllNodesWithTag("country_limit_card").fetchSemanticsNodes().isEmpty())
         composeRule.onNodeWithText("Add stay").performClick()
-        composeRule.onNodeWithText("Save").assertIsDisplayed()
+        composeRule.onNodeWithText("Save stay").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").assertIsDisplayed()
     }
 

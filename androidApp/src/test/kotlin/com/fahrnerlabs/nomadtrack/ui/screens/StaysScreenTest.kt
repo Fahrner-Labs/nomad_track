@@ -40,6 +40,6 @@ class StaysScreenTest {
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed().performClick()
         assertTrue(back)
         composeRule.onNodeWithText("Add stay").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("Save").assertIsDisplayed()
+        composeRule.onNodeWithText("Save stay").assertIsDisplayed()
     }
 }

@@ -4,22 +4,29 @@ import android.app.Application
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.debug.scenario.scenarioOverviewState
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
+import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
+import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.DebugScenario
+import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
+import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayForecastUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayItemUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayLimitsUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -42,7 +49,7 @@ class TodayScreenTest {
 
         composeRule.onNodeWithTag("today_hero").assertIsDisplayed()
         assertHeroLevel("Warning")
-        composeRule.onNodeWithText("SCHENGEN 90/180").assertIsDisplayed()
+        composeRule.onNodeWithText("Schengen 90/180").assertIsDisplayed()
         composeRule.onNodeWithText("12").assertIsDisplayed()
 
         val heroTop = composeRule.onNodeWithTag("today_hero").fetchSemanticsNode().boundsInRoot.top
@@ -61,7 +68,7 @@ class TodayScreenTest {
         setContent(OverviewSampleData.outsideState)
 
         assertHeroLevel("Warning")
-        composeRule.onNodeWithText("THAILAND · STAY PERMISSION").assertIsDisplayed()
+        composeRule.onNodeWithText("Thailand · Stay permission").assertIsDisplayed()
         composeRule.onNodeWithText("5").assertIsDisplayed()
         composeRule.onNodeWithText("days left").assertIsDisplayed()
         composeRule.onAllNodesWithTag("today_limit_row")[0].assertContentDescriptionEquals("Normal")
@@ -202,6 +209,33 @@ class TodayScreenTest {
     }
 
     @Test
+    fun `gap rows recent stays documents visa prompt backup and weak days all render`() {
+        val nowMs = OverviewSampleData.now.toEpochMilliseconds()
+        val state = OverviewSampleData.insideState.copy(
+            gaps = listOf(GapUi(nowMs - 3 * 86_400_000L, nowMs - 2 * 86_400_000L, 2)),
+            visaPrompt = VisaPromptUi("JP", "Japan"),
+            pendingStay = PendingStayUi("TH", "Thailand", 2, 3, 45 * 60_000L, 60 * 60_000L),
+            backupStatus = BackupStatusUi(ageDays = 12, severity = BackupSeverity.STALE),
+            weakDaysCount = 3,
+        )
+        setContent(state)
+
+        listOf(
+            "Recent stays",
+            "Documents",
+            "No visa on file for Japan",
+            "Detected in Thailand",
+            "Last backup 12 days ago",
+            "3 weak days in the last 90 days",
+            "Unfilled days",
+            "2 unfilled days",
+        ).forEach { label ->
+            composeRule.onNodeWithTag("today_list").performScrollToNode(hasText(label, ignoreCase = true))
+            composeRule.onNodeWithText(label, ignoreCase = true).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun `empty state names the next actions and check tracking raises its callback`() {
         var checkTracking = false
         setContent(
@@ -218,12 +252,12 @@ class TodayScreenTest {
     }
 
     @Test
-    fun `loading shows static labels as text and grey blocks without placeholder status or number`() {
+    fun `loading shows the kit skeleton without placeholder status or number`() {
         setContent(OverviewSampleData.loadingState)
 
         composeRule.onNodeWithText("Today").assertIsDisplayed()
-        composeRule.onNodeWithText("DAYS PER COUNTRY").assertIsDisplayed()
-        composeRule.onNodeWithText("CURRENT STAY").assertIsDisplayed()
+        composeRule.onNodeWithTag("today_loading").assertIsDisplayed()
+            .assertContentDescriptionEquals("Loading")
         assertTrue(composeRule.onAllNodesWithTag("today_hero").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithTag("today_chart", useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithText("Warning").fetchSemanticsNodes().isEmpty())
