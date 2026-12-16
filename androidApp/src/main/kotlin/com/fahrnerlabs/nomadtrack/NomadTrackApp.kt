@@ -2,24 +2,15 @@ package com.fahrnerlabs.nomadtrack
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Badge
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,13 +24,13 @@ import com.fahrnerlabs.nomadtrack.navigation.NomadTrackRoute
 import com.fahrnerlabs.nomadtrack.navigation.VISAS_PAGE
 import com.fahrnerlabs.nomadtrack.ui.theme.LocalStatusThresholds
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
-import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.BottomNavBadgesViewModel
 import androidx.compose.ui.res.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlinx.coroutines.launch
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadNavigationBar
+import com.fahrnerlabs.nomadtrack.ui.model.NomadNavigationDestination
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private data class BottomTab(
@@ -90,51 +81,35 @@ fun NomadTrackApp() {
             }
         }
         val badgesVm: BottomNavBadgesViewModel = koinViewModel()
-        val expiringSoon by badgesVm.visasExpiringSoon.collectAsStateWithLifecycle()
+        val visasBadge by badgesVm.visasBadge.collectAsStateWithLifecycle()
+        val navigationDestinations = bottomTabs.mapIndexed { index, tab ->
+            NomadNavigationDestination(
+                label = stringResource(tab.label),
+                icon = tab.icon,
+                badge = if (index == VISAS_PAGE) visasBadge else null,
+            )
+        }
 
         // Solid bottom bar, fixed at the bottom edge (DESIGN.md Decisions).
         Scaffold(
             bottomBar = {
                 if (!onOnboarding) {
-                    Column {
-                        HorizontalDivider(color = MaterialTheme.nomadColors.line)
-                        NavigationBar(
-                            containerColor = MaterialTheme.nomadColors.bottomBar,
-                            tonalElevation = 0.dp,
-                        ) {
-                            bottomTabs.forEachIndexed { index, tab ->
-                                val selected = onHome && pagerState.currentPage == index
-                                val badgeCount = if (index == VISAS_PAGE) expiringSoon else 0
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = {
-                                        // From a detail screen, collapse back to Home first
-                                        // (dropping any drill-down); then swipe the pager to
-                                        // the tapped page.
-                                        if (!onHome) {
-                                            navController.navigate(NomadTrackRoute.Home) {
-                                                popUpTo(NomadTrackRoute.Home)
-                                                launchSingleTop = true
-                                            }
-                                        }
-                                        scope.launch { pagerState.animateScrollToPage(index) }
-                                    },
-                                    icon = {
-                                        BadgedBox(
-                                            badge = {
-                                                if (badgeCount > 0) {
-                                                    Badge { Text(badgeCount.toString()) }
-                                                }
-                                            },
-                                        ) {
-                                            NomadIcon(tab.icon, contentDescription = null)
-                                        }
-                                    },
-                                    label = { Text(stringResource(tab.label)) },
-                                )
+                    NomadNavigationBar(
+                        destinations = navigationDestinations,
+                        selectedIndex = if (onHome) pagerState.currentPage else null,
+                        onDestinationClick = { index ->
+                            // From a detail screen, collapse back to Home first
+                            // (dropping any drill-down); then swipe the pager to
+                            // the tapped page.
+                            if (!onHome) {
+                                navController.navigate(NomadTrackRoute.Home) {
+                                    popUpTo(NomadTrackRoute.Home)
+                                    launchSingleTop = true
+                                }
                             }
-                        }
-                    }
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                    )
                 }
             },
         ) { innerPadding ->

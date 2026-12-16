@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -54,6 +53,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -117,13 +118,6 @@ fun VisasScreen(
                 scrollBehavior = scrollBehavior,
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = actions.onAddVisaClick,
-                text = { Text(stringResource(R.string.visas_add)) },
-                icon = { Text("＋") },
-            )
-        },
     ) { innerPadding ->
         when {
             state.isLoading -> VisasLoadingContent(
@@ -134,13 +128,14 @@ fun VisasScreen(
                 icon = NomadIcons.IdCard,
                 title = stringResource(R.string.visas_empty_title),
                 caption = stringResource(R.string.visas_empty_caption),
-                contentPadding = innerPadding.plusBottom(88.dp),
+                contentPadding = innerPadding.plusBottom(24.dp),
                 actionLabel = stringResource(R.string.visas_add),
                 onAction = actions.onAddVisaClick,
             )
             else -> VisasContent(
                 state = state,
-                contentPadding = innerPadding.plusBottom(88.dp),
+                contentPadding = innerPadding.plusBottom(24.dp),
+                onAddVisaClick = actions.onAddVisaClick,
                 onDocumentClick = { doc ->
                     when (doc.source) {
                         VisasDocumentSource.VISA -> actions.onVisaClick(doc.id)
@@ -156,6 +151,7 @@ fun VisasScreen(
 private fun VisasContent(
     state: VisasUiState,
     contentPadding: PaddingValues,
+    onAddVisaClick: () -> Unit,
     onDocumentClick: (VisasDocumentUi) -> Unit,
 ) {
     LazyColumn(
@@ -163,6 +159,28 @@ private fun VisasContent(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "visas-add") {
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                NomadButton(
+                    text = stringResource(R.string.visas_add),
+                    onClick = onAddVisaClick,
+                    modifier = Modifier.testTag("visas_add_button"),
+                    style = if (state.loud != null) {
+                        NomadButtonStyle.Secondary
+                    } else {
+                        NomadButtonStyle.Primary
+                    },
+                    block = true,
+                    leadingIcon = {
+                        NomadIcon(
+                            icon = NomadIcons.Plus,
+                            contentDescription = null,
+                            size = 18.dp,
+                        )
+                    },
+                )
+            }
+        }
         state.loud?.let { doc ->
             item(key = "loud-${doc.source}-${doc.id}") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {

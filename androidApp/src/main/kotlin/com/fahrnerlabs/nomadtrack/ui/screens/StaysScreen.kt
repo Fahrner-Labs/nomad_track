@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
@@ -40,7 +42,6 @@ import androidx.compose.animation.Crossfade
 import com.fahrnerlabs.nomadtrack.ui.components.StayRow
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import kotlin.time.Instant
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,14 +81,17 @@ fun StaysScreen(
                         }
                     }
                 },
+                actions = {
+                    NomadButton(
+                        text = stringResource(R.string.stays_add),
+                        onClick = { showAddSheet = true },
+                        modifier = Modifier.testTag("stays_add_button"),
+                        style = NomadButtonStyle.Quiet,
+                    )
+                },
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 scrollBehavior = scrollBehavior,
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddSheet = true }) {
-                NomadIcon(icon = NomadIcons.Plus, contentDescription = stringResource(R.string.stays_add))
-            }
         },
     ) { innerPadding ->
         val graceExpired = rememberSkeletonGraceExpired()
@@ -101,11 +105,13 @@ fun StaysScreen(
                     icon = NomadIcons.Map,
                     title = stringResource(R.string.stays_empty_title),
                     caption = stringResource(R.string.stays_empty_caption),
-                    contentPadding = innerPadding.plusBottom(88.dp),
+                    contentPadding = innerPadding.plusBottom(24.dp),
+                    actionLabel = stringResource(R.string.stays_add),
+                    onAction = { showAddSheet = true },
                 )
                 ListPhase.CONTENT -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = innerPadding.plusBottom(88.dp),
+                    contentPadding = innerPadding.plusBottom(24.dp),
                 ) {
                     items(state.stays, key = { it.id }) { stay ->
                         Column(Modifier.animateItem()) {

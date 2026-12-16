@@ -18,7 +18,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
@@ -111,6 +110,28 @@ private fun TripsContent(
         contentPadding = contentPadding.plusBottom(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "trips-add") {
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                NomadButton(
+                    text = stringResource(R.string.planner_plan_trip),
+                    onClick = actions.onAddTrip,
+                    modifier = Modifier.testTag("trips_plan_button"),
+                    style = if (state.loud != null) {
+                        NomadButtonStyle.Secondary
+                    } else {
+                        NomadButtonStyle.Primary
+                    },
+                    block = true,
+                    leadingIcon = {
+                        NomadIcon(
+                            icon = NomadIcons.Plus,
+                            contentDescription = null,
+                            size = 18.dp,
+                        )
+                    },
+                )
+            }
+        }
         state.loud?.let { loud ->
             item(key = "trips-loud") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -123,23 +144,6 @@ private fun TripsContent(
                 TripListCard(
                     trip = trip,
                     onClick = { actions.onTripClick(trip.id) },
-                )
-            }
-        }
-        item(key = "trips-add") {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                NomadButton(
-                    text = stringResource(R.string.planner_plan_trip),
-                    onClick = actions.onAddTrip,
-                    modifier = Modifier.testTag("trips_plan_button"),
-                    style = if (state.loud != null) {
-                        NomadButtonStyle.Secondary
-                    } else {
-                        NomadButtonStyle.Primary
-                    },
                 )
             }
         }
