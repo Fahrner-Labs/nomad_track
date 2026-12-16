@@ -189,6 +189,26 @@ An identity or travel document the user holds, such as a passport, ID card, driv
 with its expiry date.
 _Avoid_: ID, travel document
 
+<a id="expired-documents"></a>
+**Needs attention (expired document)**:
+An expired **Visa** or **Personal Document** with no newer document for the same country or area and derived type,
+where the user is now in that country or has a **Planned Trip** there that has not ended. A Schengen-scope **Visa**
+covers every Schengen country; a passport or ID card needs attention anywhere. Shown at Danger as before.
+
+**Quiet history**:
+An expired **Visa** or **Personal Document** that is not needs attention: replaced by a newer document, or for a
+country the user is not in and has no planned trip to. Not red, not on Today, no expiry reminder; shown only in the
+collapsed **Past** group on Visas with its expiry date and reason. The expiry date itself stays Danger and quiet
+starts the next day.
+
+**Newer document**:
+For an expired item, the group's latest-expiring item in the same country or area and derived type with a strictly
+later expiry date. It supersedes the expired item when it has started: a **Visa** has started once its `validFrom`
+date has arrived, and **Personal Documents** have no start date, so they are started at once. A newer valid item
+replaces the expired one; in a chain the latest-expiring item, even if it is itself expired, replaces the older ones
+and is the only one that can need attention. A newer item that starts in the future does not supersede yet, and
+equal expiry dates mean neither is newer.
+
 **Attachment**:
 A file (scan, photo, PDF) stored on a **Visa** or a **Personal Document**. It proves the document, not presence.
 _Avoid_: evidence, scan

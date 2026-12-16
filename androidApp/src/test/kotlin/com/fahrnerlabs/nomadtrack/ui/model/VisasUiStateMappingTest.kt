@@ -8,6 +8,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSelection
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentsInput
@@ -103,6 +104,40 @@ class VisasUiStateMappingTest {
         assertEquals(PersonalDocumentType.PASSPORT, passport.personalDocumentType)
         assertEquals(4, ui.documentCount)
         assertFalse(ui.isLoading)
+    }
+
+    @Test
+    fun `maps quiet expired documents into the past group and keeps attention expired loud`() {
+        val currentStay = stay(1, "TH", entryDaysAgo = 10)
+        val expiredHere = visa(1, "TH", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(-2))
+        val expiredAway = visa(2, "JP", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(-2))
+        val active = visa(3, "DE", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(200))
+        val visas = listOf(expiredHere, expiredAway, active)
+        val candidates = buildVisasDocuments(
+            VisasDocumentsInput(
+                today = today,
+                now = now,
+                tz = tz,
+                currentStay = currentStay,
+                visas = visas,
+                personalDocuments = emptyList(),
+            ),
+        )
+        val ui = buildVisasUiState(
+            selection = selectVisasDocuments(candidates),
+            visas = visas,
+            personalDocuments = emptyList(),
+            currentStay = currentStay,
+        )
+
+        assertEquals(1L, ui.loud?.id)
+        assertEquals(StatusLevel.DANGER, ui.loud?.level)
+        assertEquals(listOf(3L), ui.sections.flatMap { it.documents }.map { it.id })
+        assertEquals(listOf(2L), ui.past.map { it.id })
+        assertEquals(ExpiredDocumentState.QUIET_NOT_RELEVANT, ui.past.single().expiredState)
+        assertEquals(StatusLevel.GOOD, ui.past.single().level)
+        assertEquals(2, ui.activeCount)
+        assertEquals(3, ui.documentCount)
     }
 
     @Test

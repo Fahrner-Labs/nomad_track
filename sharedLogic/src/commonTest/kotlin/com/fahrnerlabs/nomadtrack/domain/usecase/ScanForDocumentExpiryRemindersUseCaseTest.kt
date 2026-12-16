@@ -2,6 +2,8 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -55,6 +57,96 @@ class ScanForDocumentExpiryRemindersUseCaseTest {
         val docs = listOf(doc(id = 1, validUntilDaysFromNow = null, now = now))
         val (scan, _) = harness(docs, now)
         assertTrue(scan().isEmpty())
+    }
+
+    @Test
+    fun expiredDrivingLicenceAwayFromItsCountryIsQuietAndDoesNotFire() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val doc = doc(id = 1, validUntilDaysFromNow = -1, now = now).copy(
+            type = PersonalDocumentType.DRIVERS_LICENSE,
+            countryCode = "DE",
+        )
+        val store = InMemoryStore()
+        val reminders = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(doc)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "TH" }),
+        )()
+        assertTrue(reminders.isEmpty())
+        assertEquals(null, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun expiredPassportNeedsAttentionAnywhereAndStillFires() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val doc = doc(id = 1, validUntilDaysFromNow = -1, now = now).copy(
+            type = PersonalDocumentType.PASSPORT,
+            countryCode = "US",
+        )
+        val store = InMemoryStore()
+        val reminders = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(doc)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "TH" }),
+        )()
+        assertEquals(1, reminders.size)
+        assertEquals(0, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun expiredDocumentSupersededByANewerValidOneDoesNotFire() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val expired = doc(id = 1, validUntilDaysFromNow = -1, now = now).copy(
+            type = PersonalDocumentType.DRIVERS_LICENSE,
+            countryCode = "DE",
+        )
+        val newer = doc(id = 2, validUntilDaysFromNow = 300, now = now).copy(
+            type = PersonalDocumentType.DRIVERS_LICENSE,
+            countryCode = "DE",
+        )
+        val store = InMemoryStore()
+        val reminders = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(expired, newer)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "DE" }),
+        )()
+        assertTrue(reminders.none { it.documentId == 1L })
+    }
+
+    @Test
+    fun expiredResidencePermitOnAPlannedTripStillFires() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val doc = doc(id = 1, validUntilDaysFromNow = -1, now = now).copy(
+            type = PersonalDocumentType.RESIDENCE_PERMIT,
+            countryCode = "PT",
+        )
+        val trip = PlannedTrip(
+            id = 1,
+            countryCode = "PT",
+            startDate = kotlinx.datetime.LocalDate(2026, 7, 1),
+            endDate = kotlinx.datetime.LocalDate(2026, 7, 10),
+            status = PlannedTripStatus.BOOKED,
+            notes = null,
+            createdAt = now,
+        )
+        val store = InMemoryStore()
+        val reminders = ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = StubRepo(listOf(doc)),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(
+                openStayCountry = { "TH" },
+                plannedTrips = { listOf(trip) },
+            ),
+        )()
+        assertEquals(1, reminders.size)
     }
 
     @Test

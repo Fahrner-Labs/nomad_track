@@ -1,5 +1,7 @@
 package com.fahrnerlabs.nomadtrack.domain.usecase
 
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
@@ -91,6 +93,83 @@ class ScanForExpiryRemindersUseCaseTest {
         val visas = listOf(visa(id = 1, validUntilDaysFromNow = -5, now = now))
         val (scan, _) = harness(visas, now)
         assertTrue(scan().isEmpty())
+    }
+
+    @Test
+    fun expiredVisaAwayFromHereIsQuietAndDoesNotFire() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val visas = listOf(visa(id = 1, validUntilDaysFromNow = -1, now = now, country = "TH"))
+        val store = InMemoryReminderStore()
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(visas),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "DE" }),
+        )()
+        assertTrue(reminders.isEmpty())
+        assertEquals(null, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun expiredVisaWhereTheUserIsNowStillFires() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val visas = listOf(visa(id = 1, validUntilDaysFromNow = -1, now = now, country = "TH"))
+        val store = InMemoryReminderStore()
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(visas),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "TH" }),
+        )()
+        assertEquals(1, reminders.size)
+        assertEquals(0, store.lastFiredBucket(1))
+    }
+
+    @Test
+    fun expiredVisaWithAPlannedTripToTheCountryStillFires() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val visas = listOf(visa(id = 1, validUntilDaysFromNow = -1, now = now, country = "TH"))
+        val trip = PlannedTrip(
+            id = 1,
+            countryCode = "TH",
+            startDate = kotlinx.datetime.LocalDate(2026, 7, 1),
+            endDate = kotlinx.datetime.LocalDate(2026, 7, 10),
+            status = PlannedTripStatus.TENTATIVE,
+            notes = null,
+            createdAt = now,
+        )
+        val store = InMemoryReminderStore()
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(visas),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(
+                openStayCountry = { "DE" },
+                plannedTrips = { listOf(trip) },
+            ),
+        )()
+        assertEquals(1, reminders.size)
+    }
+
+    @Test
+    fun expiredVisaSupersededByANewerValidVisaDoesNotFire() = runTest {
+        val now = Instant.parse("2026-06-18T12:00:00Z")
+        val visas = listOf(
+            visa(id = 1, validUntilDaysFromNow = -1, now = now, country = "TH"),
+            visa(id = 2, validUntilDaysFromNow = 300, now = now, country = "TH"),
+        )
+        val store = InMemoryReminderStore()
+        val reminders = ScanForExpiryRemindersUseCase(
+            visaRepository = StubVisaRepository(visas),
+            store = store,
+            clock = fixedClock(now),
+            timeZone = { TimeZone.UTC },
+            context = ExpiredDocumentContextLoaders(openStayCountry = { "TH" }),
+        )()
+        assertTrue(reminders.none { it.visaId == 1L })
     }
 
     @Test
@@ -417,9 +496,10 @@ class ScanForExpiryRemindersUseCaseTest {
         now: Instant,
         type: VisaType = VisaType.TOURIST,
         maxStayDays: Int? = null,
+        country: String = "DE",
     ): Visa = Visa(
         id = id,
-        countryCode = "DE",
+        countryCode = country,
         type = type,
         scope = VisaScope.SINGLE,
         documentNumber = null,

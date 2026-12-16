@@ -37,6 +37,7 @@ import com.fahrnerlabs.nomadtrack.export.StayPdfExportController
 import com.fahrnerlabs.nomadtrack.geocoding.AssetCountryBoundaryLoader
 import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentReminderStore
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentContextLoaders
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderConfig
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForDocumentExpiryRemindersUseCase
@@ -98,10 +99,18 @@ val appModule = module {
     single<VisaReminderStore> { SharedPrefsVisaReminderStore(androidContext()) }
     single {
         val preferences = get<UserPreferences>()
+        val stays: CountryStayRepository = get()
+        val trips: PlannedTripRepository = get()
+        val documents: PersonalDocumentRepository = get()
         ScanForExpiryRemindersUseCase(
             visaRepository = get(),
             store = get(),
             thresholds = { preferences.warningLeads.value },
+            context = ExpiredDocumentContextLoaders(
+                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                plannedTrips = { trips.getAll() },
+                personalDocuments = { documents.getAll() },
+            ),
         )
     }
     single { VisaReminderTriggers(androidContext(), get()) }
@@ -109,7 +118,20 @@ val appModule = module {
     single { ScanForTripVisaRemindersUseCase(get(), get(), get(), get()) }
     single { TripVisaReminderTriggers(androidContext(), get()) }
     single<DocumentReminderStore> { SharedPrefsDocumentReminderStore(androidContext()) }
-    single { ScanForDocumentExpiryRemindersUseCase(get(), get()) }
+    single {
+        val stays: CountryStayRepository = get()
+        val trips: PlannedTripRepository = get()
+        val visas: VisaRepository = get()
+        ScanForDocumentExpiryRemindersUseCase(
+            documentRepository = get(),
+            store = get(),
+            context = ExpiredDocumentContextLoaders(
+                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                plannedTrips = { trips.getAll() },
+                visas = { visas.getAll() },
+            ),
+        )
+    }
     single { DocumentReminderTriggers(androidContext(), get()) }
     single<LimitReminderStore> { SharedPrefsLimitReminderStore(androidContext()) }
     single {

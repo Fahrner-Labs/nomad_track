@@ -66,4 +66,13 @@
     <string name="visas_supporting_expired_at">Abgelaufen am %1$s.</string>
     <string name="visas_open_visa">Visum öffnen</string>
     <string name="visas_open_document">Dokument öffnen</string>
+    <string name="visas_summary_active_past">%1$d aktiv · %2$d vergangen</string>
+    <string name="visas_no_active_title">Keine aktiven Visa</string>
+    <string name="visas_no_active_body">Alle deine Dokumente sind vergangen. Füge ein neues hinzu, um seine Tage zu sehen.</string>
+    <string name="visas_past_title">Vergangene · %1$d</string>
+    <string name="visas_past_caption">Abgelaufen, ersetzt oder in Ländern, in denen du nicht warst</string>
+    <string name="visas_past_reason_replaced_visa">Durch ein neueres Visum ersetzt</string>
+    <string name="visas_past_reason_replaced_document">Durch ein neueres Dokument ersetzt</string>
+    <string name="visas_past_reason_not_here">Du bist nicht in %1$s und hast keine Reise dorthin geplant</string>
+    <string name="visas_past_reason_not_schengen">Kein aktueller oder geplanter Aufenthalt im Schengen-Raum</string>
 </resources>

@@ -564,12 +564,22 @@ class BackupControllerTest {
             clock = clock,
             timeZone = { TimeZone.UTC },
             thresholds = { preferences.warningLeads.value },
+            context = com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentContextLoaders(
+                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                plannedTrips = { plannedTrips.getAll() },
+                personalDocuments = { documents.getAll() },
+            ),
         )
         private val documentScanner = ScanForDocumentExpiryRemindersUseCase(
             documentRepository = documents,
             store = documentStore,
             clock = clock,
             timeZone = { TimeZone.UTC },
+            context = com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentContextLoaders(
+                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                plannedTrips = { plannedTrips.getAll() },
+                visas = { visas.getAll() },
+            ),
         )
         private val tripScanner = ScanForTripVisaRemindersUseCase(
             plannedTripRepository = plannedTrips,

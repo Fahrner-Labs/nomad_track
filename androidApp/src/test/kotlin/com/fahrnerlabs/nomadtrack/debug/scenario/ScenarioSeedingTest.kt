@@ -28,6 +28,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.deriveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.usecase.ClearAllData
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
 import com.fahrnerlabs.nomadtrack.domain.usecase.LimitKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.NoSchengenForecastReason
 import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_COUNTRIES
@@ -328,6 +329,7 @@ class ScenarioSeedingTest {
                 currentStay = loaded.stays.firstOrNull { it.exitAt == null },
                 visas = loaded.visas,
                 personalDocuments = loaded.documents,
+                plannedTrips = loaded.trips,
                 tz = TimeZone.UTC,
             ),
         )
@@ -349,7 +351,8 @@ class ScenarioSeedingTest {
             assertEquals(StatusLevel.NORMAL, normal.level)
             assertEquals(StatusLevel.WARNING, warning.level)
             assertEquals(StatusLevel.DANGER, danger.level)
-            assertEquals(StatusLevel.DANGER, expired.level)
+            assertEquals(StatusLevel.NORMAL, expired.level)
+            assertEquals(ExpiredDocumentState.QUIET_SUPERSEDED, expired.expiredState)
         }
     }
 
@@ -515,6 +518,8 @@ class ScenarioSeedingTest {
             schengenApplies = !isSchengenExempt(deriveCitizenships(loaded.documents, now)),
             visas = loaded.visas,
             personalDocuments = loaded.documents,
+            plannedTrips = loaded.trips,
+            tz = TimeZone.UTC,
         ),
     )
 
