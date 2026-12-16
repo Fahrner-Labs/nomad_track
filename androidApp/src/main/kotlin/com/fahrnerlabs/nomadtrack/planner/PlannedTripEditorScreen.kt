@@ -68,6 +68,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.NomadSegmentedField
+import com.fahrnerlabs.nomadtrack.ui.components.NomadTextField
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
@@ -236,6 +238,8 @@ internal fun PlannedTripEditorContent(
     var countryCode by remember { mutableStateOf(initial.countryCode) }
     var startMs by remember { mutableStateOf(initial.startDate?.toPickerUtcMillis()) }
     var endMs by remember { mutableStateOf(initial.endDate?.toPickerUtcMillis()) }
+    var status by remember { mutableStateOf(initial.status) }
+    var notes by remember { mutableStateOf(initial.notes) }
     var showCountryPicker by remember { mutableStateOf(false) }
     var dateField by remember { mutableStateOf<DateField?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -280,8 +284,8 @@ internal fun PlannedTripEditorContent(
                             countryCode,
                             startDate!!,
                             endDate!!,
-                            initial.status,
-                            initial.notes,
+                            status,
+                            notes,
                         )
                     }
                 },
@@ -335,7 +339,6 @@ internal fun PlannedTripEditorContent(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
             }
-            Spacer(Modifier.height(16.dp))
             TripSectionLabel(
                 text = stringResource(R.string.planner_section_if_save),
                 modifier = Modifier.padding(horizontal = 4.dp),
@@ -353,16 +356,15 @@ internal fun PlannedTripEditorContent(
                 countryName = countryCode.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) }.orEmpty(),
                 fallbackEndDate = endDate,
             )
-            error?.let {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(it),
-                    color = colors.danger,
-                    style = EditorBodyStyle,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
-            Spacer(Modifier.height(12.dp))
+            TripEditorError(error)
+            Spacer(Modifier.height(16.dp))
+            TripStatusAndNotesFields(
+                status = status,
+                onStatusChange = { status = it },
+                notes = notes,
+                onNotesChange = { notes = it },
+            )
+            Spacer(Modifier.height(16.dp))
             Text(
                 text = stringResource(R.string.planner_wall_note),
                 style = EditorFooterStyle,
@@ -425,6 +427,49 @@ internal fun PlannedTripEditorContent(
             actions.onGraduate()
         },
         onGraduateDismiss = { showGraduateConfirm = false },
+    )
+}
+
+@Composable
+private fun TripEditorError(@StringRes errorRes: Int?) {
+    val message = errorRes ?: return
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(message),
+        color = MaterialTheme.nomadColors.danger,
+        style = EditorBodyStyle,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun TripStatusAndNotesFields(
+    status: PlannedTripStatus,
+    onStatusChange: (PlannedTripStatus) -> Unit,
+    notes: String,
+    onNotesChange: (String) -> Unit,
+) {
+    NomadSegmentedField(
+        label = stringResource(R.string.planner_section_status),
+        options = PlannedTripStatus.entries,
+        selected = status,
+        onSelect = onStatusChange,
+        optionLabel = { option ->
+            stringResource(
+                when (option) {
+                    PlannedTripStatus.TENTATIVE -> R.string.planner_status_tentative
+                    PlannedTripStatus.BOOKED -> R.string.planner_status_booked
+                },
+            )
+        },
+    )
+    Spacer(Modifier.height(16.dp))
+    NomadTextField(
+        label = stringResource(R.string.planner_notes),
+        value = notes,
+        onValueChange = onNotesChange,
+        placeholder = stringResource(R.string.planner_notes_placeholder),
+        minLines = 3,
     )
 }
 

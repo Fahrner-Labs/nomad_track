@@ -73,6 +73,12 @@
     <string name="planner_open_trip">Reise öffnen</string>
 
 
+    <string name="planner_status_tentative">Vorläufig</string>
+    <string name="planner_status_booked">Gebucht</string>
+    <string name="planner_section_status">Status</string>
+    <string name="planner_notes">Notizen</string>
+    <string name="planner_notes_placeholder">Was du dir zu dieser Reise merken möchtest</string>
+
     <string name="planner_editor_title_add">Neue Reise</string>
     <string name="planner_editor_title_edit">Reise bearbeiten</string>
     <string name="planner_delete_trip">Reise löschen</string>

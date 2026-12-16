@@ -4,11 +4,14 @@ import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
 import com.fahrnerlabs.nomadtrack.ui.model.TripEditorPreviewUi
@@ -70,7 +73,8 @@ class TripEditorScreenTest {
         composeRule.onNodeWithText("183-day rule · Spain 2027").assertIsDisplayed()
         composeRule.onNodeWithText("43 of 183").assertIsDisplayed()
         composeRule.onNodeWithText("No overlap with your planned trips").assertIsDisplayed()
-        composeRule.onNodeWithText("A planned trip never counts in your recorded days.").assertIsDisplayed()
+        composeRule.onNodeWithText("A planned trip never counts in your recorded days.")
+            .performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("trip_save_button").assertIsEnabled().performClick()
         assertEquals(
             listOf(
@@ -160,6 +164,49 @@ class TripEditorScreenTest {
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Delete").performClick()
         assertTrue(deleted)
+    }
+
+
+    @Test
+    fun `status and notes are editable and saved`() {
+        var saved: List<Any?>? = null
+        setContent(
+            initial = TripEditorSampleData.addInitial,
+            preview = TripEditorSampleData.defaultPreview,
+            onSave = { country, start, end, status, notes ->
+                saved = listOf(country, start, end, status, notes)
+            },
+        )
+
+        composeRule.onNodeWithText("Status").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Booked").performScrollTo().performClick()
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput("Booked by phone")
+        composeRule.onNodeWithTag("trip_save_button").performClick()
+        assertEquals(
+            listOf(
+                "ES",
+                kotlinx.datetime.LocalDate(2027, 3, 3),
+                kotlinx.datetime.LocalDate(2027, 4, 14),
+                com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus.BOOKED,
+                "Booked by phone",
+            ),
+            saved,
+        )
+    }
+
+    @Test
+    fun `edit shows the stored status and notes`() {
+        setContent(
+            initial = TripEditorSampleData.editInitial.copy(
+                status = com.fahrnerlabs.nomadtrack.domain.model.PlannedTripStatus.BOOKED,
+                notes = "Booking ref 123",
+            ),
+            preview = TripEditorSampleData.defaultPreview,
+            isEditing = true,
+        )
+
+        composeRule.onNodeWithText("Booked").performScrollTo().assertIsSelected()
+        composeRule.onNodeWithText("Booking ref 123").performScrollTo().assertIsDisplayed()
     }
 
     private fun setContent(

@@ -73,6 +73,12 @@
     <string name="planner_open_trip">Open trip</string>
 
 
+    <string name="planner_status_tentative">Tentative</string>
+    <string name="planner_status_booked">Booked</string>
+    <string name="planner_section_status">Status</string>
+    <string name="planner_notes">Notes</string>
+    <string name="planner_notes_placeholder">Anything worth remembering about this trip</string>
+
     <string name="planner_editor_title_add">New trip</string>
     <string name="planner_editor_title_edit">Edit trip</string>
     <string name="planner_delete_trip">Delete trip</string>

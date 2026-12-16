@@ -476,9 +476,11 @@ overlaps. The domain simulation assigns each shared day to the later-starting tr
 Deviations from the frames: the inline add button reads **Add trip** (`planner_add`, per the FAH-723 issue text) where
 the frame reads "Plan a trip" (the empty state keeps "Plan a trip"); country names come from `CountryCatalog` in
 English in both languages, as on the rest of the app; the edit screen keeps the existing booking-confirmation and
-graduation sections below the projection (the frame for row 56 is FAH-719) and the status and notes fields are no
-longer edited in the form (stored values are preserved on save); the delete action is a Quiet danger button at the
-end of the edit screen, per the kit rule that delete is not a header icon, and opens the kit destructive `NomadDialog`.
+graduation sections below the projection (the frame for row 56 is FAH-719); the status selector
+(`NomadSegmentedField`) and notes field (`NomadTextField`) stay in the form though the `trip` frame draws only
+country and dates (per the owner check on this issue; existing capability stays editable); the delete action is a
+Quiet danger button at the end of the edit screen, per the kit rule that delete is not a header icon, and opens the
+kit destructive `NomadDialog`.
 Goldens: `trips_*` and `trip_*` in `androidApp/src/test/screenshots/` cover en and de, 1.0x and 2.0x font, light
 and dark.
 

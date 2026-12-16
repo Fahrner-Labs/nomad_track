@@ -377,7 +377,8 @@ class PlannedTripEditorViewModel(
 
     private companion object {
         const val TAG = "PlannedTripEditorVM"
-        const val DRAFT_TRIP_ID = Long.MIN_VALUE
+
+        const val DRAFT_TRIP_ID = Long.MAX_VALUE
     }
 }
 

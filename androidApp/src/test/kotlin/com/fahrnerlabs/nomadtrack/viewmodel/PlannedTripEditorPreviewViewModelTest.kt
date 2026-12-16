@@ -149,4 +149,30 @@ class PlannedTripEditorPreviewViewModelTest {
         assertFalse(preview.hasOverlap)
         assertEquals(8, preview.schengen?.projectedDays)
     }
+
+    @Test
+    fun `new draft wins a same-start tie as the later-saved trip`() = runBlocking {
+        trips.insert(
+            countryCode = "FR",
+            startDate = LocalDate(2027, 3, 1),
+            endDate = LocalDate(2027, 3, 10),
+            status = PlannedTripStatus.BOOKED,
+            notes = null,
+        )
+        val vm = viewModel()
+        vm.updateDraft("DE", LocalDate(2027, 3, 1), LocalDate(2027, 3, 5))
+
+        val preview = withTimeout(5_000) {
+            vm.preview.first { !it.draft && it.lengthDays == 5 && it.overlaps.isNotEmpty() }
+        }
+        val overlap = preview.overlaps.single()
+        assertEquals("France", overlap.otherCountryName)
+        assertEquals(5, overlap.overlapDays)
+        assertTrue(overlap.thisTripCountsOverlap)
+        assertFalse(overlap.thisTripStartsLater)
+        assertEquals(5, overlap.thisTripDays)
+        assertEquals(5, preview.residency?.projectedDays)
+        assertEquals(5, preview.schengen?.projectedDays)
+    }
+
 }

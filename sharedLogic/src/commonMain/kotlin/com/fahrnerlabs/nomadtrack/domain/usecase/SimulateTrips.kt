@@ -173,6 +173,7 @@ fun simulateTrips(
     val projections = buildTripProjections(
         realStays = realStays,
         plannedTrips = plannedTrips,
+        daysByTrip = daysByTrip,
         schengen = schengen,
         residency = residency,
         visaChecks = visaChecks,
@@ -383,6 +384,7 @@ private fun residencyImpact(
 private fun buildTripProjections(
     realStays: List<CountryStay>,
     plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>>,
     schengen: SchengenImpact?,
     residency: List<ResidencyImpact>,
     visaChecks: List<TripVisaCheck>,
@@ -429,6 +431,7 @@ private fun buildTripProjections(
         val anchor = residencyProjectionAnchor(
             impact = impact,
             plannedTrips = plannedTrips,
+            daysByTrip = daysByTrip,
             realStays = realStays,
             today = today,
             taxYearStartMonth = taxYearStartMonth,
@@ -454,6 +457,7 @@ private fun buildTripProjections(
 private fun residencyProjectionAnchor(
     impact: ResidencyImpact,
     plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>>,
     realStays: List<CountryStay>,
     today: LocalDate,
     taxYearStartMonth: Int,
@@ -469,7 +473,7 @@ private fun residencyProjectionAnchor(
     val window = taxYearWindow(today, taxYearStartMonth)
     var firstLoud: PlannedTrip? = null
     for (i in countryTrips.indices) {
-        val prefixStays = realStays + effectiveSyntheticStays(countryTrips.take(i + 1))
+        val prefixStays = realStays + effectiveSyntheticStays(countryTrips.take(i + 1), daysByTrip)
         val days = calculateDaysInCountries(prefixStays, window, now)[impact.countryCode] ?: 0
         if (days >= impact.threshold) return countryTrips[i]
         if (firstLoud == null && taxLimitStatusLevel(days, impact.threshold, thresholds).isLoud) {
