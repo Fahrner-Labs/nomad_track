@@ -39,14 +39,14 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 15 | CountrySearchSheet (incl. search, selected check) | FAH-706 `dialog` country | kit, awaiting approval |
 | 16 | CountrySearchSheet — no matches | FAH-706 `dialog` country-empty | kit, awaiting approval |
 | 17 | DatePickerDialog (single) | FAH-706 `dialog` date | kit, awaiting approval |
-| 18 | DatePickerDialog (range) | none (range picker not drawn; single date only) | needs frame |
+| 18 | DatePickerDialog (range) | FAH-719 `dialogs.html` `rangepicker` (default, empty, start-only) | drawn, awaiting merge |
 | 19 | OptionsBottomSheet (generic single-choice) | FAH-706 `dialog` option | kit, awaiting approval |
 | 20 | Stay detail | FAH-706 `detail` (stay content in the build ticket) | kit, awaiting approval |
 | 21 | Stay detail — edit mode | FAH-706 `form` | kit, awaiting approval |
 | 22 | Stay detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
 | 23 | Stay detail — split-stay date dialog | FAH-706 `dialog` date | kit, awaiting approval |
-| 24 | Stay detail — Crossing dates dialog | none (content dialog, uses NomadDialog) | needs frame |
-| 25 | Stay detail — Day-by-day breakdown dialog | none (content dialog, uses NomadDialog) | needs frame |
+| 24 | Stay detail — Crossing dates dialog | FAH-719 `dialogs.html` `crossing` (default, multi-day, error, unknown-country) | drawn, awaiting merge |
+| 25 | Stay detail — Day-by-day breakdown dialog | FAH-719 `dialogs.html` `daybreak` (default, verified, medium, low) | drawn, awaiting merge |
 | 26 | Stay detail — Merge confirmation dialog | FAH-706 `dialog` confirm | kit, awaiting approval |
 | 27 | Stay detail — evidence kind picker (`RadioOptionPickerDialog`) | FAH-706 `dialog` option | kit, awaiting approval |
 | 28 | Stay detail — evidence delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
@@ -77,7 +77,7 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 53 | Planned trip editor — add | FAH-707 `trip` (live projection: default, ok, over, overlap, no-data, draft) | drawn, awaiting merge; replaces the FAH-706 form for this screen |
 | 54 | Planned trip editor — edit (“Edit Trip”) | FAH-707 `trip` (same editor, filled) | drawn, awaiting merge |
 | 55 | Planned trip editor — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
-| 56 | Planned trip editor — graduate card / confirm | none | needs frame |
+| 56 | Planned trip editor — graduate card / confirm | FAH-719 `dialogs.html` `graduate` (default, one, busy, confirm) | drawn, awaiting merge |
 | 57 | What-If — populated (screen) | none: the projection is live in the trip editor, FAH-707 `trip`; planned trips in `trips` | merged into Trips |
 | 58 | What-If — empty (screen) | none: Trips empty, FAH-707 `trips` empty | merged into Trips |
 | 59 | What-If — trip editor sheet, add | FAH-707 `trip` (draft state is the unsaved "what if") | merged into Trips |
@@ -94,7 +94,7 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 70 | Settings — re-lock timeout picker | FAH-706 `dialog` option | kit, awaiting approval |
 | 71 | Lock screen / biometric unlock screen | none | needs frame |
 | 72 | Settings — Delete all data confirm | FAH-707 `delete-all` (hold sheet: default live, hold-1..3, done, cancelled, reduced, a11y-confirm, result); row: `settings` delete-row | drawn, awaiting merge; replaces the plain confirm |
-| 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` shows the Auto-backup row only; interval picker and folder picker not drawn | partly drawn, awaiting merge; sub-flows need frame |
+| 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` (Auto-backup row); FAH-719 `dialogs.html` `interval` (default, changed) and `autofolder` (default, folder-none); the folder picker itself is the Android system screen, not drawn | drawn, awaiting merge |
 | 74 | Settings — PDF export language sheet | FAH-706 `dialog` option | kit, awaiting approval |
 | 75 | Settings — PDF/CSV system create-document picker | FAH-706 `dialog` handoff | kit, awaiting approval |
 | 76 | Settings — Backup to ZIP system picker | FAH-706 `dialog` handoff | kit, awaiting approval |
