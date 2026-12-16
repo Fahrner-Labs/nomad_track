@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +23,8 @@ import androidx.compose.ui.unit.sp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
@@ -168,10 +167,9 @@ class NomadButtonScreenshotTest {
                 style = style,
                 size = NomadButtonSize.Compact,
                 leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
+                    NomadIcon(
+                        icon = NomadIcons.Plus,
                         contentDescription = null,
-                        modifier = Modifier.padding(0.dp),
                         tint = LocalContentColor.current,
                     )
                 },

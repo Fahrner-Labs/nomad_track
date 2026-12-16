@@ -13,6 +13,14 @@ Source of the list: `Icons.*` call sites in `androidApp/src/main` (69 name varia
 
 **Exact** = same meaning as the Material icon **and** the same shape as the first mockup's drawing where the mockup draws one (checked 2026-12-15, see [Before and after](#before-and-after-the-first-mockups-drawings)). Before this check, *exact* meant only "same as the Material icon".
 
+**Build (FAH-711, 2026-12-16):** `NomadIcons` is generated from the Lucide 1.92.0 SVGs checked in at
+`androidApp/src/main/icons/lucide/` with Valkyrie CLI 1.2.1 (Apache-2.0), through
+`scripts/generate_nomad_icons.py`. Every Lucide icon shares the one stroke constant
+`NomadIcons.StrokeWidth`; it ships at 2f until the owner picks 2 or 1.75 on the device. The three status
+marks keep their Dive Hub stroke (2 and 2.2). `briefcase`, `play` and `circle-play` are included with the
+accepted alternatives above. The licences (Lucide ISC and the Feather MIT notice) are on the About
+licences list and in `THIRD_PARTY_NOTICES.md`.
+
 **Near** = the Lucide glyph means the same thing but looks different: the owner confirms each one.
 
 | Material (today) | Lucide | Match | Where it is used |

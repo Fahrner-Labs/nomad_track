@@ -10,10 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +31,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.model.PlannerUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,8 +68,8 @@ fun PlannerScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 actions = {
                     IconButton(onClick = actions.onWhatIfClick) {
-                        Icon(
-                            Icons.Outlined.Calculate,
+                        NomadIcon(
+                            NomadIcons.Calculator,
                             contentDescription = stringResource(R.string.planner_whatif_entry),
                         )
                     }

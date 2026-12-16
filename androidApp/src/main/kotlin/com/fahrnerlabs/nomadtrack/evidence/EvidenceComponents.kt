@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PictureAsPdf
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +39,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 
 @Composable
@@ -81,8 +79,8 @@ fun EvidenceRow(
         // value and used to be the only data deletable with a single mis-tap.
         var confirmDelete by remember { mutableStateOf(false) }
         IconButton(onClick = { confirmDelete = true }) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
+            NomadIcon(
+                icon = NomadIcons.Trash2,
                 contentDescription = stringResource(R.string.staydetail_delete_evidence),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -108,10 +106,10 @@ fun EvidenceThumbnail(file: File, modifier: Modifier = Modifier) {
         .background(MaterialTheme.colorScheme.surfaceVariant)
     if (file.extension.equals("pdf", ignoreCase = true)) {
         Box(modifier = box, contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Filled.PictureAsPdf,
+            NomadIcon(
+                icon = NomadIcons.FileDown,
                 contentDescription = stringResource(R.string.staydetail_pdf_thumbnail),
-                modifier = Modifier.size(28.dp),
+                size = 28.dp,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

@@ -19,16 +19,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -69,6 +63,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,7 +131,7 @@ fun VisasScreen(
                 modifier = Modifier.fillMaxSize(),
             )
             state.documentCount == 0 -> EmptyState(
-                icon = Icons.Outlined.Badge,
+                icon = NomadIcons.IdCard,
                 title = stringResource(R.string.visas_empty_title),
                 caption = stringResource(R.string.visas_empty_caption),
                 contentPadding = innerPadding.plusBottom(88.dp),
@@ -230,11 +226,11 @@ private fun VisasLoudCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 statusIcon(doc.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -359,11 +355,11 @@ private fun VisasDocumentRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 statusIcon(doc.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = lineColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -590,9 +586,9 @@ private fun stayBarRatio(doc: VisasDocumentUi): Float? {
 }
 
 private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
-    StatusLevel.WARNING -> Icons.Outlined.WarningAmber
-    StatusLevel.DANGER -> Icons.Outlined.Dangerous
-    StatusLevel.GOOD -> Icons.Outlined.CheckCircle
+    StatusLevel.WARNING -> NomadIcons.StatusWarn
+    StatusLevel.DANGER -> NomadIcons.StatusDanger
+    StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
 }
 

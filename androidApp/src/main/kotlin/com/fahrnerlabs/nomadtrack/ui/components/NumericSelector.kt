@@ -34,12 +34,8 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -894,18 +890,18 @@ private fun HoldRepeatButton(
         contentAlignment = Alignment.Center,
     ) {
         if (symbol == "−") {
-            Icon(
-                imageVector = Icons.Outlined.Remove,
+            NomadIcon(
+                icon = NomadIcons.Minus,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp),
+                size = 24.dp,
             )
         } else {
-            Icon(
-                imageVector = Icons.Outlined.Add,
+            NomadIcon(
+                icon = NomadIcons.Plus,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(24.dp),
+                size = 24.dp,
             )
         }
     }

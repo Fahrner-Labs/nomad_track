@@ -11,28 +11,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Close
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +50,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 /**
  * Border-crossing rows on StayDetail: the entry crossing (always — every
@@ -159,8 +153,8 @@ private fun CrossingRow(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onPickPhoto) {
-                    Icon(
-                        Icons.Filled.Add,
+                    NomadIcon(
+                        NomadIcons.Plus,
                         contentDescription = stringResource(R.string.staydetail_attach_photo),
                     )
                 }
@@ -196,22 +190,22 @@ private fun CrossingRow(
                 onClick = onEditDates,
                 label = { Text(dateLabel) },
                 leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Filled.Edit,
+                    NomadIcon(
+                        icon = NomadIcons.Pencil,
                         contentDescription = null,
-                        modifier = Modifier.size(AssistChipDefaults.IconSize),
+                        size = AssistChipDefaults.IconSize,
                     )
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AttachChip(
                     text = stringResource(R.string.staydetail_chip_photo),
-                    icon = Icons.Outlined.PhotoCamera,
+                    icon = NomadIcons.Camera,
                     onClick = onPickPhoto,
                 )
                 AttachChip(
                     text = stringResource(R.string.staydetail_chip_document),
-                    icon = Icons.Outlined.Description,
+                    icon = NomadIcons.FileText,
                     onClick = onPickDoc,
                 )
             }
@@ -238,10 +232,10 @@ private fun AttachChip(text: String, icon: ImageVector, onClick: () -> Unit) {
         onClick = onClick,
         label = { Text(text) },
         leadingIcon = {
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(AssistChipDefaults.IconSize),
+                size = AssistChipDefaults.IconSize,
             )
         },
     )
@@ -260,11 +254,11 @@ private fun CrossingEvidenceRow(
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Outlined.AttachFile,
+        NomadIcon(
+            icon = NomadIcons.Paperclip,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(16.dp),
+            size = 16.dp,
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -276,8 +270,8 @@ private fun CrossingEvidenceRow(
         // 28 dp button), and deletion confirms first (§6.1.1).
         var confirmDelete by remember { mutableStateOf(false) }
         IconButton(onClick = { confirmDelete = true }) {
-            Icon(
-                imageVector = Icons.Filled.Close,
+            NomadIcon(
+                icon = NomadIcons.X,
                 contentDescription = stringResource(R.string.staydetail_remove_evidence),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

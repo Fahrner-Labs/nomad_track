@@ -1,7 +1,6 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,22 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ContactPage
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Luggage
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +48,9 @@ import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import kotlin.math.roundToInt
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 data class RemindersAndWarningsUi(
     val warningLeads: StatusThresholds,
@@ -102,8 +91,8 @@ fun RemindersAndWarningsScreen(
                 title = { Text(stringResource(R.string.reminders_title)) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
+                        NomadIcon(
+                            NomadIcons.ChevronLeft,
                             contentDescription = stringResource(R.string.reminders_back),
                         )
                     }
@@ -239,7 +228,7 @@ private fun RemindMeSection(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroup(title = stringResource(R.string.reminders_remind_section)) {
             ReminderSwitchRow(
-                icon = Icons.Outlined.Description,
+                icon = NomadIcons.FileText,
                 title = stringResource(R.string.reminders_documents_title),
                 subtitle = stringResource(R.string.reminders_documents_steps),
                 checked = ui.documentRemindersEnabled,
@@ -247,7 +236,7 @@ private fun RemindMeSection(
             )
             SettingsDivider()
             ReminderSwitchRow(
-                icon = Icons.Outlined.Badge,
+                icon = NomadIcons.IdCard,
                 title = stringResource(R.string.reminders_visas_title),
                 subtitle = stringResource(R.string.reminders_visas_steps),
                 checked = ui.visaRemindersEnabled,
@@ -255,7 +244,7 @@ private fun RemindMeSection(
             )
             SettingsDivider()
             ReminderSwitchRow(
-                icon = Icons.Outlined.Timer,
+                icon = NomadIcons.Timer,
                 title = stringResource(R.string.reminders_limits_title),
                 subtitle = stringResource(R.string.reminders_limits_steps),
                 checked = ui.limitRemindersEnabled,
@@ -263,7 +252,7 @@ private fun RemindMeSection(
             )
             SettingsDivider()
             ReminderSwitchRow(
-                icon = Icons.Outlined.Luggage,
+                icon = NomadIcons.Luggage,
                 title = stringResource(R.string.reminders_trips_title),
                 subtitle = stringResource(R.string.reminders_trips_steps),
                 checked = ui.tripVisaRemindersEnabled,
@@ -309,20 +298,7 @@ private fun FixedRulesCard() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                modifier = Modifier.size(36.dp),
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Lock,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
+            IconTile(icon = NomadIcons.Lock)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.reminders_fixed_title),
@@ -374,12 +350,12 @@ private fun WarningLeadKind.unitRes(): Int = when (unit) {
 }
 
 private fun WarningLeadKind.icon(): ImageVector = when (this) {
-    WarningLeadKind.SCHENGEN -> Icons.Outlined.Public
-    WarningLeadKind.TAX -> Icons.Outlined.CalendarMonth
-    WarningLeadKind.STAY_PERMISSION -> Icons.Outlined.Timer
-    WarningLeadKind.PASSPORT -> Icons.Outlined.Badge
-    WarningLeadKind.RESIDENCE_PERMIT -> Icons.Outlined.ContactPage
-    WarningLeadKind.OTHER_DOCUMENT -> Icons.Outlined.Description
+    WarningLeadKind.SCHENGEN -> NomadIcons.Globe
+    WarningLeadKind.TAX -> NomadIcons.CalendarDays
+    WarningLeadKind.STAY_PERMISSION -> NomadIcons.Timer
+    WarningLeadKind.PASSPORT -> NomadIcons.IdCard
+    WarningLeadKind.RESIDENCE_PERMIT -> NomadIcons.ContactRound
+    WarningLeadKind.OTHER_DOCUMENT -> NomadIcons.FileText
 }
 
 private fun WarningLeadKind.selectorStep(): Double = when (this) {

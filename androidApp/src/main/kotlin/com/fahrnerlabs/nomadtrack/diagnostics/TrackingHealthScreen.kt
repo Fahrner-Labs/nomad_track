@@ -14,13 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,20 +29,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.GppBad
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.ui.util.chainSegmentsText
-import androidx.compose.material.icons.filled.Circle
-import androidx.compose.material.icons.outlined.BatteryFull
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.PauseCircle
-import androidx.compose.material.icons.outlined.Radar
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -68,6 +53,8 @@ import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,7 +80,7 @@ fun TrackingHealthScreen(
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.staydetail_back))
+                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.staydetail_back))
                     }
                 },
             )
@@ -112,7 +99,7 @@ fun TrackingHealthScreen(
 
             SectionLabel(stringResource(R.string.diag_section_system))
             HealthRow(
-                icon = Icons.Filled.Circle,
+                icon = NomadIcons.Circle,
                 iconTint = if (state.isTracking) {
                     MaterialTheme.colorScheme.secondary
                 } else {
@@ -127,7 +114,7 @@ fun TrackingHealthScreen(
                 },
             )
             HealthRow(
-                icon = if (permissions.isFullyGranted) Icons.Outlined.Lock else Icons.Outlined.WarningAmber,
+                icon = if (permissions.isFullyGranted) NomadIcons.Lock else NomadIcons.StatusWarn,
                 iconTint = if (permissions.isFullyGranted) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
@@ -150,9 +137,9 @@ fun TrackingHealthScreen(
             )
             HealthRow(
                 icon = if (permissions.batteryOptimizationIgnored) {
-                    Icons.Outlined.BatteryFull
+                    NomadIcons.BatteryFull
                 } else {
-                    Icons.Outlined.WarningAmber
+                    NomadIcons.StatusWarn
                 },
                 iconTint = if (permissions.batteryOptimizationIgnored) {
                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -174,7 +161,7 @@ fun TrackingHealthScreen(
 
             SectionLabel(stringResource(R.string.diag_section_data))
             HealthRow(
-                icon = Icons.Outlined.MyLocation,
+                icon = NomadIcons.LocateFixed,
                 title = stringResource(R.string.diag_last_ping),
                 detail = state.lastPing?.let { ping ->
                     val time = formatDayMonthTime(ping.timestamp.toEpochMilliseconds())
@@ -185,7 +172,7 @@ fun TrackingHealthScreen(
                 mono = true,
             )
             HealthRow(
-                icon = Icons.Outlined.Insights,
+                icon = NomadIcons.ChartNoAxesCombined,
                 title = stringResource(R.string.diag_pings_recorded_title),
                 detail = stringResource(
                     R.string.diag_pings_counts,
@@ -203,9 +190,9 @@ fun TrackingHealthScreen(
             val allVerified = result is ChainVerification.Segments && result.allVerified
             HealthRow(
                 icon = when {
-                    hasBroken -> Icons.Outlined.GppBad
-                    allVerified -> Icons.Outlined.VerifiedUser
-                    else -> Icons.Outlined.Shield
+                    hasBroken -> NomadIcons.ShieldX
+                    allVerified -> NomadIcons.ShieldCheck
+                    else -> NomadIcons.Shield
                 },
                 iconTint = when {
                     hasBroken -> MaterialTheme.colorScheme.error
@@ -262,33 +249,33 @@ fun TrackingHealthScreen(
 @Composable
 private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissionsState) {
     val lastPingAgo = state.lastPing?.let { formatRelativeMinutes(it.timestamp.toEpochMilliseconds(), Clock.System.now().toEpochMilliseconds()) }
-    val (container, onContainer, icon, headline) = when {
+    val facet = when {
         !permissions.isFullyConfigured -> StatusFacet(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
-            Icons.Outlined.WarningAmber, stringResource(R.string.diag_status_setup_incomplete),
+            NomadIcons.StatusWarn, stringResource(R.string.diag_status_setup_incomplete),
         )
         !state.isTracking -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            Icons.Outlined.PauseCircle, stringResource(R.string.diag_status_tracking_off),
+            NomadIcons.CirclePause, stringResource(R.string.diag_status_tracking_off),
         )
         lastPingAgo == null -> StatusFacet(
             MaterialTheme.colorScheme.tertiaryContainer,
             MaterialTheme.colorScheme.onTertiaryContainer,
-            Icons.Outlined.Radar, stringResource(R.string.diag_status_waiting_first_fix),
+            NomadIcons.Radar, stringResource(R.string.diag_status_waiting_first_fix),
         )
         else -> StatusFacet(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.onPrimaryContainer,
-            Icons.Outlined.CheckCircle, stringResource(R.string.diag_status_healthy),
+            NomadIcons.StatusGood, stringResource(R.string.diag_status_healthy),
         )
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = container,
-            contentColor = onContainer,
+            containerColor = facet.container,
+            contentColor = facet.onContainer,
         ),
     ) {
         Row(
@@ -296,10 +283,10 @@ private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            NomadIcon(icon = facet.icon, contentDescription = null, size = 32.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = headline,
+                    text = facet.headline,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )

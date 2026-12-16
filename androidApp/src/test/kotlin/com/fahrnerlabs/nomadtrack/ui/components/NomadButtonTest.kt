@@ -4,9 +4,6 @@ import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.Icon
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -144,10 +141,10 @@ class NomadButtonTest {
                     text = "Add visa",
                     onClick = {},
                     leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Add,
+                        NomadIcon(
+                            icon = NomadIcons.Plus,
                             contentDescription = "Leading icon",
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                     },
                 )

@@ -26,35 +26,13 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.Autorenew
-import androidx.compose.material.icons.outlined.BatteryAlert
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.DeleteForever
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Fingerprint
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.FolderOpen
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.MonitorHeart
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,6 +52,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private const val AUTO_BACKUP_INTERVAL_MIN_DAYS = 1
 private const val AUTO_BACKUP_INTERVAL_MAX_DAYS = 90
@@ -179,8 +159,8 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
+                        NomadIcon(
+                            NomadIcons.ChevronLeft,
                             contentDescription = stringResource(R.string.settings_back),
                         )
                     }
@@ -313,7 +293,7 @@ private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
         if (!ui.hasAllPermissions) {
             SettingsDivider()
             SettingsActionRow(
-                icon = Icons.Outlined.Lock,
+                icon = NomadIcons.Lock,
                 title = stringResource(R.string.settings_setup_tracking_title),
                 subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
                 onClick = actions.onSetupTrackingClick,
@@ -321,7 +301,7 @@ private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
         } else if (!ui.batteryOptimizationIgnored) {
             SettingsDivider()
             SettingsActionRow(
-                icon = Icons.Outlined.BatteryAlert,
+                icon = NomadIcons.BatteryWarning,
                 title = stringResource(R.string.settings_battery_title),
                 subtitle = stringResource(R.string.settings_battery_subtitle),
                 onClick = actions.onDisableBatteryOptimizationClick,
@@ -337,7 +317,7 @@ private fun RulesSection(
 ) {
     SettingsGroup(title = stringResource(R.string.settings_rules_section)) {
         SettingsToggleRow(
-            icon = Icons.Outlined.Calculate,
+            icon = NomadIcons.Calculator,
             title = stringResource(R.string.settings_simplified_projection_title),
             subtitle = if (ui.useSimplifiedProjection) {
                 stringResource(R.string.settings_simplified_projection_on)
@@ -354,7 +334,7 @@ private fun RulesSection(
 private fun RemindersAndWarningsSection(onClick: () -> Unit) {
     SettingsGroup(title = stringResource(R.string.settings_reminders_section)) {
         SettingsActionRow(
-            icon = Icons.Outlined.Notifications,
+            icon = NomadIcons.Bell,
             title = stringResource(R.string.reminders_title),
             subtitle = stringResource(R.string.settings_reminders_subtitle),
             onClick = onClick,
@@ -378,7 +358,7 @@ private fun PrivacySection(
         if (ui.appLockEnabled) {
             SettingsDivider()
             SettingsActionRow(
-                icon = Icons.Outlined.Timer,
+                icon = NomadIcons.Timer,
                 title = stringResource(R.string.settings_app_lock_relock_title),
                 subtitle = appLockTimeoutLabel(ui.appLockTimeout),
                 onClick = onAppLockTimeoutClick,
@@ -386,7 +366,7 @@ private fun PrivacySection(
         }
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.DeleteForever,
+            icon = NomadIcons.Trash2,
             title = stringResource(R.string.settings_delete_all_title),
             subtitle = stringResource(R.string.settings_delete_all_subtitle),
             onClick = onDeleteAllClick,
@@ -405,7 +385,7 @@ private fun BackupAndExportSection(
 ) {
     SettingsGroup(title = stringResource(R.string.settings_backup_export_section)) {
         SettingsToggleRow(
-            icon = Icons.Outlined.Autorenew,
+            icon = NomadIcons.RefreshCw,
             title = stringResource(R.string.settings_autobackup_title),
             subtitle = if (ui.autoBackupEnabled) {
                 if (ui.autoBackupFolderLabel == null) {
@@ -426,14 +406,14 @@ private fun BackupAndExportSection(
         if (ui.autoBackupEnabled) {
             SettingsDivider()
             SettingsActionRow(
-                icon = Icons.Outlined.Schedule,
+                icon = NomadIcons.Clock,
                 title = stringResource(R.string.settings_interval_title),
                 subtitle = autoBackupIntervalLabel(ui.autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
                 onClick = onAutoBackupIntervalClick,
             )
             SettingsDivider()
             SettingsActionRow(
-                icon = Icons.Outlined.FolderOpen,
+                icon = NomadIcons.FolderOpen,
                 title = stringResource(R.string.settings_backup_folder_title),
                 subtitle = ui.autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
                 onClick = onAutoBackupFolderClick,
@@ -441,7 +421,7 @@ private fun BackupAndExportSection(
         }
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.Description,
+            icon = NomadIcons.FileText,
             title = stringResource(R.string.settings_export_csv_title),
             subtitle = if (ui.exportInProgress) stringResource(R.string.settings_working) else null,
             onClick = actions.onExportCsvClick,
@@ -449,7 +429,7 @@ private fun BackupAndExportSection(
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.PictureAsPdf,
+            icon = NomadIcons.FileDown,
             title = stringResource(R.string.settings_export_pdf_title),
             subtitle = null,
             onClick = onPdfLanguageClick,
@@ -457,7 +437,7 @@ private fun BackupAndExportSection(
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.Archive,
+            icon = NomadIcons.Archive,
             title = stringResource(R.string.settings_backup_zip_title),
             subtitle = if (ui.backupInProgress) {
                 stringResource(R.string.settings_working)
@@ -469,7 +449,7 @@ private fun BackupAndExportSection(
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.Restore,
+            icon = NomadIcons.History,
             title = stringResource(R.string.settings_restore_title),
             subtitle = stringResource(R.string.settings_restore_subtitle),
             onClick = actions.onRestoreClick,
@@ -477,7 +457,7 @@ private fun BackupAndExportSection(
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.FactCheck,
+            icon = NomadIcons.ClipboardCheck,
             title = stringResource(R.string.settings_check_backup_title),
             subtitle = stringResource(R.string.settings_check_backup_subtitle),
             onClick = actions.onCheckBackupClick,
@@ -490,14 +470,14 @@ private fun BackupAndExportSection(
 private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
     SettingsGroup(title = stringResource(R.string.settings_troubleshoot_section)) {
         SettingsActionRow(
-            icon = Icons.Outlined.MonitorHeart,
+            icon = NomadIcons.Activity,
             title = stringResource(R.string.settings_tracking_health_title),
             subtitle = stringResource(R.string.settings_tracking_health_subtitle),
             onClick = actions.onDiagnosticsClick,
         )
         SettingsDivider()
         SettingsToggleRow(
-            icon = Icons.Outlined.BugReport,
+            icon = NomadIcons.Bug,
             title = stringResource(R.string.settings_verbose_logging_title),
             subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
             checked = ui.verboseLogging,
@@ -505,7 +485,7 @@ private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
         )
         SettingsDivider()
         SettingsActionRow(
-            icon = Icons.Outlined.Description,
+            icon = NomadIcons.FileText,
             title = stringResource(R.string.settings_share_logs_title),
             subtitle = stringResource(R.string.settings_share_logs_subtitle),
             onClick = actions.onShareLogsClick,
@@ -517,7 +497,7 @@ private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
 private fun AboutSection(ui: SettingsUi, onAboutClick: () -> Unit) {
     SettingsGroup(title = stringResource(R.string.settings_about_section)) {
         SettingsActionRow(
-            icon = Icons.Outlined.Info,
+            icon = NomadIcons.Info,
             title = stringResource(R.string.about_open),
             subtitle = stringResource(R.string.about_open_subtitle),
             onClick = onAboutClick,
@@ -551,7 +531,7 @@ private fun AppLockToggleRow(
     onToggle: (Boolean) -> Unit,
 ) {
     IconLeadRow(
-        icon = Icons.Outlined.Fingerprint,
+        icon = NomadIcons.Fingerprint,
         title = stringResource(R.string.settings_app_lock_title),
         subtitle = when {
             !available -> stringResource(R.string.settings_app_lock_unavailable)
@@ -572,7 +552,7 @@ private fun TrackingToggleRow(
 ) {
     val haptic = LocalHapticFeedback.current
     IconLeadRow(
-        icon = Icons.Outlined.MyLocation,
+        icon = NomadIcons.LocateFixed,
         title = stringResource(R.string.settings_location_tracking_title),
         subtitle = if (enabled) {
             stringResource(R.string.settings_tracking_on)
@@ -631,7 +611,7 @@ private fun SettingsToggleRow(
 @Composable
 private fun AboutRow(version: String) {
     IconLeadRow(
-        icon = Icons.Outlined.Info,
+        icon = NomadIcons.Info,
         title = "NomadTrack",
         subtitle = stringResource(R.string.settings_version, version),
     )

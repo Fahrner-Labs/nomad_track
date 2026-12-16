@@ -15,15 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -61,6 +55,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.IconTile
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDaysUi
@@ -78,6 +73,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 internal fun TodayHeroCard(
@@ -163,11 +160,11 @@ private fun TodayHeroContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (icon != null) {
-                Icon(
-                    imageVector = icon,
+                NomadIcon(
+                    icon = icon,
                     contentDescription = null,
                     tint = palette.status,
-                    modifier = Modifier.size(18.dp),
+                    size = 18.dp,
                 )
             }
             Text(
@@ -284,11 +281,11 @@ internal fun TodayQuietItemRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (icon != null) {
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = lineColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -369,11 +366,11 @@ internal fun TodayAllClearRow(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = Icons.Outlined.CheckCircle,
+            NomadIcon(
+                icon = NomadIcons.StatusGood,
                 contentDescription = null,
                 tint = colors.good,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Text(
                 text = stringResource(R.string.today_all_clear),
@@ -674,20 +671,7 @@ internal fun TodayEmptyState(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(colors.track),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Place,
-                        contentDescription = null,
-                        tint = colors.muted,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+                IconTile(icon = NomadIcons.MapPin)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(
@@ -1154,9 +1138,9 @@ private fun schengenRowLine(item: TodayItemUi.Limit): String = when (val forecas
 
 @Composable
 private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
-    StatusLevel.WARNING -> Icons.Outlined.WarningAmber
-    StatusLevel.DANGER -> Icons.Outlined.Dangerous
-    StatusLevel.GOOD -> Icons.Outlined.CheckCircle
+    StatusLevel.WARNING -> NomadIcons.StatusWarn
+    StatusLevel.DANGER -> NomadIcons.StatusDanger
+    StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
 }
 
