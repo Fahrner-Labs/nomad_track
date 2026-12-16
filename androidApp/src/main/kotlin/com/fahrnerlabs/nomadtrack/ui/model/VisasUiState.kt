@@ -9,6 +9,7 @@ import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentCandidate
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSelection
@@ -18,11 +19,14 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 data class VisasUiState(
     val loud: VisasDocumentUi? = null,
     val sections: List<VisasSectionUi> = emptyList(),
+    val past: List<VisasDocumentUi> = emptyList(),
     /** True only for the initial placeholder value, before the DB flows emit. */
     val isLoading: Boolean = false,
 ) {
-    val documentCount: Int
+    val activeCount: Int
         get() = (if (loud != null) 1 else 0) + sections.sumOf { it.documents.size }
+    val documentCount: Int
+        get() = activeCount + past.size
 }
 
 @Immutable
@@ -50,6 +54,7 @@ data class VisasDocumentUi(
     val visaType: VisaType? = null,
     val isSchengenScope: Boolean = false,
     val personalDocumentType: PersonalDocumentType? = null,
+    val expiredState: ExpiredDocumentState? = null,
 )
 
 private val sectionOrder = listOf(
@@ -87,6 +92,7 @@ internal fun buildVisasUiState(
             visaType = visa?.type,
             isSchengenScope = visa?.scope == VisaScope.SCHENGEN,
             personalDocumentType = document?.type,
+            expiredState = expiredState,
         )
     }
 
@@ -99,6 +105,7 @@ internal fun buildVisasUiState(
     return VisasUiState(
         loud = selection.loud?.toUi(),
         sections = sections,
+        past = selection.past.map { it.toUi() },
         isLoading = false,
     )
 }

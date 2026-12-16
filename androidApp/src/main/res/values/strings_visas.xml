@@ -66,4 +66,13 @@
     <string name="visas_supporting_expired_at">Expired %1$s.</string>
     <string name="visas_open_visa">Open visa</string>
     <string name="visas_open_document">Open document</string>
+    <string name="visas_summary_active_past">%1$d active · %2$d past</string>
+    <string name="visas_no_active_title">No active visas</string>
+    <string name="visas_no_active_body">Your documents are all in the past. Add a new one to see its days.</string>
+    <string name="visas_past_title">Past · %1$d</string>
+    <string name="visas_past_caption">Expired, replaced or in countries you have not visited</string>
+    <string name="visas_past_reason_replaced_visa">Replaced by a newer visa</string>
+    <string name="visas_past_reason_replaced_document">Replaced by a newer document</string>
+    <string name="visas_past_reason_not_here">You are not in %1$s and have no trip planned there</string>
+    <string name="visas_past_reason_not_schengen">No current or planned stay in the Schengen area</string>
 </resources>

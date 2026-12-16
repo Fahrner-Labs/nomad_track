@@ -38,7 +38,9 @@ internal fun scenarioTodayLimits(
             schengenApplies = !isSchengenExempt(deriveCitizenships(fixture.documents, now)),
             visas = fixture.visas,
             documents = fixture.documents,
+            plannedTrips = fixture.plannedTrips,
             thresholds = StatusThresholds.Default,
+            tz = timeZone,
         ),
     )
 }

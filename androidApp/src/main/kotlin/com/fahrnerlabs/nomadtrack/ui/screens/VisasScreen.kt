@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,9 +26,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -41,6 +52,7 @@ import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
@@ -73,6 +85,11 @@ fun VisasScreen(
     val colors = MaterialTheme.nomadColors
     val subtitle = when {
         state.isLoading || state.documentCount == 0 -> null
+        state.past.isNotEmpty() -> stringResource(
+            R.string.visas_summary_active_past,
+            state.activeCount,
+            state.past.size,
+        )
         else -> pluralStringResource(
             R.plurals.visas_document_count,
             state.documentCount,
@@ -139,6 +156,8 @@ private fun VisasContent(
     onAddVisaClick: () -> Unit,
     onDocumentClick: (VisasDocumentUi) -> Unit,
 ) {
+    val colors = MaterialTheme.nomadColors
+    var pastExpanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
@@ -173,6 +192,30 @@ private fun VisasContent(
                 }
             }
         }
+        if (state.loud == null && state.sections.isEmpty() && state.past.isNotEmpty()) {
+            item(key = "visas-no-active") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .testTag("visas_no_active"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.visas_no_active_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.ink,
+                    )
+                    Text(
+                        text = stringResource(R.string.visas_no_active_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.muted,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            }
+        }
         state.sections.forEach { section ->
             item(key = "section-${section.kind}") {
                 SectionLabel(
@@ -190,7 +233,155 @@ private fun VisasContent(
                 }
             }
         }
+        if (state.past.isNotEmpty()) {
+            item(key = "visas-past-toggle") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    VisasPastToggle(
+                        count = state.past.size,
+                        expanded = pastExpanded,
+                        onClick = { pastExpanded = !pastExpanded },
+                    )
+                }
+            }
+            if (pastExpanded) {
+                items(state.past, key = { "past-${it.source}-${it.id}" }) { doc ->
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        VisasPastCard(doc = doc, onClick = { onDocumentClick(doc) })
+                    }
+                }
+            }
+        }
     }
+}
+
+@Composable
+private fun VisasPastToggle(
+    count: Int,
+    expanded: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.nomadColors
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp)
+            .testTag("visas_past_toggle"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        NomadIcon(
+            icon = NomadIcons.Archive,
+            contentDescription = null,
+            tint = colors.muted,
+            size = 20.dp,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.visas_past_title, count),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = colors.ink,
+            )
+            Text(
+                text = stringResource(R.string.visas_past_caption),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+            )
+        }
+        NomadIcon(
+            icon = NomadIcons.ChevronRight,
+            contentDescription = null,
+            tint = colors.muted,
+            size = 20.dp,
+            modifier = Modifier.rotate(if (expanded) -90f else 90f),
+        )
+    }
+}
+
+@Composable
+private fun VisasPastCard(
+    doc: VisasDocumentUi,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.nomadColors
+    val expiryDate = doc.validUntilEpochMs?.let { formatFullDate(it) }
+    Card(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("visas_past_card")
+            .dashedBorder(colors.line),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = colors.ink),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CountryBadge(
+                countryCode = doc.countryCode,
+                size = CountryBadgeDefaults.rowSize,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = documentTitle(doc),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = colors.ink,
+                )
+                if (expiryDate != null) {
+                    Text(
+                        text = stringResource(R.string.visas_subtitle_expired, expiryDate),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted,
+                    )
+                }
+                Text(
+                    text = pastReason(doc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                )
+            }
+            Chevron()
+        }
+    }
+}
+
+@Composable
+private fun pastReason(doc: VisasDocumentUi): String = when (doc.expiredState) {
+    ExpiredDocumentState.QUIET_SUPERSEDED -> stringResource(
+        when (doc.source) {
+            VisasDocumentSource.VISA -> R.string.visas_past_reason_replaced_visa
+            VisasDocumentSource.PERSONAL_DOCUMENT -> R.string.visas_past_reason_replaced_document
+        },
+    )
+    ExpiredDocumentState.QUIET_NOT_RELEVANT -> if (doc.isSchengenScope) {
+        stringResource(R.string.visas_past_reason_not_schengen)
+    } else {
+        stringResource(R.string.visas_past_reason_not_here, doc.countryName)
+    }
+    ExpiredDocumentState.NEEDS_ATTENTION, null -> ""
+}
+
+private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
+    val strokeWidth = 1.dp.toPx()
+    val dash = 4.dp.toPx()
+    drawRoundRect(
+        color = color,
+        cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx()),
+        style = Stroke(
+            width = strokeWidth,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f),
+        ),
+    )
 }
 
 @Composable

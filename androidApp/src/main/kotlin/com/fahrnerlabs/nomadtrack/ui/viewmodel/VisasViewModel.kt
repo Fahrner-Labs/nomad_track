@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentsInput
 import com.fahrnerlabs.nomadtrack.domain.usecase.buildVisasDocuments
@@ -25,6 +26,7 @@ class VisasViewModel(
     visaRepository: VisaRepository,
     personalDocumentRepository: PersonalDocumentRepository,
     stayRepository: CountryStayRepository,
+    plannedTripRepository: PlannedTripRepository,
     userPreferences: UserPreferences,
     private val clock: Clock = Clock.System,
 ) : ViewModel() {
@@ -33,8 +35,9 @@ class VisasViewModel(
         visaRepository.observeAll(),
         personalDocumentRepository.observeAll(),
         stayRepository.observeAll(),
+        plannedTripRepository.observeAll(),
         userPreferences.warningLeads,
-    ) { visas, documents, stays, thresholds ->
+    ) { visas, documents, stays, plannedTrips, thresholds ->
         val now = clock.now()
         val tz = TimeZone.currentSystemDefault()
         val today = now.toLocalDateTime(tz).date
@@ -46,6 +49,7 @@ class VisasViewModel(
                 currentStay = currentStay,
                 visas = visas,
                 personalDocuments = documents,
+                plannedTrips = plannedTrips,
                 thresholds = thresholds,
                 tz = tz,
             ),

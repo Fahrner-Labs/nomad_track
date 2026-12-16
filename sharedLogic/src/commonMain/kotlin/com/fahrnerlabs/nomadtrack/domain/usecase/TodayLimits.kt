@@ -3,12 +3,14 @@ package com.fahrnerlabs.nomadtrack.domain.usecase
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
+import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import com.fahrnerlabs.nomadtrack.domain.model.daysRemaining
 import com.fahrnerlabs.nomadtrack.domain.model.isActiveFor
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
@@ -90,14 +92,25 @@ data class TodayLimitInputs(
     val schengenApplies: Boolean,
     val visas: List<Visa>,
     val personalDocuments: List<PersonalDocument>,
+    val plannedTrips: List<PlannedTrip> = emptyList(),
     val schengenCountries: Set<String> = SCHENGEN_COUNTRIES,
     val thresholds: StatusThresholds = StatusThresholds.Default,
+    val tz: TimeZone = TimeZone.currentSystemDefault(),
 )
 
 fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     val current = inputs.currentStay
     val today = inputs.today
     val candidates = mutableListOf<TodayCandidate>()
+    val expiredStates = expiredDocumentStates(
+        today = today,
+        now = inputs.now,
+        currentStayCountryCode = current?.countryCode,
+        plannedTrips = inputs.plannedTrips,
+        visas = inputs.visas,
+        personalDocuments = inputs.personalDocuments,
+        tz = inputs.tz,
+    )
 
     val inSchengenArea = current != null && current.countryCode in inputs.schengenCountries
     val showSchengen = inputs.schengenApplies &&
@@ -146,7 +159,7 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
             StatusCheck.Limit(LimitKind.STAY_PERMISSION, maxStay, used),
             inputs.thresholds,
         )
-        val daysToExpiry = visa.daysRemaining(inputs.now)
+        val daysToExpiry = visa.daysRemaining(inputs.now, inputs.tz)
         val expiryLevel = statusLevel(
             StatusCheck.Expiry(DocumentKind.STAY_PERMISSION, daysToExpiry),
             inputs.thresholds,
@@ -171,7 +184,9 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     selectTodayHero(stayPermissionCandidates)?.hero?.let { candidates += it }
 
     inputs.visas.filter { it.id !in stayPermissionIds }.forEach { visa ->
-        val days = visa.daysRemaining(inputs.now)
+        val expiredRef = ExpiredDocumentRef(VisasDocumentSource.VISA, visa.id)
+        if (expiredStates[expiredRef]?.isQuiet == true) return@forEach
+        val days = visa.daysRemaining(inputs.now, inputs.tz)
         val level = visaStatusLevel(
             type = visa.type,
             maxStayDays = visa.maxStayDays,
@@ -191,7 +206,9 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     }
 
     inputs.personalDocuments.forEach { document ->
-        val days = document.daysRemaining(inputs.now) ?: return@forEach
+        val expiredRef = ExpiredDocumentRef(VisasDocumentSource.PERSONAL_DOCUMENT, document.id)
+        if (expiredStates[expiredRef]?.isQuiet == true) return@forEach
+        val days = document.daysRemaining(inputs.now, inputs.tz) ?: return@forEach
         val level = personalDocumentStatusLevel(document.type, days, inputs.thresholds)
         if (level.isLoud) {
             candidates += TodayCandidate.Document(
