@@ -327,7 +327,7 @@ fun NomadTrackNavHost(
                         }
                     }
                 },
-                onRestoreFromBackup = { navController.navigate(NomadTrackRoute.Restore) },
+                onRestoreFromBackup = { navController.navigate(NomadTrackRoute.Restore(fromOnboarding = true)) },
                 contentPadding = contentPadding,
             )
         }
@@ -730,8 +730,8 @@ private fun SettingsRoute(
                 pdfLauncher.launch(defaultFilename("pdf"))
             },
             onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
-            onRestoreClick = { navController.navigate(NomadTrackRoute.Restore) },
-            onCheckBackupClick = { navController.navigate(NomadTrackRoute.Restore) },
+            onRestoreClick = { navController.navigate(NomadTrackRoute.Restore()) },
+            onCheckBackupClick = { navController.navigate(NomadTrackRoute.Restore()) },
             onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
             onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
             onBack = { navController.popBackStack() },

@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.navigation.HOME_PAGE_COUNT
 import com.fahrnerlabs.nomadtrack.navigation.NomadTrackNavHost
@@ -70,11 +72,9 @@ fun NomadTrackApp() {
         val pagerState = rememberPagerState(pageCount = { HOME_PAGE_COUNT })
         val scope = rememberCoroutineScope()
         val onHome = currentDestination?.hasRoute(NomadTrackRoute.Home::class) == true
-        // The permission wizard and guided tracking setup are full-screen flows;
-        // hide the tab bar while they are open.
-        val onOnboarding =
-            currentDestination?.hasRoute(NomadTrackRoute.PermissionOnboarding::class) == true ||
-                currentDestination?.hasRoute(NomadTrackRoute.TrackingSetup::class) == true
+        // The permission wizard, guided tracking setup and restore from onboarding
+        // are full-screen first-run flows; hide the tab bar while they are open.
+        val onOnboarding = backStackEntry.isFirstRunGate()
         val activity = LocalActivity.current as? MainActivity
         LaunchedEffect(activity) {
             activity?.deeplinkIntents?.collect { intent ->
@@ -126,4 +126,12 @@ fun NomadTrackApp() {
             }
         }
     }
+}
+
+internal fun NavBackStackEntry?.isFirstRunGate(): Boolean {
+    val destination = this?.destination ?: return false
+    return destination.hasRoute(NomadTrackRoute.PermissionOnboarding::class) ||
+        destination.hasRoute(NomadTrackRoute.TrackingSetup::class) ||
+        (destination.hasRoute(NomadTrackRoute.Restore::class) &&
+            toRoute<NomadTrackRoute.Restore>().fromOnboarding)
 }
