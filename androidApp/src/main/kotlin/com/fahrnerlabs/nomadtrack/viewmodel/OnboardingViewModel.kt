@@ -3,9 +3,11 @@ package com.fahrnerlabs.nomadtrack.viewmodel
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.CrossingSource
@@ -69,9 +71,7 @@ class OnboardingViewModel(
                 .onFailure { error -> log.w(error) { "one-shot location fetch failed" } }
                 .getOrNull()
             if (location == null) {
-                _state.value = BaselineResolveState.Failed(
-                    "Couldn't get a location fix. You can pick a country manually in Settings later.",
-                )
+                _state.value = BaselineResolveState.Failed(R.string.onboarding_baseline_error_location)
                 return@launch
             }
             val countryCode = runCatching {
@@ -79,9 +79,7 @@ class OnboardingViewModel(
             }.onFailure { error -> log.w(error) { "geocode failed" } }
                 .getOrNull()
             if (countryCode == null) {
-                _state.value = BaselineResolveState.Failed(
-                    "Couldn't match your location to a country. Try again with a better fix.",
-                )
+                _state.value = BaselineResolveState.Failed(R.string.onboarding_baseline_error_country)
                 return@launch
             }
             _state.update {
@@ -124,9 +122,7 @@ class OnboardingViewModel(
                 _state.value = BaselineResolveState.Confirmed(resolved.countryCode, resolved.countryName)
             }.onFailure { error ->
                 log.e(error) { "baseline crossing insert failed" }
-                _state.value = BaselineResolveState.Failed(
-                    "Couldn't save the starting country. Try again.",
-                )
+                _state.value = BaselineResolveState.Failed(R.string.onboarding_baseline_error_save)
             }
         }
     }
@@ -151,6 +147,6 @@ sealed interface BaselineResolveState {
     data object Resolving : BaselineResolveState
     data class Resolved(val countryCode: String, val countryName: String) : BaselineResolveState
     data class Confirmed(val countryCode: String, val countryName: String) : BaselineResolveState
-    data class Failed(val message: String) : BaselineResolveState
+    data class Failed(@StringRes val messageRes: Int) : BaselineResolveState
     data object Skipped : BaselineResolveState
 }

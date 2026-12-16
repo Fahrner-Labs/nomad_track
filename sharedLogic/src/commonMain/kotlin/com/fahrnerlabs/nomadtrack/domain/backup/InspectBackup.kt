@@ -37,10 +37,10 @@ data class BackupInspection(
     val chain: ChainVerification?,
     val firstCrossingAt: Instant?,
     val lastCrossingAt: Instant?,
-    /** Non-null when the dry-run restore failed; the message is the reason. */
-    val error: String? = null,
+    /** Non-null when the dry-run restore failed; the UI localizes its kind. */
+    val failure: BackupFailure? = null,
 ) {
-    val restorable: Boolean get() = supported && error == null
+    val restorable: Boolean get() = supported && failure == null
 }
 
 class InspectBackup(private val hasher: Hasher) {
@@ -62,7 +62,7 @@ class InspectBackup(private val hasher: Hasher) {
             manifest.personalDocumentEvidence.size +
             manifest.plannedTripEvidence.size
 
-        fun base(error: String? = null, supported: Boolean = true) = BackupInspection(
+        fun base(failure: BackupFailure? = null, supported: Boolean = true) = BackupInspection(
             formatVersion = manifest.formatVersion,
             supported = supported,
             exportedAt = exportedAt,
@@ -81,14 +81,18 @@ class InspectBackup(private val hasher: Hasher) {
             chain = null,
             firstCrossingAt = null,
             lastCrossingAt = null,
-            error = error,
+            failure = failure,
         )
 
         if (manifest.formatVersion !in 1..BACKUP_FORMAT_VERSION) {
             return base(
                 supported = false,
-                error = "Format v${manifest.formatVersion} is newer than this app understands " +
-                    "(up to v$BACKUP_FORMAT_VERSION) — update the app before restoring.",
+                failure = BackupFailure.UnsupportedFormat(
+                    version = manifest.formatVersion,
+                    supportedVersion = BACKUP_FORMAT_VERSION,
+                    technicalDetail = "Format v${manifest.formatVersion} is newer than this app understands " +
+                        "(up to v$BACKUP_FORMAT_VERSION) — update the app before restoring.",
+                ),
             )
         }
 
@@ -119,7 +123,11 @@ class InspectBackup(private val hasher: Hasher) {
                 plannedTripEvidenceFileResolver = { _, e -> presence(e.filePath) },
             )
         }.getOrElse { failure ->
-            return base(error = failure.message ?: "Restore failed").copy(
+            return base(
+                failure = BackupFailure.RestoreFailed(
+                    technicalDetail = failure.message ?: "Restore failed",
+                ),
+            ).copy(
                 evidenceFilesPresent = present,
                 evidenceFilesMissing = missing,
             )

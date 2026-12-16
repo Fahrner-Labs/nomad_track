@@ -3,6 +3,8 @@
     <!-- Shared UI components -->
     <string name="comp_loading">Loading</string>
     <string name="comp_cancel">Cancel</string>
+    <string name="comp_done">Done</string>
+    <string name="comp_skip">Skip</string>
     <string name="comp_save">Save</string>
     <string name="comp_saving">Saving…</string>
     <string name="comp_save_failed">Could not save. Please try again.</string>
@@ -40,6 +42,15 @@
     <string name="comp_backup_chain_none">Integrity chain: none (pre-v6 backup)</string>
     <string name="comp_backup_chain_empty">Integrity chain: empty</string>
     <string name="comp_backup_chain_heading">Integrity chain</string>
+    <string name="comp_backup_error_unreadable">The file can’t be opened. It may have been moved or deleted, or NomadTrack lost permission to read it.</string>
+    <string name="comp_backup_error_empty">The file is empty. There is nothing in it.</string>
+    <string name="comp_backup_error_not_archive">This file isn’t a valid backup archive. It may be damaged or a different kind of file.</string>
+    <string name="comp_backup_error_missing_manifest">This file isn’t a NomadTrack backup.</string>
+    <string name="comp_backup_error_invalid_manifest">The backup file is damaged and can’t be read.</string>
+    <string name="comp_backup_error_unsupported_format">This backup uses format v%1$d, which this app doesn’t support (up to v%2$d). Update the app before restoring.</string>
+    <string name="comp_backup_error_restore_failed">The backup couldn’t be restored. It may be damaged or incompatible.</string>
+    <string name="comp_backup_error_unknown">The backup couldn’t be checked.</string>
+    <string name="comp_backup_technical_details">Technical details</string>
     <string name="chain_verified_day">Pings on %1$s are unchanged since sealing · head %2$s…</string>
     <string name="chain_verified_range">Pings from %1$s to %2$s are unchanged since sealing · head %3$s…</string>
     <string name="chain_broken_day">Pings on %1$s could not be verified (%2$s).</string>

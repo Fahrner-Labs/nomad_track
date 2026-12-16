@@ -7,6 +7,7 @@ import co.touchlab.kermit.Logger
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupEvidence
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupPersonalDocumentEvidence
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupPlannedTripEvidence
@@ -27,13 +28,17 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.ScanForTripVisaRemindersUseCase
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
 import kotlin.time.Clock
 import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
@@ -188,24 +193,106 @@ class BackupController(
      * in-memory database. Nothing on the device changes.
      */
     suspend fun inspect(uri: Uri): Result<BackupInspection> = withContext(ioDispatcher) {
-        runCatching {
-            val cacheFile = stageToCache(uri)
-            try {
-                ZipFile(cacheFile).use { zipFile ->
-                    val manifestEntry = zipFile.getEntry(MANIFEST_NAME)
-                        ?: error("manifest.json missing — not a NomadTrack backup")
-                    val manifestText = zipFile.getInputStream(manifestEntry).use {
-                        it.readBytes().toString(Charsets.UTF_8)
-                    }
-                    val manifest: BackupManifest = json.decodeFromString(manifestText)
-                    InMemoryDatabase(context).use { scratch ->
-                        operations.inspectBackup.inspect(manifest, scratch.database) { path ->
-                            zipFile.getEntry(path) != null
-                        }
-                    }
+        runCatching { inspectArchive(uri) }.fold(
+            onSuccess = { Result.success(it) },
+            onFailure = { error ->
+                if (error is CancellationException) throw error
+                val failure = (error as? BackupInspectionException)?.failure
+                    ?: BackupFailure.Unknown(technicalDetail = error.message)
+                logFailure(failure)
+                Result.failure(
+                    if (error is BackupInspectionException) error
+                    else BackupInspectionException(failure, error),
+                )
+            },
+        )
+    }
+
+    private suspend fun inspectArchive(uri: Uri): BackupInspection {
+        val cacheFile = try {
+            stageToCache(uri)
+        } catch (error: IOException) {
+            fail(BackupFailure.UnreadableFile(technicalDetail = error.message), error)
+        } catch (error: SecurityException) {
+            fail(BackupFailure.UnreadableFile(technicalDetail = error.message), error)
+        }
+        try {
+            return readInspection(cacheFile)
+        } finally {
+            cacheFile.delete()
+        }
+    }
+
+    private suspend fun readInspection(cacheFile: File): BackupInspection {
+        val zipFile = try {
+            ZipFile(cacheFile)
+        } catch (error: ZipException) {
+            val failure = if (cacheFile.length() == 0L || error.message == "zip file is empty") {
+                BackupFailure.EmptyFile(technicalDetail = error.message ?: error.toString())
+            } else {
+                BackupFailure.NotAnArchive(technicalDetail = error.message ?: error.toString())
+            }
+            fail(failure, error)
+        } catch (error: IOException) {
+            fail(BackupFailure.UnreadableFile(technicalDetail = error.message), error)
+        }
+        zipFile.use { zip ->
+            val manifestEntry = zip.getEntry(MANIFEST_NAME)
+                ?: fail(
+                    BackupFailure.MissingManifest(
+                        technicalDetail = "manifest.json missing — not a NomadTrack backup",
+                    ),
+                )
+            val manifestText = try {
+                zip.getInputStream(manifestEntry).use { it.readBytes().toString(Charsets.UTF_8) }
+            } catch (error: IOException) {
+                fail(
+                    BackupFailure.NotAnArchive(technicalDetail = error.message ?: error.toString()),
+                    error,
+                )
+            }
+            val manifest: BackupManifest = try {
+                json.decodeFromString(manifestText)
+            } catch (error: SerializationException) {
+                fail(BackupFailure.InvalidManifest(technicalDetail = error.message), error)
+            } catch (error: IllegalArgumentException) {
+                fail(BackupFailure.InvalidManifest(technicalDetail = error.message), error)
+            }
+            val inspection = InMemoryDatabase(context).use { scratch ->
+                operations.inspectBackup.inspect(manifest, scratch.database) { path ->
+                    zip.getEntry(path) != null
                 }
-            } finally {
-                cacheFile.delete()
+            }
+            inspection.failure?.let(::logFailure)
+            return inspection
+        }
+    }
+
+    private fun fail(failure: BackupFailure, cause: Throwable? = null): Nothing =
+        throw BackupInspectionException(failure, cause)
+
+    private fun logFailure(failure: BackupFailure) {
+        val label = when (failure) {
+            is BackupFailure.UnreadableFile -> "unreadable_file"
+            is BackupFailure.EmptyFile -> "empty_file"
+            is BackupFailure.NotAnArchive -> "not_an_archive"
+            is BackupFailure.MissingManifest -> "missing_manifest"
+            is BackupFailure.InvalidManifest -> "invalid_manifest"
+            is BackupFailure.UnsupportedFormat -> "unsupported_format"
+            is BackupFailure.RestoreFailed -> "restore_failed"
+            is BackupFailure.Unknown -> "unknown"
+        }
+        val detail = when (failure) {
+            is BackupFailure.UnreadableFile,
+            is BackupFailure.InvalidManifest,
+            is BackupFailure.Unknown -> null
+            else -> failure.technicalDetail
+        }
+        log.w {
+            if (detail.isNullOrBlank()) {
+                "backup inspection failed: $label"
+            } else {
+                "backup inspection failed: $label — $detail"
             }
         }
     }
@@ -213,7 +300,7 @@ class BackupController(
     private fun stageToCache(uri: Uri): File {
         val cacheFile = File(context.cacheDir, "restore-${System.currentTimeMillis()}.zip")
         val input = contentResolver.openInputStream(uri)
-            ?: error("Could not open input stream for $uri")
+            ?: throw IOException("Could not open input stream for $uri")
         input.use { src ->
             cacheFile.outputStream().use { dst ->
                 src.copyTo(dst, BUFFER_SIZE)

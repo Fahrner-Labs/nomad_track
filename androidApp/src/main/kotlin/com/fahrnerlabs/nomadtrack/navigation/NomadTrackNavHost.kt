@@ -679,7 +679,7 @@ private fun SettingsRoute(
             backupMessage = backupStatus.toMessage(),
             backupCheckInProgress = backupCheck is BackupCheckStatus.InProgress,
             backupCheckResult = (backupCheck as? BackupCheckStatus.Done)?.inspection,
-            backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.message,
+            backupCheckError = (backupCheck as? BackupCheckStatus.Failed)?.failure,
             appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
             pdfExportLanguage = pdfExportLanguage,
         ),

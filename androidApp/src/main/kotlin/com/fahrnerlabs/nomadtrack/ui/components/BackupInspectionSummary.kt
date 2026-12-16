@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
@@ -33,19 +34,29 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(
-            text = if (inspection.restorable) {
-                stringResource(R.string.comp_backup_restorable)
-            } else {
-                inspection.error ?: stringResource(R.string.comp_backup_not_restorable)
-            },
-            fontWeight = FontWeight.SemiBold,
-            color = if (inspection.restorable) {
-                MaterialTheme.colorScheme.secondary
-            } else {
-                MaterialTheme.colorScheme.error
-            },
-        )
+        val failure = inspection.failure
+        if (inspection.restorable) {
+            Text(
+                text = stringResource(R.string.comp_backup_restorable),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        } else if (failure != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = backupFailureMessage(failure),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                BackupFailureDetails(failure)
+            }
+        } else {
+            Text(
+                text = stringResource(R.string.comp_backup_not_restorable),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Text(
             stringResource(
                 R.string.comp_backup_format_exported,
@@ -141,7 +152,7 @@ fun BackupInspectionSummary(inspection: BackupInspection, modifier: Modifier = M
 fun RestoreConfirmDialog(
     inspecting: Boolean,
     inspection: BackupInspection?,
-    error: String?,
+    error: BackupFailure?,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -161,7 +172,7 @@ fun RestoreConfirmDialog(
                         CircularProgressIndicator(modifier = Modifier.size(24.dp))
                         Text(stringResource(R.string.comp_restore_checking))
                     }
-                    error != null -> Text(error)
+                    error != null -> BackupFailureMessage(error)
                     inspection != null -> {
                         Text(
                             text = stringResource(R.string.comp_restore_warning),

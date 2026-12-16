@@ -3,6 +3,8 @@
     <!-- Shared UI components -->
     <string name="comp_loading">Wird geladen</string>
     <string name="comp_cancel">Abbrechen</string>
+    <string name="comp_done">Fertig</string>
+    <string name="comp_skip">Überspringen</string>
     <string name="comp_save">Speichern</string>
     <string name="comp_saving">Speichern…</string>
     <string name="comp_save_failed">Speichern fehlgeschlagen. Bitte versuche es erneut.</string>
@@ -40,6 +42,15 @@
     <string name="comp_backup_chain_none">Integritätskette: keine (Backup vor v6)</string>
     <string name="comp_backup_chain_empty">Integritätskette: leer</string>
     <string name="comp_backup_chain_heading">Integritätskette</string>
+    <string name="comp_backup_error_unreadable">Die Datei kann nicht geöffnet werden. Sie wurde möglicherweise verschoben oder gelöscht, oder NomadTrack darf sie nicht mehr lesen.</string>
+    <string name="comp_backup_error_empty">Die Datei ist leer. Sie enthält nichts.</string>
+    <string name="comp_backup_error_not_archive">Diese Datei ist kein gültiges Backup-Archiv. Sie ist möglicherweise beschädigt oder eine andere Art von Datei.</string>
+    <string name="comp_backup_error_missing_manifest">Diese Datei ist kein NomadTrack-Backup.</string>
+    <string name="comp_backup_error_invalid_manifest">Die Backup-Datei ist beschädigt und kann nicht gelesen werden.</string>
+    <string name="comp_backup_error_unsupported_format">Dieses Backup nutzt Format v%1$d, das diese App nicht unterstützt (bis v%2$d). Aktualisiere die App vor der Wiederherstellung.</string>
+    <string name="comp_backup_error_restore_failed">Das Backup konnte nicht wiederhergestellt werden. Es ist möglicherweise beschädigt oder nicht kompatibel.</string>
+    <string name="comp_backup_error_unknown">Das Backup konnte nicht geprüft werden.</string>
+    <string name="comp_backup_technical_details">Technische Details</string>
     <string name="chain_verified_day">Pings am %1$s sind seit der Versiegelung unverändert · Head %2$s…</string>
     <string name="chain_verified_range">Pings vom %1$s bis %2$s sind seit der Versiegelung unverändert · Head %3$s…</string>
     <string name="chain_broken_day">Pings am %1$s konnten nicht verifiziert werden (%2$s).</string>

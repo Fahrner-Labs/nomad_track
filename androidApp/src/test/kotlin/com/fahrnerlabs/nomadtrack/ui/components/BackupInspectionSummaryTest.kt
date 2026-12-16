@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainBreakReason
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
@@ -77,5 +79,27 @@ class BackupInspectionSummaryTest {
         composeRule.onNodeWithText("konnten nicht verifiziert werden (DATA)", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("sind seit der Versiegelung unverändert", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Head abcdef123456…", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "de-rDE", application = Application::class)
+    fun newerFormatShowsPlainGermanAndKeepsRawTextFolded() {
+        val failure = BackupFailure.UnsupportedFormat(
+            version = 99,
+            supportedVersion = 9,
+            technicalDetail = "Format v99 is newer than this app understands (up to v9) — update the app before restoring.",
+        )
+        val inspection = inspection(brokenThenVerified).copy(supported = false, failure = failure)
+        composeRule.setContent {
+            NomadTrackTheme { BackupInspectionSummary(inspection) }
+        }
+
+        composeRule.onNodeWithText(
+            "Dieses Backup nutzt Format v99, das diese App nicht unterstützt (bis v9). " +
+                "Aktualisiere die App vor der Wiederherstellung.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Format v99 is newer", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Technische Details").performClick()
+        composeRule.onNodeWithText("Format v99 is newer", substring = true).assertIsDisplayed()
     }
 }

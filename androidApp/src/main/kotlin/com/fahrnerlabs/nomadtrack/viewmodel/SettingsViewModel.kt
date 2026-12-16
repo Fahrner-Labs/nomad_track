@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.applock.AppLockPreferences
 import com.fahrnerlabs.nomadtrack.backup.BackupController
+import com.fahrnerlabs.nomadtrack.backup.toBackupFailure
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences
 import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
@@ -63,9 +65,7 @@ class SettingsViewModel(
             backupController.inspect(uri).fold(
                 onSuccess = { inspection -> _backupCheck.value = BackupCheckStatus.Done(inspection) },
                 onFailure = { error ->
-                    _backupCheck.value = BackupCheckStatus.Failed(
-                        error.message ?: "Couldn't read the backup file.",
-                    )
+                    _backupCheck.value = BackupCheckStatus.Failed(error.toBackupFailure())
                 },
             )
         }
@@ -93,7 +93,7 @@ class SettingsViewModel(
                 onFailure = { error ->
                     _pendingRestore.value = PendingRestore(
                         uri = uri,
-                        error = error.message ?: "Couldn't read the backup file.",
+                        error = error.toBackupFailure(),
                     )
                 },
             )
@@ -260,12 +260,12 @@ sealed interface BackupCheckStatus {
     data object Idle : BackupCheckStatus
     data object InProgress : BackupCheckStatus
     data class Done(val inspection: BackupInspection) : BackupCheckStatus
-    data class Failed(val message: String) : BackupCheckStatus
+    data class Failed(val failure: BackupFailure) : BackupCheckStatus
 }
 
 data class PendingRestore(
     val uri: Uri,
     val inspecting: Boolean = false,
     val inspection: BackupInspection? = null,
-    val error: String? = null,
+    val error: BackupFailure? = null,
 )
