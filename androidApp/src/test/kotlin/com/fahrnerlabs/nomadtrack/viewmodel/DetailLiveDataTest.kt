@@ -194,7 +194,14 @@ class DetailLiveDataTest {
         insertVisa(notes = "first")
         visas.deleteAll()
         val newId = insertVisa(notes = "restored")
-        val list = VisasViewModel(visas, documents, stays, AndroidUserPreferences(context), clock)
+        val list = VisasViewModel(
+            visas,
+            documents,
+            stays,
+            trips,
+            AndroidUserPreferences(context),
+            clock,
+        )
         val state = withTimeout(5_000) {
             list.state.first { !it.isLoading && it.documentCount == 1 }
         }
