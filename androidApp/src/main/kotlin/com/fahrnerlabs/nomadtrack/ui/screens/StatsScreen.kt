@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,6 +64,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+
+private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 fun StatsScreen(
@@ -247,38 +250,65 @@ private fun StatsSummaryCard(
                 color = colors.muted,
             )
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                StatsFigure(
-                    label = stringResource(R.string.stats_countries_label),
-                    value = state.countriesVisited.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-                StatsFigure(
-                    label = stringResource(R.string.stats_days_recorded_label),
-                    value = state.totalDaysTracked.toString(),
-                    unit = stringResource(R.string.stats_days_unit),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                StatsFigure(
-                    label = stringResource(R.string.stats_border_crossings_label),
-                    value = state.borderCrossings.toString(),
-                    modifier = Modifier.weight(1f),
-                )
-                StatsFigure(
-                    label = stringResource(R.string.stats_longest_stay_label),
-                    value = state.longestStayDays.toString(),
-                    unit = stringResource(R.string.stats_days_unit),
-                    modifier = Modifier.weight(1f),
-                )
+            val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+            if (largeFont) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    StatsFigure(
+                        label = stringResource(R.string.stats_countries_label),
+                        value = state.countriesVisited.toString(),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_days_recorded_label),
+                        value = state.totalDaysTracked.toString(),
+                        unit = stringResource(R.string.stats_days_unit),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_border_crossings_label),
+                        value = state.borderCrossings.toString(),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_longest_stay_label),
+                        value = state.longestStayDays.toString(),
+                        unit = stringResource(R.string.stats_days_unit),
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    StatsFigure(
+                        label = stringResource(R.string.stats_countries_label),
+                        value = state.countriesVisited.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_days_recorded_label),
+                        value = state.totalDaysTracked.toString(),
+                        unit = stringResource(R.string.stats_days_unit),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    StatsFigure(
+                        label = stringResource(R.string.stats_border_crossings_label),
+                        value = state.borderCrossings.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_longest_stay_label),
+                        value = state.longestStayDays.toString(),
+                        unit = stringResource(R.string.stats_days_unit),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

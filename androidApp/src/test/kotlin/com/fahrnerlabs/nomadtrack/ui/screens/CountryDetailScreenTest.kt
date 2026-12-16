@@ -36,7 +36,7 @@ class CountryDetailScreenTest {
         setContent(ScreenshotSampleData.countryDetailState)
 
         composeRule.onNodeWithText("Germany").assertIsDisplayed()
-        composeRule.onNodeWithText("Tax-year counting · 2026").assertIsDisplayed()
+        composeRule.onNodeWithText("Tax-year counting\u00A0·\u00A02026").assertIsDisplayed()
         val back = composeRule.onNodeWithContentDescription("Back")
         back.assertIsDisplayed()
         val minTouch = with(composeRule.density) { 48.dp.toPx() }

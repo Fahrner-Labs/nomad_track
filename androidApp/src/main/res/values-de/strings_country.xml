@@ -3,7 +3,7 @@
     <!-- Country detail screen -->
     <string name="country_back">Zurück</string>
     <string name="country_loading">Wird geladen</string>
-    <string name="country_header_subtitle">Zählung nach Steuerjahr · %1$s</string>
+    <string name="country_header_subtitle">Zählung nach Steuerjahr\u00A0·\u00A0%1$s</string>
     <string name="country_limit_label">183-Tage-Limit</string>
     <string name="country_limit_of_days">von %1$d Tagen</string>
     <plurals name="country_limit_days_left">

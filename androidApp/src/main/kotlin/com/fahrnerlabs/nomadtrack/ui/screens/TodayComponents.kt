@@ -759,11 +759,27 @@ internal fun TodayChart(
             .testTag("today_chart")
             .semantics { contentDescription = description },
     ) {
-        val left = 34.dp.toPx()
+        val startLayout = textMeasurer.measure(formatChartDate(chart.windowStart), labelStyle)
+        val endLayout = textMeasurer.measure(formatChartDate(chart.windowEnd), labelStyle)
+        val todayLayout = textMeasurer.measure(todayLabel, labelStyle)
+        val limitLayout = textMeasurer.measure(chart.limit.toString(), labelStyle)
+        val forecastLabelLayout = textMeasurer.measure(
+            forecastLabel,
+            labelStyle.copy(color = forecastLabelColor),
+        )
+        val axisLabelGap = 6.dp.toPx()
+        val axisLabelSpacing = 4.dp.toPx()
+        val axisLabelHeight = maxOf(startLayout.size.height, endLayout.size.height, todayLayout.size.height)
+        val bottomInset = maxOf(24.dp.toPx(), axisLabelHeight + axisLabelGap + 2.dp.toPx())
+        val left = maxOf(34.dp.toPx(), limitLayout.size.width + 12.dp.toPx())
         val right = size.width - 6.dp.toPx()
         val hasForecast = chart.forecastPoints.isNotEmpty()
-        val top = if (hasForecast) 26.dp.toPx() else 8.dp.toPx()
-        val bottom = size.height - 24.dp.toPx()
+        val top = if (hasForecast) {
+            maxOf(26.dp.toPx(), forecastLabelLayout.size.height + 8.dp.toPx())
+        } else {
+            8.dp.toPx()
+        }
+        val bottom = size.height - bottomInset
         val plotWidth = (right - left).coerceAtLeast(1f)
         val plotHeight = (bottom - top).coerceAtLeast(1f)
         val startDay = chart.windowStart.toEpochDays()
@@ -834,21 +850,13 @@ internal fun TodayChart(
             drawSeries(chart.forecastPoints, forecastLineColor, 2.5.dp.toPx(), dashed = true, dotAtToday = false)
         }
 
-        fun drawLabel(text: String, x: Float, y: Float, alignRight: Boolean = false, center: Boolean = false) {
+        fun drawLabel(text: String, x: Float, y: Float, alignRight: Boolean = false) {
             val layout = textMeasurer.measure(text, labelStyle)
-            val offsetX = when {
-                alignRight -> x - layout.size.width
-                center -> x - layout.size.width / 2f
-                else -> x
-            }
+            val offsetX = if (alignRight) x - layout.size.width else x
             drawText(layout, topLeft = androidx.compose.ui.geometry.Offset(offsetX, y))
         }
 
         if (hasForecast) {
-            val forecastLabelLayout = textMeasurer.measure(
-                forecastLabel,
-                labelStyle.copy(color = forecastLabelColor),
-            )
             drawText(forecastLabelLayout, topLeft = androidx.compose.ui.geometry.Offset(left, 4.dp.toPx()))
             val end = chart.forecastPoints.last()
             val endX = xOf(end.date)
@@ -870,12 +878,20 @@ internal fun TodayChart(
             )
         }
 
+        val axisLabelTop = bottom + axisLabelGap
+        val startX = left
+        val endX = right - endLayout.size.width
         drawLabel(chart.limit.toString(), left - 6.dp.toPx(), limitY - 6.dp.toPx(), alignRight = true)
         drawLabel("0", left - 6.dp.toPx(), bottom - 8.dp.toPx(), alignRight = true)
-        drawLabel(formatChartDate(chart.windowStart), left, bottom + 6.dp.toPx())
-        val todayX = xOf(chart.today)
-        drawLabel(todayLabel, todayX, bottom + 6.dp.toPx(), center = true)
-        drawLabel(formatChartDate(chart.windowEnd), right, bottom + 6.dp.toPx(), alignRight = true)
+        drawText(startLayout, topLeft = androidx.compose.ui.geometry.Offset(startX, axisLabelTop))
+        drawText(endLayout, topLeft = androidx.compose.ui.geometry.Offset(endX, axisLabelTop))
+        val todayLeft = xOf(chart.today) - todayLayout.size.width / 2f
+        val todayRight = todayLeft + todayLayout.size.width
+        val todayLabelFits = todayLeft >= startX + startLayout.size.width + axisLabelSpacing &&
+            todayRight <= endX - axisLabelSpacing
+        if (todayLabelFits) {
+            drawText(todayLayout, topLeft = androidx.compose.ui.geometry.Offset(todayLeft, axisLabelTop))
+        }
     }
 }
 
