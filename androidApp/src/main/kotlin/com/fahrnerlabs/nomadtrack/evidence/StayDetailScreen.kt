@@ -25,11 +25,9 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
@@ -39,6 +37,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
 import com.fahrnerlabs.nomadtrack.ui.components.AppDateInstantPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.StayForm
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
@@ -81,7 +81,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Clock
 import kotlin.time.Instant
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,43 +141,39 @@ fun StayDetailScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (isEditing) {
-                            stringResource(R.string.staydetail_title_edit)
-                        } else {
-                            stringResource(R.string.staydetail_title)
-                        },
+            ScreenHeader.Pushed(
+                title = if (isEditing) {
+                    stringResource(R.string.staydetail_title_edit)
+                } else {
+                    stringResource(R.string.staydetail_title)
+                },
+                onNavigationClick = onBack,
+                actions = if (!isEditing && state != null) {
+                    listOf(
+                        ScreenHeaderAction(
+                            icon = NomadIcons.Pencil,
+                            contentDescription = stringResource(R.string.staydetail_action_edit),
+                            onClick = { isEditing = true },
+                        ),
                     )
+                } else {
+                    emptyList()
                 },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.staydetail_back))
-                    }
-                },
-                actions = {
-                    if (!isEditing && state != null) {
-                        IconButton(onClick = { isEditing = true }) {
-                            NomadIcon(
-                                NomadIcons.Pencil,
-                                contentDescription = stringResource(R.string.staydetail_action_edit),
-                            )
-                        }
-                        IconButton(onClick = { showSplitPicker = true }) {
-                            NomadIcon(
-                                NomadIcons.Split,
-                                contentDescription = stringResource(R.string.staydetail_action_split),
-                            )
-                        }
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            NomadIcon(
-                                NomadIcons.Trash2,
-                                contentDescription = stringResource(R.string.staydetail_action_delete),
-                            )
-                        }
-                    }
+                overflowActions = if (!isEditing && state != null) {
+                    listOf(
+                        ScreenHeaderAction(
+                            icon = NomadIcons.Split,
+                            contentDescription = stringResource(R.string.staydetail_action_split),
+                            onClick = { showSplitPicker = true },
+                        ),
+                        ScreenHeaderAction(
+                            icon = NomadIcons.Trash2,
+                            contentDescription = stringResource(R.string.staydetail_action_delete),
+                            onClick = { showDeleteConfirm = true },
+                        ),
+                    )
+                } else {
+                    emptyList()
                 },
             )
         },

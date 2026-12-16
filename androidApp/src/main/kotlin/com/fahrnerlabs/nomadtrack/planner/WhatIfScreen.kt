@@ -26,7 +26,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
@@ -95,14 +95,9 @@ fun WhatIfScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.planner_whatif_title)) },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.planner_back))
-                    }
-                },
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.planner_whatif_title),
+                onNavigationClick = onBack,
             )
         },
     ) { innerPadding ->

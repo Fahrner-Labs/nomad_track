@@ -20,14 +20,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +61,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
@@ -82,7 +79,6 @@ import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CountryDetailScreen(
     state: CountryDetailUiState,
@@ -150,63 +146,34 @@ fun CountryDetailScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CountryHeader(
     state: CountryDetailUiState,
     onBack: () -> Unit,
 ) {
-    val colors = MaterialTheme.nomadColors
-    TopAppBar(
-        title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CountryBadge(
-                    countryCode = state.countryCode,
-                    size = CountryBadgeDefaults.countryHeaderSize,
-                    contentDescription = null,
-                    modifier = Modifier.testTag("country_header_flag"),
-                )
-                Column {
-                    Text(
-                        text = state.countryName,
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = colors.ink,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    if (state.isLoading) {
-                        GreyBlock(width = 150, height = 12)
-                    } else {
-                        state.period?.let { period ->
-                            Text(
-                                text = stringResource(R.string.country_header_subtitle, periodLabel(period)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.muted,
-                            )
-                        }
-                    }
-                }
+    ScreenHeader.Pushed(
+        title = state.countryName,
+        onNavigationClick = onBack,
+        subtitle = if (state.isLoading) {
+            null
+        } else {
+            state.period?.let { period ->
+                stringResource(R.string.country_header_subtitle, periodLabel(period))
             }
         },
-        navigationIcon = {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(48.dp),
-            ) {
-                NomadIcon(
-                    icon = NomadIcons.ChevronLeft,
-                    contentDescription = stringResource(R.string.country_back),
-                    tint = colors.muted,
-                )
-            }
+        subtitleContent = if (state.isLoading) {
+            { GreyBlock(width = 150, height = 12) }
+        } else {
+            null
         },
-        windowInsets = WindowInsets(0, 0, 0, 0),
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.page,
-            scrolledContainerColor = colors.page,
-        ),
+        titleLeading = {
+            CountryBadge(
+                countryCode = state.countryCode,
+                size = CountryBadgeDefaults.countryHeaderSize,
+                contentDescription = null,
+                modifier = Modifier.testTag("country_header_flag"),
+            )
+        },
     )
 }
 

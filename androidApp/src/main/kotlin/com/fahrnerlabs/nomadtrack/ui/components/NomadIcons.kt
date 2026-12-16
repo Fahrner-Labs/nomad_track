@@ -48,6 +48,7 @@ object NomadIcons {
     val ContactRound: ImageVector by lazy { buildContactRound(StrokeWidth) }
     val Copy: ImageVector by lazy { buildCopy(StrokeWidth) }
     val Download: ImageVector by lazy { buildDownload(StrokeWidth) }
+    val EllipsisVertical: ImageVector by lazy { buildEllipsisVertical(StrokeWidth) }
     val ExternalLink: ImageVector by lazy { buildExternalLink(StrokeWidth) }
     val FileDown: ImageVector by lazy { buildFileDown(StrokeWidth) }
     val FileText: ImageVector by lazy { buildFileText(StrokeWidth) }
@@ -116,6 +117,7 @@ object NomadIcons {
         "contact-round",
         "copy",
         "download",
+        "ellipsis-vertical",
         "external-link",
         "file-down",
         "file-text",
@@ -200,6 +202,7 @@ object NomadIcons {
         "contact-round" to ::buildContactRound,
         "copy" to ::buildCopy,
         "download" to ::buildDownload,
+        "ellipsis-vertical" to ::buildEllipsisVertical,
         "external-link" to ::buildExternalLink,
         "file-down" to ::buildFileDown,
         "file-text" to ::buildFileText,
@@ -1153,6 +1156,37 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("m7 10 5 5 5-5"),
+        )
+        }.build()
+
+    private fun buildEllipsisVertical(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "EllipsisVertical",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 12 12 m -1 0 a 1 1 0 1 1 2 0 a 1 1 0 1 1 -2 0"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 12 5 m -1 0 a 1 1 0 1 1 2 0 a 1 1 0 1 1 -2 0"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 12 19 m -1 0 a 1 1 0 1 1 2 0 a 1 1 0 1 1 -2 0"),
         )
         }.build()
 

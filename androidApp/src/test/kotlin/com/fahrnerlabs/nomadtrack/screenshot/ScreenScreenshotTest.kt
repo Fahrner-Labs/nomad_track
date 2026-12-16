@@ -322,6 +322,7 @@ class ScreenScreenshotTest {
         StaysScreen(
             state = ScreenshotSampleData.staysState,
             busy = false,
+            onBack = {},
             onStayClick = {},
             onAddStay = { _, _, _, _, _ -> },
         )
@@ -332,6 +333,7 @@ class ScreenScreenshotTest {
         StaysScreen(
             state = ScreenshotSampleData.staysState,
             busy = false,
+            onBack = {},
             onStayClick = {},
             onAddStay = { _, _, _, _, _ -> },
         )
