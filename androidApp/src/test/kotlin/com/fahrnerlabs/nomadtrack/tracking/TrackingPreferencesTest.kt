@@ -47,4 +47,26 @@ class TrackingPreferencesTest {
         preferences.setEnabled(false)
         assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, receiverState())
     }
+
+    @Test
+    fun `startup sync enables boot receiver when tracking pref is already on`() {
+        context.getSharedPreferences("nomadtrack_tracking", Context.MODE_PRIVATE).edit()
+            .putBoolean("tracking_enabled", true).commit()
+        BootCompletedReceiver.setEnabled(context, false)
+
+        val preferences = TrackingPreferences(context)
+        preferences.syncBootReceiver()
+
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_ENABLED, receiverState())
+    }
+
+    @Test
+    fun `startup sync keeps boot receiver disabled when tracking pref is off`() {
+        BootCompletedReceiver.setEnabled(context, true)
+
+        val preferences = TrackingPreferences(context)
+        preferences.syncBootReceiver()
+
+        assertEquals(PackageManager.COMPONENT_ENABLED_STATE_DISABLED, receiverState())
+    }
 }

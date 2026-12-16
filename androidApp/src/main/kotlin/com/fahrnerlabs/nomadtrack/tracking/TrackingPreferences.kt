@@ -24,6 +24,11 @@ class TrackingPreferences(context: Context) {
         _isEnabled.value = value
     }
 
+    /** Syncs the boot receiver component with the persisted pref at app launch. */
+    fun syncBootReceiver() {
+        BootCompletedReceiver.setEnabled(appContext, _isEnabled.value)
+    }
+
     fun setFenceCenter(lat: Double, lng: Double) {
         prefs.edit()
             .putString(KEY_FENCE_LAT, lat.toString())
