@@ -454,6 +454,24 @@ class ScenarioSeedingTest {
     }
 
     @Test
+    fun `refuses to replace data when only a sealed chain row is present`() = runBlocking {
+        sampleSeeder.seedIfEmpty()
+        database.database.pingChainQueries.insertDay(
+            day_epoch = 20_600,
+            digest = "d",
+            prev_hash = "GENESIS",
+            chain_hash = "c",
+            ping_count = 1,
+            sealed_at = now.toEpochMilliseconds(),
+        )
+
+        assertFalse(seeder.apply("empty"))
+        assertNull(state.active)
+        assertEquals(6, stays.getAll().size)
+        assertEquals(1L, database.database.pingChainQueries.countAll().executeAsOne())
+    }
+
+    @Test
     fun `a failed seed does not activate the scenario`() = runBlocking {
         val failingStays = object : CountryStayRepository by stays {
             override suspend fun insertOpenStay(
