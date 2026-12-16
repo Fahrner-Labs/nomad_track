@@ -17,22 +17,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.outlined.TaskAlt
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.Icons
 import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDayUi
 import com.fahrnerlabs.nomadtrack.ui.model.WeakDaysUiState
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeakDaysScreen(
     state: WeakDaysUiState,
@@ -55,31 +51,15 @@ fun WeakDaysScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.weakdays_title))
-                        Text(
-                            text = pluralStringResource(
-                                R.plurals.weakdays_count_in_lookback,
-                                state.entries.size,
-                                state.entries.size,
-                                state.lookbackDays,
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.weakdays_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.weakdays_title),
+                onNavigationClick = onBack,
+                subtitle = pluralStringResource(
+                    R.plurals.weakdays_count_in_lookback,
+                    state.entries.size,
+                    state.entries.size,
+                    state.lookbackDays,
+                ),
             )
         },
     ) { inner ->
@@ -160,11 +140,11 @@ private fun EmptyWeakDays(modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.TaskAlt,
+                NomadIcon(
+                    icon = NomadIcons.CircleCheckBig,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(48.dp),
+                    size = 48.dp,
                 )
                 Text(
                     text = stringResource(R.string.weakdays_empty_title),

@@ -19,27 +19,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,11 +44,13 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
-import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -69,8 +60,9 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VisasScreen(
     state: VisasUiState,
@@ -78,54 +70,37 @@ fun VisasScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colors = MaterialTheme.nomadColors
+    val subtitle = when {
+        state.isLoading || state.documentCount == 0 -> null
+        else -> pluralStringResource(
+            R.plurals.visas_document_count,
+            state.documentCount,
+            state.documentCount,
+        )
+    }
     Scaffold(
-        modifier = modifier
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.visas_title))
-                        when {
-                            state.isLoading -> Box(
-                                modifier = Modifier
-                                    .padding(top = 4.dp)
-                                    .width(120.dp)
-                                    .height(12.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(colors.track),
-                            )
-                            state.documentCount > 0 -> Text(
-                                text = pluralStringResource(
-                                    R.plurals.visas_document_count,
-                                    state.documentCount,
-                                    state.documentCount,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+            ScreenHeader.TopLevel(
+                title = stringResource(R.string.visas_title),
+                onProfileClick = actions.onProfileClick,
+                onSettingsClick = actions.onSettingsClick,
+                subtitle = subtitle,
+                subtitleContent = if (state.isLoading) {
+                    {
+                        Box(
+                            modifier = Modifier
+                                .width(120.dp)
+                                .height(12.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(colors.track),
+                        )
                     }
+                } else {
+                    null
                 },
-                actions = {
-                    AccountAvatarAction(
-                        onProfileClick = actions.onProfileClick,
-                        onSettingsClick = actions.onSettingsClick,
-                    )
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = actions.onAddVisaClick,
-                text = { Text(stringResource(R.string.visas_add)) },
-                icon = { Text("＋") },
             )
         },
     ) { innerPadding ->
@@ -135,16 +110,17 @@ fun VisasScreen(
                 modifier = Modifier.fillMaxSize(),
             )
             state.documentCount == 0 -> EmptyState(
-                icon = Icons.Outlined.Badge,
+                icon = NomadIcons.IdCard,
                 title = stringResource(R.string.visas_empty_title),
                 caption = stringResource(R.string.visas_empty_caption),
-                contentPadding = innerPadding.plusBottom(88.dp),
+                contentPadding = innerPadding.plusBottom(24.dp),
                 actionLabel = stringResource(R.string.visas_add),
                 onAction = actions.onAddVisaClick,
             )
             else -> VisasContent(
                 state = state,
-                contentPadding = innerPadding.plusBottom(88.dp),
+                contentPadding = innerPadding.plusBottom(24.dp),
+                onAddVisaClick = actions.onAddVisaClick,
                 onDocumentClick = { doc ->
                     when (doc.source) {
                         VisasDocumentSource.VISA -> actions.onVisaClick(doc.id)
@@ -160,6 +136,7 @@ fun VisasScreen(
 private fun VisasContent(
     state: VisasUiState,
     contentPadding: PaddingValues,
+    onAddVisaClick: () -> Unit,
     onDocumentClick: (VisasDocumentUi) -> Unit,
 ) {
     LazyColumn(
@@ -167,6 +144,28 @@ private fun VisasContent(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "visas-add") {
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                NomadButton(
+                    text = stringResource(R.string.visas_add),
+                    onClick = onAddVisaClick,
+                    modifier = Modifier.testTag("visas_add_button"),
+                    style = if (state.loud != null) {
+                        NomadButtonStyle.Secondary
+                    } else {
+                        NomadButtonStyle.Primary
+                    },
+                    block = true,
+                    leadingIcon = {
+                        NomadIcon(
+                            icon = NomadIcons.Plus,
+                            contentDescription = null,
+                            size = 18.dp,
+                        )
+                    },
+                )
+            }
+        }
         state.loud?.let { doc ->
             item(key = "loud-${doc.source}-${doc.id}") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -230,11 +229,11 @@ private fun VisasLoudCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 statusIcon(doc.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -359,11 +358,11 @@ private fun VisasDocumentRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 statusIcon(doc.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = lineColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -590,9 +589,9 @@ private fun stayBarRatio(doc: VisasDocumentUi): Float? {
 }
 
 private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
-    StatusLevel.WARNING -> Icons.Outlined.WarningAmber
-    StatusLevel.DANGER -> Icons.Outlined.Dangerous
-    StatusLevel.GOOD -> Icons.Outlined.CheckCircle
+    StatusLevel.WARNING -> NomadIcons.StatusWarn
+    StatusLevel.DANGER -> NomadIcons.StatusDanger
+    StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
 }
 

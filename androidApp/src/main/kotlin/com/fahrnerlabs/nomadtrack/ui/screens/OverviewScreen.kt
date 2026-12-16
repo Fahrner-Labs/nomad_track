@@ -17,21 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -51,13 +41,16 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayDocumentKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
-import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
+import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
@@ -74,8 +67,9 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import kotlin.time.Clock
 import kotlin.time.Instant
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OverviewScreen(
     state: OverviewUiState,
@@ -87,7 +81,6 @@ fun OverviewScreen(
 ) {
     var fillPrefill by remember { mutableStateOf<GapUi?>(null) }
     var addStayOpen by remember { mutableStateOf(false) }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val nowMs = clock.now().toEpochMilliseconds()
     val dateLabel = formatDayMonth(nowMs)
     val headerSubtitle = when {
@@ -96,41 +89,27 @@ fun OverviewScreen(
         else -> stringResource(R.string.today_header_tracking_off, dateLabel)
     }
     Scaffold(
-        modifier = modifier
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.overview_title))
-                        if (state.isLoading) {
-                            Box(
-                                modifier = Modifier
-                                    .padding(top = 4.dp)
-                                    .width(120.dp)
-                                    .height(12.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(MaterialTheme.nomadColors.track),
-                            )
-                        } else {
-                            Text(
-                                text = headerSubtitle,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+            ScreenHeader.TopLevel(
+                title = stringResource(R.string.overview_title),
+                onProfileClick = actions.onProfileClick,
+                onSettingsClick = actions.onSettingsClick,
+                subtitle = if (state.isLoading) null else headerSubtitle,
+                subtitleContent = if (state.isLoading) {
+                    {
+                        Box(
+                            modifier = Modifier
+                                .width(120.dp)
+                                .height(12.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(MaterialTheme.nomadColors.track),
+                        )
                     }
+                } else {
+                    null
                 },
-                actions = {
-                    AccountAvatarAction(
-                        onProfileClick = actions.onProfileClick,
-                        onSettingsClick = actions.onSettingsClick,
-                    )
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
@@ -213,7 +192,7 @@ private fun TodayContent(
             item(key = "today-tracking-off") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                     StatusBanner(
-                        lead = Icons.Outlined.MyLocation,
+                        lead = NomadIcons.LocateFixed,
                         title = stringResource(R.string.today_tracking_off),
                         subtitle = stringResource(R.string.today_tracking_off_setup_body),
                         severity = BannerSeverity.INFO,
@@ -263,6 +242,7 @@ private fun TodayContent(
                         stay = stay,
                         onCountryClick = { actions.onCountryClick(stay.countryCode) },
                         onAddStayClick = onAddStayClick,
+                        loud = limits?.hero?.level?.isLoud == true,
                     )
                 }
             }
@@ -345,9 +325,11 @@ private fun TodayContent(
                         TodayStayRow(stay = stay, onClick = { actions.onStayClick(stay.id) })
                     }
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
-                        Text(stringResource(R.string.overview_see_all_stays))
-                    }
+                    NomadButton(
+                        text = stringResource(R.string.overview_see_all_stays),
+                        onClick = actions.onSeeAllStaysClick,
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
         } else {
@@ -356,9 +338,11 @@ private fun TodayContent(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
-                        Text(stringResource(R.string.overview_see_all_stays))
-                    }
+                    NomadButton(
+                        text = stringResource(R.string.overview_see_all_stays),
+                        onClick = actions.onSeeAllStaysClick,
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
         }
@@ -510,7 +494,7 @@ private fun pendingStayProgress(pending: PendingStayUi): String {
 @Composable
 private fun WeakDaysRow(count: Int, lookbackDays: Int, onClick: () -> Unit) {
     QuietNoticeRow(
-        icon = Icons.Outlined.WarningAmber,
+        icon = NomadIcons.StatusWarn,
         title = pluralStringResource(R.plurals.overview_weak_days_title, count, count, lookbackDays),
         subtitle = stringResource(R.string.overview_weak_days_subtitle),
         accent = MaterialTheme.nomadColors.warning,
@@ -525,17 +509,17 @@ private fun BackupStatusRow(status: BackupStatusUi, onClick: () -> Unit) {
     val severity = when (status.severity) {
         BackupSeverity.NEVER -> {
             accent = MaterialTheme.nomadColors.danger
-            icon = Icons.Outlined.WarningAmber
+            icon = NomadIcons.StatusWarn
             BannerSeverity.CRITICAL
         }
         BackupSeverity.STALE, BackupSeverity.AGING -> {
             accent = MaterialTheme.nomadColors.warning
-            icon = Icons.Outlined.WarningAmber
+            icon = NomadIcons.StatusWarn
             BannerSeverity.WARNING
         }
         BackupSeverity.FRESH -> {
             accent = MaterialTheme.nomadColors.muted
-            icon = Icons.Outlined.Archive
+            icon = NomadIcons.Archive
             BannerSeverity.INFO
         }
     }
@@ -575,11 +559,11 @@ private fun QuietNoticeRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = accent,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(

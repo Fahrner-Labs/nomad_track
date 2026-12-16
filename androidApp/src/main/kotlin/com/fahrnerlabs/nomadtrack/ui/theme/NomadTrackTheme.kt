@@ -10,6 +10,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 
@@ -25,6 +26,15 @@ private val AppShapes = Shapes(
     large = RoundedCornerShape(20.dp),
     extraLarge = RoundedCornerShape(28.dp),
 )
+
+/**
+ * The button shape (owner decision 2026-12-15): a 12 dp rectangle, one shape family with
+ * fields, the segmented control and cards. Material 3 buttons hardcode a full pill, so the
+ * shape lives on the theme and [NomadButton] reads it here; a source guard in NomadButtonTest
+ * keeps raw M3 button calls from returning.
+ */
+val Shapes.button: Shape
+    get() = RoundedCornerShape(12.dp)
 
 /**
  * Approved NomadTrack palette (DESIGN.md, "Status levels, colours and

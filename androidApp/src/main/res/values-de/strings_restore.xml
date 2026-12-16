@@ -105,4 +105,11 @@
     <string name="restore_failure_unknown_do">Versuche es erneut. Tritt es wieder auf, teile die technischen Details mit dem Support.</string>
     <string name="restore_failure_unknown_action">Erneut versuchen</string>
     <string name="restore_back_to_start">Zurück zum Start</string>
+    <!-- Hold to confirm the destructive restore (FAH-707 / components.md) -->
+    <string name="restore_hold_label">Gedrückt halten: alle Daten ersetzen</string>
+    <string name="restore_hold_done_label">Wird ersetzt …</string>
+    <string name="restore_hold_cancelled">Zu früh losgelassen. Es wurde nichts ersetzt.</string>
+    <string name="restore_hold_done_hint">Dein Backup wird eingespielt. App nicht schließen.</string>
+    <string name="restore_hold_a11y_action">Alle Daten ersetzen</string>
+    <string name="restore_hold_dialog_title">Alle Daten ersetzen?</string>
 </resources>

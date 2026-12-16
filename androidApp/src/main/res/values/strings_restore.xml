@@ -105,4 +105,11 @@
     <string name="restore_failure_unknown_do">Try again. If it keeps happening, share the technical details with support.</string>
     <string name="restore_failure_unknown_action">Try again</string>
     <string name="restore_back_to_start">Back to start</string>
+    <!-- Hold to confirm the destructive restore (FAH-707 / components.md) -->
+    <string name="restore_hold_label">Hold to replace all data</string>
+    <string name="restore_hold_done_label">Replacing …</string>
+    <string name="restore_hold_cancelled">Released too early. Nothing was replaced.</string>
+    <string name="restore_hold_done_hint">Restoring your backup. Do not close the app.</string>
+    <string name="restore_hold_a11y_action">Replace all data</string>
+    <string name="restore_hold_dialog_title">Replace all data?</string>
 </resources>

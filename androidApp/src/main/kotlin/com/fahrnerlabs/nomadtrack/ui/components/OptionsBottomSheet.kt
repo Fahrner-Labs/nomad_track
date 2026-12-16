@@ -16,9 +16,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -84,8 +81,8 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
         if (selected) {
-            Icon(
-                imageVector = Icons.Filled.Check,
+            NomadIcon(
+                icon = NomadIcons.Check,
                 contentDescription = stringResource(R.string.comp_selected),
                 tint = MaterialTheme.colorScheme.primary,
             )

@@ -12,21 +12,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
@@ -45,8 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -83,22 +79,14 @@ fun PersonalDocumentEditorScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (viewModel.isEditing) {
-                            stringResource(R.string.documents_editor_title_edit)
-                        } else {
-                            stringResource(R.string.documents_editor_title_add)
-                        },
-                    )
+            ScreenHeader.Pushed(
+                title = if (viewModel.isEditing) {
+                    stringResource(R.string.documents_editor_title_edit)
+                } else {
+                    stringResource(R.string.documents_editor_title_add)
                 },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.documents_back))
-                    }
-                },
+                onNavigationClick = onBack,
+                navigation = ScreenHeaderNavigation.Close,
             )
         },
     ) { innerPadding ->
@@ -373,18 +361,15 @@ private fun PersonalDocumentNotesSection(notes: String, onNotesChange: (String) 
 
 @Composable
 private fun PersonalDocumentSaveButton(saving: Boolean, onClick: () -> Unit) {
-    Button(
+    NomadButton(
+        text = if (saving) {
+            stringResource(R.string.comp_saving)
+        } else {
+            stringResource(R.string.documents_save)
+        },
         onClick = onClick,
         enabled = !saving,
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-    ) {
-        Text(
-            text = if (saving) {
-                stringResource(R.string.comp_saving)
-            } else {
-                stringResource(R.string.documents_save)
-            },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        loading = saving,
+        block = true,
+    )
 }

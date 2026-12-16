@@ -10,23 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.ui.platform.LocalContext
 import com.fahrnerlabs.nomadtrack.logging.FileLogWriter
 import com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog
 import org.koin.compose.koinInject
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.material.icons.outlined.Radar
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,6 +34,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,25 +56,16 @@ fun DiagnosticsScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.diag_recent_pings_title)) },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.staydetail_back),
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { shareDiagnosticLog(context, fileLogWriter.currentLogFile(), noLogsMessage) }) {
-                        Icon(
-                            imageVector = Icons.Filled.IosShare,
-                            contentDescription = stringResource(R.string.diag_share_logs),
-                        )
-                    }
-                },
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.diag_recent_pings_title),
+                onNavigationClick = onBack,
+                actions = listOf(
+                    ScreenHeaderAction(
+                        icon = NomadIcons.Share,
+                        contentDescription = stringResource(R.string.diag_share_logs),
+                        onClick = { shareDiagnosticLog(context, fileLogWriter.currentLogFile(), noLogsMessage) },
+                    ),
+                ),
             )
         },
     ) { innerPadding ->
@@ -106,7 +93,7 @@ fun DiagnosticsScreen(
 @Composable
 private fun EmptyState() {
     InlineEmptyState(
-        icon = Icons.Outlined.Radar,
+        icon = NomadIcons.Radar,
         text = stringResource(R.string.diag_empty_pings),
     )
 }

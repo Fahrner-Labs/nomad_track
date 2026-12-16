@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shared UI components -->
+    <string name="comp_loading">Wird geladen</string>
     <string name="comp_cancel">Abbrechen</string>
+    <string name="comp_back">Zurück</string>
+    <string name="comp_close">Schließen</string>
+    <string name="comp_more_actions">Weitere Aktionen</string>
+    <string name="comp_done">Fertig</string>
+    <string name="comp_skip">Überspringen</string>
     <string name="comp_save">Speichern</string>
     <string name="comp_saving">Speichern…</string>
     <string name="comp_save_failed">Speichern fehlgeschlagen. Bitte versuche es erneut.</string>
@@ -28,10 +34,34 @@
     <string name="comp_days_ago">vor %1$d T</string>
     <string name="comp_schengen_rolling_window">Rollierendes 180-Tage-Fenster</string>
     <string name="comp_add_visa">Visum hinzufügen</string>
+    <string name="comp_backup_restorable">Wiederherstellbar</string>
+    <string name="comp_backup_not_restorable">Nicht wiederherstellbar</string>
+    <string name="comp_backup_format_exported">Format v%1$d · exportiert am %2$s</string>
+    <string name="comp_backup_covers">Umfasst %1$s – %2$s</string>
+    <string name="comp_backup_counts">%1$d Grenzübertritte · %2$d Aufenthalte · %3$d Pings</string>
+    <string name="comp_backup_visas_docs">%1$d Visa · %2$d Dokumente</string>
+    <string name="comp_backup_evidence_ok">Nachweisdateien: %1$d von %2$d vorhanden</string>
+    <string name="comp_backup_evidence_missing">Nachweisdateien: %1$d von %2$d vorhanden — %3$d fehlen</string>
+    <string name="comp_backup_chain_none">Integritätskette: keine (Backup vor v6)</string>
+    <string name="comp_backup_chain_empty">Integritätskette: leer</string>
+    <string name="comp_backup_chain_heading">Integritätskette</string>
+    <string name="comp_backup_error_unreadable">Die Datei kann nicht geöffnet werden. Sie wurde möglicherweise verschoben oder gelöscht, oder NomadTrack darf sie nicht mehr lesen.</string>
+    <string name="comp_backup_error_empty">Die Datei ist leer. Sie enthält nichts.</string>
+    <string name="comp_backup_error_not_archive">Diese Datei ist kein gültiges Backup-Archiv. Sie ist möglicherweise beschädigt oder eine andere Art von Datei.</string>
+    <string name="comp_backup_error_missing_manifest">Diese Datei ist kein NomadTrack-Backup.</string>
+    <string name="comp_backup_error_invalid_manifest">Die Backup-Datei ist beschädigt und kann nicht gelesen werden.</string>
+    <string name="comp_backup_error_unsupported_format">Dieses Backup nutzt Format v%1$d, das diese App nicht unterstützt (bis v%2$d). Aktualisiere die App vor der Wiederherstellung.</string>
+    <string name="comp_backup_error_restore_failed">Das Backup konnte nicht wiederhergestellt werden. Es ist möglicherweise beschädigt oder nicht kompatibel.</string>
+    <string name="comp_backup_error_unknown">Das Backup konnte nicht geprüft werden.</string>
+    <string name="comp_backup_technical_details">Technische Details</string>
     <string name="chain_verified_day">Pings am %1$s sind seit der Versiegelung unverändert · Head %2$s…</string>
     <string name="chain_verified_range">Pings vom %1$s bis %2$s sind seit der Versiegelung unverändert · Head %3$s…</string>
     <string name="chain_broken_day">Pings am %1$s konnten nicht verifiziert werden (%2$s).</string>
     <string name="chain_broken_range">Pings vom %1$s bis %2$s konnten nicht verifiziert werden (%3$s).</string>
+    <string name="comp_restore_title">Aus Backup wiederherstellen?</string>
+    <string name="comp_restore_checking">Backup wird geprüft…</string>
+    <string name="comp_restore_warning">Dies ersetzt dauerhaft ALLE Daten auf diesem Gerät durch:</string>
+    <string name="comp_restore_confirm">Wiederherstellen</string>
     <string name="comp_numeric_done">Fertig</string>
     <string name="comp_numeric_was">Vorher %1$s</string>
     <string name="comp_numeric_reset">Zurücksetzen</string>
@@ -43,4 +73,10 @@
     <string name="comp_numeric_hint_plus_minus">Nutze + und − oder tippe einen Wert ein.</string>
     <string name="comp_numeric_range">Bereich %1$s bis %2$s%3$s, Schritt %4$s</string>
     <string name="comp_numeric_few_values">\u0020· wenige Werte, daher nur Plus und Minus</string>
+    <!-- Hold to confirm (docs/design/components.md, FAH-707) -->
+    <string name="comp_hold_hint">%1$d Sekunden gedrückt halten. Loslassen bricht ab.</string>
+    <string name="comp_hold_holding">Weiter halten …</string>
+    <string name="comp_hold_almost">Gleich geschafft …</string>
+    <string name="comp_hold_count">Weiter halten · %1$d von %2$d s</string>
+    <string name="comp_hold_reduced">Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.</string>
 </resources>

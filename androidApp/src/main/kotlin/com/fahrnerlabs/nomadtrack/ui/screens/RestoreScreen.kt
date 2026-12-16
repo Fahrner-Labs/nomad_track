@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,12 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainSegment
 import com.fahrnerlabs.nomadtrack.domain.integrity.ChainVerification
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
+import com.fahrnerlabs.nomadtrack.ui.components.HoldToConfirmButton
+import com.fahrnerlabs.nomadtrack.ui.components.HoldToConfirmStrings
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreBadge
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreBadgeTone
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreBodyStyle
@@ -47,14 +52,11 @@ import com.fahrnerlabs.nomadtrack.ui.components.RestoreDataRow
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreDivider
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreFileLine
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreHeadStyle
-import com.fahrnerlabs.nomadtrack.ui.components.RestoreHeader
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreHiddenLoading
-import com.fahrnerlabs.nomadtrack.ui.components.RestoreIcons
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreNotice
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreNoticeTone
-import com.fahrnerlabs.nomadtrack.ui.components.RestoreOutlinedButton
-import com.fahrnerlabs.nomadtrack.ui.components.RestorePrimaryButton
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreProgressBar
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreSectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreTechnicalDetails
 import com.fahrnerlabs.nomadtrack.ui.components.RestoreTitleStyle
@@ -112,7 +114,11 @@ private fun RestoreFrame(
             .background(colors.page),
     ) {
         if (title != null && onBack != null) {
-            RestoreHeader(title = title, onBack = onBack, backEnabled = backEnabled)
+            ScreenHeader.Pushed(
+                title = title,
+                onNavigationClick = onBack,
+                navigationEnabled = backEnabled,
+            )
         }
         Column(
             modifier = Modifier
@@ -142,9 +148,10 @@ private fun IdleScreen(actions: RestoreActions) {
         title = stringResource(R.string.restore_title),
         onBack = actions.onBack,
         actions = {
-            RestorePrimaryButton(
+            NomadButton(
                 text = stringResource(R.string.restore_another_file),
                 onClick = actions.onChooseAnotherFile,
+                block = true,
                 modifier = Modifier.testTag("restore_choose_file"),
             )
         },
@@ -157,9 +164,11 @@ private fun CheckingScreen(ui: RestoreUiState.Checking, actions: RestoreActions)
         title = stringResource(R.string.restore_title),
         onBack = actions.onBack,
         actions = {
-            RestoreOutlinedButton(
+            NomadButton(
                 text = stringResource(R.string.restore_cancel),
                 onClick = actions.onCancelChecking,
+                style = NomadButtonStyle.Secondary,
+                block = true,
                 modifier = Modifier.testTag("restore_cancel"),
             )
         },
@@ -246,14 +255,34 @@ private fun SummaryScreen(ui: RestoreUiState.Summary, actions: RestoreActions) {
         title = stringResource(R.string.restore_title),
         onBack = actions.onBack,
         actions = {
-            RestorePrimaryButton(
-                text = stringResource(R.string.restore_do_restore),
-                onClick = actions.onRestore,
-                modifier = Modifier.testTag("restore_do_restore"),
-            )
-            RestoreOutlinedButton(
+            if (ui.databaseNotEmpty) {
+                HoldToConfirmButton(
+                    strings = HoldToConfirmStrings(
+                        label = stringResource(R.string.restore_hold_label),
+                        doneLabel = stringResource(R.string.restore_hold_done_label),
+                        cancelledHint = stringResource(R.string.restore_hold_cancelled),
+                        doneHint = stringResource(R.string.restore_hold_done_hint),
+                        a11yActionLabel = stringResource(R.string.restore_hold_a11y_action),
+                        confirmTitle = stringResource(R.string.restore_hold_dialog_title),
+                        confirmBody = stringResource(R.string.restore_replaces_body),
+                        confirmButtonLabel = stringResource(R.string.restore_hold_a11y_action),
+                    ),
+                    onConfirmed = actions.onRestore,
+                    modifier = Modifier.testTag("restore_hold"),
+                )
+            } else {
+                NomadButton(
+                    text = stringResource(R.string.restore_do_restore),
+                    onClick = actions.onRestore,
+                    block = true,
+                    modifier = Modifier.testTag("restore_do_restore"),
+                )
+            }
+            NomadButton(
                 text = stringResource(R.string.restore_another_file),
                 onClick = actions.onChooseAnotherFile,
+                style = NomadButtonStyle.Secondary,
+                block = true,
                 modifier = Modifier.testTag("restore_another"),
             )
         },
@@ -262,7 +291,7 @@ private fun SummaryScreen(ui: RestoreUiState.Summary, actions: RestoreActions) {
         SummaryReadableCard(inspection)
         if (ui.databaseNotEmpty) {
             RestoreNotice(
-                icon = RestoreIcons.Danger,
+                icon = NomadIcons.StatusDanger,
                 tone = RestoreNoticeTone.DANGER,
                 title = stringResource(R.string.restore_replaces_title),
                 body = stringResource(R.string.restore_replaces_body),
@@ -287,7 +316,7 @@ private fun SummaryScreen(ui: RestoreUiState.Summary, actions: RestoreActions) {
         SummaryCountsCard(inspection)
         if (inspection.evidenceFilesMissing > 0) {
             RestoreNotice(
-                icon = RestoreIcons.Warning,
+                icon = NomadIcons.StatusWarn,
                 tone = RestoreNoticeTone.WARNING,
                 title = pluralStringResource(
                     R.plurals.restore_missing_evidence_title,
@@ -300,7 +329,7 @@ private fun SummaryScreen(ui: RestoreUiState.Summary, actions: RestoreActions) {
         }
         if (firstBrokenDay != null) {
             RestoreNotice(
-                icon = RestoreIcons.Warning,
+                icon = NomadIcons.StatusWarn,
                 tone = RestoreNoticeTone.WARNING,
                 title = stringResource(
                     R.string.restore_chain_broken_title,
@@ -312,7 +341,7 @@ private fun SummaryScreen(ui: RestoreUiState.Summary, actions: RestoreActions) {
         }
         SettingsNotice(inspection, Modifier.testTag("restore_settings_notice"))
         RestoreNotice(
-            icon = RestoreIcons.Info,
+            icon = NomadIcons.Info,
             tone = RestoreNoticeTone.INFO,
             title = stringResource(R.string.restore_not_part_title),
             body = stringResource(R.string.restore_not_part_body),
@@ -349,11 +378,10 @@ private fun SummaryReadableCard(inspection: BackupInspection) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                imageVector = RestoreIcons.Check,
-                contentDescription = null,
+            NomadIcon(
+                icon = NomadIcons.StatusGood,
                 tint = colors.good,
-                modifier = Modifier.size(20.dp),
+                size = 20.dp,
             )
             Text(
                 text = stringResource(R.string.restore_readable),
@@ -390,22 +418,22 @@ private fun SummaryCountsCard(inspection: BackupInspection) {
     val chain = inspection.chain
     val (chainIcon, chainColor, chainText) = when {
         chain == null -> Triple(
-            RestoreIcons.Info,
+            NomadIcons.Info,
             colors.muted,
             stringResource(R.string.restore_chain_none),
         )
         chain is ChainVerification.Empty -> Triple(
-            RestoreIcons.Info,
+            NomadIcons.Info,
             colors.muted,
             stringResource(R.string.restore_chain_empty),
         )
         chain is ChainVerification.Segments && chain.hasBroken -> Triple(
-            RestoreIcons.Warning,
+            NomadIcons.StatusWarn,
             colors.warning,
             stringResource(R.string.restore_chain_broken),
         )
         else -> Triple(
-            RestoreIcons.Check,
+            NomadIcons.StatusGood,
             colors.good,
             stringResource(R.string.restore_chain_verified),
         )
@@ -433,7 +461,7 @@ private fun SummaryCountsCard(inspection: BackupInspection) {
 private fun SettingsNotice(inspection: BackupInspection, modifier: Modifier = Modifier) {
     if (inspection.settingsIncluded) {
         RestoreNotice(
-            icon = RestoreIcons.Info,
+            icon = NomadIcons.Info,
             tone = RestoreNoticeTone.INFO,
             title = stringResource(R.string.restore_settings_included_title),
             body = stringResource(R.string.restore_settings_included_body),
@@ -441,7 +469,7 @@ private fun SettingsNotice(inspection: BackupInspection, modifier: Modifier = Mo
         )
     } else {
         RestoreNotice(
-            icon = RestoreIcons.Info,
+            icon = NomadIcons.Info,
             tone = RestoreNoticeTone.INFO,
             title = stringResource(R.string.restore_settings_old_title),
             body = stringResource(R.string.restore_settings_old_body),
@@ -457,14 +485,17 @@ private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
         title = null,
         onBack = null,
         actions = {
-            RestorePrimaryButton(
+            NomadButton(
                 text = stringResource(R.string.restore_open_today),
                 onClick = actions.onOpenToday,
+                block = true,
                 modifier = Modifier.testTag("restore_open_today"),
             )
-            RestoreOutlinedButton(
+            NomadButton(
                 text = stringResource(R.string.restore_setup_tracking),
                 onClick = actions.onSetupTracking,
+                style = NomadButtonStyle.Secondary,
+                block = true,
                 modifier = Modifier.testTag("restore_setup_tracking"),
             )
         },
@@ -472,7 +503,7 @@ private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
     ) {
         RestoreBadge(
-            icon = RestoreIcons.Check,
+            icon = NomadIcons.StatusGood,
             tone = RestoreBadgeTone.GOOD,
             modifier = Modifier.testTag("restore_done_badge"),
         )
@@ -508,7 +539,7 @@ private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
             }
         }
         RestoreNotice(
-            icon = RestoreIcons.Info,
+            icon = NomadIcons.Info,
             tone = RestoreNoticeTone.INFO,
             title = stringResource(R.string.restore_tracking_title),
             body = stringResource(R.string.restore_tracking_body),
@@ -516,7 +547,7 @@ private fun DoneScreen(ui: RestoreUiState.Done, actions: RestoreActions) {
         )
         SettingsNotice(ui.inspection, Modifier.testTag("restore_settings_notice"))
         RestoreNotice(
-            icon = RestoreIcons.Info,
+            icon = NomadIcons.Info,
             tone = RestoreNoticeTone.INFO,
             title = stringResource(R.string.restore_not_part_title),
             body = stringResource(R.string.restore_not_part_body),
@@ -531,9 +562,9 @@ private fun FailedScreen(ui: RestoreUiState.Failed, actions: RestoreActions) {
     val failure = ui.failure
     val copy = failureCopy(failure)
     val (icon, tone, liveRegionMode) = when (failure.kind) {
-        RestoreFailureKind.UNKNOWN -> Triple(RestoreIcons.Danger, RestoreBadgeTone.DANGER, LiveRegionMode.Assertive)
-        RestoreFailureKind.NO_DATA -> Triple(RestoreIcons.Info, RestoreBadgeTone.INFO, LiveRegionMode.Polite)
-        else -> Triple(RestoreIcons.Warning, RestoreBadgeTone.WARNING, LiveRegionMode.Polite)
+        RestoreFailureKind.UNKNOWN -> Triple(NomadIcons.StatusDanger, RestoreBadgeTone.DANGER, LiveRegionMode.Assertive)
+        RestoreFailureKind.NO_DATA -> Triple(NomadIcons.Info, RestoreBadgeTone.INFO, LiveRegionMode.Polite)
+        else -> Triple(NomadIcons.StatusWarn, RestoreBadgeTone.WARNING, LiveRegionMode.Polite)
     }
     val dataText = if (failure.dataUndone) {
         if (ui.databaseNotEmpty) {
@@ -556,14 +587,17 @@ private fun FailedScreen(ui: RestoreUiState.Failed, actions: RestoreActions) {
         title = stringResource(R.string.restore_title),
         onBack = actions.onBack,
         actions = {
-            RestorePrimaryButton(
+            NomadButton(
                 text = copy.action,
                 onClick = primaryAction,
+                block = true,
                 modifier = Modifier.testTag("restore_problem_primary"),
             )
-            RestoreOutlinedButton(
+            NomadButton(
                 text = stringResource(R.string.restore_back_to_start),
                 onClick = actions.onBack,
+                style = NomadButtonStyle.Secondary,
+                block = true,
                 modifier = Modifier.testTag("restore_problem_start"),
             )
         },
@@ -600,10 +634,7 @@ private fun FailedScreen(ui: RestoreUiState.Failed, actions: RestoreActions) {
             FailureSection(stringResource(R.string.restore_label_do), copy.doText)
         }
         failure.technicalDetails?.takeIf { it.isNotBlank() }?.let { details ->
-            RestoreTechnicalDetails(
-                details = details,
-                modifier = Modifier.testTag("restore_problem_tech"),
-            )
+            RestoreTechnicalDetails(details = details)
         }
     }
 }
@@ -759,7 +790,7 @@ fun OnboardingWelcomeScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             RestoreBadge(
-                icon = RestoreIcons.Globe,
+                icon = NomadIcons.Globe,
                 tone = RestoreBadgeTone.NEUTRAL,
                 modifier = Modifier.testTag("onboarding_welcome_badge"),
             )
@@ -799,9 +830,10 @@ fun OnboardingWelcomeScreen(
                     .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                RestorePrimaryButton(
+                NomadButton(
                     text = stringResource(R.string.onboarding_welcome_cta),
                     onClick = onStartFresh,
+                    block = true,
                     modifier = Modifier.testTag("onboarding_get_started"),
                 )
             }
@@ -819,14 +851,14 @@ fun OnboardingWelcomeScreen(
                         .testTag("onboarding_begin"),
                 )
                 RestoreChoiceCard(
-                    icon = RestoreIcons.Play,
+                    icon = NomadIcons.CirclePlay,
                     title = stringResource(R.string.onboarding_fresh_title),
                     subtitle = stringResource(R.string.onboarding_fresh_subtitle),
                     onClick = onStartFresh,
                     modifier = Modifier.testTag("onboarding_fresh"),
                 )
                 RestoreChoiceCard(
-                    icon = RestoreIcons.Restore,
+                    icon = NomadIcons.History,
                     title = stringResource(R.string.onboarding_restore_title),
                     subtitle = stringResource(R.string.onboarding_restore_subtitle),
                     onClick = onRestore,

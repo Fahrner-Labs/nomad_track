@@ -28,13 +28,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,15 +42,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -67,74 +59,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
-
-/** Stroke icons copied from the FAH-690 mockup, not from the old app. */
-object RestoreIcons {
-    val Globe: ImageVector by lazy {
-        strokeIcon(
-            "RestoreGlobe",
-            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3 -3 15 0 18",
-        )
-    }
-    val Play: ImageVector by lazy {
-        strokeIcon(
-            "RestorePlay",
-            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M10 8.5l5 3.5 -5 3.5z",
-        )
-    }
-    val Restore: ImageVector by lazy {
-        strokeIcon(
-            "RestoreArrow",
-            "M4 12a8 8 0 1 0 3 -6.2 M4 4v4h4 M12 8v4l3 2",
-        )
-    }
-    val Chevron: ImageVector by lazy {
-        strokeIcon("RestoreChevron", "M9 6l6 6 -6 6")
-    }
-    val Back: ImageVector by lazy {
-        strokeIcon("RestoreBack", "M19 12H5 M11 6l-6 6 6 6")
-    }
-    val Check: ImageVector by lazy {
-        strokeIcon(
-            "RestoreCheck",
-            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M8 12.5l3 3 5 -6",
-        )
-    }
-    val File: ImageVector by lazy {
-        strokeIcon("RestoreFile", "M6 3h8l4 4v14H6z M14 3v4h4 M10 12h4 M10 16h4")
-    }
-    val Info: ImageVector by lazy {
-        strokeIcon(
-            "RestoreInfo",
-            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v5 M12 8h.01",
-        )
-    }
-    val Warning: ImageVector by lazy {
-        strokeIcon("RestoreWarning", "M12 4l9 16H3z M12 10v4 M12 17h.01")
-    }
-    val Danger: ImageVector by lazy {
-        strokeIcon(
-            "RestoreDanger",
-            "M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z M12 8v5 M12 16h.01",
-        )
-    }
-
-    private fun strokeIcon(name: String, pathData: String): ImageVector =
-        ImageVector.Builder(
-            name = name,
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).addPath(
-            pathData = addPathNodes(pathData),
-            fill = null,
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ).build()
-}
 
 val RestoreHeadStyle = TextStyle(
     fontSize = 26.sp,
@@ -165,111 +89,6 @@ val RestoreSectionStyle = TextStyle(
     fontWeight = FontWeight.Medium,
     letterSpacing = 0.4.sp,
 )
-
-@Composable
-fun RestorePrimaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    fillWidth: Boolean = true,
-) {
-    val colors = MaterialTheme.nomadColors
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = 52.dp),
-        shape = RoundedCornerShape(14.dp),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.accent,
-            contentColor = colors.onAccent,
-            disabledContainerColor = colors.track,
-            disabledContentColor = colors.muted,
-        ),
-    ) {
-        Text(
-            text = text,
-            fontSize = 16.sp,
-            lineHeight = 19.2.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-fun RestoreOutlinedButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    fillWidth: Boolean = true,
-    fontSize: Int = 16,
-) {
-    val colors = MaterialTheme.nomadColors
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
-            .heightIn(min = if (fontSize <= 14) 48.dp else 52.dp),
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, colors.muted),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.Transparent,
-            contentColor = colors.accent,
-            disabledContentColor = colors.muted,
-        ),
-    ) {
-        Text(
-            text = text,
-            fontSize = fontSize.sp,
-            lineHeight = (fontSize * 1.2f).sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-fun RestoreHeader(
-    title: String,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    backEnabled: Boolean = true,
-) {
-    val colors = MaterialTheme.nomadColors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(
-            onClick = onBack,
-            enabled = backEnabled,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                imageVector = RestoreIcons.Back,
-                contentDescription = stringResource(R.string.restore_back),
-                tint = if (backEnabled) colors.ink else colors.muted,
-                modifier = Modifier.size(24.dp),
-            )
-        }
-        Text(
-            text = title,
-            style = TextStyle(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium),
-            color = colors.ink,
-            modifier = Modifier.padding(start = 4.dp),
-        )
-    }
-}
 
 @Composable
 fun RestoreCard(
@@ -338,11 +157,10 @@ fun RestoreChainRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
+        NomadIcon(
+            icon = icon,
             tint = iconColor,
-            modifier = Modifier.size(20.dp),
+            size = NomadIconSize.Tile,
         )
         Text(
             text = text,
@@ -402,11 +220,10 @@ fun RestoreNotice(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
+        NomadIcon(
+            icon = icon,
             tint = iconTint,
-            modifier = Modifier.size(20.dp),
+            size = NomadIconSize.Tile,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -433,11 +250,10 @@ fun RestoreBadge(
 ) {
     val colors = MaterialTheme.nomadColors
     val background = when (tone) {
-        RestoreBadgeTone.NEUTRAL -> colors.badge
+        RestoreBadgeTone.NEUTRAL, RestoreBadgeTone.INFO -> colors.badge
         RestoreBadgeTone.GOOD -> colors.goodTint
         RestoreBadgeTone.WARNING -> colors.warningCalmTint
         RestoreBadgeTone.DANGER -> colors.dangerCalmTint
-        RestoreBadgeTone.INFO -> colors.badge
     }
     val tint = when (tone) {
         RestoreBadgeTone.NEUTRAL -> colors.accent
@@ -453,11 +269,10 @@ fun RestoreBadge(
             .background(background),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
+        NomadIcon(
+            icon = icon,
             tint = tint,
-            modifier = Modifier.size(34.dp),
+            size = 34.dp,
         )
     }
 }
@@ -486,11 +301,10 @@ fun RestoreFileLine(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(
-            imageVector = RestoreIcons.File,
-            contentDescription = null,
+        NomadIcon(
+            icon = NomadIcons.FileText,
             tint = colors.muted,
-            modifier = Modifier.size(18.dp),
+            size = 18.dp,
         )
         Text(
             text = fileName,
@@ -566,20 +380,7 @@ fun RestoreChoiceCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.badge),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            IconTile(icon = icon)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
@@ -593,11 +394,10 @@ fun RestoreChoiceCard(
                     color = colors.muted,
                 )
             }
-            Icon(
-                imageVector = RestoreIcons.Chevron,
-                contentDescription = null,
+            NomadIcon(
+                icon = NomadIcons.ChevronRight,
                 tint = colors.muted,
-                modifier = Modifier.size(20.dp),
+                size = NomadIconSize.Tile,
             )
         }
     }
@@ -627,7 +427,8 @@ fun RestoreTechnicalDetails(
                 .padding(horizontal = 16.dp)
                 .semantics {
                     role = Role.Button
-                },
+                }
+                .testTag("restore_problem_tech"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -636,13 +437,11 @@ fun RestoreTechnicalDetails(
                 style = RestoreBodyStyle.copy(fontWeight = FontWeight.Medium),
                 color = colors.ink,
             )
-            Icon(
-                imageVector = RestoreIcons.Chevron,
-                contentDescription = null,
+            NomadIcon(
+                icon = NomadIcons.ChevronRight,
                 tint = colors.muted,
-                modifier = Modifier
-                    .size(20.dp)
-                    .rotate(if (expanded) 90f else 0f),
+                size = NomadIconSize.Tile,
+                modifier = Modifier.rotate(if (expanded) 90f else 0f),
             )
         }
         if (expanded) {
@@ -663,12 +462,12 @@ fun RestoreTechnicalDetails(
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 )
             }
-            RestoreOutlinedButton(
+            NomadButton(
                 text = stringResource(R.string.restore_copy),
                 onClick = { clipboard.setText(AnnotatedString(details)) },
+                style = NomadButtonStyle.Secondary,
+                size = NomadButtonSize.Compact,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                fillWidth = false,
-                fontSize = 14,
             )
         }
     }

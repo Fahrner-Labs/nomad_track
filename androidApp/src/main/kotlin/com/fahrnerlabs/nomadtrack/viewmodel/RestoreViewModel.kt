@@ -4,9 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.backup.BackupGateway
+import com.fahrnerlabs.nomadtrack.backup.BackupInspectionException
 import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
 import com.fahrnerlabs.nomadtrack.backup.hasDataOrAssumePresent
 import com.fahrnerlabs.nomadtrack.domain.backup.BACKUP_FORMAT_VERSION
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailure
@@ -61,7 +63,7 @@ class RestoreViewModel(
                 onFailure = { error ->
                     _state.value = RestoreUiState.Failed(
                         fileName = fileName,
-                        failure = classifyError(error),
+                        failure = classifyInspectError(error),
                         databaseNotEmpty = hasData,
                     )
                 },
@@ -119,10 +121,12 @@ class RestoreViewModel(
     }
 
     private fun handleInspection(fileName: String, inspected: BackupInspection, hasData: Boolean) {
-        val error = inspected.error
+        val failure = inspected.failure
         when {
             !inspected.supported -> {
-                val kind = if (inspected.formatVersion > BACKUP_FORMAT_VERSION) {
+                val formatVersion = (failure as? BackupFailure.UnsupportedFormat)?.version
+                    ?: inspected.formatVersion
+                val kind = if (formatVersion > BACKUP_FORMAT_VERSION) {
                     RestoreFailureKind.NEWER_FORMAT
                 } else {
                     RestoreFailureKind.INVALID
@@ -131,16 +135,16 @@ class RestoreViewModel(
                     fileName = fileName,
                     failure = RestoreFailure(
                         kind = kind,
-                        technicalDetails = error,
-                        backupFormatVersion = inspected.formatVersion,
+                        technicalDetails = failure?.technicalDetail,
+                        backupFormatVersion = formatVersion,
                     ),
                     databaseNotEmpty = hasData,
                 )
             }
-            error != null -> {
+            failure != null -> {
                 _state.value = RestoreUiState.Failed(
                     fileName = fileName,
-                    failure = classifyMessage(error),
+                    failure = classifyBackupFailure(failure),
                     databaseNotEmpty = hasData,
                 )
             }
@@ -177,6 +181,37 @@ class RestoreViewModel(
         trips = plannedTripsRestored,
     )
 
+    private fun classifyInspectError(error: Throwable): RestoreFailure =
+        (error as? BackupInspectionException)?.let { classifyBackupFailure(it.failure, error) }
+            ?: classifyError(error)
+
+    private fun classifyBackupFailure(
+        failure: BackupFailure,
+        error: Throwable? = null,
+    ): RestoreFailure {
+        val kind = when (failure) {
+            is BackupFailure.UnreadableFile -> RestoreFailureKind.ACCESS
+            is BackupFailure.EmptyFile -> RestoreFailureKind.EMPTY_FILE
+            is BackupFailure.NotAnArchive,
+            is BackupFailure.MissingManifest,
+            is BackupFailure.InvalidManifest,
+            is BackupFailure.RestoreFailed,
+            -> RestoreFailureKind.INVALID
+            is BackupFailure.UnsupportedFormat -> if (failure.version > BACKUP_FORMAT_VERSION) {
+                RestoreFailureKind.NEWER_FORMAT
+            } else {
+                RestoreFailureKind.INVALID
+            }
+            is BackupFailure.Unknown -> RestoreFailureKind.UNKNOWN
+        }
+        return RestoreFailure(
+            kind = kind,
+            technicalDetails = failure.technicalDetail ?: error?.toString(),
+            backupFormatVersion = (failure as? BackupFailure.UnsupportedFormat)?.version
+                ?.takeIf { kind == RestoreFailureKind.NEWER_FORMAT },
+        )
+    }
+
     private fun classifyError(error: Throwable): RestoreFailure {
         val message = error.message.orEmpty()
         val kind = when {
@@ -192,16 +227,6 @@ class RestoreViewModel(
             kind = kind,
             technicalDetails = error.toString(),
         )
-    }
-
-    private fun classifyMessage(message: String): RestoreFailure {
-        val kind = when {
-            isStorageMessage(message) -> RestoreFailureKind.STORAGE
-            isAccessMessage(message) -> RestoreFailureKind.ACCESS
-            isInvalidMessage(message) -> RestoreFailureKind.INVALID
-            else -> RestoreFailureKind.UNKNOWN
-        }
-        return RestoreFailure(kind = kind, technicalDetails = message)
     }
 
     private fun isStorageMessage(message: String): Boolean =

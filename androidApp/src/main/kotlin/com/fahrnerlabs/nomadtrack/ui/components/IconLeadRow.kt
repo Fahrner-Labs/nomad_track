@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,11 +49,11 @@ fun IconLeadRow(
         // Fixed 24dp slot so small status glyphs (e.g. a 12dp dot) stay aligned
         // with full-size icons in the same list.
         Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = style.iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(style.iconSize),
+                size = style.iconSize,
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -87,8 +84,8 @@ fun IconLeadRow(
 /** Standard trailing disclosure chevron for [IconLeadRow] and banners. */
 @Composable
 fun Chevron() {
-    Icon(
-        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+    NomadIcon(
+        icon = NomadIcons.ChevronRight,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )

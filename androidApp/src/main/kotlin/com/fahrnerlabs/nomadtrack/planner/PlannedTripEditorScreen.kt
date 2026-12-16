@@ -16,21 +16,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -38,7 +30,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,8 +57,13 @@ import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
@@ -85,6 +81,7 @@ import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,28 +119,24 @@ fun PlannedTripEditorScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (viewModel.isEditing) {
-                            stringResource(R.string.planner_editor_title_edit)
-                        } else {
-                            stringResource(R.string.planner_editor_title_add)
-                        },
+            ScreenHeader.Pushed(
+                title = if (viewModel.isEditing) {
+                    stringResource(R.string.planner_editor_title_edit)
+                } else {
+                    stringResource(R.string.planner_editor_title_add)
+                },
+                onNavigationClick = onBack,
+                navigation = ScreenHeaderNavigation.Close,
+                actions = if (viewModel.isEditing) {
+                    listOf(
+                        ScreenHeaderAction(
+                            icon = NomadIcons.Trash2,
+                            contentDescription = stringResource(R.string.planner_delete),
+                            onClick = { showDeleteConfirm = true },
+                        ),
                     )
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.planner_back))
-                    }
-                },
-                actions = {
-                    if (viewModel.isEditing) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(Icons.Filled.Delete, stringResource(R.string.planner_delete))
-                        }
-                    }
+                } else {
+                    emptyList()
                 },
             )
         },
@@ -454,20 +447,17 @@ private fun PlannedTripNotesSection(notes: String, onNotesChange: (String) -> Un
 
 @Composable
 private fun PlannedTripSaveButton(saving: Boolean, onClick: () -> Unit) {
-    Button(
+    NomadButton(
+        text = if (saving) {
+            stringResource(R.string.comp_saving)
+        } else {
+            stringResource(R.string.planner_save)
+        },
         onClick = onClick,
         enabled = !saving,
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-    ) {
-        Text(
-            text = if (saving) {
-                stringResource(R.string.comp_saving)
-            } else {
-                stringResource(R.string.planner_save)
-            },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        loading = saving,
+        block = true,
+    )
 }
 
 @StringRes
@@ -530,24 +520,25 @@ private fun PlannedTripEvidenceSection(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(
+            NomadButton(
+                text = if (evidenceBusy) {
+                    stringResource(R.string.planner_adding)
+                } else {
+                    stringResource(R.string.planner_add_photo)
+                },
                 enabled = !evidenceBusy,
+                loading = evidenceBusy,
                 onClick = onAddPhoto,
                 modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    if (evidenceBusy) {
-                        stringResource(R.string.planner_adding)
-                    } else {
-                        stringResource(R.string.planner_add_photo)
-                    },
-                )
-            }
-            OutlinedButton(
+                style = NomadButtonStyle.Secondary,
+            )
+            NomadButton(
+                text = stringResource(R.string.planner_add_document),
                 enabled = !evidenceBusy,
                 onClick = onAddDocument,
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.planner_add_document)) }
+                style = NomadButtonStyle.Secondary,
+            )
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {
@@ -647,9 +638,12 @@ private fun GraduationCard(evidenceCount: Int, busy: Boolean, onGraduate: () -> 
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Spacer(Modifier.height(12.dp))
-            Button(onClick = onGraduate, enabled = !busy) {
-                Text(stringResource(R.string.planner_graduate_button))
-            }
+            NomadButton(
+                text = stringResource(R.string.planner_graduate_button),
+                onClick = onGraduate,
+                enabled = !busy,
+                style = NomadButtonStyle.Secondary,
+            )
         }
     }
 }

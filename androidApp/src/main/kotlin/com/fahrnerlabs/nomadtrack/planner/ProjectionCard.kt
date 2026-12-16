@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +27,8 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.BreachFix
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripSimulation
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaStatus
 import kotlinx.datetime.LocalDate
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 internal fun ProjectionCard(
@@ -160,10 +159,10 @@ private fun FixRow(fix: BreachFix, onApply: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(
-                Icons.Outlined.AutoFixHigh,
+            NomadIcon(
+                NomadIcons.WandSparkles,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
                 tint = MaterialTheme.colorScheme.primary,
             )
             Text(text = label, style = MaterialTheme.typography.bodyMedium)

@@ -4,28 +4,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,11 +38,15 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.model.PlannedTripUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripLineUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripLoudUi
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import kotlinx.datetime.LocalDate
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 internal fun TripListCard(
@@ -136,11 +131,11 @@ private fun TripProjectionLine(line: TripLineUi) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         tripStatusIcon(line.level)?.let { icon ->
-            Icon(
-                imageVector = icon,
+            NomadIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = color,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
         }
         Text(
@@ -231,11 +226,11 @@ internal fun TripsLoudCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 tripStatusIcon(loud.level)?.let { icon ->
-                    Icon(
-                        imageVector = icon,
+                    NomadIcon(
+                        icon = icon,
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                 }
                 Text(
@@ -277,13 +272,12 @@ internal fun TripsLoudCard(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            TextButton(
+            NomadButton(
+                text = actionLabel,
                 onClick = onAction,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("trips_loud_action"),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
-            ) {
-                Text(actionLabel)
-            }
+                modifier = Modifier.testTag("trips_loud_action"),
+                style = NomadButtonStyle.Secondary,
+            )
         }
     }
 }
@@ -445,12 +439,11 @@ internal fun TripsEmptyState(
                     color = colors.muted,
                 )
                 Spacer(Modifier.height(16.dp))
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.planner_plan_trip),
                     onClick = onPlanTripClick,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("trips_plan_button"),
-                ) {
-                    Text(stringResource(R.string.planner_plan_trip))
-                }
+                    modifier = Modifier.testTag("trips_plan_button"),
+                )
             }
         }
     }
@@ -531,9 +524,9 @@ internal fun tripStatusLabel(level: StatusLevel): String = stringResource(
 )
 
 private fun tripStatusIcon(level: StatusLevel): ImageVector? = when (level) {
-    StatusLevel.WARNING -> Icons.Outlined.WarningAmber
-    StatusLevel.DANGER -> Icons.Outlined.Dangerous
-    StatusLevel.GOOD -> Icons.Outlined.CheckCircle
+    StatusLevel.WARNING -> NomadIcons.StatusWarn
+    StatusLevel.DANGER -> NomadIcons.StatusDanger
+    StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
 }
 

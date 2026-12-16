@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.StayConfidence
 
 /**
@@ -57,12 +59,15 @@ fun StayConfidence.bandColors(): BandColors = when (this) {
     )
 }
 
-fun StayConfidence.bandLabel(): String = when (this) {
-    StayConfidence.VERIFIED -> "Verified"
-    StayConfidence.HIGH -> "High"
-    StayConfidence.MEDIUM -> "Medium"
-    StayConfidence.LOW -> "Low"
-}
+@Composable
+fun StayConfidence.bandLabel(): String = stringResource(
+    when (this) {
+        StayConfidence.VERIFIED -> R.string.country_stay_verified
+        StayConfidence.HIGH -> R.string.country_stay_high
+        StayConfidence.MEDIUM -> R.string.country_stay_medium
+        StayConfidence.LOW -> R.string.country_stay_low
+    },
+)
 
 /** Low-level pill: small label on a tinted container. */
 @Composable

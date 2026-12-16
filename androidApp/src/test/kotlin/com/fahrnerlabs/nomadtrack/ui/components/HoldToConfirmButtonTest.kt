@@ -1,0 +1,221 @@
+package com.fahrnerlabs.nomadtrack.ui.components
+
+import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+private val holdStrings = HoldToConfirmStrings(
+    label = "Hold to replace all data",
+    doneLabel = "Replacing …",
+    cancelledHint = "Released too early. Nothing was replaced.",
+    doneHint = "Restoring your backup. Do not close the app.",
+    a11yActionLabel = "Replace all data",
+    confirmTitle = "Replace all data?",
+    confirmBody = "Your records are replaced by the backup. This cannot be undone.",
+    confirmButtonLabel = "Replace all data",
+)
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], qualifiers = "en-rUS-w411dp-h891dp-420dpi", application = Application::class)
+class HoldToConfirmButtonTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private class RecordingHaptic : HapticFeedback {
+        val types = mutableListOf<HapticFeedbackType>()
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            types += hapticFeedbackType
+        }
+    }
+
+    private fun setContent(
+        reducedMotion: Boolean = false,
+        onConfirmed: () -> Unit = {},
+        haptic: RecordingHaptic = RecordingHaptic(),
+    ): RecordingHaptic {
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                    HoldToConfirmButton(
+                        strings = holdStrings,
+                        onConfirmed = onConfirmed,
+                        reducedMotion = reducedMotion,
+                    )
+                }
+            }
+        }
+        return haptic
+    }
+
+    private fun press() {
+        composeRule.onNodeWithTag("hold_confirm_button").performTouchInput { down(center) }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+    }
+
+    private fun release() {
+        composeRule.onNodeWithTag("hold_confirm_button").performTouchInput { up() }
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+    }
+
+    private fun fillNode() = composeRule.onNodeWithTag("hold_fill", useUnmergedTree = true)
+
+    private fun hasFill(): Boolean =
+        composeRule.onAllNodesWithTag("hold_fill", useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
+
+    @Test
+    fun `rest state shows the hold label the hint and an outlined danger button`() {
+        setContent()
+
+        composeRule.onNodeWithText("Hold to replace all data").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Press and hold for 2 seconds. Letting go stops it.",
+        ).assertIsDisplayed()
+        composeRule.onAllNodesWithTag("hold_fill").fetchSemanticsNodes().let {
+            assertTrue("no fill before pressing", it.isEmpty())
+        }
+    }
+
+    @Test
+    fun `holding for two seconds confirms with a tick at one second and a strong confirm`() {
+        composeRule.mainClock.autoAdvance = false
+        var confirmed = 0
+        val haptic = setContent(onConfirmed = { confirmed++ })
+
+        press()
+        composeRule.mainClock.advanceTimeBy(100)
+        assertEquals(0, confirmed)
+        composeRule.onNodeWithText("Keep holding …").assertIsDisplayed()
+
+        composeRule.mainClock.advanceTimeBy(950)
+        assertEquals(0, confirmed)
+        fillNode().assertIsDisplayed()
+        assertTrue(
+            "a light tick at each second",
+            haptic.types.contains(HapticFeedbackType.SegmentTick),
+        )
+
+        composeRule.mainClock.advanceTimeBy(1100)
+        assertEquals(1, confirmed)
+        assertEquals(HapticFeedbackType.LongPress, haptic.types.last())
+        composeRule.onNodeWithText("Replacing …").assertIsDisplayed()
+        composeRule.onNodeWithText("Restoring your backup. Do not close the app.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `releasing early cancels nothing is confirmed and the fill runs back in 250 ms`() {
+        composeRule.mainClock.autoAdvance = false
+        var confirmed = 0
+        val haptic = setContent(onConfirmed = { confirmed++ })
+
+        press()
+        composeRule.mainClock.advanceTimeBy(1200)
+        fillNode().assertIsDisplayed()
+        val heldWidth = fillNode().fetchSemanticsNode().boundsInRoot.width
+
+        release()
+        composeRule.mainClock.advanceTimeBy(100)
+        val midWidth = fillNode().fetchSemanticsNode().boundsInRoot.width
+        assertTrue("run-back should still be mid-way: $midWidth / $heldWidth", midWidth < heldWidth)
+
+        composeRule.mainClock.advanceTimeBy(250)
+        assertEquals(0, confirmed)
+        assertTrue("fill cleared after the run-back", !hasFill())
+        composeRule.onNodeWithText("Released too early. Nothing was replaced.")
+            .assertIsDisplayed()
+        assertEquals(2, haptic.types.count { it == HapticFeedbackType.SegmentTick })
+    }
+
+    @Test
+    fun `reduced motion steps the fill once a second and counts the label`() {
+        composeRule.mainClock.autoAdvance = false
+        var confirmed = 0
+        setContent(reducedMotion = true, onConfirmed = { confirmed++ })
+
+        press()
+        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.onNodeWithText("Keep holding · 0 of 2 s").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Reduced motion: the bar moves once a second and the label counts. Keep holding.",
+        ).assertIsDisplayed()
+        assertTrue(!hasFill())
+
+        composeRule.mainClock.advanceTimeBy(1100)
+        composeRule.onNodeWithText("Keep holding · 1 of 2 s").assertIsDisplayed()
+        fillNode().assertIsDisplayed()
+
+        composeRule.mainClock.advanceTimeBy(1100)
+        assertEquals(1, confirmed)
+        composeRule.onNodeWithText("Replacing …").assertIsDisplayed()
+    }
+
+    @Test
+    fun `reduced motion resets the fill at once on early release`() {
+        composeRule.mainClock.autoAdvance = false
+        var confirmed = 0
+        setContent(reducedMotion = true, onConfirmed = { confirmed++ })
+
+        press()
+        composeRule.mainClock.advanceTimeBy(1100)
+        fillNode().assertIsDisplayed()
+        release()
+        composeRule.mainClock.advanceTimeBy(16)
+        assertEquals(0, confirmed)
+        assertTrue(!hasFill())
+        composeRule.onNodeWithText("Hold to replace all data").assertIsDisplayed()
+        composeRule.onNodeWithText("Released too early. Nothing was replaced.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `screen reader action opens the extra confirm and confirms without a hold`() {
+        var confirmed = 0
+        setContent(onConfirmed = { confirmed++ })
+
+        val button = composeRule.onNodeWithTag("hold_confirm_button")
+        button.assert(
+            SemanticsMatcher("has the custom action Replace all data") { node ->
+                node.config.contains(SemanticsActions.CustomActions) &&
+                    node.config[SemanticsActions.CustomActions]
+                        .any { it.label == "Replace all data" }
+            },
+        )
+        composeRule.onNodeWithContentDescription("Hold to replace all data").assertIsDisplayed()
+        button.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithTag("nomad_dialog").assertIsDisplayed()
+        composeRule.onNodeWithText("Replace all data?").assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(0, confirmed)
+        assertTrue(composeRule.onAllNodesWithText("Replace all data?").fetchSemanticsNodes().isEmpty())
+
+        button.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Replace all data").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(1, confirmed)
+    }
+}

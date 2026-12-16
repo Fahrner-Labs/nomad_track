@@ -15,27 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +47,10 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
@@ -74,6 +67,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 private sealed interface EditorTarget {
     data class Add(val start: LocalDate?, val end: LocalDate?) : EditorTarget
@@ -100,14 +95,9 @@ fun WhatIfScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.planner_whatif_title)) },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.planner_back))
-                    }
-                },
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.planner_whatif_title),
+                onNavigationClick = onBack,
             )
         },
     ) { innerPadding ->
@@ -166,22 +156,23 @@ fun WhatIfScreen(
             }
             Spacer(Modifier.height(12.dp))
 
-            OutlinedButton(
+            NomadButton(
+                text = stringResource(R.string.planner_add),
                 onClick = { editorTarget = EditorTarget.Add(null, null) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.planner_add))
-            }
+                block = true,
+                style = NomadButtonStyle.Secondary,
+                leadingIcon = {
+                    NomadIcon(NomadIcons.Plus, contentDescription = null)
+                },
+            )
 
             if (state.dirty) {
                 Spacer(Modifier.height(24.dp))
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.planner_whatif_commit),
                     onClick = viewModel::commit,
-                    modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-                ) {
-                    Text(stringResource(R.string.planner_whatif_commit), style = MaterialTheme.typography.titleMedium)
-                }
+                    block = true,
+                )
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -209,15 +200,21 @@ fun WhatIfScreen(
             title = { Text(stringResource(R.string.planner_whatif_remove_ev_title)) },
             text = { Text(stringResource(R.string.planner_whatif_remove_ev_body)) },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.removeTrip(trip.key)
-                    pendingRemoval = null
-                }) { Text(stringResource(R.string.planner_delete_confirm)) }
+                NomadButton(
+                    text = stringResource(R.string.planner_delete_confirm),
+                    onClick = {
+                        viewModel.removeTrip(trip.key)
+                        pendingRemoval = null
+                    },
+                    style = NomadButtonStyle.Destructive,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemoval = null }) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = { pendingRemoval = null },
+                    style = NomadButtonStyle.Quiet,
+                )
             },
         )
     }
@@ -249,7 +246,7 @@ private fun TripRow(trip: WorkingTrip, onEdit: () -> Unit, onRemove: () -> Unit)
                 )
             }
             IconButton(onClick = onRemove) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.planner_whatif_remove))
+                NomadIcon(NomadIcons.X, contentDescription = stringResource(R.string.planner_whatif_remove))
             }
         }
     }
@@ -521,10 +518,14 @@ private fun TripEditorSheet(
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                    style = NomadButtonStyle.Secondary,
+                )
+                NomadButton(
+                    text = stringResource(R.string.planner_save),
                     onClick = {
                         error = when {
                             countryCode.isBlank() -> invalidCountry
@@ -535,7 +536,7 @@ private fun TripEditorSheet(
                         if (error == null) onSave(countryCode, startLd!!, endLd!!)
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.planner_save)) }
+                )
             }
         }
     }

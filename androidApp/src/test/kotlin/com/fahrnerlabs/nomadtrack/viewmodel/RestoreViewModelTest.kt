@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.backup.BackupGateway
 import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.domain.backup.RestoreResult
 import com.fahrnerlabs.nomadtrack.ui.model.RestoreFailureAction
@@ -70,7 +71,6 @@ class RestoreViewModelTest {
         chain = null,
         firstCrossingAt = firstCrossingAt,
         lastCrossingAt = lastCrossingAt,
-        error = null,
     )
 
     private fun result(
@@ -180,7 +180,11 @@ class RestoreViewModelTest {
                 inspection().copy(
                     formatVersion = 99,
                     supported = false,
-                    error = "Format v99 is newer than this app understands (up to v9)",
+                    failure = BackupFailure.UnsupportedFormat(
+                        version = 99,
+                        supportedVersion = 9,
+                        technicalDetail = "Format v99 is newer than this app understands (up to v9)",
+                    ),
                 ),
             ),
             importResult = Result.success(result()),

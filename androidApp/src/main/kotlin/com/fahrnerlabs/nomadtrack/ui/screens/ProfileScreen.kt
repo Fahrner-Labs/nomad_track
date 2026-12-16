@@ -23,29 +23,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ContactPage
-import androidx.compose.material.icons.outlined.Dangerous
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SwapHoriz
-import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,7 +56,10 @@ import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
@@ -86,8 +70,9 @@ import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import kotlinx.coroutines.launch
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
@@ -97,25 +82,13 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.profile_title)) },
-                navigationIcon = {
-                    IconButton(onClick = actions.onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.profile_back),
-                        )
-                    }
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                scrollBehavior = scrollBehavior,
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.profile_title),
+                onNavigationClick = actions.onBack,
             )
         },
     ) { innerPadding ->
@@ -244,11 +217,11 @@ private fun ProfileCard(
                         .background(colors.badge),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
+                    NomadIcon(
+                        icon = NomadIcons.User,
                         contentDescription = null,
                         tint = colors.muted,
-                        modifier = Modifier.size(28.dp),
+                        size = 28.dp,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -314,7 +287,7 @@ private fun YourRecordGroup(
 ) {
     SettingsGroup(title = stringResource(R.string.profile_record_section), modifier = modifier) {
         ProfileActionRow(
-            icon = Icons.Outlined.Insights,
+            icon = NomadIcons.ChartNoAxesCombined,
             title = stringResource(R.string.profile_stats_title),
             subtitle = stringResource(R.string.profile_stats_subtitle),
             onClick = onStatsClick,
@@ -322,7 +295,7 @@ private fun YourRecordGroup(
         )
         SettingsDivider()
         ProfileActionRow(
-            icon = Icons.Outlined.ContactPage,
+            icon = NomadIcons.ContactRound,
             title = stringResource(R.string.profile_documents_title),
             subtitle = pluralStringResource(
                 R.plurals.profile_documents_count,
@@ -334,7 +307,7 @@ private fun YourRecordGroup(
         )
         SettingsDivider()
         IconLeadRow(
-            icon = Icons.Outlined.SwapHoriz,
+            icon = NomadIcons.ArrowLeftRight,
             title = stringResource(R.string.profile_crossings_title),
             subtitle = crossingsSubtitle(crossingsCount),
             modifier = Modifier
@@ -363,7 +336,7 @@ private fun ResidenceTaxGroup(
 ) {
     SettingsGroup(title = stringResource(R.string.profile_residence_section), modifier = modifier) {
         ProfileActionRow(
-            icon = Icons.Outlined.Home,
+            icon = NomadIcons.House,
             title = stringResource(R.string.profile_home_country_title),
             subtitle = homeCountryCode
                 ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
@@ -373,7 +346,7 @@ private fun ResidenceTaxGroup(
         )
         SettingsDivider()
         ProfileActionRow(
-            icon = Icons.Outlined.CalendarMonth,
+            icon = NomadIcons.CalendarDays,
             title = stringResource(R.string.profile_tax_year_start_title),
             subtitle = "${monthLabel(monthNames, taxYearStartMonth)} · " +
                 if (taxYearStartMonth == 1) {
@@ -399,7 +372,7 @@ private fun PersonalDocumentsGroup(
             EmptyDocumentsContent(onAddDocumentClick = actions.onAddDocumentClick)
         } else {
             ProfileActionRow(
-                icon = Icons.Outlined.Add,
+                icon = NomadIcons.Plus,
                 title = stringResource(R.string.profile_add_document),
                 subtitle = stringResource(R.string.profile_documents_add_subtitle),
                 onClick = actions.onAddDocumentClick,
@@ -440,11 +413,11 @@ private fun EmptyDocumentsContent(onAddDocumentClick: () -> Unit) {
             .testTag("profile_empty_documents"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = Icons.Outlined.ContactPage,
+        NomadIcon(
+            icon = NomadIcons.ContactRound,
             contentDescription = null,
             tint = colors.muted,
-            modifier = Modifier.size(36.dp),
+            size = 36.dp,
         )
         Spacer(Modifier.height(12.dp))
         Text(
@@ -461,12 +434,12 @@ private fun EmptyDocumentsContent(onAddDocumentClick: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        FilledTonalButton(
+        NomadButton(
+            text = stringResource(R.string.profile_add_document),
             onClick = onAddDocumentClick,
-            modifier = Modifier.heightIn(min = 48.dp).testTag("profile_empty_add_document"),
-        ) {
-            Text(stringResource(R.string.profile_add_document))
-        }
+            modifier = Modifier.testTag("profile_empty_add_document"),
+            style = NomadButtonStyle.Secondary,
+        )
     }
 }
 
@@ -477,7 +450,7 @@ private fun AppGroup(
 ) {
     SettingsGroup(title = stringResource(R.string.profile_app_section), modifier = modifier) {
         ProfileActionRow(
-            icon = Icons.Outlined.Settings,
+            icon = NomadIcons.Settings,
             title = stringResource(R.string.settings_title),
             subtitle = stringResource(R.string.profile_settings_subtitle),
             onClick = onSettingsClick,
@@ -522,8 +495,8 @@ private fun DocumentRow(
         StatusLevel.GOOD, StatusLevel.NORMAL -> colors.muted
     }
     val statusIcon: ImageVector? = when (status) {
-        StatusLevel.DANGER -> Icons.Outlined.Dangerous
-        StatusLevel.WARNING -> Icons.Outlined.WarningAmber
+        StatusLevel.DANGER -> NomadIcons.StatusDanger
+        StatusLevel.WARNING -> NomadIcons.StatusWarn
         StatusLevel.GOOD, StatusLevel.NORMAL -> null
     }
     val statusLabel = statusLevelLabel(status)
@@ -563,11 +536,11 @@ private fun DocumentRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (statusIcon != null) {
-                    Icon(
-                        imageVector = statusIcon,
+                    NomadIcon(
+                        icon = statusIcon,
                         contentDescription = null,
                         tint = statusColor,
-                        modifier = Modifier.size(16.dp),
+                        size = 16.dp,
                     )
                 }
                 Text(
@@ -640,21 +613,21 @@ private fun ProfileLoadingContent(
         }
         SettingsGroup(title = stringResource(R.string.profile_record_section)) {
             LoadingRow(
-                icon = Icons.Outlined.Insights,
+                icon = NomadIcons.ChartNoAxesCombined,
                 title = stringResource(R.string.profile_stats_title),
                 subtitle = stringResource(R.string.profile_stats_subtitle),
                 chevron = true,
             )
             SettingsDivider()
             LoadingRow(
-                icon = Icons.Outlined.ContactPage,
+                icon = NomadIcons.ContactRound,
                 title = stringResource(R.string.profile_documents_title),
                 subtitle = null,
                 chevron = true,
             )
             SettingsDivider()
             LoadingRow(
-                icon = Icons.Outlined.SwapHoriz,
+                icon = NomadIcons.ArrowLeftRight,
                 title = stringResource(R.string.profile_crossings_title),
                 subtitle = null,
                 chevron = false,
@@ -662,14 +635,14 @@ private fun ProfileLoadingContent(
         }
         SettingsGroup(title = stringResource(R.string.profile_residence_section)) {
             LoadingRow(
-                icon = Icons.Outlined.Home,
+                icon = NomadIcons.House,
                 title = stringResource(R.string.profile_home_country_title),
                 subtitle = null,
                 chevron = true,
             )
             SettingsDivider()
             LoadingRow(
-                icon = Icons.Outlined.CalendarMonth,
+                icon = NomadIcons.CalendarDays,
                 title = stringResource(R.string.profile_tax_year_start_title),
                 subtitle = null,
                 chevron = true,
@@ -677,7 +650,7 @@ private fun ProfileLoadingContent(
         }
         SettingsGroup(title = stringResource(R.string.profile_app_section)) {
             LoadingRow(
-                icon = Icons.Outlined.Settings,
+                icon = NomadIcons.Settings,
                 title = stringResource(R.string.settings_title),
                 subtitle = stringResource(R.string.profile_settings_subtitle),
                 chevron = true,
@@ -700,11 +673,11 @@ private fun LoadingRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(
-            imageVector = icon,
+        NomadIcon(
+            icon = icon,
             contentDescription = null,
             tint = colors.muted,
-            modifier = Modifier.size(24.dp),
+            size = 24.dp,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

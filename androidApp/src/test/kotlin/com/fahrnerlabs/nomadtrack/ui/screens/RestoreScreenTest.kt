@@ -160,6 +160,33 @@ class RestoreScreenTest {
     }
 
     @Test
+    fun `non-empty database uses the hold-to-confirm button instead of the plain restore button`() {
+        setContent(RestoreSampleData.summaryReplaces)
+
+        composeRule.onNodeWithTag("restore_hold").assertIsDisplayed()
+        composeRule.onNodeWithText("Hold to replace all data").assertIsDisplayed()
+        composeRule.onNodeWithText("Press and hold for 2 seconds. Letting go stops it.")
+            .assertIsDisplayed()
+        assertTrue(
+            composeRule.onAllNodesWithTag("restore_do_restore").fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
+    fun `empty database uses the plain primary restore button with no hold`() {
+        setContent(RestoreSampleData.summaryEmpty)
+
+        composeRule.onNodeWithTag("restore_do_restore").assertIsDisplayed()
+        composeRule.onNodeWithText("Restore").assertIsDisplayed()
+        assertTrue(
+            composeRule.onAllNodesWithTag("restore_hold").fetchSemanticsNodes().isEmpty(),
+        )
+        assertTrue(
+            composeRule.onAllNodesWithText("Hold to replace all data").fetchSemanticsNodes().isEmpty(),
+        )
+    }
+
+    @Test
     fun `non-empty database shows the stronger replaces-your-records warning instead of the empty sentence`() {
         setContent(RestoreSampleData.summaryReplaces)
 
