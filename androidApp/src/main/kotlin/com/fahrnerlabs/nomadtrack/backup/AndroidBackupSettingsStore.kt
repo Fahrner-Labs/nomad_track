@@ -95,7 +95,10 @@ class AndroidBackupSettingsStore(
     }
 
     override fun setTrackingEnabled(enabled: Boolean) {
-        if (enabled) trackingController.start() else trackingController.stop()
+        // Restoring settings never starts tracking: turning tracking on needs the
+        // guided permission setup and an explicit user action. A restored "off"
+        // still stops an already-running service so the restored choice holds.
+        if (!enabled) trackingController.stop()
     }
 
     override fun setHomeCountryCode(code: String?) {

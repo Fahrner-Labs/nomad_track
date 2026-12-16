@@ -170,7 +170,7 @@ class BackupControllerTest {
         assertTrue(preferences.autoBackupEnabled.value)
         assertEquals(14, preferences.autoBackupIntervalDays.value)
         assertEquals(PdfExportLanguage.GERMAN, preferences.pdfExportLanguage.value)
-        assertTrue(tracking.isTracking.value)
+        assertFalse(tracking.isTracking.value)
         assertEquals("de", appLanguage.tag)
         assertEquals("DE", preferences.homeCountryCode.value)
         assertEquals(4, preferences.taxYearStartMonth.value)

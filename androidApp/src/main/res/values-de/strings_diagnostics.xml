@@ -7,7 +7,7 @@
     <string name="diag_tracking_service">Tracking-Dienst</string>
     <string name="diag_service_running">Läuft</string>
     <string name="diag_service_stopped">Gestoppt</string>
-    <string name="diag_location_permissions">Standort-Berechtigungen</string>
+    <string name="diag_location_permissions">Tracking-Berechtigungen</string>
     <string name="diag_permissions_all_granted">Alle erteilt</string>
     <string name="diag_permission_foreground_missing">Standort im Vordergrund fehlt</string>
     <string name="diag_permission_background_missing">Standort im Hintergrund fehlt</string>

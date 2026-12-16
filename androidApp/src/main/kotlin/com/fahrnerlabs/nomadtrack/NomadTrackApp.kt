@@ -70,10 +70,11 @@ fun NomadTrackApp() {
         val pagerState = rememberPagerState(pageCount = { HOME_PAGE_COUNT })
         val scope = rememberCoroutineScope()
         val onHome = currentDestination?.hasRoute(NomadTrackRoute.Home::class) == true
-        // The permission wizard is a full-screen first-run gate; it owns its own
-        // bottom navigation (dots + Continue), so hide the tab bar there.
+        // The permission wizard and guided tracking setup are full-screen flows;
+        // hide the tab bar while they are open.
         val onOnboarding =
-            currentDestination?.hasRoute(NomadTrackRoute.PermissionOnboarding::class) == true
+            currentDestination?.hasRoute(NomadTrackRoute.PermissionOnboarding::class) == true ||
+                currentDestination?.hasRoute(NomadTrackRoute.TrackingSetup::class) == true
         val activity = LocalActivity.current as? MainActivity
         LaunchedEffect(activity) {
             activity?.deeplinkIntents?.collect { intent ->

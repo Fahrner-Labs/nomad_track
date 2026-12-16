@@ -31,4 +31,13 @@
     <string name="reminders_trips_title">Geplante Reisen mit Visumpflicht</string>
     <string name="reminders_trips_steps">60, 30 und 14 Tage vor der Reise</string>
     <string name="reminders_remind_note">Erinnerungen werden einmal pro Stufe gesendet. Sie folgen den Benachrichtigungseinstellungen deines Telefons.</string>
+    <string name="reminders_notifications_off_title">Benachrichtigungen sind aus</string>
+    <string name="reminders_notifications_off_body">Deine aktivierten Erinnerungen bleiben stumm, bis du Benachrichtigungen erlaubst.</string>
+    <string name="reminders_notifications_dialog_title">Benachrichtigungen für Erinnerungen erlauben?</string>
+    <string name="reminders_notifications_dialog_body">NomadTrack braucht die Benachrichtigungs-Berechtigung, um deine aktivierten Erinnerungen zu senden. Es wird nur gesendet, wenn ein von dir aktivierter Hinweis erreicht wird.</string>
+    <string name="reminders_notifications_dialog_allow">Erlauben</string>
+    <string name="reminders_notifications_dialog_not_now">Nicht jetzt</string>
+    <string name="reminders_notifications_settings_title">Benachrichtigungen sind aus</string>
+    <string name="reminders_notifications_settings_body">Android hat die Benachrichtigungs-Abfrage für NomadTrack blockiert. Erlaube Benachrichtigungen in den App-Einstellungen, um Erinnerungen zu erhalten.</string>
+    <string name="reminders_notifications_settings_open">Einstellungen öffnen</string>
 </resources>

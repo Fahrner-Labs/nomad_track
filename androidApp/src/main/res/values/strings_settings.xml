@@ -7,12 +7,12 @@
     <string name="settings_tracking_section">Tracking</string>
     <string name="settings_location_tracking_title">Location tracking</string>
     <string name="settings_tracking_on">On — polled every 6h plus border-crossing wake-ups</string>
-    <string name="settings_tracking_off_permissions">Off — permissions needed first</string>
+    <string name="settings_tracking_off_permissions">Off — tap to set up tracking</string>
     <string name="settings_tracking_off">Off</string>
     <string name="settings_setup_tracking_title">Set up tracking</string>
-    <string name="settings_setup_tracking_subtitle">Grant location, background, and notification permissions</string>
+    <string name="settings_setup_tracking_subtitle">Guided setup explains each permission before Android asks</string>
     <string name="settings_battery_title">Disable battery optimization</string>
-    <string name="settings_battery_subtitle">Doze mode can pause tracking after a few hours</string>
+    <string name="settings_battery_subtitle">Doze mode can stretch the 6-hour polls to hours</string>
     <string name="settings_rules_section">Rules</string>
     <string name="settings_simplified_projection_title">Simplified 183-day estimate</string>
     <string name="settings_simplified_projection_on" formatted="false">Assumes 100% future presence in each country — easier to read while you build intuition.</string>

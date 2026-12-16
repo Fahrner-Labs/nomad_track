@@ -52,6 +52,9 @@ class MainActivity : FragmentActivity() {
 
         // Re-arm tracking on app launch (an activity start may legally start an FGS;
         // Application.onCreate may not — it also runs for background process starts).
+        // Also resync the boot receiver component in case the pref was written by a
+        // build before the component was gated on tracking.
+        trackingPreferences.syncBootReceiver()
         LocationTrackingService.startIfEligible(this, trackingPreferences, cause = "app launch")
 
         // Only on a fresh launch: after a configuration change getIntent() still returns

@@ -55,6 +55,24 @@ class OnboardingViewModelTest {
         assertTrue(vm.hasExistingData.value)
     }
 
+    @Test
+    fun `manual country selection resolves a starting country without location`() {
+        val vm = OnboardingViewModel(
+            context = RuntimeEnvironment.getApplication(),
+            reverseGeocoder = object : ReverseGeocoder {
+                override suspend fun resolveCountryCode(latitude: Double, longitude: Double): String? = null
+            },
+            crossingsRepository = UnusedCrossingRepository,
+            userDataPresence = UserDataPresence { false },
+        )
+
+        vm.selectCountry("DE")
+
+        val state = vm.state.value as BaselineResolveState.Resolved
+        org.junit.Assert.assertEquals("DE", state.countryCode)
+        org.junit.Assert.assertEquals("Germany", state.countryName)
+    }
+
     private object UnusedCrossingRepository : BorderCrossingRepository {
         override fun observeAll(): Flow<List<BorderCrossing>> = emptyFlow()
         override suspend fun getAll(): List<BorderCrossing> = error("unused")

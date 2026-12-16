@@ -135,6 +135,40 @@ class RemindersAndWarningsScreenTest {
     }
 
     @Test
+    fun `turning a reminder on without notification permission asks first and keeps it off`() {
+        var documentReminders: Boolean? = null
+        setContent(
+            ui = defaultUi.copy(
+                documentRemindersEnabled = false,
+                notificationsGranted = false,
+            ),
+            actions = actions(onDocumentRemindersChange = { documentReminders = it }),
+        )
+
+        composeRule.onNodeWithText("Notifications are off").assertExists()
+        composeRule.onNodeWithContentDescription("Passport and other documents")
+            .assertIsDisplayed()
+            .performClick()
+        composeRule.onNodeWithText("Allow notifications for reminders?").assertIsDisplayed()
+        composeRule.onNodeWithText("Not now").performClick()
+        composeRule.waitForIdle()
+        assertEquals(null, documentReminders)
+    }
+
+    @Test
+    fun `turning a reminder off needs no notification permission`() {
+        var documentReminders: Boolean? = null
+        setContent(
+            ui = defaultUi.copy(notificationsGranted = false),
+            actions = actions(onDocumentRemindersChange = { documentReminders = it }),
+        )
+        composeRule.onNodeWithContentDescription("Passport and other documents")
+            .assertIsDisplayed()
+            .performClick()
+        composeRule.runOnIdle { assertEquals(false, documentReminders) }
+    }
+
+    @Test
     fun `reset to defaults raises the reset action`() {
         var reset = false
         setContent(actions = actions(onResetWarningLeads = { reset = true }))

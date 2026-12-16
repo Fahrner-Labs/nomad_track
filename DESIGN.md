@@ -423,15 +423,42 @@ A generic, product-neutral component for choosing a number in a range: `NumericS
 
 *Decided by the owner (2026-12-14): variant 1.* Variants 2 and 3 are rejected (marked so in the mockup). Everything stays visible, so nothing important hides behind a swipe; the layout never changes; the same rule serves inside and outside the area. Variant 3 fails outside Schengen: the mockup shows a calm Schengen card while the visa-on-arrival stay with 5 days left is not on the screen at all. Variant 2 is acceptable only with the loud card always first and the pager always visible, but a second card can still be a warning the user does not see without swiping, and the two cards differ in height. The owner's drawback (different information inside and outside) is real but is the point: the rule shows what is pressing where the user is, and the content change is announced by the card title.
 
+### Permission moments (FAH-703)
+
+Permissions follow the owner's rule: ask only when the feature needs it, never ahead of time. The first-run wizard is
+welcome plus first-stay setup: **Use my current location** is the only control that requests foreground location
+(fine + coarse together in one system dialog; coarse-only counts as granted) and runs the one-shot country lookup.
+**Pick a country manually** (the existing country search sheet) and **Skip** are always available; denial explains
+the fallback and offers retry or app settings when permanently denied. Onboarding never requests background location,
+notifications or battery exemption and never turns tracking on.
+
+Guided tracking setup (`TrackingSetupScreen`, reached only from Today's tracking-off banner, Settings, Restore done or
+Tracking health Fix) explains what tracking records before any prompt. **Turn on tracking** requests foreground
+location, then a background-location rationale opens the system background dialog; denial keeps tracking off with
+retry/settings, never a loop. Once both are granted tracking starts immediately. Battery optimization is an optional
+explained step after tracking starts and is revisited from Settings/Tracking health only while tracking is on.
+Notifications are requested once at the end of tracking setup for the ongoing tracking notice and border-crossing
+prompts, and when a reminder switch is turned on (denied leaves the switch off and consumes no reminder steps;
+permanently denied offers app settings). Restore applies settings without starting tracking; its done notice appears
+only when the backup had tracking on and permissions are missing. The boot receiver component is enabled only while
+tracking is on.
+
+First-stay and guided tracking setup keep the content in a scrollable upper area and pin the step's actions at the
+bottom within thumb reach, so a tall screen does not leave the buttons stranded in the middle. Optional follow-up
+notes on the done screen are neutral tonal rows with a leading icon, visually separate from the lead paragraph.
+
+Goldens: `permission_*` in `androidApp/src/test/screenshots/` cover first-stay and tracking-setup states in en and de,
+light and dark, with large-font samples.
+
 ### Restore flow (FAH-690 mockup, built in FAH-702)
 
-One restore flow is shared by the first onboarding screen and Settings > Restore, built to `docs/design/FAH-690/mockup.html`: file picker > checking > summary/confirm > restoring > done or failure, with one view model (`RestoreViewModel`, reusing `BackupController.inspect` / `import`) and one set of screens. The onboarding welcome offers two equal choice cards (start fresh / restore from a backup); re-entering the onboarding with data shows only **Get started**. The flow never requests permissions: **Open Today** marks onboarding complete and lands on Today, where the tracking-off banner explains what is missing and offers **Set up tracking** (the permission rework is FAH-703). **Set up tracking** on the done screen opens the permission setup outside the restore flow.
+One restore flow is shared by the first onboarding screen and Settings > Restore, built to `docs/design/FAH-690/mockup.html`: file picker > checking > summary/confirm > restoring > done or failure, with one view model (`RestoreViewModel`, reusing `BackupController.inspect` / `import`) and one set of screens. The onboarding welcome offers two equal choice cards (start fresh / restore from a backup); re-entering the onboarding with data shows only **Get started**. The flow never requests permissions: **Open Today** marks onboarding complete and lands on Today, where the tracking-off banner explains what is missing and offers **Set up tracking**. **Set up tracking** on the done screen opens the guided tracking setup (FAH-703) outside the restore flow.
 
 The summary is the confirm step. It shows the picked file, **Readable backup** with format/export date and date range, the counts (stays, border crossings, pings, visas, documents, planned trips, evidence files present), the integrity chain verdict and (per file) whether settings are included — format 9 and newer carry them, older backups say so. Degraded backups stay restorable with warnings for missing evidence files and a broken chain from a date. A fixed notice lists what does not come back: auto-backup folder, app lock, notification channels, permissions, verbose logging and tracking state. The confirm button depends on the phone's data, one screen: when the phone has no data the summary says nothing is overwritten and shows the primary **Restore** `NomadButton` (no wait); when it has records (the presence query fails closed), a danger notice says **This replaces your records** and the confirm action is the kit `HoldToConfirmButton` (danger outline, 2 s linear fill, 250 ms run-back, haptic ticks, reduced-motion stepped fill with counted label, screen-reader custom action **Replace all data** opening a `NomadDialog`). The screen picks the component from the one `databaseNotEmpty` boolean.
 
 The revised failure screen uses a status mark (warning for storage full, unreadable file, not a NomadTrack file, empty file, newer format; info for no data; danger for unknown), a calm sentence, a three-part card (Your data, Your backup file: untouched, What to do with the recommended action) and the real error behind a collapsed, selectable, copyable **Technical details** expander. The primary action is **Try again** for storage or unknown failures, **Choose the file again** for an unreadable file and **Choose another file** for invalid, empty, newer or no-data files; **Back to start** leaves the flow. Storage and unknown failures report the restore was undone; select failures report nothing was changed.
 
-The done screen shows the restored counts, the tracking-permission notice, the settings notice (included or missing) and the not-part notice, with **Open Today** and **Set up tracking**. Goldens cover every state in en and de at default and 200 % font scale in light and dark (`restore_*` in `androidApp/src/test/screenshots/`). The old Settings restore confirmation and backup-check dialogs are deleted; Settings > Check a backup opens the same restore flow at its read-only checking/summary step.
+The done screen shows the restored counts, the settings notice (included or missing) and the not-part notice, with **Open Today** and **Set up tracking**. The tracking-permission notice appears only when the restored settings had tracking on and tracking permissions are missing; restoring settings never auto-starts tracking. Goldens cover every state in en and de at default and 200 % font scale in light and dark (`restore_*` in `androidApp/src/test/screenshots/`). The old Settings restore confirmation and backup-check dialogs are deleted; Settings > Check a backup opens the same restore flow at its read-only checking/summary step.
 
 *Decided (owner, 2026-12-14):* the **183-day hero and row use the current country**. The glossary names the current country as the subject of the 183-day card on Today ([183-day Rule](docs/glossary.md#183-day-rule), [Home Country](docs/glossary.md#home-country)).
 
@@ -448,6 +475,7 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Numeric selector | **fixed** (variant A, the ruler) | Owner, 2026-12-14: the ruler with plus/minus, typing, keyboard and screen-reader input, mouse drag and wheel, haptic tick; up to 10 values plus/minus only, 11 to 30 plus quick picks, above that the ruler; B's edge rate control kept as a note; device pass on Pixel 7 Pro (FAH-674) kept every constant and found the system-gesture collision now excluded on the ruler | Numeric selector component implemented (FAH-664) |
 | Today hero | **fixed** (variant 1) | Owner, 2026-12-14: hero by rule (the most pressing limit that applies where the user is now, by the loud-element rule) plus compact rows; carousel and Schengen-only hero rejected | Compose redesign of Today |
 | Restore flow | **fixed** (FAH-690 mockup, built in FAH-702) | Owner, 2026-12-15: one restore process for onboarding and Settings; one view model and one set of screens built to the mockup, per-file settings notice, revised failure screen with collapsed copyable technical details, non-empty database warning, no permission request; see Restore flow | Built in FAH-702 (`RestoreViewModel`, `RestoreRoute`, `RestoreScreen`) |
+| Permission moments | **implemented** (FAH-703) | Owner rule 2026-12-15: only when needed. First-stay current location is explicit; guided tracking setup asks foreground then background with rationale and starts tracking; battery optional only while tracking on; notifications at first reminder/tracking setup; restore never auto-starts tracking; boot receiver only while tracking on; see Permission moments and [docs/agents/permissions.md](docs/agents/permissions.md) | Built in FAH-703 with `OnboardingBaselineScreen`, `TrackingSetupScreen`, en/de strings and `permission_*` goldens |
 | 183-day hero subject | **fixed** | Owner, 2026-12-14: the current country; see [183-day Rule](docs/glossary.md#183-day-rule) | none |
 | Terms Overstay, Limit reached, Breach | **fixed** | Owner, 2026-12-14; see Status levels, Terms and [glossary](docs/glossary.md#overstay) | none |
 | Level of a tax-type limit (183-day) | **fixed** | Owner, 2026-12-14: capped at Warning; Danger only for Overstay and expired documents | Capped at Warning in `sharedLogic` (FAH-661) |

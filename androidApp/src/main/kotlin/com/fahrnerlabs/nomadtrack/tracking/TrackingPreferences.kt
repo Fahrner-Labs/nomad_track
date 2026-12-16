@@ -8,8 +8,9 @@ import kotlinx.coroutines.flow.asStateFlow
 
 class TrackingPreferences(context: Context) {
 
+    private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _isEnabled = MutableStateFlow(prefs.getBoolean(KEY_ENABLED, false))
     val isEnabled: StateFlow<Boolean> = _isEnabled.asStateFlow()
@@ -19,7 +20,13 @@ class TrackingPreferences(context: Context) {
 
     fun setEnabled(value: Boolean) {
         prefs.edit().putBoolean(KEY_ENABLED, value).apply()
+        BootCompletedReceiver.setEnabled(appContext, value)
         _isEnabled.value = value
+    }
+
+    /** Syncs the boot receiver component with the persisted pref at app launch. */
+    fun syncBootReceiver() {
+        BootCompletedReceiver.setEnabled(appContext, _isEnabled.value)
     }
 
     fun setFenceCenter(lat: Double, lng: Double) {

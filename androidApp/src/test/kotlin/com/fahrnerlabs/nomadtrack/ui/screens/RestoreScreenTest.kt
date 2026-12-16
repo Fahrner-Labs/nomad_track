@@ -297,7 +297,7 @@ class RestoreScreenTest {
         composeRule.onNodeWithText("Tracking needs permission again").performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText(
-            "NomadTrack records nothing new until you allow location, notifications and battery use on this phone.",
+            "Tracking was on in this backup. NomadTrack records nothing new until you turn tracking on again on this phone.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Settings come back too").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Not part of a backup").performScrollTo().assertIsDisplayed()
@@ -306,6 +306,18 @@ class RestoreScreenTest {
         assertTrue(today)
         composeRule.onNodeWithTag("restore_setup_tracking").performClick()
         assertTrue(setup)
+    }
+
+    @Test
+    fun `done screen hides tracking notice when restored settings did not have tracking on`() {
+        setContent(
+            RestoreSampleData.done.copy(
+                inspection = RestoreSampleData.done.inspection.copy(trackingEnabled = false),
+            ),
+        )
+        assertTrue(
+            composeRule.onAllNodesWithTag("restore_tracking_notice").fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     @Test

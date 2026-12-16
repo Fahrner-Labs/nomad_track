@@ -1,8 +1,10 @@
 package com.fahrnerlabs.nomadtrack.tracking
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import co.touchlab.kermit.Logger
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -34,7 +36,22 @@ class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
         LocationTrackingService.startIfEligible(context, preferences, cause = "BOOT_COMPLETED")
     }
 
-    private companion object {
-        const val TAG = "BootReceiver"
+    companion object {
+        private const val TAG = "BootReceiver"
+
+        /** The receiver is only useful while the user has tracking turned on. */
+        fun setEnabled(context: Context, enabled: Boolean) {
+            val component = ComponentName(context.applicationContext, BootCompletedReceiver::class.java)
+            val newState = if (enabled) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            } else {
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }
+            context.applicationContext.packageManager.setComponentEnabledSetting(
+                component,
+                newState,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
     }
 }

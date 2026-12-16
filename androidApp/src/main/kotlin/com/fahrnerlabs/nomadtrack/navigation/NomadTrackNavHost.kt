@@ -37,6 +37,8 @@ import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
 import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
+import com.fahrnerlabs.nomadtrack.permission.TrackingSetupScreen
+import com.fahrnerlabs.nomadtrack.domain.tracking.TrackingController
 import com.fahrnerlabs.nomadtrack.restore.RestoreRoute
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentDetailScreen
 import com.fahrnerlabs.nomadtrack.profile.PersonalDocumentEditorScreen
@@ -329,6 +331,22 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
         }
+        composable<NomadTrackRoute.TrackingSetup> { backStackEntry ->
+            val route = backStackEntry.toRoute<NomadTrackRoute.TrackingSetup>()
+            val trackingController = koinInject<TrackingController>()
+            TrackingSetupScreen(
+                onClose = {
+                    if (!navController.popBackStack()) {
+                        navController.navigate(NomadTrackRoute.Home) {
+                            popUpTo<NomadTrackRoute.TrackingSetup> { inclusive = true }
+                        }
+                    }
+                },
+                onStartTracking = trackingController::start,
+                contentPadding = contentPadding,
+                startAtBattery = route.startAtBattery,
+            )
+        }
         composable<NomadTrackRoute.Restore> {
             RestoreRoute(navController = navController, contentPadding = contentPadding)
         }
@@ -339,15 +357,11 @@ fun NomadTrackNavHost(
             )
         }
         composable<NomadTrackRoute.TrackingHealth> {
-            val ctx = LocalContext.current
             TrackingHealthScreen(
                 onBack = { navController.popBackStack() },
-                onFixPermissions = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+                onFixPermissions = { navController.navigate(NomadTrackRoute.TrackingSetup()) },
                 onFixBatteryOptimization = {
-                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = Uri.fromParts("package", ctx.packageName, null)
-                    }
-                    ctx.startActivity(intent)
+                    navController.navigate(NomadTrackRoute.TrackingSetup(startAtBattery = true))
                 },
                 onOpenRecentPings = { navController.navigate(NomadTrackRoute.Diagnostics) },
                 contentPadding = contentPadding,
@@ -508,7 +522,7 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
             onAddStay = { country, entry, exit, notes, onResult ->
                 viewModel.addManualStay(country, entry, exit, notes, onResult)
             },
-            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
+            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.TrackingSetup()) },
         ),
         contentPadding = contentPadding,
     )
@@ -557,6 +571,7 @@ private fun RemindersAndWarningsRoute(
     contentPadding: PaddingValues,
 ) {
     val viewModel: RemindersAndWarningsViewModel = koinViewModel()
+    val permissions = rememberLocationPermissionsState()
     val warningLeads by viewModel.warningLeads.collectAsStateWithLifecycle()
     val documentRemindersEnabled by viewModel.documentRemindersEnabled.collectAsStateWithLifecycle()
     val visaRemindersEnabled by viewModel.visaRemindersEnabled.collectAsStateWithLifecycle()
@@ -569,6 +584,7 @@ private fun RemindersAndWarningsRoute(
             visaRemindersEnabled = visaRemindersEnabled,
             tripVisaRemindersEnabled = tripVisaRemindersEnabled,
             limitRemindersEnabled = limitRemindersEnabled,
+            notificationsGranted = permissions.notificationsGranted,
         ),
         actions = RemindersAndWarningsActions(
             onWarningLeadChange = viewModel::setWarningLead,
@@ -655,7 +671,7 @@ private fun SettingsRoute(
     SettingsScreen(
         ui = SettingsUi(
             isTrackingEnabled = isTracking,
-            hasAllPermissions = permissions.isFullyGranted,
+            hasAllPermissions = permissions.isTrackingReady,
             batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
             useSimplifiedProjection = useSimplifiedProjection,
             verboseLogging = verboseLogging,
@@ -673,13 +689,16 @@ private fun SettingsRoute(
             pdfExportLanguage = pdfExportLanguage,
         ),
         actions = SettingsActions(
-            onToggleTracking = settingsVm::setTrackingEnabled,
-            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.PermissionOnboarding) },
-            onDisableBatteryOptimizationClick = {
-                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                    data = Uri.fromParts("package", context.packageName, null)
+            onToggleTracking = { enabled ->
+                if (enabled && !permissions.isTrackingReady) {
+                    navController.navigate(NomadTrackRoute.TrackingSetup())
+                } else {
+                    settingsVm.setTrackingEnabled(enabled)
                 }
-                context.startActivity(intent)
+            },
+            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.TrackingSetup()) },
+            onDisableBatteryOptimizationClick = {
+                navController.navigate(NomadTrackRoute.TrackingSetup(startAtBattery = true))
             },
             onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
             onVerboseLoggingChange = settingsVm::setVerboseLogging,

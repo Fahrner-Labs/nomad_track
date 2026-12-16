@@ -31,4 +31,13 @@
     <string name="reminders_trips_title">Planned trips that need a visa</string>
     <string name="reminders_trips_steps">At 60, 30 and 14 days before the trip</string>
     <string name="reminders_remind_note">Reminders are sent once per step. They follow the notification settings of your phone.</string>
+    <string name="reminders_notifications_off_title">Notifications are off</string>
+    <string name="reminders_notifications_off_body">Your enabled reminders stay silent until you allow notifications.</string>
+    <string name="reminders_notifications_dialog_title">Allow notifications for reminders?</string>
+    <string name="reminders_notifications_dialog_body">NomadTrack needs notification permission to send the reminders you turn on. Nothing is sent unless a reminder you enabled is reached.</string>
+    <string name="reminders_notifications_dialog_allow">Allow</string>
+    <string name="reminders_notifications_dialog_not_now">Not now</string>
+    <string name="reminders_notifications_settings_title">Notifications are off</string>
+    <string name="reminders_notifications_settings_body">Android has blocked the notification prompt for NomadTrack. Allow notifications in app settings to receive reminders.</string>
+    <string name="reminders_notifications_settings_open">Open settings</string>
 </resources>

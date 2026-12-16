@@ -69,6 +69,7 @@ fun TrackingHealthScreen(
     val viewModel: TrackingHealthViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = rememberLocationPermissionsState()
+    val trackingReady = permissions.isTrackingReady
 
     Scaffold(
         modifier = modifier.padding(contentPadding),
@@ -108,50 +109,50 @@ fun TrackingHealthScreen(
                 },
             )
             HealthRow(
-                icon = if (permissions.isFullyGranted) NomadIcons.Lock else NomadIcons.StatusWarn,
-                iconTint = if (permissions.isFullyGranted) {
+                icon = if (trackingReady) NomadIcons.Lock else NomadIcons.StatusWarn,
+                iconTint = if (trackingReady) {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 } else {
                     MaterialTheme.colorScheme.tertiary
                 },
                 title = stringResource(R.string.diag_location_permissions),
                 detail = when {
-                    permissions.isFullyGranted -> stringResource(R.string.diag_permissions_all_granted)
+                    trackingReady -> stringResource(R.string.diag_permissions_all_granted)
                     !permissions.foregroundGranted -> stringResource(R.string.diag_permission_foreground_missing)
                     !permissions.backgroundGranted -> stringResource(R.string.diag_permission_background_missing)
-                    !permissions.notificationsGranted ->
-                        stringResource(R.string.diag_permission_notifications_missing)
                     else -> "—"
                 },
-                action = if (!permissions.isFullyGranted) {
+                action = if (!trackingReady) {
                     stringResource(R.string.diag_fix) to onFixPermissions
                 } else {
                     null
                 },
             )
-            HealthRow(
-                icon = if (permissions.batteryOptimizationIgnored) {
-                    NomadIcons.BatteryFull
-                } else {
-                    NomadIcons.StatusWarn
-                },
-                iconTint = if (permissions.batteryOptimizationIgnored) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.tertiary
-                },
-                title = stringResource(R.string.diag_battery_optimization),
-                detail = if (permissions.batteryOptimizationIgnored) {
-                    stringResource(R.string.diag_battery_exempt)
-                } else {
-                    stringResource(R.string.diag_battery_not_exempt)
-                },
-                action = if (!permissions.batteryOptimizationIgnored) {
-                    stringResource(R.string.diag_fix) to onFixBatteryOptimization
-                } else {
-                    null
-                },
-            )
+            if (state.isTracking) {
+                HealthRow(
+                    icon = if (permissions.batteryOptimizationIgnored) {
+                        NomadIcons.BatteryFull
+                    } else {
+                        NomadIcons.StatusWarn
+                    },
+                    iconTint = if (permissions.batteryOptimizationIgnored) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.tertiary
+                    },
+                    title = stringResource(R.string.diag_battery_optimization),
+                    detail = if (permissions.batteryOptimizationIgnored) {
+                        stringResource(R.string.diag_battery_exempt)
+                    } else {
+                        stringResource(R.string.diag_battery_not_exempt)
+                    },
+                    action = if (!permissions.batteryOptimizationIgnored) {
+                        stringResource(R.string.diag_fix) to onFixBatteryOptimization
+                    } else {
+                        null
+                    },
+                )
+            }
 
             SectionLabel(stringResource(R.string.diag_section_data))
             HealthRow(
@@ -244,7 +245,7 @@ fun TrackingHealthScreen(
 private fun StatusCard(state: TrackingHealthState, permissions: LocationPermissionsState) {
     val lastPingAgo = state.lastPing?.let { formatRelativeMinutes(it.timestamp.toEpochMilliseconds(), Clock.System.now().toEpochMilliseconds()) }
     val facet = when {
-        !permissions.isFullyConfigured -> StatusFacet(
+        !permissions.isTrackingReady -> StatusFacet(
             MaterialTheme.colorScheme.errorContainer,
             MaterialTheme.colorScheme.onErrorContainer,
             NomadIcons.StatusWarn, stringResource(R.string.diag_status_setup_incomplete),

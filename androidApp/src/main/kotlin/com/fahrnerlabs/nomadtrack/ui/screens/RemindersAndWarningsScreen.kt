@@ -1,5 +1,9 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +22,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +42,11 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadUnit
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
+import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
+import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
+import com.fahrnerlabs.nomadtrack.permission.findActivity
+import com.fahrnerlabs.nomadtrack.permission.openAppSettings
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
@@ -53,6 +63,7 @@ data class RemindersAndWarningsUi(
     val visaRemindersEnabled: Boolean,
     val tripVisaRemindersEnabled: Boolean,
     val limitRemindersEnabled: Boolean,
+    val notificationsGranted: Boolean = true,
 )
 
 data class RemindersAndWarningsActions(
@@ -73,6 +84,40 @@ fun RemindersAndWarningsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var editingKind by remember { mutableStateOf<WarningLeadKind?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val notificationsOffTitle = stringResource(R.string.reminders_notifications_off_title)
+    var pendingEnable by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var showRationale by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
+    val notificationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            pendingEnable?.invoke()
+            pendingEnable = null
+        } else if (!context.canAskForNotificationsAgain()) {
+            showSettings = true
+        } else {
+            pendingEnable = null
+        }
+        showRationale = false
+    }
+    LaunchedEffect(ui.notificationsGranted) {
+        if (ui.notificationsGranted && pendingEnable != null) {
+            pendingEnable?.invoke()
+            pendingEnable = null
+            showSettings = false
+            showRationale = false
+        }
+    }
+    fun guardedToggle(desired: Boolean, onChange: (Boolean) -> Unit) {
+        if (desired && !ui.notificationsGranted) {
+            pendingEnable = { onChange(true) }
+            showRationale = true
+        } else {
+            onChange(desired)
+        }
+    }
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -93,11 +138,24 @@ fun RemindersAndWarningsScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (!ui.notificationsGranted && remindersEnabled(ui)) {
+                StatusBanner(
+                    lead = NomadIcons.BellRing,
+                    title = stringResource(R.string.reminders_notifications_off_title),
+                    subtitle = stringResource(R.string.reminders_notifications_off_body),
+                    severity = BannerSeverity.WARNING,
+                    onClick = {
+                        pendingEnable = null
+                        showRationale = true
+                    },
+                    modifier = Modifier.semantics { contentDescription = notificationsOffTitle },
+                )
+            }
             WarnMeSection(
                 thresholds = ui.warningLeads,
                 onRowClick = { kind -> editingKind = kind },
             )
-            RemindMeSection(ui = ui, actions = actions)
+            RemindMeSection(ui = ui, actions = actions, guardedToggle = ::guardedToggle)
             FixedRulesCard()
             NomadButton(
                 text = stringResource(R.string.reminders_reset_defaults),
@@ -107,6 +165,46 @@ fun RemindersAndWarningsScreen(
             )
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (showRationale) {
+        NomadDialog(
+            title = stringResource(R.string.reminders_notifications_dialog_title),
+            body = stringResource(R.string.reminders_notifications_dialog_body),
+            onDismissRequest = {
+                showRationale = false
+                pendingEnable = null
+            },
+            confirmLabel = stringResource(R.string.reminders_notifications_dialog_allow),
+            onConfirm = {
+                showRationale = false
+                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            },
+            statusMark = NomadIcons.BellRing,
+            statusTint = MaterialTheme.colorScheme.primary,
+            confirmStyle = NomadButtonStyle.Primary,
+            dismissLabel = stringResource(R.string.reminders_notifications_dialog_not_now),
+        )
+    }
+    if (showSettings) {
+        NomadDialog(
+            title = stringResource(R.string.reminders_notifications_settings_title),
+            body = stringResource(R.string.reminders_notifications_settings_body),
+            onDismissRequest = {
+                showSettings = false
+                pendingEnable = null
+            },
+            confirmLabel = stringResource(R.string.reminders_notifications_settings_open),
+            onConfirm = {
+                showSettings = false
+                pendingEnable = null
+                context.openAppSettings()
+            },
+            statusMark = NomadIcons.Bell,
+            statusTint = MaterialTheme.colorScheme.tertiary,
+            confirmStyle = NomadButtonStyle.Primary,
+            dismissLabel = stringResource(R.string.reminders_notifications_dialog_not_now),
+        )
     }
 
     editingKind?.let { kind ->
@@ -203,10 +301,15 @@ private fun WarningLeadRow(
     )
 }
 
+private fun remindersEnabled(ui: RemindersAndWarningsUi): Boolean =
+    ui.documentRemindersEnabled || ui.visaRemindersEnabled ||
+        ui.tripVisaRemindersEnabled || ui.limitRemindersEnabled
+
 @Composable
 private fun RemindMeSection(
     ui: RemindersAndWarningsUi,
     actions: RemindersAndWarningsActions,
+    guardedToggle: (Boolean, (Boolean) -> Unit) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SettingsGroup(title = stringResource(R.string.reminders_remind_section)) {
@@ -215,7 +318,7 @@ private fun RemindMeSection(
                 title = stringResource(R.string.reminders_documents_title),
                 subtitle = stringResource(R.string.reminders_documents_steps),
                 checked = ui.documentRemindersEnabled,
-                onCheckedChange = actions.onDocumentRemindersChange,
+                onCheckedChange = { guardedToggle(it, actions.onDocumentRemindersChange) },
             )
             SettingsDivider()
             ReminderSwitchRow(
@@ -223,7 +326,7 @@ private fun RemindMeSection(
                 title = stringResource(R.string.reminders_visas_title),
                 subtitle = stringResource(R.string.reminders_visas_steps),
                 checked = ui.visaRemindersEnabled,
-                onCheckedChange = actions.onVisaRemindersChange,
+                onCheckedChange = { guardedToggle(it, actions.onVisaRemindersChange) },
             )
             SettingsDivider()
             ReminderSwitchRow(
@@ -231,7 +334,7 @@ private fun RemindMeSection(
                 title = stringResource(R.string.reminders_limits_title),
                 subtitle = stringResource(R.string.reminders_limits_steps),
                 checked = ui.limitRemindersEnabled,
-                onCheckedChange = actions.onLimitRemindersChange,
+                onCheckedChange = { guardedToggle(it, actions.onLimitRemindersChange) },
             )
             SettingsDivider()
             ReminderSwitchRow(
@@ -239,11 +342,19 @@ private fun RemindMeSection(
                 title = stringResource(R.string.reminders_trips_title),
                 subtitle = stringResource(R.string.reminders_trips_steps),
                 checked = ui.tripVisaRemindersEnabled,
-                onCheckedChange = actions.onTripVisaRemindersChange,
+                onCheckedChange = { guardedToggle(it, actions.onTripVisaRemindersChange) },
             )
         }
         SectionNote(stringResource(R.string.reminders_remind_note))
     }
+}
+
+private fun android.content.Context.canAskForNotificationsAgain(): Boolean {
+    val activity = findActivity() ?: return true
+    return ActivityCompat.shouldShowRequestPermissionRationale(
+        activity,
+        Manifest.permission.POST_NOTIFICATIONS,
+    )
 }
 
 @Composable

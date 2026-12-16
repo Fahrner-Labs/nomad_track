@@ -59,7 +59,7 @@ class OnboardingWelcomeScreenTest {
         composeRule.onNodeWithTag("onboarding_welcome_title").assertIsDisplayed()
         composeRule.onNodeWithText("HOW DO YOU WANT TO BEGIN?").assertIsDisplayed()
         composeRule.onNodeWithText("Start fresh").assertIsDisplayed()
-        composeRule.onNodeWithText("Set up tracking on this phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Set up your starting country and first stay").assertIsDisplayed()
         composeRule.onNodeWithText("Restore from a backup").assertIsDisplayed()
         composeRule.onNodeWithText(
             "Bring back stays, documents and trips from a NomadTrack backup file",

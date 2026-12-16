@@ -76,7 +76,7 @@ fun RestoreRoute(
             },
             onSetupTracking = {
                 userPrefs.setOnboardingCompleted(true)
-                navController.navigate(NomadTrackRoute.PermissionOnboarding) {
+                navController.navigate(NomadTrackRoute.TrackingSetup()) {
                     popUpTo<NomadTrackRoute.Restore> { inclusive = true }
                     launchSingleTop = true
                 }
