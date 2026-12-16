@@ -158,6 +158,57 @@ Open the live page with `mockup.html?screen=delete-all&state=default` (`deleteal
 | `loading` | `exists` | SkeletonList when ListPhase.LOADING (StaysScreen.kt). Transient: no scenario shows it. |
 | `long` | `exists` | Content case, not a state: longest country names. |
 
+## FAH-719 group 1 (dialogs and pickers, `docs/design/FAH-719/dialogs.html`)
+
+Checked against the code on 2026-12-16 (branch of FAH-719, based on `main`). No state in this group is new in this design; the frames differ from the build only in look (see the pull request's list of deviations).
+
+### `rangepicker`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | AppDateRangePickerDialog (DatePickerDialogs.kt), both ends chosen, confirm enabled. Skip replaces Cancel when the caller passes onSkip (Stay detail evidence, share receiver). |
+| `empty` | `exists` | Nothing chosen: confirm disabled. |
+| `start-only` | `exists` | One end chosen: confirm disabled. |
+
+### `crossing`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | CrossingDatesDialog (CrossingsSection.kt), arrival on the departure day. |
+| `multi-day` | `exists` | Arrival later than departure. |
+| `error` | `exists` | Arrival before departure: inline error, Save disabled. |
+| `unknown-country` | `exists` | No from or to country code: "from previous country" / "in next country". |
+
+### `daybreak`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | DayBreakdownDialog (DayByDayEvidenceSection.kt), band HIGH. |
+| `verified`, `medium`, `low` | `exists` | The other StayConfidence bands; Low adds the strengthen hint. The build shows the date as ISO text (`day.date.toString()`); the frame shows a formatted date. |
+
+### `graduate`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | GraduationCard (PlannedTripEditorScreen.kt) with 3 confirmations. |
+| `one` | `exists` | Plural "one". |
+| `busy` | `exists` | GraduationCard(busy = evidenceBusy). The label while busy is not checked in the code; the frame keeps the label and shows a spinner (kit rule). |
+| `confirm` | `exists` | Confirm dialog (planner_graduate_confirm_*). |
+
+### `interval`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | NumericSelector, Ruler mode (90 values, SettingsScreen.kt), value 7. |
+| `changed` | `exists` | Value changed; the Was row compares with the stored value. |
+
+### `autofolder`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | Folder chosen with OpenDocumentTree (NomadTrackNavHost.kt). |
+| `folder-none` | `exists` | Auto-backup on, no folder yet. |
+
 ## FAH-706 (component kit)
 
 ### `icons`
