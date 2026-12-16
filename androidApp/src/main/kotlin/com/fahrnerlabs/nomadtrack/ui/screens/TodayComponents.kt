@@ -10,20 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +56,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDaysUi
 import com.fahrnerlabs.nomadtrack.ui.model.CurrentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.DocumentCardUi
@@ -486,6 +485,7 @@ internal fun TodayCurrentStayCard(
     onCountryClick: () -> Unit,
     onAddStayClick: () -> Unit,
     modifier: Modifier = Modifier,
+    loud: Boolean = false,
 ) {
     val colors = MaterialTheme.nomadColors
     val sinceLabel = formatDayMonth(stay.sinceEpochMs)
@@ -532,12 +532,11 @@ internal fun TodayCurrentStayCard(
                     color = colors.muted,
                 )
             }
-            Button(
+            NomadButton(
+                text = stringResource(R.string.today_add_stay),
                 onClick = onAddStayClick,
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Text(stringResource(R.string.today_add_stay))
-            }
+                style = if (loud) NomadButtonStyle.Secondary else NomadButtonStyle.Primary,
+            )
         }
     }
 }
@@ -651,18 +650,15 @@ internal fun TodayEmptyState(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    NomadButton(
+                        text = stringResource(R.string.today_empty_add_past_stay),
                         onClick = onAddPastStayClick,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.today_empty_add_past_stay))
-                    }
-                    TextButton(
+                    )
+                    NomadButton(
+                        text = stringResource(R.string.today_empty_check_tracking),
                         onClick = onCheckTrackingClick,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(stringResource(R.string.today_empty_check_tracking))
-                    }
+                        style = NomadButtonStyle.Quiet,
+                    )
                 }
             }
         }

@@ -20,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -42,6 +41,9 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadUnit
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
@@ -114,12 +116,12 @@ fun RemindersAndWarningsScreen(
             )
             RemindMeSection(ui = ui, actions = actions)
             FixedRulesCard()
-            TextButton(
+            NomadButton(
+                text = stringResource(R.string.reminders_reset_defaults),
                 onClick = actions.onResetWarningLeads,
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-            ) {
-                Text(stringResource(R.string.reminders_reset_defaults))
-            }
+                style = NomadButtonStyle.Quiet,
+                size = NomadButtonSize.Compact,
+            )
             Spacer(Modifier.height(8.dp))
         }
     }

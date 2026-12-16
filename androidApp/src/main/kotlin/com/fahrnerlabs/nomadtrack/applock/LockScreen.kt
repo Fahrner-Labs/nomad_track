@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -17,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
@@ -54,9 +54,10 @@ fun LockScreen(onUnlockClick: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onUnlockClick) {
-                Text(stringResource(R.string.lock_unlock_button))
-            }
+            NomadButton(
+                text = stringResource(R.string.lock_unlock_button),
+                onClick = onUnlockClick,
+            )
         }
     }
 }

@@ -15,21 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -52,6 +48,8 @@ import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.localizedShortMonthName
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
@@ -163,22 +161,23 @@ fun WhatIfScreen(
             }
             Spacer(Modifier.height(12.dp))
 
-            OutlinedButton(
+            NomadButton(
+                text = stringResource(R.string.planner_add),
                 onClick = { editorTarget = EditorTarget.Add(null, null) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                NomadIcon(NomadIcons.Plus, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text(stringResource(R.string.planner_add))
-            }
+                block = true,
+                style = NomadButtonStyle.Secondary,
+                leadingIcon = {
+                    NomadIcon(NomadIcons.Plus, contentDescription = null)
+                },
+            )
 
             if (state.dirty) {
                 Spacer(Modifier.height(24.dp))
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.planner_whatif_commit),
                     onClick = viewModel::commit,
-                    modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-                ) {
-                    Text(stringResource(R.string.planner_whatif_commit), style = MaterialTheme.typography.titleMedium)
-                }
+                    block = true,
+                )
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -206,15 +205,21 @@ fun WhatIfScreen(
             title = { Text(stringResource(R.string.planner_whatif_remove_ev_title)) },
             text = { Text(stringResource(R.string.planner_whatif_remove_ev_body)) },
             confirmButton = {
-                TextButton(onClick = {
-                    viewModel.removeTrip(trip.key)
-                    pendingRemoval = null
-                }) { Text(stringResource(R.string.planner_delete_confirm)) }
+                NomadButton(
+                    text = stringResource(R.string.planner_delete_confirm),
+                    onClick = {
+                        viewModel.removeTrip(trip.key)
+                        pendingRemoval = null
+                    },
+                    style = NomadButtonStyle.Destructive,
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemoval = null }) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = { pendingRemoval = null },
+                    style = NomadButtonStyle.Quiet,
+                )
             },
         )
     }
@@ -518,10 +523,14 @@ private fun TripEditorSheet(
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f),
+                    style = NomadButtonStyle.Secondary,
+                )
+                NomadButton(
+                    text = stringResource(R.string.planner_save),
                     onClick = {
                         error = when {
                             countryCode.isBlank() -> invalidCountry
@@ -532,7 +541,7 @@ private fun TripEditorSheet(
                         if (error == null) onSave(countryCode, startLd!!, endLd!!)
                     },
                     modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.planner_save)) }
+                )
             }
         }
     }

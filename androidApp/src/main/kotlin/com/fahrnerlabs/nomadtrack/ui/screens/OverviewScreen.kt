@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayDocumentKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.TodayLimitKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
@@ -52,6 +52,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
@@ -244,6 +246,7 @@ private fun TodayContent(
                         stay = stay,
                         onCountryClick = { actions.onCountryClick(stay.countryCode) },
                         onAddStayClick = onAddStayClick,
+                        loud = limits?.hero?.level?.isLoud == true,
                     )
                 }
             }
@@ -326,9 +329,11 @@ private fun TodayContent(
                         TodayStayRow(stay = stay, onClick = { actions.onStayClick(stay.id) })
                     }
                     Spacer(Modifier.height(12.dp))
-                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
-                        Text(stringResource(R.string.overview_see_all_stays))
-                    }
+                    NomadButton(
+                        text = stringResource(R.string.overview_see_all_stays),
+                        onClick = actions.onSeeAllStaysClick,
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
         } else {
@@ -337,9 +342,11 @@ private fun TodayContent(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    OutlinedButton(onClick = actions.onSeeAllStaysClick) {
-                        Text(stringResource(R.string.overview_see_all_stays))
-                    }
+                    NomadButton(
+                        text = stringResource(R.string.overview_see_all_stays),
+                        onClick = actions.onSeeAllStaysClick,
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
         }

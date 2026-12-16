@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -34,6 +33,8 @@ import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -273,18 +274,25 @@ private fun DocumentBody(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(enabled = !busy, onClick = onAddPhotoClick, modifier = Modifier.weight(1f)) {
-                Text(
-                    if (busy) {
-                        stringResource(R.string.documents_adding)
-                    } else {
-                        stringResource(R.string.documents_add_photo)
-                    },
-                )
-            }
-            Button(enabled = !busy, onClick = onAddDocumentClick, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.documents_add_pdf))
-            }
+            NomadButton(
+                text = if (busy) {
+                    stringResource(R.string.documents_adding)
+                } else {
+                    stringResource(R.string.documents_add_photo)
+                },
+                enabled = !busy,
+                loading = busy,
+                onClick = onAddPhotoClick,
+                modifier = Modifier.weight(1f),
+                style = NomadButtonStyle.Secondary,
+            )
+            NomadButton(
+                text = stringResource(R.string.documents_add_pdf),
+                enabled = !busy,
+                onClick = onAddDocumentClick,
+                modifier = Modifier.weight(1f),
+                style = NomadButtonStyle.Secondary,
+            )
         }
         Spacer(Modifier.height(8.dp))
         if (evidence.isEmpty()) {

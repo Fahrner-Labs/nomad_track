@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -81,12 +79,10 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            FilledTonalButton(
+            NomadButton(
+                text = actionLabel,
                 onClick = onAction,
-                modifier = Modifier.sizeIn(minHeight = 48.dp),
-            ) {
-                Text(actionLabel)
-            }
+            )
         }
     }
 }
