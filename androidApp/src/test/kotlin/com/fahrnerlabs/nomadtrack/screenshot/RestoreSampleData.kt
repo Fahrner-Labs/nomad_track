@@ -14,6 +14,7 @@ import kotlin.time.Instant
 /** Fixed states for the restore-flow tests and Roborazzi goldens (FAH-690 mockup). */
 object RestoreSampleData {
     const val fileName = "nomadtrack-backup-2026-12-15.zip"
+    const val longFileName = "fa717-nomadtrack-backup-2026-12-15.zip"
     private val exportedAt = Instant.parse("2026-12-15T10:00:00Z")
     private val firstCrossingAt = Instant.parse("2026-09-19T00:00:00Z")
     private val lastCrossingAt = Instant.parse("2026-12-03T00:00:00Z")
@@ -81,6 +82,7 @@ object RestoreSampleData {
         databaseNotEmpty = false,
     )
     val summaryReplaces = summaryEmpty.copy(databaseNotEmpty = true)
+    val summaryLongName = summaryEmpty.copy(fileName = longFileName)
     val summaryWarning = RestoreUiState.Summary(
         fileName = fileName,
         inspection = warningInspection,

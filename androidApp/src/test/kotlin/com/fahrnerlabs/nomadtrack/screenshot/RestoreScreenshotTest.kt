@@ -48,6 +48,7 @@ private fun restoreState(name: String): RestoreUiState = when (name) {
     "summary_warning" -> RestoreSampleData.summaryWarning
     "summary_no_settings" -> RestoreSampleData.summaryOldSettings
     "summary_replaces" -> RestoreSampleData.summaryReplaces
+    "summary_long_name" -> RestoreSampleData.summaryLongName
     "restoring" -> RestoreSampleData.restoring
     "done" -> RestoreSampleData.done
     "done_no_settings" -> RestoreSampleData.doneOldSettings
@@ -252,6 +253,22 @@ class RestoreScreenshotTest {
     fun summary_default_en_large_dark() = composeRule.captureGolden(
         "restore_summary_default_en_large_dark",
         "summary_default",
+        darkTheme = true,
+        fontScale = 2f,
+    )
+
+    @Test
+    fun summary_long_name_en_large_light() = composeRule.captureGolden(
+        "restore_summary_long_name_en_large_light",
+        "summary_long_name",
+        darkTheme = false,
+        fontScale = 2f,
+    )
+
+    @Test
+    fun summary_long_name_en_large_dark() = composeRule.captureGolden(
+        "restore_summary_long_name_en_large_dark",
+        "summary_long_name",
         darkTheme = true,
         fontScale = 2f,
     )
@@ -855,6 +872,22 @@ class RestoreScreenshotDeTest {
     fun summary_default_de_large_dark() = composeRule.captureGolden(
         "restore_summary_default_de_large_dark",
         "summary_default",
+        darkTheme = true,
+        fontScale = 2f,
+    )
+
+    @Test
+    fun summary_long_name_de_large_light() = composeRule.captureGolden(
+        "restore_summary_long_name_de_large_light",
+        "summary_long_name",
+        darkTheme = false,
+        fontScale = 2f,
+    )
+
+    @Test
+    fun summary_long_name_de_large_dark() = composeRule.captureGolden(
+        "restore_summary_long_name_de_large_dark",
+        "summary_long_name",
         darkTheme = true,
         fontScale = 2f,
     )

@@ -54,6 +54,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -308,7 +310,12 @@ fun RestoreFileLine(
         )
         Text(
             text = fileName,
-            style = TextStyle(fontSize = 13.sp, lineHeight = 16.9.sp),
+            style = TextStyle(
+                fontSize = 13.sp,
+                lineHeight = 16.9.sp,
+                lineBreak = LineBreak.Paragraph,
+                hyphens = Hyphens.Auto,
+            ),
             color = colors.muted,
             modifier = Modifier.weight(1f),
         )

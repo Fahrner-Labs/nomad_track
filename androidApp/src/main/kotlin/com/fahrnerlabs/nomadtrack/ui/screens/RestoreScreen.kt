@@ -81,6 +81,7 @@ fun RestoreScreen(
 ) {
     val colors = MaterialTheme.nomadColors
     BackHandler(enabled = ui is RestoreUiState.Restoring) {}
+    BackHandler(enabled = ui is RestoreUiState.Done) { actions.onOpenToday() }
     androidx.compose.foundation.layout.Box(
         modifier = modifier
             .fillMaxSize()

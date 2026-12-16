@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -41,15 +41,13 @@ class VisaDetailViewModel(
     private val _deleted = MutableStateFlow(false)
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
 
-    private val refreshTrigger = MutableStateFlow(0)
-
-    val visa: StateFlow<Visa?> = flow {
-        refreshTrigger.collect { emit(visaRepository.getById(visaId)) }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = null,
-    )
+    val visa: StateFlow<Visa?> = visaRepository.observeAll()
+        .map { visas -> visas.firstOrNull { it.id == visaId } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+            initialValue = null,
+        )
 
     val evidence: StateFlow<List<VisaEvidence>> = visaEvidenceRepository
         .observeForVisa(visaId)
@@ -58,10 +56,6 @@ class VisaDetailViewModel(
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
             initialValue = emptyList(),
         )
-
-    fun refresh() {
-        refreshTrigger.value = refreshTrigger.value + 1
-    }
 
     fun delete() {
         viewModelScope.launch {

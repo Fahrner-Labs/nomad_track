@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -39,15 +39,13 @@ class PersonalDocumentDetailViewModel(
     private val _deleted = MutableStateFlow(false)
     val deleted: StateFlow<Boolean> = _deleted.asStateFlow()
 
-    private val refreshTrigger = MutableStateFlow(0)
-
-    val document: StateFlow<PersonalDocument?> = flow {
-        refreshTrigger.collect { emit(repository.getById(documentId)) }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-        initialValue = null,
-    )
+    val document: StateFlow<PersonalDocument?> = repository.observeAll()
+        .map { documents -> documents.firstOrNull { it.id == documentId } }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
+            initialValue = null,
+        )
 
     val evidence: StateFlow<List<PersonalDocumentEvidence>> = evidenceRepository
         .observeForDocument(documentId)
@@ -56,10 +54,6 @@ class PersonalDocumentDetailViewModel(
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
             initialValue = emptyList(),
         )
-
-    fun refresh() {
-        refreshTrigger.value = refreshTrigger.value + 1
-    }
 
     fun delete() {
         viewModelScope.launch {

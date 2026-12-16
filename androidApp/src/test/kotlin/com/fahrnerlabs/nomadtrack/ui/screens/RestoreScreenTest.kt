@@ -6,6 +6,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -29,8 +32,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "en-rUS-w411dp-h891dp-420dpi", application = Application::class)
 class RestoreScreenTest {
 
@@ -133,6 +138,30 @@ class RestoreScreenTest {
         assertTrue(composeRule.activity.onBackPressedDispatcher.hasEnabledCallbacks())
         assertFalse(composeRule.activity.isFinishing)
         assertEquals(0, backs)
+    }
+
+    @Test
+    fun `system back on done opens today so the restore leaves through fresh screens`() {
+        var openToday = 0
+        setContent(
+            RestoreSampleData.done,
+            RestoreActions(
+                onBack = {},
+                onCancelChecking = {},
+                onChooseAnotherFile = {},
+                onRestore = {},
+                onRetry = {},
+                onOpenToday = { openToday++ },
+                onSetupTracking = {},
+            ),
+        )
+
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(1, openToday)
     }
 
     @Test
@@ -486,6 +515,46 @@ class RestoreScreenTest {
         )
     }
 
+
+    @Test
+    fun `file name wraps at hyphens without splitting numbers at 2x font`() {
+        setContent(RestoreSampleData.summaryLongName, fontScale = 2f)
+
+        val name = RestoreSampleData.longFileName
+        val results = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(name)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val layout = results.single()
+        val lines = (0 until layout.lineCount).map { line ->
+            name.substring(layout.getLineStart(line), layout.getLineEnd(line))
+        }
+
+        assertTrue("long file name must wrap", lines.size > 1)
+        assertEquals(name, lines.joinToString(""))
+        lines.dropLast(1).forEach { line ->
+            assertTrue("line '$line' must break at a hyphen", line.endsWith("-"))
+        }
+    }
+
+    @Test
+    fun `standard file name wraps at hyphens without splitting a number at 2x font`() {
+        setContent(RestoreSampleData.summaryEmpty, fontScale = 2f)
+
+        val name = RestoreSampleData.fileName
+        val results = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(name)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        val layout = results.single()
+        val lines = (0 until layout.lineCount).map { line ->
+            name.substring(layout.getLineStart(line), layout.getLineEnd(line))
+        }
+
+        assertTrue("standard file name must wrap at 2x", lines.size > 1)
+        assertEquals(name, lines.joinToString(""))
+        lines.dropLast(1).forEach { line ->
+            assertTrue("line '$line' must break at a hyphen", line.endsWith("-"))
+        }
+    }
 
     @Test
     fun `large font keeps the primary actions visible and the content scrollable`() {

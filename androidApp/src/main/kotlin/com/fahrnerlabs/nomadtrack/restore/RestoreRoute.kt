@@ -76,8 +76,8 @@ fun RestoreRoute(
             },
             onSetupTracking = {
                 userPrefs.setOnboardingCompleted(true)
+                navController.popRestoredShell()
                 navController.navigate(NomadTrackRoute.TrackingSetup()) {
-                    popUpTo<NomadTrackRoute.Restore> { inclusive = true }
                     launchSingleTop = true
                 }
             },
@@ -86,11 +86,21 @@ fun RestoreRoute(
     )
 }
 
-private fun NavHostController.navigateToToday() {
-    if (!popBackStack(NomadTrackRoute.Home, inclusive = false)) {
-        navigate(NomadTrackRoute.Home) {
-            popUpTo<NomadTrackRoute.PermissionOnboarding> { inclusive = true }
-            launchSingleTop = true
-        }
+internal fun NavHostController.navigateToToday() {
+    popRestoredShell()
+    navigate(NomadTrackRoute.Home) {
+        launchSingleTop = true
+    }
+}
+
+/**
+ * Restore replaces every record with fresh IDs. Reuse of the pre-restore Home
+ * entry would keep its screen ViewModels' cached lists (with the old IDs)
+ * alive, so drop the shell and let the next destination build fresh state from
+ * the database.
+ */
+private fun NavHostController.popRestoredShell() {
+    if (!popBackStack(NomadTrackRoute.Home, inclusive = true)) {
+        popBackStack(NomadTrackRoute.PermissionOnboarding, inclusive = true)
     }
 }

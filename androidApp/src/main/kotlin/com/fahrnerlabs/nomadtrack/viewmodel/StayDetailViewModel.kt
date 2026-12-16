@@ -65,26 +65,15 @@ class StayDetailViewModel(
     val citizenships: StateFlow<Set<String>> = observeCitizenships()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    private val stayFlow = MutableStateFlow<CountryStay?>(null)
-
-    init {
-        viewModelScope.launch { stayFlow.value = stayRepository.getById(stayId) }
-    }
-
-    val state: StateFlow<StayDetailState?> = stayFlow
-        .flatMapLatest { stay ->
+    val state: StateFlow<StayDetailState?> = stayRepository.observeAll()
+        .flatMapLatest { allStays ->
+            val stay = allStays.firstOrNull { it.id == stayId }
             if (stay == null) {
                 flowOf<StayDetailState?>(null)
             } else {
                 combine(
-                    // Plan 7 commit 9: subscribe to ALL evidence + ALL crossings
-                    // so we can split the list into stay-evidence (date+country
-                    // anchor) and crossing-evidence (crossing_id anchor) in one
-                    // pass. The five-arg combine is the typed overload — going
-                    // wider would need a vararg combine that drops type info.
                     evidenceRepository.observeAll(),
                     visaRepository.observeAll(),
-                    stayRepository.observeAll(),
                     // Closed stays get a bounded window: day confidence only reads
                     // pings inside [entryAt, exitAt], and observeSince on a years-old
                     // stay would stream every ping recorded since — tens of
@@ -93,7 +82,7 @@ class StayDetailViewModel(
                     stay.exitAt?.let { exit -> pingRepository.observeInRange(stay.entryAt, exit) }
                         ?: pingRepository.observeSince(stay.entryAt),
                     crossingsRepository.observeAll(),
-                ) { allEvidence, visas, allStays, pings, allCrossings ->
+                ) { allEvidence, visas, pings, allCrossings ->
                     val now = clock.now()
                     val stayEvidence = allEvidence.filter { it.appliesToStay(stay, now) }
                     val entryCrossing = allCrossings.firstOrNull { it.id == stay.id }
@@ -195,7 +184,6 @@ class StayDetailViewModel(
                     endDate = endDate,
                     countryCode = stay.countryCode,
                 )
-                stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "addEvidence failed for $uri" } }
             _busy.value = false
         }
@@ -206,7 +194,6 @@ class StayDetailViewModel(
             runCatching {
                 evidenceRepository.deleteById(evidence.id)
                 evidenceFileStore.delete(evidence.filePath)
-                stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "removeEvidence failed for ${evidence.id}" } }
         }
     }
@@ -240,7 +227,6 @@ class StayDetailViewModel(
                     notes = existing.notes,
                     source = nextSource,
                 )
-                stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "updateCrossingDates failed for $crossingId" } }
             _busy.value = false
         }
@@ -271,7 +257,6 @@ class StayDetailViewModel(
                     geotagCountryCode = geotagCountry,
                     crossingId = crossingId,
                 )
-                stayFlow.value = stayRepository.getById(stayId)
             }.onFailure { error -> log.e(error) { "addCrossingEvidence failed for $uri" } }
             _busy.value = false
         }
@@ -297,7 +282,6 @@ class StayDetailViewModel(
                 val newSecondHalfId = stayRepository.splitStay(stayId, atInstant)
                 // Both halves switch from AUTO to EDITED (if applicable); the new
                 // row has no evidence and the original keeps whatever was attached.
-                stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "splitStay failed for stay $stayId" } }
             _busy.value = false
@@ -349,7 +333,6 @@ class StayDetailViewModel(
                     confidence = existing.confidence,
                     notes = notes,
                 )
-                stayFlow.value = stayRepository.getById(stayId)
             }
             result.onFailure { error -> log.e(error) { "saveEdit failed for stay $stayId" } }
             _busy.value = false
