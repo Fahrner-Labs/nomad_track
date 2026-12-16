@@ -138,6 +138,27 @@ class ExpiredDocumentRulesTest {
     }
 
     @Test
+    fun `a valid newer document supersedes when a later-expiring item has not started yet`() {
+        val expired = visa(1, "JP", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(-2))
+        val validNow = visa(2, "JP", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(90))
+        val startsLater = visa(
+            3,
+            "JP",
+            VisaType.TOURIST,
+            maxStayDays = 30,
+            validUntil = today.plusDays(365),
+            validFrom = today.plusDays(14),
+        )
+
+        val candidates = build(currentStay = stay("JP"), visas = listOf(expired, validNow, startsLater))
+            .associateBy { it.id }
+        assertEquals(ExpiredDocumentState.QUIET_SUPERSEDED, candidates.getValue(1L).expiredState)
+        assertEquals(StatusLevel.NORMAL, candidates.getValue(1L).level)
+        assertNull(candidates.getValue(2L).expiredState)
+        assertNull(candidates.getValue(3L).expiredState)
+    }
+
+    @Test
     fun `in a chain only the latest expired item needs attention and older ones are superseded`() {
         val oldest = visa(1, "JP", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(-60))
         val latest = visa(2, "JP", VisaType.TOURIST, maxStayDays = 30, validUntil = today.plusDays(-2))

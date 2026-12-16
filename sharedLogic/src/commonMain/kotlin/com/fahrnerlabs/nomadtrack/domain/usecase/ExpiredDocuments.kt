@@ -45,13 +45,13 @@ fun expiredDocumentStates(
         visas.forEach { visa ->
             val kind = visa.type.documentKind(visa.maxStayDays)
             val days = visa.daysRemaining(now, tz)
-            val schngen = visa.scope == VisaScope.SCHENGEN
+            val schengen = visa.scope == VisaScope.SCHENGEN
             add(
                 Entry(
                     ref = ExpiredDocumentRef(VisasDocumentSource.VISA, visa.id),
                     kind = kind,
-                    area = if (schngen) SCHENGEN_AREA else visa.countryCode,
-                    countries = if (schngen) SCHENGEN_COUNTRIES else setOf(visa.countryCode),
+                    area = if (schengen) SCHENGEN_AREA else visa.countryCode,
+                    countries = if (schengen) SCHENGEN_COUNTRIES else setOf(visa.countryCode),
                     expiryDate = visa.expiryDate,
                     started = visa.validFromDate <= today,
                     expired = days < 0,
@@ -80,12 +80,9 @@ fun expiredDocumentStates(
     val result = mutableMapOf<ExpiredDocumentRef, ExpiredDocumentState>()
     entries.groupBy { it.area to it.kind }.values.forEach { group ->
         val latestExpiry = group.maxOf { it.expiryDate }
-        val latestStarted = group
-            .filter { it.expiryDate == latestExpiry }
-            .any { it.started }
         group.filter { it.expired }.forEach { entry ->
             result[entry.ref] = when {
-                entry.expiryDate < latestExpiry && latestStarted -> ExpiredDocumentState.QUIET_SUPERSEDED
+                isSuperseded(entry, group, latestExpiry) -> ExpiredDocumentState.QUIET_SUPERSEDED
                 isAttentionLocation(entry, currentStayCountryCode, plannedTrips, today) ->
                     ExpiredDocumentState.NEEDS_ATTENTION
                 else -> ExpiredDocumentState.QUIET_NOT_RELEVANT
@@ -93,6 +90,17 @@ fun expiredDocumentStates(
         }
     }
     return result
+}
+
+private fun isSuperseded(
+    entry: Entry,
+    group: List<Entry>,
+    latestExpiry: LocalDate,
+): Boolean = group.any { other ->
+    other.expiryDate > entry.expiryDate && (
+        (other.started && !other.expired) ||
+            (other.expired && other.started && other.expiryDate == latestExpiry)
+        )
 }
 
 private const val SCHENGEN_AREA = "\u0000SCHENGEN"

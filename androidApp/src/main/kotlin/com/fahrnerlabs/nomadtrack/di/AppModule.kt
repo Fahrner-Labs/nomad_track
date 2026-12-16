@@ -107,7 +107,7 @@ val appModule = module {
             store = get(),
             thresholds = { preferences.warningLeads.value },
             context = ExpiredDocumentContextLoaders(
-                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                openStayCountry = { stays.getCurrent()?.countryCode },
                 plannedTrips = { trips.getAll() },
                 personalDocuments = { documents.getAll() },
             ),
@@ -126,7 +126,7 @@ val appModule = module {
             documentRepository = get(),
             store = get(),
             context = ExpiredDocumentContextLoaders(
-                openStayCountry = { stays.getAll().firstOrNull { it.exitAt == null }?.countryCode },
+                openStayCountry = { stays.getCurrent()?.countryCode },
                 plannedTrips = { trips.getAll() },
                 visas = { visas.getAll() },
             ),
