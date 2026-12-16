@@ -28,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
@@ -61,6 +60,8 @@ import com.fahrnerlabs.nomadtrack.evidence.EvidenceRow
 import com.fahrnerlabs.nomadtrack.evidence.openEvidence
 import com.fahrnerlabs.nomadtrack.ui.components.InlineEmptyState
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
 import com.fahrnerlabs.nomadtrack.ui.components.SharedCountryFlag
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.labelRes
@@ -114,28 +115,21 @@ fun PersonalDocumentDetailScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.documents_title)) },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.documents_back))
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { onEdit(documentId) }) {
-                        NomadIcon(
-                            NomadIcons.Pencil,
-                            contentDescription = stringResource(R.string.documents_edit),
-                        )
-                    }
-                    IconButton(onClick = { showDeleteConfirm = true }) {
-                        NomadIcon(
-                            NomadIcons.Trash2,
-                            contentDescription = stringResource(R.string.documents_delete),
-                        )
-                    }
-                },
+            ScreenHeader.Pushed(
+                title = stringResource(R.string.documents_title),
+                onNavigationClick = onBack,
+                actions = listOf(
+                    ScreenHeaderAction(
+                        icon = NomadIcons.Pencil,
+                        contentDescription = stringResource(R.string.documents_edit),
+                        onClick = { onEdit(documentId) },
+                    ),
+                    ScreenHeaderAction(
+                        icon = NomadIcons.Trash2,
+                        contentDescription = stringResource(R.string.documents_delete),
+                        onClick = { showDeleteConfirm = true },
+                    ),
+                ),
             )
         },
     ) { innerPadding ->

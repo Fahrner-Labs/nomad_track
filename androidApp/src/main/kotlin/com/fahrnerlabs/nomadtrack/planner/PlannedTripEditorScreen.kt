@@ -22,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -31,7 +30,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -63,6 +61,9 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
@@ -80,7 +81,6 @@ import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import java.io.File
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,28 +119,24 @@ fun PlannedTripEditorScreen(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        if (viewModel.isEditing) {
-                            stringResource(R.string.planner_editor_title_edit)
-                        } else {
-                            stringResource(R.string.planner_editor_title_add)
-                        },
+            ScreenHeader.Pushed(
+                title = if (viewModel.isEditing) {
+                    stringResource(R.string.planner_editor_title_edit)
+                } else {
+                    stringResource(R.string.planner_editor_title_add)
+                },
+                onNavigationClick = onBack,
+                navigation = ScreenHeaderNavigation.Close,
+                actions = if (viewModel.isEditing) {
+                    listOf(
+                        ScreenHeaderAction(
+                            icon = NomadIcons.Trash2,
+                            contentDescription = stringResource(R.string.planner_delete),
+                            onClick = { showDeleteConfirm = true },
+                        ),
                     )
-                },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        NomadIcon(NomadIcons.ChevronLeft, stringResource(R.string.planner_back))
-                    }
-                },
-                actions = {
-                    if (viewModel.isEditing) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            NomadIcon(NomadIcons.Trash2, stringResource(R.string.planner_delete))
-                        }
-                    }
+                } else {
+                    emptyList()
                 },
             )
         },

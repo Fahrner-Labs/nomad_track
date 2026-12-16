@@ -109,13 +109,14 @@ class ListScreensNoFabTest {
                 StaysScreen(
                     state = ScreenshotSampleData.staysState,
                     busy = false,
+                    onBack = {},
                     onStayClick = {},
                     onAddStay = { _, _, _, _, _ -> },
                 )
             }
         }
 
-        composeRule.onNodeWithTag("stays_add_button")
+        composeRule.onNodeWithText("Add stay")
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
             .performClick()

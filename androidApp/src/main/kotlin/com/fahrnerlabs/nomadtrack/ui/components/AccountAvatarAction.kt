@@ -16,19 +16,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.R
 import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 
 /**
- * The account affordance for every tab-root top bar: a circular avatar button
+ * The account affordance of a top-level header: the 36 dp avatar in a 48 dp target
  * that opens a menu to Profile and Settings.
- *
- * Defined once and dropped into each tab screen's `TopAppBar` `actions` slot
- * (Today / Trips / Visas) so the avatar is consistent everywhere *without* a
- * global top bar — each screen keeps its own collapsing large title and
- * per-screen scroll behavior. Replaces the former Profile and Settings bottom
- * nav tabs, decluttering the bar to three destinations.
  */
 @Composable
 fun AccountAvatarAction(
@@ -36,21 +32,24 @@ fun AccountAvatarAction(
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.nomadColors
     var menuOpen by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        IconButton(onClick = { menuOpen = true }) {
+        IconButton(
+            onClick = { menuOpen = true },
+            modifier = Modifier.size(48.dp).testTag("account_avatar_button"),
+        ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(40.dp),
+                color = colors.track,
+                contentColor = colors.muted,
+                modifier = Modifier.size(36.dp).testTag("account_avatar_face"),
             ) {
-                // Surface propagates its min constraints to the single child, so
-                // the symmetric padding both sizes the glyph and centers it in
-                // the circle (40dp - 2*8dp = 24dp, the standard icon size).
                 NomadIcon(
                     icon = NomadIcons.User,
                     contentDescription = stringResource(R.string.shell_account_menu),
+                    tint = colors.muted,
+                    size = NomadIconSize.Tile,
                     modifier = Modifier.padding(8.dp),
                 )
             }

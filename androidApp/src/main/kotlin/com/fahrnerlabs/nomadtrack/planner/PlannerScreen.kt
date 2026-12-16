@@ -2,7 +2,6 @@ package com.fahrnerlabs.nomadtrack.planner
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,30 +9,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.R
-import com.fahrnerlabs.nomadtrack.ui.components.AccountAvatarAction
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.model.PlannerUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlannerScreen(
     state: PlannerUiState,
@@ -41,43 +34,25 @@ fun PlannerScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val subtitle = when {
+        state.isLoading -> null
+        state.trips.isNotEmpty() -> stringResource(R.string.planner_header_subtitle, state.trips.size)
+        else -> null
+    }
     Scaffold(
-        modifier = modifier
-            .padding(contentPadding)
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            LargeTopAppBar(
-                title = {
-                    Column {
-                        Text(stringResource(R.string.planner_title))
-                        when {
-                            state.isLoading -> Box(modifier = Modifier.padding(top = 4.dp)) {
-                                TripGreyBlock(width = 120, height = 12)
-                            }
-                            state.trips.isNotEmpty() -> Text(
-                                text = stringResource(R.string.planner_header_subtitle, state.trips.size),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+            ScreenHeader.TopLevel(
+                title = stringResource(R.string.planner_title),
+                onProfileClick = actions.onProfileClick,
+                onSettingsClick = actions.onSettingsClick,
+                subtitle = subtitle,
+                subtitleContent = if (state.isLoading) {
+                    { TripGreyBlock(width = 120, height = 12) }
+                } else {
+                    null
                 },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                actions = {
-                    IconButton(onClick = actions.onWhatIfClick) {
-                        NomadIcon(
-                            NomadIcons.Calculator,
-                            contentDescription = stringResource(R.string.planner_whatif_entry),
-                        )
-                    }
-                    AccountAvatarAction(
-                        onProfileClick = actions.onProfileClick,
-                        onSettingsClick = actions.onSettingsClick,
-                    )
-                },
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
