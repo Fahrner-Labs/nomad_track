@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -52,6 +53,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
+import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
 import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
 import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.GapUi
@@ -186,6 +188,20 @@ private fun TodayContent(
         contentPadding = contentPadding.plusBottom(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (!state.isTrackingEnabled) {
+            item(key = "today-tracking-off") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    StatusBanner(
+                        lead = NomadIcons.LocateFixed,
+                        title = stringResource(R.string.today_tracking_off),
+                        subtitle = stringResource(R.string.today_tracking_off_setup_body),
+                        severity = BannerSeverity.INFO,
+                        onClick = actions.onSetupTrackingClick,
+                        modifier = Modifier.testTag("today_tracking_off"),
+                    )
+                }
+            }
+        }
         val limits = state.todayLimits
         if (limits != null) {
             item(key = "today-hero") {

@@ -8,6 +8,14 @@ import com.fahrnerlabs.nomadtrack.backup.BackupController
 import com.fahrnerlabs.nomadtrack.backup.AndroidBackupSettingsStore
 import com.fahrnerlabs.nomadtrack.backup.AndroidLocaleManagerAppLanguage
 import com.fahrnerlabs.nomadtrack.backup.BackupOperations
+import com.fahrnerlabs.nomadtrack.backup.UserDataPresence
+import com.fahrnerlabs.nomadtrack.domain.repository.BorderCrossingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PersonalDocumentRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.PlannedTripRepository
+import com.fahrnerlabs.nomadtrack.domain.repository.VisaRepository
+import com.fahrnerlabs.nomadtrack.viewmodel.RestoreViewModel
 import com.fahrnerlabs.nomadtrack.backup.ReminderReseeder
 import com.fahrnerlabs.nomadtrack.backup.ReminderStores
 import com.fahrnerlabs.nomadtrack.data.geocoding.CountryBoundaryLoader
@@ -156,6 +164,22 @@ val appModule = module {
             ),
         )
     }
+    single<UserDataPresence> {
+        val stays: CountryStayRepository = get()
+        val crossings: BorderCrossingRepository = get()
+        val pings: LocationPingRepository = get()
+        val visas: VisaRepository = get()
+        val documents: PersonalDocumentRepository = get()
+        val trips: PlannedTripRepository = get()
+        UserDataPresence {
+            stays.count() > 0 ||
+                crossings.count() > 0 ||
+                pings.count() > 0 ||
+                visas.count() > 0 ||
+                documents.count() > 0 ||
+                trips.count() > 0
+        }
+    }
     single { AutoBackupScheduler(context = androidContext(), userPreferences = get()) }
     single { ClearAllData(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
@@ -184,10 +208,37 @@ val appModule = module {
             reverseGeocoder = get(),
         )
     }
-    factory { OnboardingViewModel(androidContext(), get(), get(), get()) }
+    factory { OnboardingViewModel(androidContext(), get(), get(), get(), get()) }
+    factory {
+        RestoreViewModel(
+            backup = get<BackupController>(),
+            userDataPresence = get(),
+            fileNameOf = { uri -> restoreFileName(androidContext(), uri).orEmpty() },
+        )
+    }
     factory { PlannerViewModel(get(), get(), get(), get(), get(), get()) }
     factory { (tripId: Long?) ->
         PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get(), get())
     }
     factory { WhatIfViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+}
+
+private fun restoreFileName(context: android.content.Context, uri: android.net.Uri): String? {
+    if (uri.scheme == "content") {
+        val fromProvider = runCatching {
+            context.contentResolver.query(
+                uri,
+                arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) cursor.getString(index) else null
+            }
+        }.getOrNull()
+        if (!fromProvider.isNullOrBlank()) return fromProvider
+    }
+    return uri.lastPathSegment?.substringAfterLast('/')
 }

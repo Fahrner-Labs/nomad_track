@@ -101,7 +101,7 @@ class BackupController(
     private val reminderReseeder: ReminderReseeder,
     private val clock: Clock = Clock.System,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) {
+) : BackupGateway {
     private val json = Json { prettyPrint = true; encodeDefaults = true }
     private val log = Logger.withTag(TAG)
 
@@ -143,7 +143,7 @@ class BackupController(
         }
     }
 
-    suspend fun import(uri: Uri): Result<RestoreResult> = withContext(ioDispatcher) {
+    override suspend fun import(uri: Uri): Result<RestoreResult> = withContext(ioDispatcher) {
         runCatching {
             val cacheFile = stageToCache(uri)
             // Evidence files are extracted into a cache staging directory while the
@@ -192,7 +192,7 @@ class BackupController(
      * [InspectBackup], which replays the REAL restore into a throwaway
      * in-memory database. Nothing on the device changes.
      */
-    suspend fun inspect(uri: Uri): Result<BackupInspection> = withContext(ioDispatcher) {
+    override suspend fun inspect(uri: Uri): Result<BackupInspection> = withContext(ioDispatcher) {
         runCatching { inspectArchive(uri) }.fold(
             onSuccess = { Result.success(it) },
             onFailure = { error ->

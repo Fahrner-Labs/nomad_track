@@ -73,4 +73,10 @@
     <string name="comp_numeric_hint_plus_minus">Nutze + und − oder tippe einen Wert ein.</string>
     <string name="comp_numeric_range">Bereich %1$s bis %2$s%3$s, Schritt %4$s</string>
     <string name="comp_numeric_few_values">\u0020· wenige Werte, daher nur Plus und Minus</string>
+    <!-- Hold to confirm (docs/design/components.md, FAH-707) -->
+    <string name="comp_hold_hint">%1$d Sekunden gedrückt halten. Loslassen bricht ab.</string>
+    <string name="comp_hold_holding">Weiter halten …</string>
+    <string name="comp_hold_almost">Gleich geschafft …</string>
+    <string name="comp_hold_count">Weiter halten · %1$d von %2$d s</string>
+    <string name="comp_hold_reduced">Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.</string>
 </resources>

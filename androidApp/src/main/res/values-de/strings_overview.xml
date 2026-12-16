@@ -112,6 +112,7 @@
     <string name="today_tracking_off">Tracking ist aus</string>
     <string name="today_tracking_waiting">Warten auf die erste Position</string>
     <string name="today_tracking_off_caption">Aktiviere das Tracking in den Einstellungen, um Aufenthalte automatisch aufzuzeichnen</string>
+    <string name="today_tracking_off_setup_body">NomadTrack erfasst nichts Neues, bis du Tracking auf diesem Gerät einrichtest.</string>
     <string name="today_documents_label">Dokumente</string>
     <string name="today_document_valid_until">Gültig bis %1$s</string>
     <string name="today_document_expired">Abgelaufen am %1$s</string>

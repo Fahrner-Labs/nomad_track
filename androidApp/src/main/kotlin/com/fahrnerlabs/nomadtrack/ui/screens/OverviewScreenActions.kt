@@ -24,4 +24,5 @@ data class OverviewScreenActions(
         notes: String?,
         onResult: (Result<Unit>) -> Unit,
     ) -> Unit,
+    val onSetupTrackingClick: () -> Unit = {},
 )
