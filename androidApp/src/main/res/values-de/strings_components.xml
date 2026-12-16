@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shared UI components -->
+    <string name="comp_loading">Wird geladen</string>
     <string name="comp_cancel">Abbrechen</string>
     <string name="comp_save">Speichern</string>
     <string name="comp_saving">Speichern…</string>

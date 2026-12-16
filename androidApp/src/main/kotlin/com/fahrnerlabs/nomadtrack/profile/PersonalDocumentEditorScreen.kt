@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
@@ -373,18 +372,15 @@ private fun PersonalDocumentNotesSection(notes: String, onNotesChange: (String) 
 
 @Composable
 private fun PersonalDocumentSaveButton(saving: Boolean, onClick: () -> Unit) {
-    Button(
+    NomadButton(
+        text = if (saving) {
+            stringResource(R.string.comp_saving)
+        } else {
+            stringResource(R.string.documents_save)
+        },
         onClick = onClick,
         enabled = !saving,
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 56.dp),
-    ) {
-        Text(
-            text = if (saving) {
-                stringResource(R.string.comp_saving)
-            } else {
-                stringResource(R.string.documents_save)
-            },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        loading = saving,
+        block = true,
+    )
 }

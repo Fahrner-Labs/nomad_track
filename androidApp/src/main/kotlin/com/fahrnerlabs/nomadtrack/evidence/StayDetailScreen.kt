@@ -25,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.CallSplit
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,13 +35,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import com.fahrnerlabs.nomadtrack.ui.components.HeroStat
 import com.fahrnerlabs.nomadtrack.ui.components.HeroCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
 import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
@@ -317,30 +317,29 @@ fun StayDetailScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    NomadButton(
+                        text = if (busy) {
+                            stringResource(R.string.staydetail_adding)
+                        } else {
+                            stringResource(R.string.staydetail_add_photo)
+                        },
                         enabled = !busy,
+                        loading = busy,
                         onClick = {
                             photoLauncher.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
                             )
                         },
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text(
-                            if (busy) {
-                                stringResource(R.string.staydetail_adding)
-                            } else {
-                                stringResource(R.string.staydetail_add_photo)
-                            },
-                        )
-                    }
-                    Button(
+                        style = NomadButtonStyle.Secondary,
+                    )
+                    NomadButton(
+                        text = stringResource(R.string.staydetail_add_document),
                         enabled = !busy,
                         onClick = { documentLauncher.launch(arrayOf("application/pdf")) },
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(R.string.staydetail_add_document))
-                    }
+                        style = NomadButtonStyle.Secondary,
+                    )
                 }
             }
             if (current.evidence.isEmpty()) {
@@ -656,18 +655,21 @@ private fun MergeSection(
                 )
             },
             confirmButton = {
-                TextButton(
+                NomadButton(
+                    text = stringResource(R.string.staydetail_merge_confirm),
                     enabled = !busy,
                     onClick = {
                         onConfirmMerge(other.id)
                         pendingMerge = null
                     },
-                ) { Text(stringResource(R.string.staydetail_merge_confirm)) }
+                )
             },
             dismissButton = {
-                TextButton(onClick = { pendingMerge = null }) {
-                    Text(stringResource(R.string.comp_cancel))
-                }
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = { pendingMerge = null },
+                    style = NomadButtonStyle.Quiet,
+                )
             },
         )
     }

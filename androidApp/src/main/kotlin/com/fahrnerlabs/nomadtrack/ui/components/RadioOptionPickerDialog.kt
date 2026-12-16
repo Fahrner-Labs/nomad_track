@@ -13,7 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,10 +61,17 @@ fun <T : Any> RadioOptionPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selection) }) { Text(stringResource(R.string.comp_save)) }
+            NomadButton(
+                text = stringResource(R.string.comp_save),
+                onClick = { onConfirm(selection) },
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
+            NomadButton(
+                text = stringResource(R.string.comp_cancel),
+                onClick = onDismiss,
+                style = NomadButtonStyle.Quiet,
+            )
         },
     )
 }

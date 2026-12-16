@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -75,6 +74,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
@@ -461,12 +462,12 @@ private fun EmptyDocumentsContent(onAddDocumentClick: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        FilledTonalButton(
+        NomadButton(
+            text = stringResource(R.string.profile_add_document),
             onClick = onAddDocumentClick,
-            modifier = Modifier.heightIn(min = 48.dp).testTag("profile_empty_add_document"),
-        ) {
-            Text(stringResource(R.string.profile_add_document))
-        }
+            modifier = Modifier.testTag("profile_empty_add_document"),
+            style = NomadButtonStyle.Secondary,
+        )
     }
 }
 

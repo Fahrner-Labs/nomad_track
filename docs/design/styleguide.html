@@ -216,7 +216,7 @@ html.squint .demo,html.squint .calm,html.squint .loud{filter:blur(6px)}
 <h3>Shapes</h3>
 <div class="scale">
   <div><div class="shape" style="border-radius:8px"></div>extraSmall 8 dp · chips</div>
-  <div><div class="shape" style="border-radius:12px"></div>small 12 dp · inner cards</div>
+  <div><div class="shape" style="border-radius:12px"></div>small 12 dp · inner cards, buttons</div>
   <div><div class="shape" style="border-radius:16px"></div>medium 16 dp · cards, banners</div>
   <div><div class="shape" style="border-radius:20px"></div>large 20 dp · loud card</div>
   <div><div class="shape" style="border-radius:28px"></div>extraLarge 28 dp · sheets</div>
@@ -344,7 +344,7 @@ html.squint .demo,html.squint .calm,html.squint .loud{filter:blur(6px)}
   <div class="kitrow"><span class="btn2 quiet">Cancel</span><span class="btn2 dest"><svg width="18" height="18" aria-hidden="true"><use href="#l-trash-2"/></svg>Delete visa</span><span class="btn2 qd"><svg width="18" height="18" aria-hidden="true"><use href="#l-trash-2"/></svg>Delete visa</span></div>
   <div class="kitrow"><span class="btn2 off">Save visa</span><span class="btn2">Saving…</span></div>
 </div></div>
-<dl class="use"><dt>Anatomy</dt><dd>12 dp rectangle, 48 dp high (Compact: 36 dp face in a 48 dp target), label 14 sp semibold, optional 18 dp leading icon with an 8 dp gap; the label wraps, it is never truncated.</dd><dt>Tokens</dt><dd>Primary <code>accent</code> / <code>onAccent</code>; Secondary <code>card</code> with an <code>outline</code> border; Quiet accent text; Destructive <code>danger</code> fill (low emphasis: Quiet with danger text); disabled <code>track</code> / <code>muted</code>; pressed is the platform's ripple.</dd><dt>States</dt><dd>Default, pressed, disabled, loading (spinner plus label, busy).</dd><dt>Limit</dt><dd class="limit">One loud button per screen · never floating</dd><dt>Don't</dt><dd>No FAB, no full pill, no raw M3 button, no two Primary buttons, no accent text button next to a warning.</dd></dl></div>
+<dl class="use"><dt>Anatomy</dt><dd>12 dp rectangle, 48 dp high (Compact: 36 dp face in a 48 dp target), label 14 sp semibold (Compact 13 sp), optional leading icon 18 dp Regular or 16 dp Compact with an 8/6 dp gap; the label wraps, it is never truncated.</dd><dt>Tokens</dt><dd>Primary <code>accent</code> / <code>onAccent</code>; Secondary <code>card</code> with an <code>outline</code> border; Quiet accent text; Destructive <code>danger</code> fill (low emphasis: Quiet with danger text); disabled <code>track</code> / <code>muted</code>; pressed is the platform's ripple. In the build, Destructive text uses <code>onAccent</code> until <code>onDanger</code> is in <code>Color.kt</code>.</dd><dt>States</dt><dd>Default, pressed, disabled, loading (spinner plus label, busy).</dd><dt>Limit</dt><dd class="limit">One loud button per screen · never floating</dd><dt>Don't</dt><dd>No FAB, no full pill, no raw M3 button, no two Primary buttons, no accent text button next to a warning.</dd></dl></div>
 
 <h3>Header: <code>ScreenHeader</code></h3>
 <div class="cell"><div class="demo"><div class="card" style="padding:4px 8px">

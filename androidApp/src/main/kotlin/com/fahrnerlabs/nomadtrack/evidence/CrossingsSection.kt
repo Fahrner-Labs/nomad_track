@@ -21,13 +21,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material.icons.filled.Edit
@@ -357,17 +358,22 @@ private fun EditCrossingDatesDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            NomadButton(
+                text = stringResource(R.string.comp_save),
                 enabled = arrDate >= depDate,
                 onClick = {
                     val depInstant = LocalDateTime(depDate, LocalTime(12, 0)).toInstant(tz)
                     val arrInstant = LocalDateTime(arrDate, LocalTime(12, 0)).toInstant(tz)
                     onConfirm(depInstant, arrInstant)
                 },
-            ) { Text(stringResource(R.string.comp_save)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
+            NomadButton(
+                text = stringResource(R.string.comp_cancel),
+                onClick = onDismiss,
+                style = NomadButtonStyle.Quiet,
+            )
         },
     )
 

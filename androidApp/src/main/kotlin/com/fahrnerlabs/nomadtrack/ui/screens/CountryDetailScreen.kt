@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +67,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
@@ -251,12 +252,15 @@ private fun CountryContent(
         }
         item(key = "add-stay") {
             Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.country_add_stay),
                     onClick = onAddStayClick,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(R.string.country_add_stay))
-                }
+                    style = if (state.limitStatus.isLoud) {
+                        NomadButtonStyle.Secondary
+                    } else {
+                        NomadButtonStyle.Primary
+                    },
+                )
             }
         }
         if (state.isSchengen) {
@@ -793,12 +797,10 @@ private fun CountryEmptyContent(
                     color = colors.muted,
                 )
                 Spacer(Modifier.height(16.dp))
-                Button(
+                NomadButton(
+                    text = stringResource(R.string.country_add_stay),
                     onClick = onAddStayClick,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(stringResource(R.string.country_add_stay))
-                }
+                )
             }
         }
     }

@@ -25,11 +25,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.GppBad
@@ -342,8 +344,12 @@ private fun HealthRow(
             ),
             trailing = action?.let { (label, onClick) ->
                 {
-                    // TextButton, not clickable Text: 48 dp touch target (review 6.4.3).
-                    TextButton(onClick = onClick) { Text(label) }
+                    NomadButton(
+                        text = label,
+                        onClick = onClick,
+                        style = NomadButtonStyle.Quiet,
+                        size = NomadButtonSize.Compact,
+                    )
                 }
             },
         )
