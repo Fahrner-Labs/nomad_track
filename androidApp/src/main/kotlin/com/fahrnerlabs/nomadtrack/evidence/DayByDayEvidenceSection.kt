@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -23,8 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
 import com.fahrnerlabs.nomadtrack.ui.components.bandColors
 import androidx.compose.runtime.getValue
@@ -177,17 +176,14 @@ private fun WeakDayRow(day: DayConfidence, onClick: () -> Unit) {
 
 @Composable
 private fun DayBreakdownDialog(day: DayConfidence, onDismiss: () -> Unit) {
-    AlertDialog(
+    NomadDialog(
+        title = day.date.toString(),
         onDismissRequest = onDismiss,
-        confirmButton = {
-            NomadButton(
-                text = stringResource(R.string.staydetail_close),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
-        },
-        title = { Text(day.date.toString()) },
-        text = {
+        confirmLabel = stringResource(R.string.staydetail_close),
+        confirmStyle = NomadButtonStyle.Quiet,
+        onConfirm = onDismiss,
+        dismissLabel = null,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ConfidenceChip(band = day.band)

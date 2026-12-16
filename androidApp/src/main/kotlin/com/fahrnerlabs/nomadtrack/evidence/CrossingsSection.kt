@@ -21,8 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
@@ -310,10 +310,18 @@ private fun EditCrossingDatesDialog(
     var showDeparturePicker by remember { mutableStateOf(false) }
     var showArrivalPicker by remember { mutableStateOf(false) }
 
-    androidx.compose.material3.AlertDialog(
+    NomadDialog(
+        title = stringResource(R.string.staydetail_crossing_dates_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.staydetail_crossing_dates_title)) },
-        text = {
+        confirmLabel = stringResource(R.string.comp_save),
+        confirmStyle = NomadButtonStyle.Primary,
+        confirmEnabled = arrDate >= depDate,
+        onConfirm = {
+            val depInstant = LocalDateTime(depDate, LocalTime(12, 0)).toInstant(tz)
+            val arrInstant = LocalDateTime(arrDate, LocalTime(12, 0)).toInstant(tz)
+            onConfirm(depInstant, arrInstant)
+        },
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = stringResource(R.string.staydetail_crossing_dates_caption),
@@ -350,24 +358,6 @@ private fun EditCrossingDatesDialog(
                     )
                 }
             }
-        },
-        confirmButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_save),
-                enabled = arrDate >= depDate,
-                onClick = {
-                    val depInstant = LocalDateTime(depDate, LocalTime(12, 0)).toInstant(tz)
-                    val arrInstant = LocalDateTime(arrDate, LocalTime(12, 0)).toInstant(tz)
-                    onConfirm(depInstant, arrInstant)
-                },
-            )
-        },
-        dismissButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_cancel),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
         },
     )
 

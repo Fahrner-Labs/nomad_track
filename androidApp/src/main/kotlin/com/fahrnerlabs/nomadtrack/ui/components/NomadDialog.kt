@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,13 +47,14 @@ private val DialogBodyStyle = TextStyle(
 /**
  * Confirm and destructive dialogs (docs/design/components.md): 28 dp radius, title,
  * body, optional status mark; buttons right-aligned, stacked with the confirm on top
- * at 1.3x font or for long labels.
+ * at 1.3x font or for long labels. Content dialogs can pass a [content] slot and
+ * omit [body]; the file is the only allowed place for a raw dialog in app sources.
  */
 @Composable
 @Suppress("LongParameterList")
 fun NomadDialog(
     title: String,
-    body: String,
+    body: String? = null,
     onDismissRequest: () -> Unit,
     confirmLabel: String,
     onConfirm: () -> Unit,
@@ -60,13 +62,15 @@ fun NomadDialog(
     statusMark: ImageVector? = null,
     statusTint: Color = MaterialTheme.nomadColors.danger,
     confirmStyle: NomadButtonStyle = NomadButtonStyle.Destructive,
-    dismissLabel: String = stringResource(R.string.comp_cancel),
+    confirmEnabled: Boolean = true,
+    dismissLabel: String? = stringResource(R.string.comp_cancel),
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.nomadColors
     val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
     val stacked = largeFont ||
         confirmLabel.length > LONG_LABEL_LENGTH ||
-        dismissLabel.length > LONG_LABEL_LENGTH
+        (dismissLabel != null && dismissLabel.length > LONG_LABEL_LENGTH)
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(usePlatformDefaultWidth = true),
@@ -95,17 +99,24 @@ fun NomadDialog(
                     style = DialogTitleStyle,
                     color = colors.ink,
                 )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = body,
-                    style = DialogBodyStyle,
-                    color = colors.muted,
-                )
+                if (body != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = body,
+                        style = DialogBodyStyle,
+                        color = colors.muted,
+                    )
+                }
+                if (content != null) {
+                    Spacer(Modifier.height(10.dp))
+                    content()
+                }
                 Spacer(Modifier.height(20.dp))
                 if (stacked) {
                     DialogButtonsStacked(
                         confirmLabel = confirmLabel,
                         confirmStyle = confirmStyle,
+                        confirmEnabled = confirmEnabled,
                         onConfirm = onConfirm,
                         dismissLabel = dismissLabel,
                         onDismiss = onDismissRequest,
@@ -114,6 +125,7 @@ fun NomadDialog(
                     DialogButtonsRow(
                         confirmLabel = confirmLabel,
                         confirmStyle = confirmStyle,
+                        confirmEnabled = confirmEnabled,
                         onConfirm = onConfirm,
                         dismissLabel = dismissLabel,
                         onDismiss = onDismissRequest,
@@ -128,8 +140,9 @@ fun NomadDialog(
 private fun DialogButtonsRow(
     confirmLabel: String,
     confirmStyle: NomadButtonStyle,
+    confirmEnabled: Boolean,
     onConfirm: () -> Unit,
-    dismissLabel: String,
+    dismissLabel: String?,
     onDismiss: () -> Unit,
 ) {
     Row(
@@ -137,13 +150,16 @@ private fun DialogButtonsRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NomadButton(
-            text = dismissLabel,
-            onClick = onDismiss,
-            style = NomadButtonStyle.Quiet,
-        )
+        if (dismissLabel != null) {
+            NomadButton(
+                text = dismissLabel,
+                onClick = onDismiss,
+                style = NomadButtonStyle.Quiet,
+            )
+        }
         NomadButton(
             text = confirmLabel,
+            enabled = confirmEnabled,
             onClick = onConfirm,
             style = confirmStyle,
         )
@@ -154,8 +170,9 @@ private fun DialogButtonsRow(
 private fun DialogButtonsStacked(
     confirmLabel: String,
     confirmStyle: NomadButtonStyle,
+    confirmEnabled: Boolean,
     onConfirm: () -> Unit,
-    dismissLabel: String,
+    dismissLabel: String?,
     onDismiss: () -> Unit,
 ) {
     Column(
@@ -164,15 +181,18 @@ private fun DialogButtonsStacked(
     ) {
         NomadButton(
             text = confirmLabel,
+            enabled = confirmEnabled,
             onClick = onConfirm,
             style = confirmStyle,
             block = true,
         )
-        NomadButton(
-            text = dismissLabel,
-            onClick = onDismiss,
-            style = NomadButtonStyle.Quiet,
-            block = true,
-        )
+        if (dismissLabel != null) {
+            NomadButton(
+                text = dismissLabel,
+                onClick = onDismiss,
+                style = NomadButtonStyle.Quiet,
+                block = true,
+            )
+        }
     }
 }

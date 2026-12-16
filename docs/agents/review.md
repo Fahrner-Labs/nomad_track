@@ -29,7 +29,9 @@ always wins over the baseline.
 - **Privacy:** no location or document data leaves the device outside opt-in sync; no personal data in logs.
 - **Battery and background limits:** no new wake-ups, continuous GPS or exact alarms without a reason.
 - **UI changes:** the pull request re-records the screenshots in `androidApp/src/test/screenshots` when what a person
-  sees changes, and the Design Consultant reviews the light and dark pair (see [design.md](design.md)).
+  sees changes, follows the [kit rule](design.md#kit-rule) (kit components are the only way to draw a button, header,
+  icon, dialog or navigation item), and the Design Consultant reviews the light and dark pair (see
+  [design.md](design.md)).
 
 ## Architecture review
 

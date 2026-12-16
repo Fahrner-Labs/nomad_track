@@ -83,6 +83,17 @@ To see what moved on an existing pull request, run `./gradlew :androidApp:compar
 (`*_compare.png`) and the HTML report land under `androidApp/build/outputs/roborazzi/` and
 `androidApp/build/reports/roborazzi/` (the report entry point is `index.html` below that directory).
 
+## Kit rule
+
+Screens draw only with the kit: `NomadButton` (never raw `Button`, `FilledTonalButton`,
+`OutlinedButton`, `TextButton`, `FloatingActionButton` or `ExtendedFloatingActionButton`), `ScreenHeader`
+(never `TopAppBar`, `LargeTopAppBar` or `CenterAlignedTopAppBar`), `NomadIcons`/`NomadIcon` (never
+`Icons.*` from `material-icons-extended`), `NomadNavigationBar` (never `NavigationBarItem`) and
+`NomadDialog` (never raw `AlertDialog`). `verifyNomadKitUsage` in `./gradlew gate` fails on any of these
+in app UI and feature code and prints the file, line and kit component to use; the allow-list is the kit
+files `NomadButton.kt`, `ScreenHeader.kt`, `NomadNavigationBar.kt` and `NomadDialog.kt` themselves. A UI
+pull request review checks the kit rule.
+
 ## What to look at
 
 - Wording: it uses the glossary's terms and matches the German resources (the goldens are English; check

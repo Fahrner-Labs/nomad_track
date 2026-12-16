@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -39,10 +38,13 @@ fun <T : Any> RadioOptionPickerDialog(
     onConfirm: (T) -> Unit,
 ) {
     var selection by remember { mutableStateOf(initialSelection) }
-    AlertDialog(
+    NomadDialog(
+        title = title,
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+        confirmLabel = stringResource(R.string.comp_save),
+        confirmStyle = NomadButtonStyle.Primary,
+        onConfirm = { onConfirm(selection) },
+        content = {
             LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
                 items(options, key = { it }) { option ->
                     val isSelected = option == selection
@@ -59,19 +61,6 @@ fun <T : Any> RadioOptionPickerDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_save),
-                onClick = { onConfirm(selection) },
-            )
-        },
-        dismissButton = {
-            NomadButton(
-                text = stringResource(R.string.comp_cancel),
-                onClick = onDismiss,
-                style = NomadButtonStyle.Quiet,
-            )
         },
     )
 }

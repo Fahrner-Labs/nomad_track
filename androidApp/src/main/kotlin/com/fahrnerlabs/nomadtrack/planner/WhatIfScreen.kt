@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +48,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
@@ -195,26 +195,14 @@ fun WhatIfScreen(
     }
 
     pendingRemoval?.let { trip ->
-        AlertDialog(
+        NomadDialog(
+            title = stringResource(R.string.planner_whatif_remove_ev_title),
+            body = stringResource(R.string.planner_whatif_remove_ev_body),
             onDismissRequest = { pendingRemoval = null },
-            title = { Text(stringResource(R.string.planner_whatif_remove_ev_title)) },
-            text = { Text(stringResource(R.string.planner_whatif_remove_ev_body)) },
-            confirmButton = {
-                NomadButton(
-                    text = stringResource(R.string.planner_delete_confirm),
-                    onClick = {
-                        viewModel.removeTrip(trip.key)
-                        pendingRemoval = null
-                    },
-                    style = NomadButtonStyle.Destructive,
-                )
-            },
-            dismissButton = {
-                NomadButton(
-                    text = stringResource(R.string.comp_cancel),
-                    onClick = { pendingRemoval = null },
-                    style = NomadButtonStyle.Quiet,
-                )
+            confirmLabel = stringResource(R.string.planner_delete_confirm),
+            onConfirm = {
+                viewModel.removeTrip(trip.key)
+                pendingRemoval = null
             },
         )
     }
