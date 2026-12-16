@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
@@ -310,7 +311,7 @@ private fun EditCrossingDatesDialog(
     var showDeparturePicker by remember { mutableStateOf(false) }
     var showArrivalPicker by remember { mutableStateOf(false) }
 
-    androidx.compose.material3.AlertDialog(
+    NomadDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.staydetail_crossing_dates_title)) },
         text = {

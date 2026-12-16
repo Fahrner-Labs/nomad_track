@@ -1,6 +1,5 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +20,7 @@ fun ConfirmDangerDialog(
     onDismiss: () -> Unit,
     confirmEnabled: Boolean = true,
 ) {
-    AlertDialog(
+    NomadDialog(
         onDismissRequest = onDismiss,
         icon = {
             NomadIcon(

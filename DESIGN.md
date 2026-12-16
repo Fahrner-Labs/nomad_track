@@ -174,6 +174,8 @@ One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThi
 
 ## Components
 
+**The kit rule.** Kit components are the only way to draw a button, header, icon, dialog or navigation item: use `NomadButton` (not raw `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton`, `FloatingActionButton` or `ExtendedFloatingActionButton`), `ScreenHeader` (not `TopAppBar`, `LargeTopAppBar` or `CenterAlignedTopAppBar`), `NomadIcons`/`NomadIcon` (not `Icons.*` from `material-icons-extended`), `NomadNavigationBar` (not `NavigationBarItem`) and `NomadDialog` (not raw `AlertDialog`). `verifyNomadKitUsage` in `./gradlew gate` enforces this in app UI and feature code and names the kit component to use instead; the allow-list is the kit files `NomadButton.kt`, `ScreenHeader.kt`, `NomadNavigationBar.kt` and `NomadDialog.kt` themselves.
+
 - **NomadButton**: the only button in the app (`ui/components/NomadButton.kt`): `Primary`, `Secondary`, `Quiet`, `Destructive`; `Regular` (48 dp, 14 sp, padding 10/16) or `Compact` (36 dp face in a 48 dp touch target, 13 sp, padding 6/14); optional leading icon slot; `enabled`, `loading` (spinner plus label) and `block`; 12 dp rectangle. Low-emphasis danger is `Quiet` with `danger = true`; `Destructive` is the filled dialog button. Screens follow the kit rule of at most one loud (Primary or filled Destructive) button per screen.
 - **HeroCard**: the primary figure on a screen; takes a container colour, with urgency states passing the tertiary or error container.
 - **StatCard**: value, label and ratio track. Tint shifts to `tertiaryContainer` at ratio ≥ 0.8 and `errorContainer` at ≥ 0.95 (`StatCard.kt`, constants `STAT_CARD_WARNING`, `STAT_CARD_CRITICAL`). See Decisions.

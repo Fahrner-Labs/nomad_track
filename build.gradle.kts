@@ -1,4 +1,5 @@
 import com.fahrnerlabs.nomadtrack.quality.VerifyMainHasNoDebugReferences
+import com.fahrnerlabs.nomadtrack.quality.VerifyNomadKitUsage
 import com.fahrnerlabs.nomadtrack.release.AndroidVersion
 
 buildscript {
@@ -94,12 +95,20 @@ tasks.register<VerifyMainHasNoDebugReferences>("verifyMainHasNoDebugReferences")
     projectRoot.set(layout.projectDirectory)
 }
 
+tasks.register<VerifyNomadKitUsage>("verifyNomadKitUsage") {
+    group = "verification"
+    description = "Fails when app UI or feature code calls raw Material 3 buttons, top bars, icons, FABs, nav items or dialogs."
+    sources.from(fileTree("androidApp/src/main/kotlin") { include("**/*.kt") })
+    projectRoot.set(layout.projectDirectory)
+}
+
 tasks.register("gate") {
     group = "verification"
     description = "The full check of every module, the buildSrc tests and the debug build."
     dependsOn(subprojects.map { "${it.path}:check" })
     dependsOn("buildSrcTest")
     dependsOn("verifyMainHasNoDebugReferences")
+    dependsOn("verifyNomadKitUsage")
     dependsOn(":androidApp:assembleDebug")
     // The screenshot tests also run under `check`, but without verification; this
     // makes a pixel change in the committed goldens fail the gate.

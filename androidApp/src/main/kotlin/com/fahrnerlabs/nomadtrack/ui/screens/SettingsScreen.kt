@@ -27,7 +27,6 @@ import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
 import com.fahrnerlabs.nomadtrack.ui.components.BackupFailureMessage
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.AlertDialog
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
@@ -617,7 +617,7 @@ private fun BackupCheckDialog(
     error: BackupFailure?,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    NomadDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             NomadButton(
