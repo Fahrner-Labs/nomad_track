@@ -34,6 +34,9 @@
     <string name="onboarding_baseline_resolved_caption">Wir verwenden das als Ausgangspunkt für deinen Aufenthaltsverlauf.</string>
     <string name="onboarding_baseline_confirmed">Start in %1$s %2$s ✓</string>
     <string name="onboarding_baseline_skipped">Übersprungen — du kannst Aufenthalte später manuell hinzufügen.</string>
+    <string name="onboarding_baseline_error_location">Kein Standort ermittelt. Du kannst ein Land später manuell in den Einstellungen auswählen.</string>
+    <string name="onboarding_baseline_error_country">Dein Standort ließ sich keinem Land zuordnen. Versuche es mit einer besseren Ortung erneut.</string>
+    <string name="onboarding_baseline_error_save">Das Startland konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="onboarding_confirm">Bestätigen</string>
     <string name="onboarding_retry">Erneut versuchen</string>
     <string name="onboarding_try_again">Erneut versuchen</string>

@@ -15,7 +15,9 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.util.pickerMillisToLocalDate
 import com.fahrnerlabs.nomadtrack.ui.util.toPickerUtcMillis
 import kotlinx.datetime.LocalDate
@@ -40,26 +42,27 @@ fun AppDatePickerDialog(
     onPicked: (LocalDate) -> Unit,
     selectableDates: SelectableDates = DatePickerDefaults.AllDates,
     title: String? = null,
-    confirmLabel: String = "OK",
+    confirmLabel: String? = null,
     onSkip: (() -> Unit)? = null,
 ) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate?.toPickerUtcMillis(),
         selectableDates = selectableDates,
     )
+    val confirmText = confirmLabel ?: stringResource(R.string.comp_done)
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {
                 state.selectedDateMillis?.let { onPicked(pickerMillisToLocalDate(it)) }
                     ?: (onSkip ?: onDismiss)()
-            }) { Text(confirmLabel) }
+            }) { Text(confirmText) }
         },
         dismissButton = {
             if (onSkip != null) {
-                TextButton(onClick = onSkip) { Text("Skip") }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.comp_skip)) }
             } else {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
             }
         },
     ) {
@@ -76,13 +79,14 @@ fun AppDateRangePickerDialog(
     onDismiss: () -> Unit,
     onPicked: (start: LocalDate, end: LocalDate) -> Unit,
     title: String? = null,
-    confirmLabel: String = "OK",
+    confirmLabel: String? = null,
     onSkip: (() -> Unit)? = null,
 ) {
     val state = rememberDateRangePickerState(
         initialSelectedStartDateMillis = initialStart?.toPickerUtcMillis(),
         initialSelectedEndDateMillis = initialEnd?.toPickerUtcMillis(),
     )
+    val confirmText = confirmLabel ?: stringResource(R.string.comp_done)
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -97,13 +101,13 @@ fun AppDateRangePickerDialog(
                         (onSkip ?: onDismiss)()
                     }
                 },
-            ) { Text(confirmLabel) }
+            ) { Text(confirmText) }
         },
         dismissButton = {
             if (onSkip != null) {
-                TextButton(onClick = onSkip) { Text("Skip") }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.comp_skip)) }
             } else {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) }
             }
         },
     ) {

@@ -34,6 +34,9 @@
     <string name="onboarding_baseline_resolved_caption">We’ll use this as the starting point for your stay history.</string>
     <string name="onboarding_baseline_confirmed">Starting in %1$s %2$s ✓</string>
     <string name="onboarding_baseline_skipped">Skipped — you can add stays manually later.</string>
+    <string name="onboarding_baseline_error_location">Couldn’t get a location fix. You can pick a country manually in Settings later.</string>
+    <string name="onboarding_baseline_error_country">Couldn’t match your location to a country. Try again with a better fix.</string>
+    <string name="onboarding_baseline_error_save">Couldn’t save the starting country. Try again.</string>
     <string name="onboarding_confirm">Confirm</string>
     <string name="onboarding_retry">Retry</string>
     <string name="onboarding_try_again">Try again</string>

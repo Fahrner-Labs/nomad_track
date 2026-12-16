@@ -16,7 +16,9 @@ import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPingChainRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightPlannedTripRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaEvidenceRepository
 import com.fahrnerlabs.nomadtrack.data.repository.SqlDelightVisaRepository
+import com.fahrnerlabs.nomadtrack.domain.backup.BACKUP_FORMAT_VERSION
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupBuilder
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupManifest
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestorer
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupRestoreTransaction
@@ -67,7 +69,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -407,6 +411,115 @@ class BackupControllerTest {
         assertEquals(1, harness.scanVisas().size)
         assertEquals(1, harness.scanDocuments().size)
         assertEquals(1, harness.scanTrips().size)
+    }
+
+    @Test
+    fun emptyArchiveIsReportedAsEmptyFile() {
+        file.writeBytes(ByteArray(0))
+        val failure = failureOf(Uri.fromFile(file))
+        assertTrue("expected EmptyFile, got $failure", failure is BackupFailure.EmptyFile)
+        assertTrue(
+            "raw zip detail must be kept, got ${failure.technicalDetail}",
+            failure.technicalDetail.orEmpty().contains("empty", ignoreCase = true),
+        )
+    }
+
+    @Test
+    fun nonZipFileIsReportedAsNotAnArchive() {
+        file.writeText("not a zip archive")
+        val failure = failureOf(Uri.fromFile(file))
+        assertTrue("expected NotAnArchive, got $failure", failure is BackupFailure.NotAnArchive)
+        assertTrue(!failure.technicalDetail.isNullOrBlank())
+    }
+
+    @Test
+    fun missingFileIsReportedAsUnreadableFile() {
+        val missing = File(context.cacheDir, "missing-${System.nanoTime()}.zip")
+        val failure = failureOf(Uri.fromFile(missing))
+        assertTrue("expected UnreadableFile, got $failure", failure is BackupFailure.UnreadableFile)
+    }
+
+    @Test
+    fun zipWithoutManifestIsReportedAsMissingManifest() {
+        writeZip(mapOf("other.txt" to "hello"))
+        val failure = failureOf(Uri.fromFile(file))
+        assertTrue("expected MissingManifest, got $failure", failure is BackupFailure.MissingManifest)
+    }
+
+    @Test
+    fun malformedManifestIsReportedAsInvalidManifest() {
+        writeZip(mapOf("manifest.json" to "{not-json"))
+        val failure = failureOf(Uri.fromFile(file))
+        assertTrue("expected InvalidManifest, got $failure", failure is BackupFailure.InvalidManifest)
+        assertTrue(!failure.technicalDetail.isNullOrBlank())
+    }
+
+    @Test
+    fun newerFormatIsReportedAsUnsupportedFormatWithBothVersions() {
+        writeZip(
+            mapOf(
+                "manifest.json" to """
+                    {"format_version":99,"exported_at":0,"stays":[],"evidence":[],"pings":[]}
+                """.trimIndent(),
+            ),
+        )
+        val result = runBlocking { inspectionController().inspect(Uri.fromFile(file)) }
+        val inspection = result.getOrThrow()
+        val failure = inspection.failure
+        assertTrue("expected UnsupportedFormat, got $failure", failure is BackupFailure.UnsupportedFormat)
+        failure as BackupFailure.UnsupportedFormat
+        assertEquals(99, failure.version)
+        assertEquals(BACKUP_FORMAT_VERSION, failure.supportedVersion)
+        assertFalse(inspection.restorable)
+        assertFalse(inspection.supported)
+    }
+
+    @Test
+    fun failedDryRunRestoreIsReportedAsRestoreFailed() {
+        writeZip(
+            mapOf(
+                "manifest.json" to """
+                    {
+                      "format_version": 9,
+                      "exported_at": 0,
+                      "stays": [],
+                      "evidence": [],
+                      "pings": [],
+                      "ping_chain": [
+                        {"day_epoch":1,"digest":"a","prev_hash":"b","chain_hash":"c","ping_count":1,"sealed_at":0},
+                        {"day_epoch":1,"digest":"d","prev_hash":"e","chain_hash":"f","ping_count":1,"sealed_at":0}
+                      ]
+                    }
+                """.trimIndent(),
+            ),
+        )
+        val inspection = runBlocking { inspectionController().inspect(Uri.fromFile(file)) }.getOrThrow()
+        val failure = inspection.failure
+        assertTrue("expected RestoreFailed, got $failure", failure is BackupFailure.RestoreFailed)
+        assertTrue(!failure?.technicalDetail.isNullOrBlank())
+        assertFalse(inspection.restorable)
+    }
+
+    private fun failureOf(uri: Uri): BackupFailure {
+        val result = runBlocking { inspectionController().inspect(uri) }
+        assertTrue("expected a failed inspection, got $result", result.isFailure)
+        return result.exceptionOrNull()!!.toBackupFailure()
+    }
+
+    private fun inspectionController(): BackupController {
+        val preferences = AndroidUserPreferences(context)
+        val settings = AndroidBackupSettingsStore(preferences, FakeTracking(false), FakeAppLanguage(null))
+        return Harness(preferences, settings, Clock.System).controller
+    }
+
+    private fun writeZip(entries: Map<String, String>) {
+        ZipOutputStream(file.outputStream()).use { zip ->
+            for ((name, content) in entries) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content.toByteArray(Charsets.UTF_8))
+                zip.closeEntry()
+            }
+        }
     }
 
     private inner class Harness(

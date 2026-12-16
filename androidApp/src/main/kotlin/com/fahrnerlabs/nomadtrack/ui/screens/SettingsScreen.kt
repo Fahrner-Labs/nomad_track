@@ -22,7 +22,9 @@ import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.BackupInspectionSummary
 import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
 import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
+import com.fahrnerlabs.nomadtrack.domain.backup.BackupFailure
 import com.fahrnerlabs.nomadtrack.domain.backup.BackupInspection
+import com.fahrnerlabs.nomadtrack.ui.components.BackupFailureMessage
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
@@ -97,7 +99,7 @@ data class SettingsUi(
     val backupMessage: String?,
     val backupCheckInProgress: Boolean = false,
     val backupCheckResult: BackupInspection? = null,
-    val backupCheckError: String? = null,
+    val backupCheckError: BackupFailure? = null,
     val appVersion: String,
     val pdfExportLanguage: PdfExportLanguage = PdfExportLanguage.ENGLISH,
 )
@@ -647,7 +649,7 @@ private fun AboutRow(version: String) {
 private fun BackupCheckDialog(
     inProgress: Boolean,
     inspection: BackupInspection?,
-    error: String?,
+    error: BackupFailure?,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -663,7 +665,7 @@ private fun BackupCheckDialog(
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
                     Text(stringResource(R.string.settings_backup_check_running))
                 }
-                error != null -> Text(error)
+                error != null -> BackupFailureMessage(error)
                 inspection != null -> BackupInspectionSummary(
                     inspection = inspection,
                     modifier = Modifier.verticalScroll(rememberScrollState()),

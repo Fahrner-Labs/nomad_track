@@ -370,7 +370,7 @@ private fun BaselinePage(
                 textAlign = TextAlign.Center,
             )
         is BaselineResolveState.Failed -> {
-            CenterText(state.message)
+            CenterText(stringResource(state.messageRes))
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(onClick = onRetry) {
