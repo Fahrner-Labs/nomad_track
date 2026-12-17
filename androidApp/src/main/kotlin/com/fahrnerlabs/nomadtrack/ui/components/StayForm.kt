@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +19,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -72,6 +71,7 @@ fun StayForm(
     state: StayFormState,
     actions: StayFormActions,
     modifier: Modifier = Modifier,
+    stackedActions: Boolean = false,
 ) {
     val tz = TimeZone.currentSystemDefault()
     val form = remember(state.stateKey) { StayFormController(state, tz) }
@@ -87,6 +87,7 @@ fun StayForm(
         actions = actions,
         tz = tz,
         exitBeforeEntryError = exitBeforeEntryError,
+        stackedActions = stackedActions,
         modifier = modifier,
     )
     StayFormDialogs(form = form, tz = tz, excludeDayMillisUtc = state.excludeDayMillisUtc)
@@ -99,12 +100,14 @@ private fun StayFormContent(
     actions: StayFormActions,
     tz: TimeZone,
     exitBeforeEntryError: String,
+    stackedActions: Boolean,
     modifier: Modifier,
 ) {
     val countryLocked = form.isCountryLocked(state.currentOpenStayCountry)
+    val error = form.errorText ?: state.submitError
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         PickerField(
             label = if (countryLocked) {
@@ -112,78 +115,120 @@ private fun StayFormContent(
             } else {
                 stringResource(R.string.comp_stayform_country)
             },
-            value = form.country.takeIf { it.isNotBlank() }
-                ?.let { "${countryCodeToFlag(it)}  ${CountryCatalog.nameFor(it)}" },
+            value = form.country.takeIf { it.isNotBlank() }?.let { CountryCatalog.nameFor(it) },
             placeholder = stringResource(R.string.comp_stayform_select_country),
             onClick = { form.showCountryPicker = true },
-            enabled = !countryLocked,
+            enabled = !countryLocked && !state.busy,
         )
         PickerField(
             label = stringResource(R.string.comp_stayform_entry),
-            value = form.entryAt.toLocalDateTime(tz).date.toString(),
+            value = formatFullDate(form.entryAt.toEpochMilliseconds(), tz),
             placeholder = stringResource(R.string.comp_stayform_pick_date),
             onClick = { form.showEntryPicker = true },
+            enabled = !state.busy,
+            trailingIcon = NomadIcons.CalendarDays,
         )
-        Row(
+        PickerField(
+            label = stringResource(R.string.comp_stayform_exit),
+            value = if (form.stillHere) {
+                stringResource(R.string.comp_stayform_no_exit)
+            } else {
+                form.exitAt?.let { formatFullDate(it.toEpochMilliseconds(), tz) }
+            },
+            placeholder = stringResource(R.string.comp_stayform_pick_date),
+            onClick = { form.showExitPicker = true },
+            enabled = !form.stillHere && !state.busy,
+            trailingIcon = NomadIcons.CalendarDays,
+            error = if (!form.stillHere && form.errorText == exitBeforeEntryError) exitBeforeEntryError else null,
+        )
+        NomadSwitchRow(
+            title = stringResource(R.string.comp_stayform_still_here),
+            subtitle = stringResource(R.string.comp_stayform_still_here_caption),
+            checked = form.stillHere,
+            onCheckedChange = { form.stillHere = it },
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.comp_stayform_still_here),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    text = stringResource(R.string.comp_stayform_still_here_caption),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-            Switch(checked = form.stillHere, onCheckedChange = { form.stillHere = it })
-        }
-        if (!form.stillHere) {
-            PickerField(
-                label = stringResource(R.string.comp_stayform_exit),
-                value = form.exitAt?.toLocalDateTime(tz)?.date?.toString(),
-                placeholder = stringResource(R.string.comp_stayform_pick_date),
-                onClick = { form.showExitPicker = true },
-            )
-        }
-        OutlinedTextField(
+        )
+        NomadTextField(
+            label = stringResource(R.string.comp_stayform_notes),
             value = form.notes,
             onValueChange = { form.notes = it },
-            label = { Text(stringResource(R.string.comp_stayform_notes)) },
-            placeholder = { Text(stringResource(R.string.comp_stayform_notes_placeholder)) },
-            modifier = Modifier.fillMaxWidth(),
+            placeholder = stringResource(R.string.comp_stayform_notes_placeholder),
             minLines = 2,
+            enabled = !state.busy,
         )
-        (form.errorText ?: state.submitError)?.let { text ->
-            Text(
-                text = text,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        if (form.errorText == null && state.submitError != null && error != null) {
+            FormError(error)
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        ) {
-            NomadButton(
-                text = stringResource(R.string.comp_cancel),
-                onClick = actions.onCancel,
-                enabled = !state.busy,
-                style = NomadButtonStyle.Secondary,
-            )
-            NomadButton(
-                text = if (state.busy) {
-                    stringResource(R.string.comp_saving)
-                } else {
-                    stringResource(R.string.comp_save)
-                },
-                enabled = !state.busy && form.country.isNotBlank(),
-                loading = state.busy,
-                onClick = { form.submit(actions, exitBeforeEntryError) },
-            )
+        if (stackedActions) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                NomadButton(
+                    text = if (state.busy) {
+                        stringResource(R.string.comp_saving)
+                    } else {
+                        stringResource(R.string.comp_save_stay)
+                    },
+                    enabled = !state.busy && form.country.isNotBlank(),
+                    loading = state.busy,
+                    block = true,
+                    onClick = { form.submit(actions, exitBeforeEntryError) },
+                )
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = actions.onCancel,
+                    enabled = !state.busy,
+                    style = NomadButtonStyle.Quiet,
+                    block = true,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                NomadButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = actions.onCancel,
+                    enabled = !state.busy,
+                    style = NomadButtonStyle.Secondary,
+                )
+                NomadButton(
+                    text = if (state.busy) {
+                        stringResource(R.string.comp_saving)
+                    } else {
+                        stringResource(R.string.comp_save)
+                    },
+                    enabled = !state.busy && form.country.isNotBlank(),
+                    loading = state.busy,
+                    onClick = { form.submit(actions, exitBeforeEntryError) },
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun FormError(text: String) {
+    val colors = MaterialTheme.nomadColors
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        NomadIcon(
+            icon = NomadIcons.StatusDanger,
+            contentDescription = null,
+            tint = colors.danger,
+            size = 16.dp,
+        )
+        Text(
+            text = text,
+            color = colors.danger,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

@@ -2,7 +2,10 @@ package com.fahrnerlabs.nomadtrack.screenshot
 
 import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
@@ -119,6 +122,16 @@ class CountryDetailScreenScreenshotTest {
         countryDetailScreen(ScreenshotSampleData.countryDetailLoadingState)
     }
 
+    @Test
+    fun countryDetailLargeLight() = capture("country_detail_large_light", darkTheme = false, fontScale = 2f) {
+        countryDetailScreen(ScreenshotSampleData.countryDetailState)
+    }
+
+    @Test
+    fun countryDetailLargeDark() = capture("country_detail_large_dark", darkTheme = true, fontScale = 2f) {
+        countryDetailScreen(ScreenshotSampleData.countryDetailState)
+    }
+
     @Composable
     private fun countryDetailScreen(state: CountryDetailUiState) {
         CountryDetailScreen(
@@ -137,11 +150,21 @@ class CountryDetailScreenScreenshotTest {
     private fun capture(
         name: String,
         darkTheme: Boolean,
+        fontScale: Float = 1f,
         content: @Composable () -> Unit,
     ) {
         composeRule.setContent {
-            NomadTrackTheme(darkTheme = darkTheme) {
-                content()
+            if (fontScale == 1f) {
+                NomadTrackTheme(darkTheme = darkTheme) { content() }
+            } else {
+                val baseDensity = LocalDensity.current
+                NomadTrackTheme(darkTheme = darkTheme) {
+                    CompositionLocalProvider(
+                        LocalDensity provides Density(density = baseDensity.density, fontScale = fontScale),
+                    ) {
+                        content()
+                    }
+                }
             }
         }
         composeRule.waitForIdle()

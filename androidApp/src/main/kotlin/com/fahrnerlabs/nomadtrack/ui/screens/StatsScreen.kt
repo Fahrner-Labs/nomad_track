@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,12 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,6 +33,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,10 +53,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.chartsAvailable
 import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
-import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
@@ -72,6 +64,8 @@ import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+
+private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 fun StatsScreen(
@@ -91,7 +85,7 @@ fun StatsScreen(
                 onNavigationClick = actions.onBack,
                 subtitle = state.period?.let { periodLabel(it) },
                 subtitleContent = if (state.isLoading) {
-                    { GreyBlock(width = 120, height = 12) }
+                    { SkeletonBlock(width = 120, height = 12) }
                 } else {
                     null
                 },
@@ -159,7 +153,7 @@ private fun StatsContent(
             }
         }
         item(key = "countries-title") {
-            SectionLabel(
+            KitSectionLabel(
                 text = stringResource(R.string.stats_days_by_country),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -167,18 +161,11 @@ private fun StatsContent(
         item(key = "countries") {
             Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                 if (state.countries.isEmpty()) {
-                    Card(
-                        shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.nomadColors.card,
-                            contentColor = MaterialTheme.nomadColors.ink,
-                        ),
-                    ) {
+                    KitCard(contentPadding = PaddingValues(16.dp)) {
                         Text(
                             text = stringResource(R.string.stats_empty_countries),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = KitBodyStyle,
                             color = MaterialTheme.nomadColors.muted,
-                            modifier = Modifier.padding(16.dp),
                         )
                     }
                 } else {
@@ -188,7 +175,7 @@ private fun StatsContent(
         }
         if (chartsAvailable(state.recordedDays)) {
             item(key = "months-title") {
-                SectionLabel(
+                KitSectionLabel(
                     text = stringResource(R.string.stats_days_per_month),
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
@@ -212,52 +199,82 @@ private fun StatsSummaryCard(
 ) {
     val colors = MaterialTheme.nomadColors
     val littleData = !chartsAvailable(state.recordedDays)
-    Card(
-        modifier = modifier.fillMaxWidth().testTag("stats_summary"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier.testTag("stats_summary"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            if (littleData) {
-                Row(
+        if (littleData) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                StatsFigure(
+                    label = stringResource(R.string.stats_countries_label),
+                    value = state.countriesVisited.toString(),
+                    modifier = Modifier.weight(1f),
+                )
+                StatsFigure(
+                    label = stringResource(R.string.stats_days_recorded_label),
+                    value = state.totalDaysTracked.toString(),
+                    unit = stringResource(R.string.stats_days_unit),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(colors.track)
+                    .testTag("stats_little_progress"),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(
+                            (state.recordedDays.toFloat() / STATS_CHARTS_MIN_RECORDED_DAYS).coerceIn(0f, 1f),
+                        )
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(colors.accent),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(
+                    R.string.stats_little_data_sentence,
+                    state.recordedDays,
+                    STATS_CHARTS_MIN_RECORDED_DAYS,
+                ),
+                style = KitBodyStyle,
+                color = colors.muted,
+            )
+        } else {
+            val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+            if (largeFont) {
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     StatsFigure(
                         label = stringResource(R.string.stats_countries_label),
                         value = state.countriesVisited.toString(),
-                        modifier = Modifier.weight(1f),
                     )
                     StatsFigure(
                         label = stringResource(R.string.stats_days_recorded_label),
                         value = state.totalDaysTracked.toString(),
                         unit = stringResource(R.string.stats_days_unit),
-                        modifier = Modifier.weight(1f),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_border_crossings_label),
+                        value = state.borderCrossings.toString(),
+                    )
+                    StatsFigure(
+                        label = stringResource(R.string.stats_longest_stay_label),
+                        value = state.longestStayDays.toString(),
+                        unit = stringResource(R.string.stats_days_unit),
                     )
                 }
-                Spacer(Modifier.height(16.dp))
-                LinearProgressIndicator(
-                    progress = {
-                        (state.recordedDays.toFloat() / STATS_CHARTS_MIN_RECORDED_DAYS).coerceIn(0f, 1f)
-                    },
-                    color = colors.muted,
-                    trackColor = colors.track,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .testTag("stats_little_progress"),
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(
-                        R.string.stats_little_data_sentence,
-                        state.recordedDays,
-                        STATS_CHARTS_MIN_RECORDED_DAYS,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.muted,
-                )
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -310,21 +327,20 @@ private fun StatsFigure(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
             color = colors.muted,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Medium,
         )
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = KitFigureStyle,
                 color = colors.ink,
             )
             if (unit != null) {
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = unit,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = KitFigureUnitStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
                     color = colors.muted,
                     modifier = Modifier.padding(bottom = 4.dp),
                 )
@@ -339,18 +355,15 @@ private fun StatsCountriesCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.nomadColors
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
     ) {
-        Column {
-            countries.forEachIndexed { index, country ->
-                if (index > 0) {
-                    HorizontalDivider(color = colors.line)
-                }
-                StatsCountryRow(country = country)
+        countries.forEachIndexed { index, country ->
+            if (index > 0) {
+                HorizontalDivider(color = colors.line)
             }
+            StatsCountryRow(country = country)
         }
     }
 }
@@ -375,7 +388,7 @@ private fun StatsCountryRow(
         .fillMaxWidth()
         .background(container)
         .testTag(if (loud) "stats_country_warning" else "stats_country_row")
-        .padding(horizontal = 16.dp, vertical = 12.dp)
+        .padding(vertical = 12.dp)
     Column(modifier = rowModifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -389,8 +402,7 @@ private fun StatsCountryRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = country.countryName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle,
                     color = if (warning) colors.warning else colors.ink,
                 )
                 if (warning) {
@@ -407,8 +419,7 @@ private fun StatsCountryRow(
                         )
                         Text(
                             text = countryWarningLine(country),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = KitBodyStyle.copy(fontWeight = FontWeight.SemiBold),
                             color = colors.warning,
                         )
                     }
@@ -417,29 +428,34 @@ private fun StatsCountryRow(
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     text = country.days.toString(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = KitTitleStyle.copy(fontWeight = FontWeight.Medium),
                     color = figureColor,
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = stringResource(R.string.stats_days_unit),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = KitFigureUnitStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
                     color = unitColor,
-                    modifier = Modifier.padding(bottom = 3.dp),
+                    modifier = Modifier.padding(bottom = 2.dp),
                 )
             }
         }
         Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { country.ratio },
-            color = barColor,
-            trackColor = colors.track,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
-                .clip(RoundedCornerShape(4.dp)),
-        )
+                .clip(RoundedCornerShape(4.dp))
+                .background(colors.track),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(country.ratio.coerceIn(0f, 1f))
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(barColor),
+            )
+        }
     }
 }
 
@@ -472,10 +488,9 @@ private fun StatsMonthlyChartCard(
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = "tnum",
     )
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(0.dp),
     ) {
         Canvas(
             modifier = Modifier
@@ -576,7 +591,6 @@ private fun StatsMonthlyChartCard(
 private fun monthLabel(month: Int): String =
     localizedShortMonthName(month) ?: month.toString()
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatsEmptyState(
     onAddPastStayClick: () -> Unit,
@@ -584,47 +598,20 @@ private fun StatsEmptyState(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.nomadColors
     Column(
         modifier = modifier
             .padding(contentPadding)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text(
-                    text = stringResource(R.string.stats_empty_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.ink,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.stats_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.muted,
-                )
-                Spacer(Modifier.height(16.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    NomadButton(
-                        text = stringResource(R.string.stats_empty_add_past_stay),
-                        onClick = onAddPastStayClick,
-                    )
-                    NomadButton(
-                        text = stringResource(R.string.stats_empty_check_tracking),
-                        onClick = onCheckTrackingClick,
-                        style = NomadButtonStyle.Quiet,
-                    )
-                }
-            }
-        }
+        KitEmptyState(
+            icon = NomadIcons.ChartNoAxesColumn,
+            title = stringResource(R.string.stats_empty_title),
+            body = stringResource(R.string.stats_empty_body),
+            primaryLabel = stringResource(R.string.stats_empty_add_past_stay),
+            onPrimary = onAddPastStayClick,
+            secondaryLabel = stringResource(R.string.stats_empty_check_tracking),
+            onSecondary = onCheckTrackingClick,
+        )
     }
 }
 
@@ -633,96 +620,8 @@ private fun StatsLoadingContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.nomadColors
-    val loadingLabel = stringResource(R.string.stats_loading)
-    Column(
-        modifier = modifier
-            .padding(contentPadding)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .testTag("stats_loading")
-            .semantics { contentDescription = loadingLabel },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    LoadingFigure(modifier = Modifier.weight(1f))
-                    LoadingFigure(modifier = Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    LoadingFigure(modifier = Modifier.weight(1f))
-                    LoadingFigure(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-        SectionLabel(text = stringResource(R.string.stats_days_by_country))
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                repeat(3) { index ->
-                    if (index > 0) Spacer(Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        GreyBlock(modifier = Modifier.size(40.dp), height = 40, circle = true)
-                        Column(modifier = Modifier.weight(1f)) {
-                            GreyBlock(width = 120, height = 14)
-                            Spacer(Modifier.height(10.dp))
-                            GreyBlock(modifier = Modifier.fillMaxWidth(), height = 8)
-                        }
-                        GreyBlock(width = 44, height = 22)
-                    }
-                }
-            }
-        }
-        SectionLabel(text = stringResource(R.string.stats_days_per_month))
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 140)
-            }
-        }
-    }
-}
-
-@Composable
-private fun LoadingFigure(modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        GreyBlock(width = 80, height = 11)
-        Spacer(Modifier.height(8.dp))
-        GreyBlock(width = 64, height = 28)
-    }
-}
-
-@Composable
-private fun GreyBlock(
-    modifier: Modifier = Modifier,
-    width: Int = 0,
-    height: Int,
-    circle: Boolean = false,
-) {
-    val colors = MaterialTheme.nomadColors
-    val base = if (width > 0) modifier.width(width.dp) else modifier
-    Box(
-        modifier = base
-            .height(height.dp)
-            .clip(if (circle) CircleShape else RoundedCornerShape(6.dp))
-            .background(colors.track),
+    KitLoadingContent(
+        testTag = "stats_loading",
+        modifier = modifier.padding(contentPadding),
     )
 }

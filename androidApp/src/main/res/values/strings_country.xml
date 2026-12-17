@@ -3,7 +3,7 @@
     <!-- Country detail screen -->
     <string name="country_back">Back</string>
     <string name="country_loading">Loading</string>
-    <string name="country_header_subtitle">Tax-year counting · %1$s</string>
+    <string name="country_header_subtitle">Tax-year counting\u00A0·\u00A0%1$s</string>
     <string name="country_limit_label">183-day limit</string>
     <string name="country_limit_of_days">of %1$d days</string>
     <plurals name="country_limit_days_left">

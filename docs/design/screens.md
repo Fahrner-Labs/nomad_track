@@ -29,10 +29,10 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 5 | Onboarding: Battery optimization (recommended page) | none (kit: button, header) | needs frame |
 | 6 | Onboarding: Starting country / baseline — waiting state | none (kit: form, button) | needs frame |
 | 7 | Onboarding baseline — Resolving / Resolved / Confirmed / Failed / Skipped | none | needs frame |
-| 8 | Today / Overview — all scenario states | FAH-658 `today`, `r7-*`, forecast sheets | approved |
-| 9 | Today — loading skeleton | FAH-706 `states` loading | kit, awaiting approval |
-| 10 | Today — Add stay sheet | FAH-706 `sheet` | kit, awaiting approval |
-| 11 | Today — gap rows / recent stays / documents / visa prompt / backup notice / weak-days row (the row opens the Stays "Needs attention" filter) | FAH-658 `today` | approved |
+| 8 | Today / Overview — all scenario states | FAH-658 `today`, `r7-*`, forecast sheets | approved; built on the kit |
+| 9 | Today — loading skeleton | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
+| 10 | Today — Add stay sheet | FAH-706 `sheet` | kit, awaiting approval; built on the kit |
+| 11 | Today — gap rows / recent stays / documents / visa prompt / backup notice / weak-days row (the row opens the Stays "Needs attention" filter) | FAH-658 `today` | approved; built on the kit |
 | 12 | Stays list | FAH-707 `stays` (default, attention, empty, loading, long) | drawn, awaiting merge |
 | 13 | Stays list — loading skeleton | FAH-707 `stays` loading | drawn, awaiting merge |
 | 14 | Add stay sheet (from the Stays header action "Add stay" / Country detail; the FAB is removed) | FAH-706 `sheet` | kit, awaiting approval |
@@ -50,8 +50,8 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 26 | Stay detail — Merge confirmation dialog | FAH-706 `dialog` confirm | kit, awaiting approval |
 | 27 | Stay detail — evidence kind picker (`RadioOptionPickerDialog`) | FAH-706 `dialog` option | kit, awaiting approval |
 | 28 | Stay detail — evidence delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
-| 29 | Country detail | FAH-658 `country` | approved |
-| 30 | Country detail — empty/loading states | FAH-706 `states` | kit, awaiting approval |
+| 29 | Country detail | FAH-658 `country` | approved; built on the kit |
+| 30 | Country detail — empty/loading states | FAH-706 `states` | kit, awaiting approval; built on the kit |
 | 31 | Weak days (screen) | merged into the Stays list as the "Needs attention" filter: FAH-707 `stays` attention, attention-empty | merged into Stays |
 | 32 | Visas list — populated | FAH-707 `visas` default, past-open, only-past, expired-here, long, many; Schengen row: schengen-citizen, schengen-unknown | drawn, awaiting merge; one list by type, Past group |
 | 33 | Visas list — empty | FAH-707 `visas` empty | drawn, awaiting merge |
@@ -83,10 +83,10 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 59 | What-If — trip editor sheet, add | FAH-707 `trip` (draft state is the unsaved "what if") | merged into Trips |
 | 60 | What-If — trip editor sheet, edit | FAH-707 `trip` | merged into Trips |
 | 61 | What-If — conflict panel / remove-with-attachments confirm | Overlap is shown in the Trips list and the editor (FAH-707 `trips` overlap, `trip` overlap); conflict panel gone; remove confirm: FAH-706 `dialog` destructive | merged into Trips |
-| 62 | Statistics — full | FAH-658 `stats` | approved |
-| 63 | Statistics — little data | FAH-658 `r2-stats-data` | approved |
-| 64 | Statistics — empty | FAH-658 `stats` + FAH-706 `states` empty | approved |
-| 65 | Statistics — loading | FAH-706 `states` loading | kit, awaiting approval |
+| 62 | Statistics — full | FAH-658 `stats` | approved; built on the kit |
+| 63 | Statistics — little data | FAH-658 `r2-stats-data` | approved; built on the kit |
+| 64 | Statistics — empty | FAH-658 `stats` + FAH-706 `states` empty | approved; built on the kit |
+| 65 | Statistics — loading | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
 | 66 | Settings | FAH-658 `settings`; FAH-707 `settings` (default, attention, delete-row) | approved; regroup drawn, awaiting merge |
 | 67 | Settings — Reminders and warnings | FAH-658 `reminders` | approved |
 | 68 | Settings — NumericSelector sheet (warning leads) | styleguide numeric selector (variant A) | approved |

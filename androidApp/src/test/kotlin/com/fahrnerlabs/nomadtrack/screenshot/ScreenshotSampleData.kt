@@ -22,12 +22,16 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsUi
+import com.fahrnerlabs.nomadtrack.ui.model.BackupSeverity
+import com.fahrnerlabs.nomadtrack.ui.model.BackupStatusUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailUiState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.CountryVisaSummaryUi
+import com.fahrnerlabs.nomadtrack.ui.model.GapUi
 import com.fahrnerlabs.nomadtrack.ui.model.MonthStatUi
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
+import com.fahrnerlabs.nomadtrack.ui.model.PendingStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.PersonalDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.ProfileUiState
 import com.fahrnerlabs.nomadtrack.ui.model.RecentStayUi
@@ -35,6 +39,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasSectionUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
@@ -63,6 +68,14 @@ object ScreenshotSampleData {
     )
 
     val staysState = StaysUiState(stays = stays)
+
+    val overviewRowsState = OverviewSampleData.insideState.copy(
+        gaps = listOf(GapUi(now - 3 * MS_PER_DAY, now - 2 * MS_PER_DAY, 2)),
+        visaPrompt = VisaPromptUi("JP", "Japan"),
+        pendingStay = PendingStayUi("TH", "Thailand", 2, 3, 45 * 60_000L, 60 * 60_000L),
+        backupStatus = BackupStatusUi(ageDays = 12, severity = BackupSeverity.STALE),
+        weakDaysCount = 3,
+    )
 
     private val thailandStayPermission = VisasDocumentUi(
         source = VisasDocumentSource.VISA,
