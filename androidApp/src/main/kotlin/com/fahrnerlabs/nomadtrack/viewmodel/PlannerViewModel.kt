@@ -21,6 +21,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.PlannedTripUi
 import com.fahrnerlabs.nomadtrack.ui.model.PlannerUiState
 import com.fahrnerlabs.nomadtrack.ui.model.TripLineUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripLoudUi
+import com.fahrnerlabs.nomadtrack.ui.model.TripOverlapUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripRefUi
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.SUBSCRIPTION_TIMEOUT_MS
 import kotlinx.coroutines.Dispatchers
@@ -91,10 +92,12 @@ class PlannerViewModel(
             // buries the next trip under old ones.
             val (past, upcoming) = inputs.trips.partition { it.endDate < today }
             val ordered = upcoming.sortedBy { it.startDate } + past.sortedByDescending { it.startDate }
+            val tripsById = inputs.trips.associateBy { it.id }
             PlannerUiState(
                 isLoading = false,
-                trips = ordered.map { trip -> trip.toUi(simulation) },
+                trips = ordered.map { trip -> trip.toUi(simulation, tripsById) },
                 loud = selectTripLoudElement(simulation.projections)?.toLoudUi(ordered),
+                noRecordedDays = inputs.stays.isEmpty(),
             )
         }
         .flowOn(Dispatchers.Default)
@@ -104,18 +107,53 @@ class PlannerViewModel(
             initialValue = PlannerUiState(isLoading = true),
         )
 
-    private fun PlannedTrip.toUi(simulation: TripSimulation): PlannedTripUi =
-        PlannedTripUi(
+    private fun PlannedTrip.toUi(
+        simulation: TripSimulation,
+        tripsById: Map<Long, PlannedTrip>,
+    ): PlannedTripUi {
+        val name = CountryCatalog.nameFor(countryCode)
+        val projections = simulation.projections
+            .filter { it.tripId == id }
+            .sortedBy { it.lineOrder() }
+            .map { it.toLineUi() }
+        val overlapLines = simulation.overlaps
+            .filter { it.tripId == id }
+            .sortedBy { it.otherStartDate }
+            .map { overlap ->
+                TripLineUi.Overlap(
+                    thisCountryName = name,
+                    overlap = overlap.toUi(this, tripsById),
+                )
+            }
+        val countingFirst = overlapLines.filter { it.overlap.thisTripCountsOverlap }
+        val yieldedLast = overlapLines.filterNot { it.overlap.thisTripCountsOverlap }
+        return PlannedTripUi(
             id = id,
             countryCode = countryCode,
-            countryName = CountryCatalog.nameFor(countryCode),
+            countryName = name,
             startDate = startDate,
             endDate = endDate,
-            lines = simulation.projections
-                .filter { it.tripId == id }
-                .sortedBy { it.lineOrder() }
-                .map { it.toLineUi() },
+            lines = countingFirst + projections + yieldedLast,
         )
+    }
+
+    private fun com.fahrnerlabs.nomadtrack.domain.usecase.TripOverlap.toUi(
+        trip: PlannedTrip,
+        tripsById: Map<Long, PlannedTrip>,
+    ): TripOverlapUi {
+        val other = tripsById[otherTripId]
+        return TripOverlapUi(
+            otherCountryName = CountryCatalog.nameFor(otherCountryCode),
+            otherStartDate = otherStartDate,
+            otherEndDate = otherEndDate,
+            overlapStart = overlapStart,
+            overlapEnd = overlapEnd,
+            overlapDays = overlapDays,
+            thisTripCountsOverlap = thisTripCountsOverlap,
+            thisTripStartsLater = trip.startDate > (other?.startDate ?: otherStartDate),
+            thisTripDays = thisTripDays,
+        )
+    }
 
     private fun TripProjection.lineOrder(): Int = when (this) {
         is TripProjection.Visa -> 0
@@ -160,6 +198,7 @@ class PlannerViewModel(
                 limit = limit,
                 daysLeft = daysLeft,
                 daysOver = daysOver,
+                breachDate = consequenceDate.takeIf { daysOver > 0 },
             )
             is TripProjection.Residency -> TripLoudUi.ResidencyLimit(
                 level = level,

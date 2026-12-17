@@ -69,6 +69,8 @@ licences list and in `THIRD_PARTY_NOTICES.md`.
 | Map | map | exact | Stays empty state |
 | SwapHoriz | arrow-left-right | exact | Border crossings |
 | CalendarMonth | calendar-days | exact | Dates |
+| — | chevron-down | exact | Picker fields (FAH-723) |
+| — | layers | exact | Overlap marker and line (FAH-723) |
 | Timer | timer | exact | Lead time |
 | Schedule | clock | exact | Time |
 | Autorenew | refresh-cw | exact | Retry, auto |

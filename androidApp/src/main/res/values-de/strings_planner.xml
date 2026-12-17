@@ -3,28 +3,42 @@
     <string name="planner_title">Reisen</string>
     <string name="planner_add">Reise hinzufügen</string>
     <string name="planner_plan_trip">Reise planen</string>
-    <string name="planner_empty_title">Keine geplanten Reisen</string>
-    <string name="planner_empty_body">Plane eine künftige Reise und hänge ihre Buchungsbestätigungen an.</string>
-    <string name="planner_wall_note">Geplante Tage beeinflussen deine erfassten Tageszählungen und Exporte nicht.</string>
-    <string name="planner_header_subtitle">%1$d geplant · nur Prognosen</string>
+    <string name="planner_planned_section">Geplant</string>
     <string name="planner_planned_label">Geplant</string>
+    <string name="planner_overlap_tag">Überschneidung</string>
+    <string name="planner_empty_title">Keine geplanten Reisen</string>
+    <string name="planner_empty_body">Plane eine Reise und sieh vor dem Speichern, was sie für deine Limits bedeutet.</string>
+    <string name="planner_wall_note">Eine geplante Reise zählt nie zu deinen erfassten Tagen.</string>
+    <string name="planner_header_subtitle">%1$d geplant · nur Prognosen</string>
     <string name="planner_footer_note">Geplante Reisen sind Prognosen. Sie zählen nie zu deinen erfassten Tagen.</string>
+    <string name="planner_footer_note_overlap">Ein Tag, der in zwei Reisen liegt, zählt einmal, für die Reise, die später beginnt.</string>
     <string name="planner_loading">Wird geladen</string>
     <plurals name="planner_trip_length">
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
-    <string name="planner_line_visa_valid_until">Visum gültig bis %1$s</string>
+    <string name="planner_line_visa_valid">Visum gilt für die ganze Reise</string>
     <string name="planner_line_visa_expires_before">Visum läuft vor dieser Reise ab</string>
     <string name="planner_line_visa_needed">Visum nötig</string>
-    <string name="planner_line_schengen">Schengen nach dieser Reise: %1$d von %2$d</string>
-    <string name="planner_line_schengen_left">Schengen nach dieser Reise: %1$d von %2$d · %3$d übrig</string>
-    <plurals name="planner_line_schengen_breach">
-        <item quantity="one">Verstoß · %1$d Tag zu viel (Prognose)</item>
-        <item quantity="other">Verstoß · %1$d Tage zu viel (Prognose)</item>
-    </plurals>
+    <string name="planner_line_schengen_left">Schengen nach dieser Reise: %1$d von %2$d · noch %3$d</string>
+    <string name="planner_line_schengen_over">Schengen nach dieser Reise: %1$d von %2$d · %3$d drüber</string>
+    <string name="planner_line_schengen_no_data">Schengen nach dieser Reise: %1$d von %2$d · nur diese Reise zählt, noch keine erfassten Tage</string>
     <string name="planner_line_residency_warning">183-Tage-Regel: %1$d von %2$d Tagen</string>
     <string name="planner_line_residency_limit">Limit erreicht · %1$d Tage in %2$s</string>
+    <plurals name="planner_overlap_earlier">
+        <item quantity="one">Überschneidet sich mit %1$s, %2$s, an %3$d Tag (%4$s). Dieser Tag zählt für %1$s; %5$s zählt %6$d.</item>
+        <item quantity="other">Überschneidet sich mit %1$s, %2$s, an %3$d Tagen (%4$s). Diese Tage zählen für %1$s; %5$s zählt %6$d.</item>
+    </plurals>
+    <plurals name="planner_overlap_counted">
+        <item quantity="one">Überschneidet sich mit %1$s, %2$s, an %3$d Tag (%4$s). Zählt einmal, für %5$s.</item>
+        <item quantity="other">Überschneidet sich mit %1$s, %2$s, an %3$d Tagen (%4$s). Zählt einmal, für %5$s.</item>
+    </plurals>
+    <plurals name="planner_editor_overlap_later">
+        <item quantity="one">Überschneidet sich mit %1$s, %2$s, an %3$d Tag (%4$s). Dieser Tag zählt einmal, für %5$s, weil es später beginnt.</item>
+        <item quantity="other">Überschneidet sich mit %1$s, %2$s, an %3$d Tagen (%4$s). Diese Tage zählen einmal, für %5$s, weil es später beginnt.</item>
+    </plurals>
+    <string name="planner_overlap_note">Ändere die Daten oder speichere trotzdem. Beide Reisen bleiben in der Liste, jede mit einer Überschneidungs-Markierung.</string>
+    <string name="planner_no_overlap">Keine Überschneidung mit deinen geplanten Reisen</string>
     <string name="planner_loud_visa_title">%1$s-Visum · vor deiner Reise</string>
     <plurals name="planner_loud_visa_unit">
         <item quantity="one">Tag zu spät</item>
@@ -38,6 +52,7 @@
         <item quantity="other">Tage bis zu deiner Reise</item>
     </plurals>
     <string name="planner_loud_schengen_title">Schengen 90/180 · nach geplanten Reisen</string>
+    <string name="planner_loud_schengen_over_sub">%1$s, %2$s, überschreitet %3$d Tage am %4$s.</string>
     <plurals name="planner_loud_schengen_unit">
         <item quantity="one">Tag übrig nach %1$s</item>
         <item quantity="other">Tage übrig nach %1$s</item>
@@ -57,57 +72,56 @@
     <string name="planner_open_visa">Visum öffnen</string>
     <string name="planner_open_trip">Reise öffnen</string>
 
+
     <string name="planner_status_tentative">Vorläufig</string>
     <string name="planner_status_booked">Gebucht</string>
-
-    <string name="planner_editor_title_add">Neue Reise</string>
-    <string name="planner_editor_title_edit">Reise bearbeiten</string>
-    <string name="planner_back">Zurück</string>
-    <string name="planner_edit">Bearbeiten</string>
-    <string name="planner_delete">Löschen</string>
-
-    <string name="planner_country">Reiseziel</string>
-    <string name="planner_country_sheet_title">Reiseziel</string>
-    <string name="planner_pick_country">Land auswählen</string>
-    <string name="planner_section_dates">Zeitraum</string>
-    <string name="planner_start">Beginn</string>
-    <string name="planner_end">Ende</string>
-    <string name="planner_pick_date">Datum wählen</string>
     <string name="planner_section_status">Status</string>
     <string name="planner_notes">Notizen</string>
     <string name="planner_notes_placeholder">Was du dir zu dieser Reise merken möchtest</string>
+
+    <string name="planner_editor_title_add">Neue Reise</string>
+    <string name="planner_editor_title_edit">Reise bearbeiten</string>
+    <string name="planner_delete_trip">Reise löschen</string>
+
+    <string name="planner_country">Land</string>
+    <string name="planner_country_sheet_title">Land</string>
+    <string name="planner_pick_country">Land wählen</string>
+    <string name="planner_start">Von</string>
+    <string name="planner_end">Bis</string>
+    <string name="planner_pick_date">Datum wählen</string>
     <string name="planner_save">Reise speichern</string>
+
+    <string name="planner_section_if_save">Wenn du diese Reise speicherst</string>
+    <string name="planner_section_live_note">Aktualisiert sich, während du die Daten änderst. Noch nichts ist gespeichert.</string>
+    <string name="planner_editor_draft_hint">Wähle ein Land und Reisedaten, um zu sehen, was die Reise für deine Limits bedeutet.</string>
+    <string name="planner_editor_no_data_title">Nur auf Grundlage dieser Reise</string>
+    <string name="planner_editor_no_data_body">Du hast noch keine erfassten Tage, deshalb zählen frühere Tage nicht mit. Du kannst die Reise trotzdem speichern.</string>
+    <string name="planner_editor_length">Dauer der Reise</string>
+    <string name="planner_editor_conflicts">Konflikte</string>
+    <string name="planner_editor_schengen_title">Schengen 90/180</string>
+    <string name="planner_editor_schengen_line">%1$d von %2$d Tagen nach dieser Reise · noch %3$d</string>
+    <string name="planner_editor_schengen_loud_title">Schengen 90/180 · nach dieser Reise</string>
+    <string name="planner_editor_schengen_warn_sub">%1$d von %2$d Tagen. Deine andere geplante Reise, %3$s, braucht keine Schengen-Tage.</string>
+    <string name="planner_editor_schengen_warn_sub_no_other">%1$d von %2$d Tagen.</string>
+    <string name="planner_editor_schengen_over_sub">Du überschreitest %1$d Tage am %2$s. Beende die Reise an diesem Tag oder früher, um im Limit zu bleiben.</string>
+    <string name="planner_editor_183_title">183-Tage-Regel · %1$s %2$d</string>
+    <string name="planner_editor_183_sub">Tage in %1$s in diesem Steuerjahr, mit dieser Reise</string>
+    <string name="planner_editor_183_value">%1$d von %2$d</string>
 
     <string name="planner_invalid_country">Wähle ein Reiseziel.</string>
     <string name="planner_invalid_dates">Wähle Beginn und Ende.</string>
     <string name="planner_invalid_range">Das Enddatum muss am oder nach dem Beginn liegen.</string>
 
     <string name="planner_delete_title">Reise löschen?</string>
-    <string name="planner_delete_body">Entfernt die geplante Reise und ihre Anhänge.</string>
+    <string name="planner_delete_body">Entfernt die geplante Reise und ihre Anhänge. Das lässt sich nicht rückgängig machen.</string>
     <string name="planner_delete_confirm">Löschen</string>
 
     <string name="planner_evidence_section">Buchungsbestätigungen</string>
-    <string name="planner_evidence_hint_new">Speichere die Reise zuerst, dann kannst du Bestätigungen anhängen.</string>
     <string name="planner_add_photo">Foto hinzufügen</string>
     <string name="planner_add_document">PDF hinzufügen</string>
     <string name="planner_adding">Wird hinzugefügt…</string>
     <string name="planner_evidence_empty">Noch keine Anhänge.</string>
     <string name="planner_evidence_kind_title">Welche Art von Anhang?</string>
-
-    <!-- Projizierte Auswirkung ("Was-wäre-wenn") -->
-    <string name="planner_projection_title">Projizierte Auswirkung</string>
-    <string name="planner_projection_caption">Wenn du diese Reisen machst — ändert deine erfassten Tage nicht.</string>
-    <string name="planner_projection_schengen">Schengen 90/180</string>
-    <string name="planner_schengen_ok">%1$d / %2$d Tage im Maximum</string>
-    <string name="planner_schengen_breach">Limit überschritten — %1$d / %2$d Tage bis %3$s</string>
-    <string name="planner_projection_residency">183-Tage-Ansässigkeit</string>
-    <string name="planner_residency_crosses">%1$s — %2$d Tage, überschreitet %3$d</string>
-    <string name="planner_residency_ok">%1$s — %2$d / %3$d Tage</string>
-    <string name="planner_projection_visas">Visa</string>
-    <string name="planner_visa_needs">%1$s — Visum nötig</string>
-    <string name="planner_visa_expires_before">%1$s — Visum läuft vor der Reise ab</string>
-    <string name="planner_visa_covered">%1$s — Visum deckt ab</string>
-    <string name="planner_visa_none">%1$s — kein Visum nötig</string>
 
     <!-- Beleg-Überführung (durchgeführte Reise → erfasster Aufenthalt) -->
     <string name="planner_graduate_title">Diese Reise hat stattgefunden</string>
@@ -119,41 +133,4 @@
     <string name="planner_graduate_confirm_title">Zu den Nachweisen verschieben?</string>
     <string name="planner_graduate_confirm_body">Die Anhänge werden zu deinem erfassten Aufenthalt verschoben und diese geplante Reise wird entfernt.</string>
     <string name="planner_graduate_confirm_ok">Verschieben</string>
-
-    <!-- Kurzlebiges Was-wäre-wenn -->
-    <string name="planner_whatif_title">Was-wäre-wenn</string>
-    <string name="planner_whatif_entry">Was-wäre-wenn-Planer</string>
-    <string name="planner_whatif_caption">Reisen ausprobieren, ohne zu speichern — sie beeinflussen nur diese Vorschau, bis du sie übernimmst.</string>
-    <plurals name="planner_whatif_baseline">
-        <item quantity="one">Zusätzlich zu deiner %1$d gespeicherten Reise.</item>
-        <item quantity="other">Zusätzlich zu deinen %1$d gespeicherten Reisen.</item>
-    </plurals>
-    <string name="planner_whatif_drafts_section">Entwurfsreisen</string>
-    <string name="planner_whatif_empty">Füge unten eine Reise hinzu, um ihre projizierte Auswirkung zu sehen.</string>
-    <string name="planner_whatif_add_section">Hypothetische Reise hinzufügen</string>
-    <string name="planner_whatif_add_button">Zum Was-wäre-wenn hinzufügen</string>
-    <string name="planner_whatif_remove">Entfernen</string>
-    <string name="planner_whatif_commit">Änderungen speichern</string>
-    <plurals name="planner_whatif_gap">
-        <item quantity="one">%1$d Tag frei — zum Füllen tippen</item>
-        <item quantity="other">%1$d Tage frei — zum Füllen tippen</item>
-    </plurals>
-    <string name="planner_whatif_conflict_title">Überlappende Reisen anpassen?</string>
-    <string name="planner_whatif_conflict_body">Deine Änderung überschneidet sich mit anderen Reisen. Sie werden wie gezeigt angepasst.</string>
-    <string name="planner_whatif_conflict_now">Jetzt</string>
-    <string name="planner_whatif_conflict_after">Danach</string>
-    <string name="planner_whatif_conflict_apply">Übernehmen</string>
-    <string name="planner_whatif_remove_ev_title">Reise mit Anhängen entfernen?</string>
-    <string name="planner_whatif_remove_ev_body">Diese Reise hat Buchungsbestätigungen. Wenn du sie entfernst und speicherst, werden sie gelöscht.</string>
-    <string name="planner_whatif_clash_removed">%1$s entfernt</string>
-    <string name="planner_whatif_clash_shrunk">%1$s verschoben auf %2$s – %3$s</string>
-    <string name="planner_whatif_clash_split">%1$s um diese Reise in zwei Teile geteilt</string>
-
-    <!-- Limit-Fix-Optimierer -->
-    <string name="planner_fix_section">Wege, unter das Limit zu kommen</string>
-    <plurals name="planner_fix_shorten">
-        <item quantity="one">%1$s um %2$d Tag kürzen</item>
-        <item quantity="other">%1$s um %2$d Tage kürzen</item>
-    </plurals>
-    <string name="planner_fix_remove">%1$s entfernen</string>
 </resources>

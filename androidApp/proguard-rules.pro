@@ -1,8 +1,8 @@
 # R8 / ProGuard rules for the release build.
 # Most libraries here (Compose, Koin's constructor DSL, SQLDelight, kotlinx-
 # coroutines) ship their own consumer rules and need nothing. The rules below
-# cover the two things R8 can actually break in this app: kotlinx.serialization
-# (type-safe Navigation routes + any @Serializable model) and MapLibre's JNI.
+# cover the thing R8 can actually break in this app: kotlinx.serialization
+# (type-safe Navigation routes + any @Serializable model).
 
 # ---- kotlinx.serialization (canonical keep set) ----
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
@@ -48,11 +48,6 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keepclassmembers class * extends androidx.room.RoomDatabase { <init>(); }
 -dontwarn androidx.room.**
-
-# ---- MapLibre (defensive; the AAR ships consumer rules, but its native
-#      bindings must survive) ----
--keep class org.maplibre.android.** { *; }
--dontwarn org.maplibre.android.**
 
 # ---- Silence notes for reflection-free DI/logging ----
 -dontwarn kotlinx.**

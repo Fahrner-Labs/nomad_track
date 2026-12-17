@@ -85,7 +85,6 @@ class ListScreensNoFabTest {
                     actions = PlannerScreenActions(
                         onAddTrip = { added = true },
                         onTripClick = {},
-                        onWhatIfClick = {},
                         onVisaClick = {},
                         onProfileClick = {},
                         onSettingsClick = {},

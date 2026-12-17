@@ -24,9 +24,9 @@ data class OpenSourceComponent(
 
 /**
  * The notable third-party components bundled in the app, for attribution.
- * Hand-curated — review when dependencies change. Most are Apache-2.0; MapLibre
- * is BSD-2-Clause, the country-boundary data is public domain, circle-flags is
- * MIT and Lucide is ISC with its Feather-derived icons MIT. Full notices are in
+ * Hand-curated — review when dependencies change. Most are Apache-2.0; the
+ * country-boundary data is public domain, circle-flags is MIT and Lucide is
+ * ISC with its Feather-derived icons MIT. Full notices are in
  * THIRD_PARTY_NOTICES.md.
  */
 val OPEN_SOURCE_COMPONENTS = listOf(
@@ -35,7 +35,6 @@ val OPEN_SOURCE_COMPONENTS = listOf(
     OpenSourceComponent("Koin", "Apache-2.0", "https://insert-koin.io"),
     OpenSourceComponent("SQLDelight", "Apache-2.0", "https://github.com/cashapp/sqldelight"),
     OpenSourceComponent("Kermit", "Apache-2.0", "https://github.com/touchlab/Kermit"),
-    OpenSourceComponent("MapLibre Native", "BSD-2-Clause", "https://github.com/maplibre/maplibre-native"),
     OpenSourceComponent("Haze", "Apache-2.0", "https://github.com/chrisbanes/haze"),
     OpenSourceComponent("Natural Earth (country boundary data)", "Public domain", "https://www.naturalearthdata.com"),
     OpenSourceComponent(

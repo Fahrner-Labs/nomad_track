@@ -56,9 +56,6 @@ sealed interface NomadTrackRoute {
     data class CountryDetail(val countryCode: String) : NomadTrackRoute
 
     @Serializable
-    data object Map : NomadTrackRoute
-
-    @Serializable
     data object WeakDays : NomadTrackRoute
 
     @Serializable
@@ -78,9 +75,6 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data class PlannedTripEditor(val tripId: Long? = null) : NomadTrackRoute
-
-    @Serializable
-    data object WhatIf : NomadTrackRoute
 
     @Serializable
     data object About : NomadTrackRoute
