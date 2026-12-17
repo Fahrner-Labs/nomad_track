@@ -95,9 +95,30 @@ data class TripSimulation(
     val visas: List<TripVisaCheck>,
     /** Every trip projection that feeds the Trips screen's lines and loud element. */
     val projections: List<TripProjection> = emptyList(),
+    /** Each overlapping pair of planned trips, once from each trip's point of view. */
+    val overlaps: List<TripOverlap> = emptyList(),
 ) {
     val isEmpty: Boolean get() = schengen == null && residency.isEmpty() && visas.isEmpty()
 }
+
+/**
+ * A pair of planned trips that share at least one calendar day. Both trips stay
+ * in the plan; a shared day counts once, for the trip that starts later (ties
+ * go to the later-saved trip, higher id). [thisTripDays] is the trip's counted
+ * days after every overlap.
+ */
+data class TripOverlap(
+    val tripId: Long,
+    val otherTripId: Long,
+    val otherCountryCode: String,
+    val otherStartDate: LocalDate,
+    val otherEndDate: LocalDate,
+    val overlapStart: LocalDate,
+    val overlapEnd: LocalDate,
+    val overlapDays: Int,
+    val thisTripCountsOverlap: Boolean,
+    val thisTripDays: Int,
+)
 
 /**
  * Synthetic [CountryStay] for a planned trip. Marked [StaySource.MANUAL] so its
@@ -105,13 +126,15 @@ data class TripSimulation(
  * country zone — the same zone this conversion buckets the dates in, so the
  * engines attribute exactly [PlannedTrip.startDate]..[PlannedTrip.endDate].
  */
-fun PlannedTrip.toSyntheticStay(): CountryStay {
+fun PlannedTrip.toSyntheticStay(): CountryStay = toSyntheticStay(startDate, endDate)
+
+private fun PlannedTrip.toSyntheticStay(from: LocalDate, to: LocalDate): CountryStay {
     val zone = CountryTimeZones.zoneFor(countryCode)
     return CountryStay(
         id = 0L,
         countryCode = countryCode,
-        entryAt = startDate.atStartOfDayIn(zone),
-        exitAt = endDate.atStartOfDayIn(zone),
+        entryAt = from.atStartOfDayIn(zone),
+        exitAt = to.atStartOfDayIn(zone),
         entryLat = null,
         entryLng = null,
         exitLat = null,
@@ -136,7 +159,8 @@ fun simulateTrips(
 ): TripSimulation {
     if (plannedTrips.isEmpty()) return TripSimulation(null, emptyList(), emptyList())
 
-    val synthetic = plannedTrips.map { it.toSyntheticStay() }
+    val daysByTrip = assignPlannedDays(plannedTrips)
+    val synthetic = effectiveSyntheticStays(plannedTrips, daysByTrip)
     val projectedStays = realStays + synthetic
 
     val schengen = schengenImpact(
@@ -149,6 +173,7 @@ fun simulateTrips(
     val projections = buildTripProjections(
         realStays = realStays,
         plannedTrips = plannedTrips,
+        daysByTrip = daysByTrip,
         schengen = schengen,
         residency = residency,
         visaChecks = visaChecks,
@@ -163,7 +188,93 @@ fun simulateTrips(
         residency = residency,
         visas = visaChecks,
         projections = projections,
+        overlaps = computeTripOverlaps(plannedTrips, daysByTrip),
     )
+}
+
+private fun assignPlannedDays(plannedTrips: List<PlannedTrip>): Map<Long, Set<LocalDate>> {
+    val ordered = plannedTrips.sortedWith(compareBy<PlannedTrip> { it.startDate }.thenBy { it.id })
+    val ownerByDay = mutableMapOf<LocalDate, Long>()
+    for (trip in ordered) {
+        var day = trip.startDate
+        while (day <= trip.endDate) {
+            ownerByDay[day] = trip.id
+            day = day.plus(1, DateTimeUnit.DAY)
+        }
+    }
+    val daysByTrip = ordered.associate { it.id to linkedSetOf<LocalDate>() }.toMutableMap()
+    ownerByDay.forEach { (day, tripId) -> daysByTrip.getValue(tripId).add(day) }
+    return daysByTrip
+}
+
+private fun effectiveSyntheticStays(
+    plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>> = assignPlannedDays(plannedTrips),
+): List<CountryStay> = plannedTrips.flatMap { trip ->
+    contiguousRanges(daysByTrip[trip.id].orEmpty().sorted()).map { (start, end) ->
+        trip.toSyntheticStay(start, end)
+    }
+}
+
+private fun contiguousRanges(days: List<LocalDate>): List<Pair<LocalDate, LocalDate>> {
+    if (days.isEmpty()) return emptyList()
+    val ranges = mutableListOf<Pair<LocalDate, LocalDate>>()
+    var start = days.first()
+    var previous = start
+    for (day in days.drop(1)) {
+        if (day == previous.plus(1, DateTimeUnit.DAY)) {
+            previous = day
+        } else {
+            ranges += start to previous
+            start = day
+            previous = day
+        }
+    }
+    ranges += start to previous
+    return ranges
+}
+
+private fun computeTripOverlaps(
+    plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>>,
+): List<TripOverlap> {
+    val out = mutableListOf<TripOverlap>()
+    for (i in plannedTrips.indices) {
+        for (j in i + 1 until plannedTrips.size) {
+            val a = plannedTrips[i]
+            val b = plannedTrips[j]
+            val start = maxOf(a.startDate, b.startDate)
+            val end = minOf(a.endDate, b.endDate)
+            if (start > end) continue
+            val days = start.daysUntil(end).toInt() + 1
+            val aIsLater = compareValuesBy(a, b, { it.startDate }, { it.id }) > 0
+            out += TripOverlap(
+                tripId = a.id,
+                otherTripId = b.id,
+                otherCountryCode = b.countryCode,
+                otherStartDate = b.startDate,
+                otherEndDate = b.endDate,
+                overlapStart = start,
+                overlapEnd = end,
+                overlapDays = days,
+                thisTripCountsOverlap = aIsLater,
+                thisTripDays = daysByTrip[a.id]?.size ?: 0,
+            )
+            out += TripOverlap(
+                tripId = b.id,
+                otherTripId = a.id,
+                otherCountryCode = a.countryCode,
+                otherStartDate = a.startDate,
+                otherEndDate = a.endDate,
+                overlapStart = start,
+                overlapEnd = end,
+                overlapDays = days,
+                thisTripCountsOverlap = !aIsLater,
+                thisTripDays = daysByTrip[b.id]?.size ?: 0,
+            )
+        }
+    }
+    return out
 }
 
 private fun schengenImpact(
@@ -273,6 +384,7 @@ private fun residencyImpact(
 private fun buildTripProjections(
     realStays: List<CountryStay>,
     plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>>,
     schengen: SchengenImpact?,
     residency: List<ResidencyImpact>,
     visaChecks: List<TripVisaCheck>,
@@ -319,6 +431,7 @@ private fun buildTripProjections(
         val anchor = residencyProjectionAnchor(
             impact = impact,
             plannedTrips = plannedTrips,
+            daysByTrip = daysByTrip,
             realStays = realStays,
             today = today,
             taxYearStartMonth = taxYearStartMonth,
@@ -344,6 +457,7 @@ private fun buildTripProjections(
 private fun residencyProjectionAnchor(
     impact: ResidencyImpact,
     plannedTrips: List<PlannedTrip>,
+    daysByTrip: Map<Long, Set<LocalDate>>,
     realStays: List<CountryStay>,
     today: LocalDate,
     taxYearStartMonth: Int,
@@ -359,7 +473,7 @@ private fun residencyProjectionAnchor(
     val window = taxYearWindow(today, taxYearStartMonth)
     var firstLoud: PlannedTrip? = null
     for (i in countryTrips.indices) {
-        val prefixStays = realStays + countryTrips.take(i + 1).map { it.toSyntheticStay() }
+        val prefixStays = realStays + effectiveSyntheticStays(countryTrips.take(i + 1), daysByTrip)
         val days = calculateDaysInCountries(prefixStays, window, now)[impact.countryCode] ?: 0
         if (days >= impact.threshold) return countryTrips[i]
         if (firstLoud == null && taxLimitStatusLevel(days, impact.threshold, thresholds).isLoud) {

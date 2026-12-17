@@ -37,6 +37,7 @@ object NomadIcons {
     val ChartNoAxesColumn: ImageVector by lazy { buildChartNoAxesColumn(StrokeWidth) }
     val ChartNoAxesCombined: ImageVector by lazy { buildChartNoAxesCombined(StrokeWidth) }
     val Check: ImageVector by lazy { buildCheck(StrokeWidth) }
+    val ChevronDown: ImageVector by lazy { buildChevronDown(StrokeWidth) }
     val ChevronLeft: ImageVector by lazy { buildChevronLeft(StrokeWidth) }
     val ChevronRight: ImageVector by lazy { buildChevronRight(StrokeWidth) }
     val CircleCheckBig: ImageVector by lazy { buildCircleCheckBig(StrokeWidth) }
@@ -62,6 +63,7 @@ object NomadIcons {
     val Images: ImageVector by lazy { buildImages(StrokeWidth) }
     val Info: ImageVector by lazy { buildInfo(StrokeWidth) }
     val Languages: ImageVector by lazy { buildLanguages(StrokeWidth) }
+    val Layers: ImageVector by lazy { buildLayers(StrokeWidth) }
     val LocateFixed: ImageVector by lazy { buildLocateFixed(StrokeWidth) }
     val Lock: ImageVector by lazy { buildLock(StrokeWidth) }
     val Luggage: ImageVector by lazy { buildLuggage(StrokeWidth) }
@@ -106,6 +108,7 @@ object NomadIcons {
         "chart-no-axes-column",
         "chart-no-axes-combined",
         "check",
+        "chevron-down",
         "chevron-left",
         "chevron-right",
         "circle-check-big",
@@ -131,6 +134,7 @@ object NomadIcons {
         "images",
         "info",
         "languages",
+        "layers",
         "locate-fixed",
         "lock",
         "luggage",
@@ -191,6 +195,7 @@ object NomadIcons {
         "chart-no-axes-column" to ::buildChartNoAxesColumn,
         "chart-no-axes-combined" to ::buildChartNoAxesCombined,
         "check" to ::buildCheck,
+        "chevron-down" to ::buildChevronDown,
         "chevron-left" to ::buildChevronLeft,
         "chevron-right" to ::buildChevronRight,
         "circle-check-big" to ::buildCircleCheckBig,
@@ -216,6 +221,7 @@ object NomadIcons {
         "images" to ::buildImages,
         "info" to ::buildInfo,
         "languages" to ::buildLanguages,
+        "layers" to ::buildLayers,
         "locate-fixed" to ::buildLocateFixed,
         "lock" to ::buildLock,
         "luggage" to ::buildLuggage,
@@ -871,6 +877,23 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("M20 6 9 17l-5-5"),
+        )
+        }.build()
+
+    private fun buildChevronDown(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "ChevronDown",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("m6 9 6 6 6-6"),
         )
         }.build()
 
@@ -1661,6 +1684,37 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("M14 18h6"),
+        )
+        }.build()
+
+    private fun buildLayers(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "Layers",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"),
         )
         }.build()
 

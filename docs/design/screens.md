@@ -71,18 +71,18 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 47 | Personal document editor — add | FAH-706 `form` | kit, awaiting approval |
 | 48 | Personal document editor — edit | FAH-706 `form` edit | kit, awaiting approval |
 | 49 | Personal document editor — type/country pickers | FAH-706 `dialog` option, country | kit, awaiting approval |
-| 50 | Trips list — populated | FAH-707 `trips` (default, calm, over, overlap, no-data) | drawn, awaiting merge; overlap marker, add button under the header |
-| 51 | Trips list — empty | FAH-707 `trips` empty | drawn, awaiting merge |
-| 52 | Trips list — loading | FAH-707 `trips` loading | drawn, awaiting merge |
-| 53 | Planned trip editor — add | FAH-707 `trip` (live projection: default, ok, over, overlap, no-data, draft) | drawn, awaiting merge; replaces the FAH-706 form for this screen |
-| 54 | Planned trip editor — edit (“Edit Trip”) | FAH-707 `trip` (same editor, filled) | drawn, awaiting merge |
-| 55 | Planned trip editor — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
+| 50 | Trips list — populated | FAH-707 `trips` (default, calm, over, overlap, no-data) | approved; overlap marker, add button under the header; built in FAH-723 |
+| 51 | Trips list — empty | FAH-707 `trips` empty | approved; built in FAH-723 |
+| 52 | Trips list — loading | FAH-707 `trips` loading | approved; built in FAH-723 |
+| 53 | Planned trip editor — add | FAH-707 `trip` (live projection: default, ok, over, overlap, no-data, draft) | approved; replaces the FAH-706 form for this screen; built in FAH-723 |
+| 54 | Planned trip editor — edit (“Edit Trip”) | FAH-707 `trip` (same editor, filled) | approved; built in FAH-723 |
+| 55 | Planned trip editor — delete confirm | FAH-706 `dialog` destructive | approved; built in FAH-723 |
 | 56 | Planned trip editor — graduate card / confirm | FAH-719 `dialogs.html` `graduate` (default, one, busy, confirm) | drawn, awaiting merge |
-| 57 | What-If — populated (screen) | none: the projection is live in the trip editor, FAH-707 `trip`; planned trips in `trips` | merged into Trips |
-| 58 | What-If — empty (screen) | none: Trips empty, FAH-707 `trips` empty | merged into Trips |
-| 59 | What-If — trip editor sheet, add | FAH-707 `trip` (draft state is the unsaved "what if") | merged into Trips |
-| 60 | What-If — trip editor sheet, edit | FAH-707 `trip` | merged into Trips |
-| 61 | What-If — conflict panel / remove-with-attachments confirm | Overlap is shown in the Trips list and the editor (FAH-707 `trips` overlap, `trip` overlap); conflict panel gone; remove confirm: FAH-706 `dialog` destructive | merged into Trips |
+| 57 | What-If — populated (screen) | none: the projection is live in the trip editor, FAH-707 `trip`; planned trips in `trips` | merged into Trips; screen, route and entry point removed in FAH-723 |
+| 58 | What-If — empty (screen) | none: Trips empty, FAH-707 `trips` empty | merged into Trips; screen, route and entry point removed in FAH-723 |
+| 59 | What-If — trip editor sheet, add | FAH-707 `trip` (draft state is the unsaved "what if") | merged into Trips; sheet removed in FAH-723 |
+| 60 | What-If — trip editor sheet, edit | FAH-707 `trip` | merged into Trips; sheet removed in FAH-723 |
+| 61 | What-If — conflict panel / remove-with-attachments confirm | Overlap is shown in the Trips list and the editor (FAH-707 `trips` overlap, `trip` overlap); conflict panel gone; remove confirm: FAH-706 `dialog` destructive | merged into Trips; conflict panel removed, overlap shown in list and editor, delete confirm in FAH-723 |
 | 62 | Statistics — full | FAH-658 `stats` | approved; built on the kit |
 | 63 | Statistics — little data | FAH-658 `r2-stats-data` | approved; built on the kit |
 | 64 | Statistics — empty | FAH-658 `stats` + FAH-706 `states` empty | approved; built on the kit |
@@ -107,7 +107,7 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 83 | Settings — Share diagnostic logs | none (kit: handoff) | needs frame |
 | 84 | Settings — About & legal / open-source licences | none | needs frame |
 | 85 | Avatar menu dropdown | none (menu pattern in `header` pushed-menu is an overflow menu, not the avatar menu) | needs frame |
-| 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed |
+| 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed; Map screen, route, view model and MapLibre dependency removed in FAH-723 |
 | 87 | Share receiver — empty | none | needs frame |
 | 88 | Share receiver — loading / ready / failed / no-documents states | none | needs frame |
 | 89 | Settings — Rules sub-screen (Home country, Tax-year start, 183-day estimate, Schengen) | FAH-707 `rules` | drawn, awaiting merge; new |

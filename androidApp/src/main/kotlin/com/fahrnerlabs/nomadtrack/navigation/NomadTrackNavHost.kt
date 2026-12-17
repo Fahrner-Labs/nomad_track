@@ -34,7 +34,6 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import com.fahrnerlabs.nomadtrack.diagnostics.DiagnosticsScreen
 import com.fahrnerlabs.nomadtrack.diagnostics.TrackingHealthScreen
-import com.fahrnerlabs.nomadtrack.map.MapScreen
 import com.fahrnerlabs.nomadtrack.evidence.StayDetailScreen
 import com.fahrnerlabs.nomadtrack.permission.PermissionOnboardingScreen
 import com.fahrnerlabs.nomadtrack.permission.TrackingSetupScreen
@@ -80,7 +79,6 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
-import com.fahrnerlabs.nomadtrack.planner.WhatIfScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannedTripEditorScreen
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import com.fahrnerlabs.nomadtrack.visa.VisaDetailScreen
@@ -284,12 +282,6 @@ fun NomadTrackNavHost(
                 pagerState.animateScrollToPage(PLANNER_PAGE)
             }
         }
-        composable<NomadTrackRoute.WhatIf> {
-            WhatIfScreen(
-                onBack = { navController.popBackStack() },
-                contentPadding = contentPadding,
-            )
-        }
         composable<NomadTrackRoute.PlannedTripEditor> { backStackEntry ->
             val route = backStackEntry.toRoute<NomadTrackRoute.PlannedTripEditor>()
             PlannedTripEditorScreen(
@@ -388,13 +380,6 @@ fun NomadTrackNavHost(
                 contentPadding = contentPadding,
             )
             }
-        }
-        composable<NomadTrackRoute.Map> {
-            MapScreen(
-                onBack = { navController.popBackStack() },
-                onCountryClick = { code -> navController.navigate(NomadTrackRoute.CountryDetail(code)) },
-                contentPadding = contentPadding,
-            )
         }
         composable<NomadTrackRoute.WeakDays> {
             val viewModel: WeakDaysViewModel = koinViewModel()
@@ -537,7 +522,6 @@ private fun PlannerPage(navController: NavHostController, contentPadding: Paddin
         actions = PlannerScreenActions(
             onAddTrip = { navController.navigate(NomadTrackRoute.PlannedTripEditor()) },
             onTripClick = { tripId -> navController.navigate(NomadTrackRoute.PlannedTripEditor(tripId)) },
-            onWhatIfClick = { navController.navigate(NomadTrackRoute.WhatIf) },
             onVisaClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
             onProfileClick = { navController.navigate(NomadTrackRoute.Profile) },
             onSettingsClick = { navController.navigate(NomadTrackRoute.Settings) },

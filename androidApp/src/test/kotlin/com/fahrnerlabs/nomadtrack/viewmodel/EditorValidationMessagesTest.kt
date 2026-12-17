@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.domain.model.CountryStay
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
 import com.fahrnerlabs.nomadtrack.domain.model.EvidenceType
+import com.fahrnerlabs.nomadtrack.domain.model.ObserveCitizenships
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocument
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.PlannedTrip
@@ -26,6 +27,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.LimitReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.TripVisaReminderStore
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisaReminderStore
 import com.fahrnerlabs.nomadtrack.evidence.EvidenceFileStore
+import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.notifications.DocumentReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.LimitReminderTriggers
 import com.fahrnerlabs.nomadtrack.notifications.TripVisaReminderTriggers
@@ -150,6 +152,9 @@ class EditorValidationMessagesTest {
             reminderTriggers = TripVisaReminderTriggers(context, NoopTripVisaReminderStore),
             stayRepository = UnusedCountryStayRepository(),
             evidenceRepository = UnusedEvidenceRepository(),
+            visaRepository = FailingVisaRepository(),
+            observeCitizenships = ObserveCitizenships(FailingPersonalDocumentRepository(), kotlin.time.Clock.System),
+            userPreferences = AndroidUserPreferences(context),
         )
 
         viewModel.save(
@@ -168,7 +173,7 @@ class EditorValidationMessagesTest {
 }
 
 private class FailingPersonalDocumentRepository : PersonalDocumentRepository {
-    override fun observeAll(): Flow<List<PersonalDocument>> = notUsed()
+    override fun observeAll(): Flow<List<PersonalDocument>> = flowOf(emptyList())
 
     override suspend fun getAll(): List<PersonalDocument> = notUsed()
 
@@ -208,7 +213,7 @@ private class FailingPersonalDocumentRepository : PersonalDocumentRepository {
 }
 
 private class FailingVisaRepository : VisaRepository {
-    override fun observeAll(): Flow<List<Visa>> = notUsed()
+    override fun observeAll(): Flow<List<Visa>> = flowOf(emptyList())
 
     override suspend fun getAll(): List<Visa> = notUsed()
 
@@ -277,7 +282,7 @@ private object NoopVisaReminderStore : VisaReminderStore {
 }
 
 private class FailingPlannedTripRepository : PlannedTripRepository {
-    override fun observeAll(): Flow<List<PlannedTrip>> = notUsed()
+    override fun observeAll(): Flow<List<PlannedTrip>> = flowOf(emptyList())
 
     override suspend fun getAll(): List<PlannedTrip> = notUsed()
 

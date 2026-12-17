@@ -9,10 +9,4 @@
     <string name="shell_tab_settings">Einstellungen</string>
     <!-- Account avatar (top-bar action opening Profile / Settings) -->
     <string name="shell_account_menu">Profil und Einstellungen</string>
-    <!-- Map screen -->
-    <string name="shell_map_title">Karte</string>
-    <string name="shell_map_window_this_year">Dieses Jahr</string>
-    <string name="shell_map_window_tax_year">Steuerjahr</string>
-    <string name="shell_map_window_all_time">Gesamter Zeitraum</string>
-    <string name="map_period_all_time">Gesamt</string>
 </resources>

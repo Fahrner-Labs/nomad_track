@@ -17,7 +17,7 @@ fun periodLabel(period: StatsPeriod): String = when (period) {
     is StatsPeriod.TaxYear ->
         stringResource(R.string.stats_period_tax_year, period.startYear, period.endYearTwoDigit)
     StatsPeriod.AllTime ->
-        stringResource(R.string.map_period_all_time)
+        stringResource(R.string.stats_period_all_time)
 }
 
 /**

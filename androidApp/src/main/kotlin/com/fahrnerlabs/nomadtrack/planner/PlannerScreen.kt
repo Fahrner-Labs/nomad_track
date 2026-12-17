@@ -16,16 +16,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.model.PlannerUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 fun PlannerScreen(
@@ -80,17 +82,23 @@ private fun TripsContent(
     contentPadding: PaddingValues,
 ) {
     val colors = MaterialTheme.nomadColors
+    val footer = if (state.hasOverlap()) {
+        stringResource(R.string.planner_footer_note) + " " +
+            stringResource(R.string.planner_footer_note_overlap)
+    } else {
+        stringResource(R.string.planner_footer_note)
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding.plusBottom(16.dp),
+        contentPadding = contentPadding.plusBottom(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "trips-add") {
-            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
                 NomadButton(
-                    text = stringResource(R.string.planner_plan_trip),
+                    text = stringResource(R.string.planner_add),
                     onClick = actions.onAddTrip,
-                    modifier = Modifier.testTag("trips_plan_button"),
+                    modifier = Modifier.testTag("trips_plan_button").padding(top = 8.dp),
                     style = if (state.loud != null) {
                         NomadButtonStyle.Secondary
                     } else {
@@ -109,25 +117,31 @@ private fun TripsContent(
         }
         state.loud?.let { loud ->
             item(key = "trips-loud") {
-                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                     TripsLoudCard(loud = loud, actions = actions)
                 }
             }
         }
+        item(key = "trips-section") {
+            Box(modifier = Modifier.padding(horizontal = 24.dp)) {
+                TripSectionLabel(text = stringResource(R.string.planner_planned_section))
+            }
+        }
         items(state.trips, key = { it.id }) { trip ->
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 TripListCard(
                     trip = trip,
                     onClick = { actions.onTripClick(trip.id) },
+                    noRecordedDays = state.noRecordedDays,
                 )
             }
         }
         item(key = "trips-footer") {
             Text(
-                text = stringResource(R.string.planner_footer_note),
-                style = MaterialTheme.typography.bodySmall,
+                text = footer,
+                style = TextStyle(fontSize = 12.sp, lineHeight = 15.6.sp),
                 color = colors.muted,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 24.dp),
             )
         }
     }

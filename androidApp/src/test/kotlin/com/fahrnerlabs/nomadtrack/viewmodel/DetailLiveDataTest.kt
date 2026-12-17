@@ -186,6 +186,9 @@ class DetailLiveDataTest {
         reminderTriggers = TripVisaReminderTriggers(context, SharedPrefsTripVisaReminderStore(context)),
         stayRepository = stays,
         evidenceRepository = evidence,
+        visaRepository = visas,
+        observeCitizenships = ObserveCitizenships(documents, clock),
+        userPreferences = AndroidUserPreferences(context),
         clock = clock,
     )
 

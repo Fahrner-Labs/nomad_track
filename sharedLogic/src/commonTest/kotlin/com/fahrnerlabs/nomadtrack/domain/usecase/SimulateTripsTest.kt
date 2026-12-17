@@ -335,12 +335,12 @@ class SimulateTripsTest {
         // Two Schengen trips sum to 85 of 90, while the Japan visa expires before its trip.
         val franceTrip = trip(1, "FR", LocalDate(2027, 1, 1), LocalDate(2027, 2, 28))
         val spainTrip = trip(2, "ES", LocalDate(2027, 3, 1), LocalDate(2027, 3, 26))
-        val japanTrip = trip(3, "JP", LocalDate(2027, 1, 20), LocalDate(2027, 2, 10))
+        val japanTrip = trip(3, "JP", LocalDate(2027, 4, 1), LocalDate(2027, 4, 10))
         val sim = simulateTrips(
             realStays = emptyList(),
             plannedTrips = listOf(franceTrip, spainTrip, japanTrip),
             visas = listOf(
-                visa(7, "JP", LocalDate(2027, 1, 4)),
+                visa(7, "JP", LocalDate(2027, 3, 1)),
                 visa(8, "ES", LocalDate(2027, 3, 26)),
             ),
             citizenships = setOf("US"),
@@ -550,4 +550,56 @@ class SimulateTripsTest {
         assertEquals(StatusLevel.WARNING, projection.level)
         assertTrue(projection.projectedDays >= projection.threshold)
     }
+    @Test
+    fun `a newly saved trip with the highest id wins a same-start tie`() {
+        val referenceToday = LocalDate(2027, 1, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val existing = trip(1, "FR", LocalDate(2027, 3, 1), LocalDate(2027, 3, 10))
+        val newTrip = trip(Long.MAX_VALUE, "DE", LocalDate(2027, 3, 1), LocalDate(2027, 3, 5))
+        val sim = simulateTrips(
+            realStays = emptyList(),
+            plannedTrips = listOf(existing, newTrip),
+            visas = emptyList(),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        assertEquals(5, sim.residency.single { it.countryCode == "FR" }.projectedDays)
+        assertEquals(5, sim.residency.single { it.countryCode == "DE" }.projectedDays)
+        val newOverlap = sim.overlaps.single { it.tripId == newTrip.id }
+        assertTrue(newOverlap.thisTripCountsOverlap)
+        assertEquals(5, newOverlap.thisTripDays)
+        val existingOverlap = sim.overlaps.single { it.tripId == existing.id }
+        assertFalse(existingOverlap.thisTripCountsOverlap)
+        assertEquals(5, existingOverlap.thisTripDays)
+    }
+
+    @Test
+    fun `residency projection anchor follows the full plan day assignment across an overlap`() {
+        val referenceToday = LocalDate(2026, 6, 1)
+        val referenceNow = referenceToday.atStartOfDayIn(TimeZone.UTC)
+        val baseline = realStay(1, "TH", LocalDate(2026, 1, 1), LocalDate(2026, 4, 30))
+        val firstTh = trip(2, "TH", LocalDate(2026, 7, 1), LocalDate(2026, 7, 30))
+        val secondTh = trip(3, "TH", LocalDate(2026, 9, 1), LocalDate(2026, 9, 20))
+        val japan = trip(4, "JP", LocalDate(2026, 7, 20), LocalDate(2026, 8, 20))
+        val sim = simulateTrips(
+            realStays = listOf(baseline),
+            plannedTrips = listOf(firstTh, secondTh, japan),
+            visas = emptyList(),
+            citizenships = setOf("US"),
+            today = referenceToday,
+            taxYearStartMonth = 1,
+            now = referenceNow,
+        )
+
+        val th = sim.residency.single { it.countryCode == "TH" }
+        assertEquals(159, th.projectedDays)
+        val projection = sim.projections.filterIsInstance<TripProjection.Residency>().single()
+        assertEquals(secondTh.id, projection.tripId)
+        assertEquals(LocalDate(2026, 9, 20), projection.consequenceDate)
+        assertEquals(StatusLevel.WARNING, projection.level)
+    }
+
 }

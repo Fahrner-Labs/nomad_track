@@ -1,7 +1,6 @@
 package com.fahrnerlabs.nomadtrack.planner
 
 import android.app.Application
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -45,7 +44,7 @@ class PlannedTripEditorErrorTest {
         val fileStore = EvidenceFileStore(context)
         composeRule.setContent {
             NomadTrackTheme(darkTheme = false) {
-                EditorForm(
+                PlannedTripEditorContent(
                     state = PlannedTripEditorState(
                         initial = PlannedTripInitial(
                             countryCode = "",
@@ -63,14 +62,8 @@ class PlannedTripEditorErrorTest {
                         fileStore = fileStore,
                     ),
                     actions = PlannedTripEditorActions(
-                        onGraduate = {},
                         onSave = { _, _, _, _, _ -> },
-                        onAddPhoto = {},
-                        onAddDocument = {},
-                        onOpenEvidence = {},
-                        onDeleteEvidence = {},
                     ),
-                    innerPadding = PaddingValues(),
                 )
             }
         }

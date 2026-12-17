@@ -59,7 +59,6 @@ import com.fahrnerlabs.nomadtrack.tracking.AndroidTrackingController
 import com.fahrnerlabs.nomadtrack.tracking.GeofenceManager
 import com.fahrnerlabs.nomadtrack.tracking.TrackingPreferences
 import com.fahrnerlabs.nomadtrack.viewmodel.DiagnosticsViewModel
-import com.fahrnerlabs.nomadtrack.viewmodel.MapViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.OnboardingViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.SettingsViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.ShareReceiverSources
@@ -70,7 +69,6 @@ import com.fahrnerlabs.nomadtrack.viewmodel.PersonalDocumentEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannedTripEditorViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.PlannerViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.RemindersAndWarningsViewModel
-import com.fahrnerlabs.nomadtrack.viewmodel.WhatIfViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailDataSources
 import com.fahrnerlabs.nomadtrack.viewmodel.StayDetailViewModel
 import com.fahrnerlabs.nomadtrack.viewmodel.VisaDetailViewModel
@@ -208,7 +206,6 @@ val appModule = module {
     factory { RemindersAndWarningsViewModel(get()) }
     factory { DiagnosticsViewModel(get()) }
     factory { TrackingHealthViewModel(get(), get(), get(), get(), get()) }
-    factory { MapViewModel(get(), get(), get()) }
     factory { (stayId: Long) ->
         StayDetailViewModel(stayId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
@@ -240,9 +237,8 @@ val appModule = module {
     }
     factory { PlannerViewModel(get(), get(), get(), get(), get(), get()) }
     factory { (tripId: Long?) ->
-        PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get(), get())
+        PlannedTripEditorViewModel(tripId, get(), get(), get(), get(), get(), get(), get(), get(), get())
     }
-    factory { WhatIfViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
 }
 
 private fun restoreFileName(context: android.content.Context, uri: android.net.Uri): String? {

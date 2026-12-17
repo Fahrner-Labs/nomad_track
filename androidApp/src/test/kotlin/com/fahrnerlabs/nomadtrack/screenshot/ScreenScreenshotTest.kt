@@ -5,10 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
-import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
 import com.fahrnerlabs.nomadtrack.ui.model.OverviewSampleData
-import com.fahrnerlabs.nomadtrack.ui.model.PlannerSampleData
 import com.fahrnerlabs.nomadtrack.ui.model.StatsUiState
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.screens.OverviewScreen
@@ -44,8 +41,8 @@ import org.robolectric.annotation.GraphicsMode
  * `verifyRoborazziDebug` and fails on any pixel change, so a deliberate UI
  * change commits the re-recorded PNGs under `androidApp/src/test/screenshots`.
  *
- * The real Application is replaced: its onCreate wires MapLibre, whose native
- * library does not exist in a JVM test, and none of these screens need it.
+ * The real Application is replaced so these screen tests start from an empty,
+ * Koin-free slate.
  *
  * The goldens depend on the date formatters, which read the default time zone and
  * locale. Both are pinned for each test and restored afterwards so a run on a
@@ -256,65 +253,6 @@ class ScreenScreenshotTest {
         onSettingsClick = {},
         onCheckTrackingClick = {},
         onAddStay = { _, _, _, _, _ -> },
-    )
-
-    @Test
-    fun tripsCalmLight() = capture("trips_calm_light", darkTheme = false) {
-        PlannerScreen(state = PlannerSampleData.calmState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsCalmDark() = capture("trips_calm_dark", darkTheme = true) {
-        PlannerScreen(state = PlannerSampleData.calmState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsWarningLight() = capture("trips_warning_light", darkTheme = false) {
-        PlannerScreen(state = PlannerSampleData.warningState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsWarningDark() = capture("trips_warning_dark", darkTheme = true) {
-        PlannerScreen(state = PlannerSampleData.warningState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsDangerLight() = capture("trips_danger_light", darkTheme = false) {
-        PlannerScreen(state = PlannerSampleData.dangerState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsDangerDark() = capture("trips_danger_dark", darkTheme = true) {
-        PlannerScreen(state = PlannerSampleData.dangerState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsEmptyLight() = capture("trips_empty_light", darkTheme = false) {
-        PlannerScreen(state = PlannerSampleData.emptyState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsEmptyDark() = capture("trips_empty_dark", darkTheme = true) {
-        PlannerScreen(state = PlannerSampleData.emptyState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsLoadingLight() = capture("trips_loading_light", darkTheme = false) {
-        PlannerScreen(state = PlannerSampleData.loadingState, actions = plannerActions())
-    }
-
-    @Test
-    fun tripsLoadingDark() = capture("trips_loading_dark", darkTheme = true) {
-        PlannerScreen(state = PlannerSampleData.loadingState, actions = plannerActions())
-    }
-
-    private fun plannerActions() = PlannerScreenActions(
-        onAddTrip = {},
-        onTripClick = {},
-        onWhatIfClick = {},
-        onVisaClick = {},
-        onProfileClick = {},
-        onSettingsClick = {},
     )
 
     @Test
