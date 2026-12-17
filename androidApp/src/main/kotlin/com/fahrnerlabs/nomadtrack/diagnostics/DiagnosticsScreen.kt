@@ -17,7 +17,6 @@ import org.koin.compose.koinInject
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonthTime
@@ -36,6 +35,7 @@ import com.fahrnerlabs.nomadtrack.R
 import org.koin.compose.viewmodel.koinViewModel
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
 
 
@@ -52,7 +52,7 @@ fun DiagnosticsScreen(
     val fileLogWriter = koinInject<FileLogWriter>()
     val noLogsMessage = stringResource(R.string.diag_no_logs)
 
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

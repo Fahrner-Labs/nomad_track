@@ -22,7 +22,8 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 | `StatusMark` | The Dive Hub circle-check, triangle and octagon at 16, 20 or 26 dp; always next to level text. |
 | `NomadButton` | The only button: style `Primary`, `Secondary`, `Quiet`, `Destructive`; size `Regular` (48 dp, 14 sp, padding 10/16) or `Compact` (36 dp face in a 48 dp touch target, 13 sp, padding 6/14); optional leading icon slot (18 dp Regular, 16 dp Compact; an 8/6 dp gap); `loading`, `enabled`, `danger` (low-emphasis Quiet/Secondary) and `block`; 12 dp rectangle from `MaterialTheme.shapes.button` (owner decision 2026-12-15 against the full pill, FAH-707: one shape family with fields, segmented control and cards; applies to all styles, Compact and `HoldToConfirmButton`). Raw M3 `Button`, `FilledTonalButton`, `OutlinedButton`, `TextButton` are banned in screens and guarded by `NomadButtonTest`. |
 | `NomadIconButton` | A 48 dp icon-only action for headers; needs a content description. |
-| `ScreenHeader` | One header: `TopLevel` (title, avatar on one row, optional subtitle) or `Pushed` (back or close, title, optional subtitle, up to two actions, overflow at large font). Replaces every `LargeTopAppBar` and `TopAppBar`. |
+| `ScreenHeader` | One header, pinned with an opaque `page` background including the status-bar inset: `TopLevel` (title, avatar on one row, optional subtitle) or `Pushed` (back or close, title, optional subtitle, up to two actions, overflow at large font). Content starts below it and scrolls underneath it; a 1 dp `outline` divider appears only once content has scrolled under it. Replaces every `LargeTopAppBar` and `TopAppBar`. |
+| `ScreenScaffold` | The kit screen scaffold for `ScreenHeader`: reserves the header slot (including its status-bar inset), lets the content scroll under the opaque header starting below it, and tells the header when to show its divider. Raw M3 `Scaffold` around a `ScreenHeader` is banned and guarded by `ScreenKitCheck`. |
 | `NomadNavigationBar` | Three destinations, solid, no indicator pill, outline icons, optional status badge. |
 | `DetailScreen` | Scaffold for stay, visa and document detail: `ScreenHeader.Pushed` with an Edit action, a scrolling column of `StatusBlock`, `FactRow` card, `AttachmentSection`, the Delete button last. |
 | `StatusBlock` | The level line (mark, text), a bar and one supporting sentence; calm by default, the loud fill only when it is the screen's loud element. |
@@ -70,6 +71,9 @@ foundation (button, header, navigation, icons, FAB removal); RC3 builds the scre
 
 **Headers:** title wraps, never truncates, German compounds hyphenate; at font scale 1.5 and above the second action
 moves into the overflow menu. Back is `chevron-left` (as drawn in the first mockup, FAH-658), not an arrow with a shaft; an editor shows `x`.
+The header is pinned with an opaque `page` background that includes the status-bar inset; content starts below the
+header at rest and scrolls underneath it, and a 1 dp `outline` divider shows only once content has scrolled under it.
+Screens use `ScreenScaffold` with `ScreenHeader`; they do not hand-roll header padding or background.
 
 **Navigation:** three destinations, selected by ink colour and label weight (never the accent), a badge in the
 level colour for the number of items that need attention (warning amber, danger red).

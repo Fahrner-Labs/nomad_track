@@ -1,17 +1,28 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
 import android.app.Application
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -344,6 +355,104 @@ class ScreenHeaderTest {
             "no line is ellipsized",
             (0 until layout.lineCount).none { layout.isLineEllipsized(it) },
         )
+    }
+
+    @Test
+    fun `screen scaffold keeps content below the header at rest and shows the divider only after scrolling`() {
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                ScreenScaffold(
+                    topBar = {
+                        ScreenHeader.TopLevel(
+                            title = "Today",
+                            subtitle = "26 Dec · Tracking on",
+                            onProfileClick = {},
+                            onSettingsClick = {},
+                        )
+                    },
+                ) { innerPadding ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().testTag("header_test_list"),
+                        contentPadding = innerPadding,
+                    ) {
+                        items((0 until 20).toList()) { index ->
+                            Text(
+                                text = "Row $index",
+                                modifier = Modifier.fillMaxWidth().height(64.dp).testTag("row_$index"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        val header = composeRule.onNodeWithTag("screen_header").fetchSemanticsNode().boundsInRoot
+        val firstRow = composeRule.onNodeWithTag("row_0").fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "first row (${firstRow.top}) starts below header (${header.bottom})",
+            firstRow.top >= header.bottom,
+        )
+        assertTrue(
+            "no divider before the content scrolls under the header",
+            composeRule.onAllNodesWithTag("screen_header_divider").fetchSemanticsNodes().isEmpty(),
+        )
+
+        composeRule.onNodeWithTag("header_test_list").performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("screen_header_divider").assertIsDisplayed()
+        val headerAfter = composeRule.onNodeWithTag("screen_header").fetchSemanticsNode().boundsInRoot
+        assertEquals("header stays pinned", header.top, headerAfter.top, 0.5f)
+        assertEquals("header keeps its height when the divider appears", header.height, headerAfter.height, 0.5f)
+    }
+
+    @Test
+    fun `pushed header with actions stays pinned and shows the divider on scroll`() {
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                ScreenScaffold(
+                    topBar = {
+                        ScreenHeader.Pushed(
+                            title = "Visa",
+                            subtitle = "Thailand · Tourist",
+                            onNavigationClick = {},
+                            actions = listOf(
+                                ScreenHeaderAction(NomadIcons.Pencil, "Edit") {},
+                                ScreenHeaderAction(NomadIcons.Split, "Split stay") {},
+                            ),
+                        )
+                    },
+                ) { innerPadding ->
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().testTag("pushed_test_list"),
+                        contentPadding = innerPadding,
+                    ) {
+                        items((0 until 20).toList()) { index ->
+                            Text(
+                                text = "Row $index",
+                                modifier = Modifier.fillMaxWidth().height(64.dp).testTag("pushed_row_$index"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        val header = composeRule.onNodeWithTag("screen_header").fetchSemanticsNode().boundsInRoot
+        val firstRow = composeRule.onNodeWithTag("pushed_row_0").fetchSemanticsNode().boundsInRoot
+        assertTrue(firstRow.top >= header.bottom)
+        assertTrue(composeRule.onAllNodesWithTag("screen_header_divider").fetchSemanticsNodes().isEmpty())
+
+        composeRule.onNodeWithTag("pushed_test_list").performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("screen_header_divider").assertIsDisplayed()
+        composeRule.onNodeWithText("Visa").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Edit").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Split stay").assertIsDisplayed()
+        val headerAfter = composeRule.onNodeWithTag("screen_header").fetchSemanticsNode().boundsInRoot
+        assertEquals(header.top, headerAfter.top, 0.5f)
+        assertEquals("header keeps its height when the divider appears", header.height, headerAfter.height, 0.5f)
     }
 
     @Test

@@ -2,7 +2,9 @@ package com.fahrnerlabs.nomadtrack
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -93,6 +95,7 @@ fun NomadTrackApp() {
 
         // Solid bottom bar, fixed at the bottom edge (DESIGN.md Decisions).
         Scaffold(
+            contentWindowInsets = WindowInsets.navigationBars,
             bottomBar = {
                 if (!onOnboarding) {
                     NomadNavigationBar(

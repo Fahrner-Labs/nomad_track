@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -43,6 +42,7 @@ import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.PropertyFactory
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 
 private const val COUNTRY_FILL_LAYER_ID = "country-fill"
 private const val COUNTRY_SOURCE_ID = "countries"
@@ -59,7 +59,7 @@ fun MapScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val window by viewModel.window.collectAsStateWithLifecycle()
 
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

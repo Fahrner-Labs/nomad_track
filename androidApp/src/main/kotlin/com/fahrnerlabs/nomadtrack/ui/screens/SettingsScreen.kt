@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -34,6 +33,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
@@ -128,7 +128,7 @@ fun SettingsScreen(
             action()
         }
     }
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier
             .fillMaxSize()
             .padding(contentPadding),

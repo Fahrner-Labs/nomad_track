@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -62,6 +61,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.PickerField
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderAction
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
@@ -115,7 +115,7 @@ fun PlannedTripEditorScreen(
     LaunchedEffect(result) { if (result is SaveResult.Saved) onSaved() }
     LaunchedEffect(deleted) { if (deleted) onBack() }
 
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -147,7 +147,7 @@ fun PlannedTripEditorScreen(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) { CircularProgressIndicator() }
-            return@Scaffold
+            return@ScreenScaffold
         }
         EditorForm(
             state = PlannedTripEditorState(

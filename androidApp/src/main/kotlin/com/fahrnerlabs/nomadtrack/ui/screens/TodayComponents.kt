@@ -879,19 +879,27 @@ internal fun TodayChart(
         }
 
         val axisLabelTop = bottom + axisLabelGap
-        val startX = left
-        val endX = right - endLayout.size.width
         drawLabel(chart.limit.toString(), left - 6.dp.toPx(), limitY - 6.dp.toPx(), alignRight = true)
         drawLabel("0", left - 6.dp.toPx(), bottom - 8.dp.toPx(), alignRight = true)
-        drawText(startLayout, topLeft = androidx.compose.ui.geometry.Offset(startX, axisLabelTop))
-        drawText(endLayout, topLeft = androidx.compose.ui.geometry.Offset(endX, axisLabelTop))
-        val todayLeft = xOf(chart.today) - todayLayout.size.width / 2f
-        val todayRight = todayLeft + todayLayout.size.width
-        val todayLabelFits = todayLeft >= startX + startLayout.size.width + axisLabelSpacing &&
-            todayRight <= endX - axisLabelSpacing
-        if (todayLabelFits) {
-            drawText(todayLayout, topLeft = androidx.compose.ui.geometry.Offset(todayLeft, axisLabelTop))
+        val labelPlan = planChartAxisLabels(
+            left = left,
+            right = right,
+            todayX = xOf(chart.today),
+            todayWidth = todayLayout.size.width.toFloat(),
+            startWidth = startLayout.size.width.toFloat(),
+            endWidth = endLayout.size.width.toFloat(),
+            gap = axisLabelSpacing,
+        )
+        if (labelPlan.showStart) {
+            drawText(startLayout, topLeft = androidx.compose.ui.geometry.Offset(left, axisLabelTop))
         }
+        if (labelPlan.showEnd) {
+            drawText(
+                endLayout,
+                topLeft = androidx.compose.ui.geometry.Offset(right - endLayout.size.width, axisLabelTop),
+            )
+        }
+        drawText(todayLayout, topLeft = androidx.compose.ui.geometry.Offset(labelPlan.todayLeft, axisLabelTop))
     }
 }
 
@@ -1081,6 +1089,35 @@ private fun statusIcon(level: StatusLevel): ImageVector? = when (level) {
     StatusLevel.DANGER -> NomadIcons.StatusDanger
     StatusLevel.GOOD -> NomadIcons.StatusGood
     StatusLevel.NORMAL -> null
+}
+
+internal data class ChartAxisLabelPlan(
+    val todayLeft: Float,
+    val showStart: Boolean,
+    val showEnd: Boolean,
+)
+
+/**
+ * Places the Today label inside the plot and drops a start or end date label when it would
+ * collide with Today (for example the end-of-year label on a calendar-year chart in December).
+ */
+internal fun planChartAxisLabels(
+    left: Float,
+    right: Float,
+    todayX: Float,
+    todayWidth: Float,
+    startWidth: Float,
+    endWidth: Float,
+    gap: Float,
+): ChartAxisLabelPlan {
+    val maxTodayLeft = (right - todayWidth).coerceAtLeast(left)
+    val todayLeft = (todayX - todayWidth / 2f).coerceIn(left, maxTodayLeft)
+    val todayRight = todayLeft + todayWidth
+    return ChartAxisLabelPlan(
+        todayLeft = todayLeft,
+        showStart = left + startWidth + gap <= todayLeft,
+        showEnd = todayRight + gap <= right - endWidth,
+    )
 }
 
 private fun formatChartDate(date: LocalDate): String =

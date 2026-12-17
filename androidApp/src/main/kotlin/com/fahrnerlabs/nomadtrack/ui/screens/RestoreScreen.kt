@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -110,10 +111,12 @@ private fun RestoreFrame(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = MaterialTheme.nomadColors
+    val showHeader = title != null && onBack != null
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.page),
+            .background(colors.page)
+            .then(if (showHeader) Modifier else Modifier.statusBarsPadding()),
     ) {
         if (title != null && onBack != null) {
             ScreenHeader.Pushed(
