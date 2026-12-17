@@ -119,6 +119,6 @@ class ListScreensNoFabTest {
             .assertIsDisplayed()
             .assertHeightIsAtLeast(48.dp)
             .performClick()
-        composeRule.onNodeWithText("Save").assertIsDisplayed()
+        composeRule.onNodeWithText("Save stay").assertIsDisplayed()
     }
 }

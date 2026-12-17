@@ -486,6 +486,15 @@ and dark.
 
 *Decided (owner, 2026-12-14):* the **183-day hero and row use the current country**. The glossary names the current country as the subject of the 183-day card on Today ([183-day Rule](docs/glossary.md#183-day-rule), [Home Country](docs/glossary.md#home-country)).
 
+### RC3 screens A (FAH-720)
+
+Today (rows 8 to 11), Country detail (29, 30) and Statistics (62 to 65) are built on the FAH-706 kit and the FAH-658 frames. Where a frame differs from the kit, the kit wins: 16 dp cards with a 1 dp line, `LoudCard` (20 dp, 18/18/16 padding, 22 dp mark, 14 sp label, 34 sp figure), 13 sp supporting text and the dashed end marker on limit bars. Deviations from the frames, all in the build:
+
+- Statistics has no period switch (year / 12 months / Schengen): the app computes one period (the current calendar or tax year) and has no 12-month or Schengen statistics model. The header shows the period label rather than "Recorded days", and the existing warning row and monthly average line stay.
+- Country detail keeps the Schengen card, visas section, lifetime line and evidence count that the frame does not draw.
+- The Add stay sheet keeps the Notes field; fields are Country, Entered, Left, Still here (Left disabled with "—" while on), with Save stay then Cancel stacked.
+- Today keeps the tracking-off banner and the row 11 rows (gap rows, recent stays, documents, visa prompt, detected-stay progress, backup notice, weak-days row) in kit cards.
+
 ## Decisions
 
 Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.

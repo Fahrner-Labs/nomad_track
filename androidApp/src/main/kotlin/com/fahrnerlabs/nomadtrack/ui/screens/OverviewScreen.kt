@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -184,7 +182,7 @@ private fun TodayContent(
     contentPadding: PaddingValues,
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("today_list"),
         contentPadding = contentPadding.plusBottom(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -295,12 +293,8 @@ private fun TodayContent(
         if (state.gaps.isNotEmpty()) {
             item(key = "today-gaps") {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.overview_unfilled_days_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    KitSectionLabel(text = stringResource(R.string.overview_unfilled_days_title))
+                    Spacer(Modifier.height(4.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         state.gaps.forEach { gap ->
                             GapRow(gap = gap, onClick = { onGapClick(gap) })
@@ -312,17 +306,15 @@ private fun TodayContent(
         if (state.recentStays.isNotEmpty()) {
             item(key = "today-recent-stays") {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text(
-                        text = stringResource(R.string.overview_recent_stays_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    KitSectionLabel(text = stringResource(R.string.overview_recent_stays_title))
                     Spacer(Modifier.height(4.dp))
-                    state.recentStays.forEachIndexed { index, stay ->
-                        if (index > 0) {
-                            HorizontalDivider(color = MaterialTheme.nomadColors.line)
+                    KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+                        state.recentStays.forEachIndexed { index, stay ->
+                            if (index > 0) {
+                                HorizontalDivider(color = MaterialTheme.nomadColors.line)
+                            }
+                            TodayStayRow(stay = stay, onClick = { actions.onStayClick(stay.id) })
                         }
-                        TodayStayRow(stay = stay, onClick = { actions.onStayClick(stay.id) })
                     }
                     Spacer(Modifier.height(12.dp))
                     NomadButton(
@@ -378,8 +370,7 @@ private fun TodayStayRow(stay: RecentStayUi, onClick: () -> Unit) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stay.countryName,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                style = KitTitleStyle,
             )
             val nowLabel = stringResource(R.string.comp_now)
             val range = buildString {
@@ -389,34 +380,32 @@ private fun TodayStayRow(stay: RecentStayUi, onClick: () -> Unit) {
             }
             Text(
                 text = range,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = KitSubStyle,
+                color = MaterialTheme.nomadColors.muted,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = "${stay.durationDays}d",
-                style = MaterialTheme.typography.titleMedium,
+                style = KitTitleStyle,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(2.dp))
             ConfidenceChip(stay.confidence)
         }
+        Chevron()
     }
 }
 
 @Composable
 private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.nomadColors.card,
-            contentColor = MaterialTheme.nomadColors.ink,
-        ),
+    val colors = MaterialTheme.nomadColors
+    KitCard(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -427,14 +416,14 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.overview_no_visa_on_file, prompt.countryName),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle,
+                    color = colors.ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.overview_no_visa_caption),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.nomadColors.muted,
+                    style = KitSubStyle,
+                    color = colors.muted,
                 )
             }
             Chevron()
@@ -444,16 +433,10 @@ private fun VisaPromptCard(prompt: VisaPromptUi, onClick: () -> Unit) {
 
 @Composable
 private fun PendingStayCard(pending: PendingStayUi) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.nomadColors.card,
-            contentColor = MaterialTheme.nomadColors.ink,
-        ),
-    ) {
+    val colors = MaterialTheme.nomadColors
+    KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -464,14 +447,14 @@ private fun PendingStayCard(pending: PendingStayUi) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.overview_detected_in, pending.countryName),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle,
+                    color = colors.ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = pendingStayProgress(pending),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.nomadColors.muted,
+                    style = KitSubStyle,
+                    color = colors.muted,
                 )
             }
         }
@@ -549,13 +532,21 @@ private fun QuietNoticeRow(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.nomadColors
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    val warning = accent == colors.warning
+    val danger = accent == colors.danger
+    val container = when {
+        warning -> colors.warningCalmTint
+        danger -> colors.dangerCalmTint
+        else -> colors.card
+    }
+    KitCard(
+        container = container,
+        borderColor = if (container == colors.card) colors.line else container,
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -568,16 +559,17 @@ private fun QuietNoticeRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = KitTitleStyle,
                     color = if (accent == colors.muted) colors.ink else accent,
                 )
                 subtitle?.let {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.muted,
+                        style = KitBodyStyle.copy(
+                            fontWeight = if (warning || danger) FontWeight.SemiBold else FontWeight.Normal,
+                        ),
+                        color = if (warning || danger) accent else colors.muted,
                     )
                 }
             }
@@ -588,23 +580,22 @@ private fun QuietNoticeRow(
 
 @Composable
 private fun GapRow(gap: GapUi, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.nomadColors.card,
-            contentColor = MaterialTheme.nomadColors.ink,
-        ),
+    val colors = MaterialTheme.nomadColors
+    KitCard(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = pluralStringResource(R.plurals.overview_gap_unfilled_days, gap.dayCount, gap.dayCount),
-                    style = MaterialTheme.typography.titleSmall,
+                    style = KitTitleStyle,
                     fontWeight = FontWeight.SemiBold,
+                    color = colors.ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 val label = if (gap.startEpochMs == gap.endEpochMs) {
@@ -614,14 +605,14 @@ private fun GapRow(gap: GapUi, onClick: () -> Unit) {
                 }
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.nomadColors.muted,
+                    style = KitSubStyle,
+                    color = colors.muted,
                 )
             }
             Text(
                 text = stringResource(R.string.overview_gap_fill),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.nomadColors.accent,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = colors.accent,
             )
         }
     }

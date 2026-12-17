@@ -1,11 +1,15 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,6 +33,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,6 +60,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.LoudCard
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDaysUi
@@ -86,22 +91,11 @@ internal fun TodayHeroCard(
     val colors = MaterialTheme.nomadColors
     val loud = item.level.isLoud
     val levelLabel = statusLevelLabel(item.level)
-    val container = when (item.level) {
-        StatusLevel.DANGER -> colors.dangerLoudFill
-        StatusLevel.WARNING -> colors.warningLoudFill
-        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.card
-    }
     val statusColor = when (item.level) {
         StatusLevel.DANGER -> colors.danger
         StatusLevel.WARNING -> colors.warning
         else -> colors.ink
     }
-    val labelColor = when (item.level) {
-        StatusLevel.DANGER -> colors.danger
-        StatusLevel.WARNING -> colors.warning
-        else -> colors.muted
-    }
-    val supportingColor = if (loud) colors.supportingOnLoudFill else colors.muted
     val title = todayItemTitle(item)
     val figure = todayHeroFigure(item)
     val icon = statusIcon(item.level)
@@ -109,144 +103,154 @@ internal fun TodayHeroCard(
         .fillMaxWidth()
         .testTag("today_hero")
         .semantics(mergeDescendants = true) { contentDescription = levelLabel }
-    val cardContent: @Composable () -> Unit = {
-        TodayHeroContent(
-            item = item,
-            recordedDays = recordedDays,
-            title = title,
-            figure = figure,
+    if (loud) {
+        LoudCard(
+            label = title,
+            level = item.level,
             icon = icon,
-            palette = HeroPalette(loud, statusColor, labelColor, supportingColor),
-        )
-    }
-    val cardColors = CardDefaults.cardColors(containerColor = container, contentColor = colors.ink)
-    if (onClick != null) {
-        Card(
+            modifier = heroModifier,
             onClick = onClick,
-            modifier = heroModifier,
-            shape = MaterialTheme.shapes.large,
-            colors = cardColors,
-            content = { cardContent() },
-        )
+        ) {
+            TodayHeroDetails(
+                item = item,
+                recordedDays = recordedDays,
+                figure = figure,
+                loud = true,
+                figureColor = statusColor,
+                supportingColor = colors.supportingOnLoudFill,
+            )
+        }
     } else {
-        Card(
-            modifier = heroModifier,
-            shape = MaterialTheme.shapes.large,
-            colors = cardColors,
-            content = { cardContent() },
-        )
+        val cardColors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink)
+        val body: @Composable ColumnScope.() -> Unit = {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Text(
+                    text = title.uppercase(),
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                    color = colors.muted,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(Modifier.height(8.dp))
+                TodayHeroDetails(
+                    item = item,
+                    recordedDays = recordedDays,
+                    figure = figure,
+                    loud = false,
+                    figureColor = colors.ink,
+                    supportingColor = colors.muted,
+                )
+            }
+        }
+        if (onClick != null) {
+            Card(
+                onClick = onClick,
+                modifier = heroModifier,
+                shape = RoundedCornerShape(16.dp),
+                colors = cardColors,
+                border = BorderStroke(1.dp, colors.line),
+                content = { body() },
+            )
+        } else {
+            Card(
+                modifier = heroModifier,
+                shape = RoundedCornerShape(16.dp),
+                colors = cardColors,
+                border = BorderStroke(1.dp, colors.line),
+                content = { body() },
+            )
+        }
     }
 }
 
 @Composable
-private fun TodayHeroContent(
+private fun ColumnScope.TodayHeroDetails(
     item: TodayItemUi,
     recordedDays: Int,
-    title: String,
     figure: HeroFigure,
-    icon: ImageVector?,
-    palette: HeroPalette,
+    loud: Boolean,
+    figureColor: Color,
+    supportingColor: Color,
 ) {
     val colors = MaterialTheme.nomadColors
-    val loud = palette.loud
     val forecastNote = if (item is TodayItemUi.Limit && item.forecast != null) {
         forecastText(item.forecast)
     } else {
         null
     }
-    Column(modifier = Modifier.padding(20.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (icon != null) {
-                NomadIcon(
-                    icon = icon,
-                    contentDescription = null,
-                    tint = palette.status,
-                    size = 18.dp,
-                )
-            }
-            Text(
-                text = title.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                color = palette.label,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(
-                text = figure.big,
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.SemiBold,
-                color = palette.status,
-            )
-            if (figure.unit.isNotBlank()) {
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = figure.unit,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (loud) palette.status else colors.muted,
-                    modifier = Modifier.padding(bottom = 5.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(2.dp))
+    Row(verticalAlignment = Alignment.Bottom) {
         Text(
-            text = figure.supporting,
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.supporting,
+            text = figure.big,
+            style = KitFigureStyle,
+            color = figureColor,
         )
-        when {
-            item is TodayItemUi.Limit && item.chart != null && recordedDays >= 14 -> {
-                Spacer(Modifier.height(12.dp))
-                val chartDescription = stringResource(
-                    R.string.today_chart_description,
-                    item.daysUsed,
-                    item.limitDays,
+        if (figure.unit.isNotBlank()) {
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = figure.unit,
+                style = if (loud) KitFigureUnitStyle else KitFigureUnitStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
+                color = if (loud) figureColor else colors.muted,
+                modifier = Modifier.weight(1f).padding(bottom = 4.dp),
+            )
+        }
+    }
+    Spacer(Modifier.height(2.dp))
+    Text(
+        text = figure.supporting,
+        style = KitBodyStyle,
+        color = supportingColor,
+    )
+    when {
+        item is TodayItemUi.Limit && item.chart != null && recordedDays >= 14 -> {
+            Spacer(Modifier.height(12.dp))
+            val chartDescription = stringResource(
+                R.string.today_chart_description,
+                item.daysUsed,
+                item.limitDays,
+            )
+            TodayChart(
+                chart = item.chart,
+                loud = loud,
+                description = if (forecastNote != null) {
+                    "$chartDescription. ${forecastNote.text}"
+                } else {
+                    chartDescription
+                },
+            )
+            if (forecastNote != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = forecastNote,
+                    style = KitSubStyle,
+                    color = supportingColor,
+                    modifier = Modifier.testTag("today_forecast_note"),
                 )
-                TodayChart(
-                    chart = item.chart,
-                    loud = loud,
-                    description = if (forecastNote != null) {
-                        "$chartDescription. ${forecastNote.text}"
-                    } else {
-                        chartDescription
-                    },
-                )
-                if (forecastNote != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = forecastNote,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.supporting,
-                        modifier = Modifier.testTag("today_forecast_note"),
-                    )
-                }
             }
-            item is TodayItemUi.Limit -> {
+        }
+        item is TodayItemUi.Limit -> {
+            Spacer(Modifier.height(12.dp))
+            TodayLimitBar(
+                ratio = if (item.limitDays > 0) item.daysUsed.toFloat() / item.limitDays else 0f,
+                level = item.level,
+                onLoud = loud,
+                showLimitMarker = true,
+            )
+            if (recordedDays < 14) {
                 Spacer(Modifier.height(12.dp))
-                TodayLimitBar(
-                    ratio = if (item.limitDays > 0) item.daysUsed.toFloat() / item.limitDays else 0f,
-                    level = item.level,
+                Text(
+                    text = stringResource(R.string.schengen_forecast_none_little_data, recordedDays),
+                    style = KitBodyStyle,
+                    color = supportingColor,
                 )
-                if (recordedDays < 14) {
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.schengen_forecast_none_little_data, recordedDays),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.supporting,
-                    )
-                } else if (forecastNote != null) {
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = forecastNote,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.supporting,
-                        modifier = Modifier.testTag("today_forecast_note"),
-                    )
-                }
+            } else if (forecastNote != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = forecastNote,
+                    style = KitSubStyle,
+                    color = supportingColor,
+                    modifier = Modifier.testTag("today_forecast_note"),
+                )
             }
         }
     }
@@ -270,82 +274,76 @@ internal fun TodayQuietItemRow(
         StatusLevel.GOOD -> colors.good
         StatusLevel.NORMAL -> colors.muted
     }
+    val container = when (item.level) {
+        StatusLevel.DANGER -> colors.dangerCalmTint
+        StatusLevel.WARNING -> colors.warningCalmTint
+        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.card
+    }
     val rowModifier = modifier
         .fillMaxWidth()
         .testTag(if (item is TodayItemUi.Limit) "today_limit_row" else "today_document_row")
         .semantics(mergeDescendants = true) { contentDescription = levelLabel }
-    val content: @Composable () -> Unit = {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (icon != null) {
-                    NomadIcon(
-                        icon = icon,
-                        contentDescription = null,
-                        tint = lineColor,
-                        size = 18.dp,
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = colors.ink,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = line,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (loud) FontWeight.SemiBold else FontWeight.Normal,
-                        color = lineColor,
-                    )
-                }
-                if (onClick != null) Chevron()
-            }
-            if (item is TodayItemUi.Limit) {
-                Spacer(Modifier.height(12.dp))
-                TodayLimitBar(
-                    ratio = if (item.limitDays > 0) item.daysUsed.toFloat() / item.limitDays else 0f,
-                    level = item.level,
+    KitCard(
+        modifier = rowModifier,
+        container = container,
+        borderColor = if (container == colors.card) colors.line else container,
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (icon != null) {
+                NomadIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    tint = lineColor,
+                    size = 18.dp,
                 )
-                val forecast = item.forecast
-                if (
-                    forecast is TodayForecastUi.Unavailable &&
-                    forecast.reason != NoSchengenForecastReason.NOT_APPLICABLE &&
-                    forecast.reason != NoSchengenForecastReason.TOO_FEW_RECORDED_DAYS
-                ) {
-                    forecastText(forecast)?.let { note ->
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = note,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.muted,
-                            modifier = Modifier.testTag("today_forecast_note"),
-                        )
-                    }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = KitTitleStyle,
+                    color = colors.ink,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = line,
+                    style = KitBodyStyle.copy(
+                        fontWeight = if (loud) FontWeight.SemiBold else FontWeight.Normal,
+                    ),
+                    color = lineColor,
+                )
+            }
+            if (onClick != null) Chevron()
+        }
+        if (item is TodayItemUi.Limit) {
+            Spacer(Modifier.height(8.dp))
+            TodayLimitBar(
+                ratio = if (item.limitDays > 0) item.daysUsed.toFloat() / item.limitDays else 0f,
+                level = item.level,
+                showLimitMarker = true,
+            )
+            val forecast = item.forecast
+            if (
+                forecast is TodayForecastUi.Unavailable &&
+                forecast.reason != NoSchengenForecastReason.NOT_APPLICABLE &&
+                forecast.reason != NoSchengenForecastReason.TOO_FEW_RECORDED_DAYS
+            ) {
+                forecastText(forecast)?.let { note ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted,
+                        modifier = Modifier.testTag("today_forecast_note"),
+                    )
                 }
             }
         }
-    }
-    val cardColors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink)
-    if (onClick != null) {
-        Card(
-            onClick = onClick,
-            modifier = rowModifier,
-            shape = MaterialTheme.shapes.medium,
-            colors = cardColors,
-            content = { content() },
-        )
-    } else {
-        Card(
-            modifier = rowModifier,
-            shape = MaterialTheme.shapes.medium,
-            colors = cardColors,
-            content = { content() },
-        )
     }
 }
 
@@ -353,16 +351,14 @@ internal fun TodayQuietItemRow(
 internal fun TodayAllClearRow(modifier: Modifier = Modifier) {
     val colors = MaterialTheme.nomadColors
     val goodLabel = statusLevelLabel(StatusLevel.GOOD)
-    Card(
+    KitCard(
         modifier = modifier
-            .fillMaxWidth()
             .testTag("today_all_clear")
             .semantics(mergeDescendants = true) { contentDescription = goodLabel },
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -374,7 +370,7 @@ internal fun TodayAllClearRow(modifier: Modifier = Modifier) {
             )
             Text(
                 text = stringResource(R.string.today_all_clear),
-                style = MaterialTheme.typography.bodyMedium,
+                style = KitTitleStyle.copy(fontWeight = FontWeight.Normal),
                 color = colors.ink,
             )
         }
@@ -386,6 +382,8 @@ internal fun TodayLimitBar(
     ratio: Float,
     level: StatusLevel,
     modifier: Modifier = Modifier,
+    onLoud: Boolean = false,
+    showLimitMarker: Boolean = false,
 ) {
     val colors = MaterialTheme.nomadColors
     val fill = when (level) {
@@ -393,15 +391,34 @@ internal fun TodayLimitBar(
         StatusLevel.WARNING -> colors.warning
         StatusLevel.GOOD, StatusLevel.NORMAL -> colors.muted
     }
-    LinearProgressIndicator(
-        progress = { ratio.coerceIn(0f, 1f) },
-        color = fill,
-        trackColor = colors.track,
+    val markerColor = if (onLoud) colors.supportingOnLoudFill else colors.ink
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(8.dp)
-            .clip(RoundedCornerShape(4.dp)),
-    )
+            .height(8.dp),
+    ) {
+        LinearProgressIndicator(
+            progress = { ratio.coerceIn(0f, 1f) },
+            color = fill,
+            trackColor = colors.track,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(4.dp)),
+        )
+        if (showLimitMarker) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val x = size.width - 1.dp.toPx()
+                drawLine(
+                    color = markerColor,
+                    start = androidx.compose.ui.geometry.Offset(x, -4.dp.toPx()),
+                    end = androidx.compose.ui.geometry.Offset(x, size.height + 4.dp.toPx()),
+                    strokeWidth = 2.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()), 0f),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -416,64 +433,62 @@ internal fun TodaySummaryCard(
     } else {
         stringResource(R.string.today_days_per_country)
     }
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    val singleColumn = LocalDensity.current.fontScale >= 1.5f
+    KitCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = label.uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                color = colors.muted,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(14.dp))
-            items.chunked(2).forEachIndexed { index, row ->
-                if (index > 0) Spacer(Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    row.forEach { item ->
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            CountryBadge(
-                                countryCode = item.countryCode,
-                                size = CountryBadgeDefaults.rowSize,
+        Text(
+            text = label.uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+            color = colors.muted,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(14.dp))
+        val rows = if (singleColumn) items.map { listOf(it) } else items.chunked(2)
+        rows.forEachIndexed { index, row ->
+            if (index > 0) Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                row.forEach { item ->
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        CountryBadge(
+                            countryCode = item.countryCode,
+                            size = CountryBadgeDefaults.rowSize,
+                        )
+                        Column {
+                            Text(
+                                text = item.countryName.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                                color = colors.muted,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
                             )
-                            Column {
+                            Spacer(Modifier.height(4.dp))
+                            Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
-                                    text = item.countryName.uppercase(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = colors.muted,
-                                    fontWeight = FontWeight.Medium,
-                                    maxLines = 1,
+                                    text = item.days.toString(),
+                                    style = KitFigureStyle,
+                                    color = colors.ink,
                                 )
-                                Spacer(Modifier.height(4.dp))
-                                Row(verticalAlignment = Alignment.Bottom) {
-                                    Text(
-                                        text = item.days.toString(),
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = colors.ink,
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(
-                                        text = stringResource(R.string.today_summary_unit),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.muted,
-                                        modifier = Modifier.padding(bottom = 4.dp),
-                                    )
-                                }
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(R.string.today_summary_unit),
+                                    style = KitFigureUnitStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
+                                    color = colors.muted,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                )
                             }
                         }
                     }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
                 }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -492,51 +507,77 @@ internal fun TodayCurrentStayCard(
     val sinceLine = stay.cityLabel?.let {
         stringResource(R.string.today_current_stay_since_city, sinceLabel, it)
     } ?: stringResource(R.string.today_current_stay_since, sinceLabel)
-    Card(
+    val largeFont = LocalDensity.current.fontScale >= 1.5f
+    val addLabel = stringResource(R.string.today_add_stay)
+    val addButton: @Composable () -> Unit = {
+        NomadButton(
+            text = addLabel,
+            onClick = onAddStayClick,
+            style = if (loud) NomadButtonStyle.Secondary else NomadButtonStyle.Primary,
+        )
+    }
+    val stayText: @Composable () -> Unit = {
+        Column {
+            Text(
+                text = stringResource(R.string.today_current_stay_label).uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                color = colors.muted,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(
+                    R.string.today_current_stay_title,
+                    stay.countryName,
+                    stay.daysInCountry,
+                ),
+                style = KitTitleStyle,
+                color = colors.ink,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = sinceLine,
+                style = KitSubStyle,
+                color = colors.muted,
+            )
+        }
+    }
+    KitCard(
+        modifier = modifier,
         onClick = onCountryClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+        contentPadding = PaddingValues(16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            CountryBadge(
-                countryCode = stay.countryCode,
-                size = CountryBadgeDefaults.currentStaySize,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.today_current_stay_label).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                    color = colors.muted,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(
-                        R.string.today_current_stay_title,
-                        stay.countryName,
-                        stay.daysInCountry,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.ink,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = sinceLine,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.muted,
-                )
+        if (largeFont) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CountryBadge(
+                        countryCode = stay.countryCode,
+                        size = CountryBadgeDefaults.currentStaySize,
+                    )
+                    Column(modifier = Modifier.weight(1f)) { stayText() }
+                }
+                addButton()
             }
-            NomadButton(
-                text = stringResource(R.string.today_add_stay),
-                onClick = onAddStayClick,
-                style = if (loud) NomadButtonStyle.Secondary else NomadButtonStyle.Primary,
-            )
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CountryBadge(
+                    countryCode = stay.countryCode,
+                    size = CountryBadgeDefaults.currentStaySize,
+                )
+                Column(modifier = Modifier.weight(1f)) { stayText() }
+                addButton()
+            }
         }
     }
 }
@@ -549,73 +590,71 @@ internal fun TodayDocumentsCard(
 ) {
     if (documents.isEmpty()) return
     val colors = MaterialTheme.nomadColors
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(R.string.today_documents_label).uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                color = colors.muted,
-                fontWeight = FontWeight.SemiBold,
-            )
-            documents.forEachIndexed { index, document ->
-                if (index > 0) {
-                    HorizontalDivider(color = colors.line, modifier = Modifier.padding(vertical = 4.dp))
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onDocumentClick(document.id) }
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    CountryBadge(
-                        countryCode = document.countryCode,
-                        size = CountryBadgeDefaults.rowSize,
+        Text(
+            text = stringResource(R.string.today_documents_label).uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+            color = colors.muted,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(4.dp))
+        documents.forEachIndexed { index, document ->
+            if (index > 0) {
+                HorizontalDivider(color = colors.line, modifier = Modifier.padding(vertical = 2.dp))
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onDocumentClick(document.id) }
+                    .padding(vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CountryBadge(
+                    countryCode = document.countryCode,
+                    size = CountryBadgeDefaults.rowSize,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(
+                            R.string.today_title_document,
+                            document.type.displayLabel(),
+                            document.countryName,
+                        ),
+                        style = KitTitleStyle,
+                        color = colors.ink,
                     )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(
-                                R.string.today_title_document,
-                                document.type.displayLabel(),
-                                document.countryName,
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.ink,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        val subtitle = when {
-                            document.validUntilEpochMs == null ->
-                                stringResource(R.string.today_document_no_expiry)
-                            document.isExpired ->
-                                stringResource(
-                                    R.string.today_document_expired,
-                                    formatFullDate(document.validUntilEpochMs),
-                                )
-                            else ->
-                                stringResource(
-                                    R.string.today_document_valid_until,
-                                    formatFullDate(document.validUntilEpochMs),
-                                )
-                        }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (document.isExpired) colors.danger else colors.muted,
-                        )
+                    Spacer(Modifier.height(2.dp))
+                    val subtitle = when {
+                        document.validUntilEpochMs == null ->
+                            stringResource(R.string.today_document_no_expiry)
+                        document.isExpired ->
+                            stringResource(
+                                R.string.today_document_expired,
+                                formatFullDate(document.validUntilEpochMs),
+                            )
+                        else ->
+                            stringResource(
+                                R.string.today_document_valid_until,
+                                formatFullDate(document.validUntilEpochMs),
+                            )
                     }
-                    Chevron()
+                    Text(
+                        text = subtitle,
+                        style = KitSubStyle,
+                        color = if (document.isExpired) colors.danger else colors.muted,
+                    )
                 }
+                Chevron()
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TodayEmptyState(
     isTrackingEnabled: Boolean,
@@ -628,27 +667,23 @@ internal fun TodayEmptyState(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
+        KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.today_empty_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle.copy(fontSize = 18.sp, lineHeight = 23.sp),
                     color = colors.ink,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.today_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = KitBodyStyle,
                     color = colors.muted,
                 )
                 Spacer(Modifier.height(16.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     NomadButton(
                         text = stringResource(R.string.today_empty_add_past_stay),
@@ -662,12 +697,9 @@ internal fun TodayEmptyState(
                 }
             }
         }
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
+        KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -677,8 +709,7 @@ internal fun TodayEmptyState(
                         text = stringResource(
                             if (isTrackingEnabled) R.string.today_tracking_on else R.string.today_tracking_off,
                         ),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Medium,
+                        style = KitTitleStyle,
                         color = colors.ink,
                     )
                     Spacer(Modifier.height(2.dp))
@@ -686,7 +717,7 @@ internal fun TodayEmptyState(
                         text = stringResource(
                             if (isTrackingEnabled) R.string.today_tracking_waiting else R.string.today_tracking_off_caption,
                         ),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = KitSubStyle,
                         color = colors.muted,
                     )
                 }
@@ -697,115 +728,7 @@ internal fun TodayEmptyState(
 
 @Composable
 internal fun TodayLoadingContent(modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.nomadColors
-    Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                GreyBlock(width = 120, height = 12)
-                Spacer(Modifier.height(14.dp))
-                GreyBlock(width = 150, height = 32)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 240, height = 14)
-                Spacer(Modifier.height(16.dp))
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 120)
-            }
-        }
-        Card(
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                GreyBlock(width = 140, height = 14)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 180, height = 12)
-                Spacer(Modifier.height(14.dp))
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 8)
-            }
-        }
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                Text(
-                    text = stringResource(R.string.today_days_per_country).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                    color = colors.muted,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(14.dp))
-                repeat(2) { rowIndex ->
-                    if (rowIndex > 0) Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        repeat(2) {
-                            Row(
-                                modifier = Modifier.weight(1f),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                GreyBlock(modifier = Modifier.size(40.dp), height = 40, circle = true)
-                                Column {
-                                    GreyBlock(width = 70, height = 10)
-                                    Spacer(Modifier.height(8.dp))
-                                    GreyBlock(width = 50, height = 24)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GreyBlock(modifier = Modifier.size(44.dp), height = 44, circle = true)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.today_current_stay_label).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                        color = colors.muted,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    GreyBlock(width = 140, height = 16)
-                    Spacer(Modifier.height(8.dp))
-                    GreyBlock(width = 100, height = 12)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GreyBlock(
-    modifier: Modifier = Modifier,
-    width: Int = 0,
-    height: Int,
-    circle: Boolean = false,
-) {
-    val colors = MaterialTheme.nomadColors
-    val base = if (width > 0) modifier.width(width.dp) else modifier
-    Box(
-        modifier = base
-            .height(height.dp)
-            .clip(if (circle) CircleShape else RoundedCornerShape(6.dp))
-            .background(colors.track),
-    )
+    KitLoadingContent(testTag = "today_loading", modifier = modifier)
 }
 
 @Composable
@@ -836,11 +759,27 @@ internal fun TodayChart(
             .testTag("today_chart")
             .semantics { contentDescription = description },
     ) {
-        val left = 34.dp.toPx()
+        val startLayout = textMeasurer.measure(formatChartDate(chart.windowStart), labelStyle)
+        val endLayout = textMeasurer.measure(formatChartDate(chart.windowEnd), labelStyle)
+        val todayLayout = textMeasurer.measure(todayLabel, labelStyle)
+        val limitLayout = textMeasurer.measure(chart.limit.toString(), labelStyle)
+        val forecastLabelLayout = textMeasurer.measure(
+            forecastLabel,
+            labelStyle.copy(color = forecastLabelColor),
+        )
+        val axisLabelGap = 6.dp.toPx()
+        val axisLabelSpacing = 4.dp.toPx()
+        val axisLabelHeight = maxOf(startLayout.size.height, endLayout.size.height, todayLayout.size.height)
+        val bottomInset = maxOf(24.dp.toPx(), axisLabelHeight + axisLabelGap + 2.dp.toPx())
+        val left = maxOf(34.dp.toPx(), limitLayout.size.width + 12.dp.toPx())
         val right = size.width - 6.dp.toPx()
         val hasForecast = chart.forecastPoints.isNotEmpty()
-        val top = if (hasForecast) 26.dp.toPx() else 8.dp.toPx()
-        val bottom = size.height - 24.dp.toPx()
+        val top = if (hasForecast) {
+            maxOf(26.dp.toPx(), forecastLabelLayout.size.height + 8.dp.toPx())
+        } else {
+            8.dp.toPx()
+        }
+        val bottom = size.height - bottomInset
         val plotWidth = (right - left).coerceAtLeast(1f)
         val plotHeight = (bottom - top).coerceAtLeast(1f)
         val startDay = chart.windowStart.toEpochDays()
@@ -911,21 +850,13 @@ internal fun TodayChart(
             drawSeries(chart.forecastPoints, forecastLineColor, 2.5.dp.toPx(), dashed = true, dotAtToday = false)
         }
 
-        fun drawLabel(text: String, x: Float, y: Float, alignRight: Boolean = false, center: Boolean = false) {
+        fun drawLabel(text: String, x: Float, y: Float, alignRight: Boolean = false) {
             val layout = textMeasurer.measure(text, labelStyle)
-            val offsetX = when {
-                alignRight -> x - layout.size.width
-                center -> x - layout.size.width / 2f
-                else -> x
-            }
+            val offsetX = if (alignRight) x - layout.size.width else x
             drawText(layout, topLeft = androidx.compose.ui.geometry.Offset(offsetX, y))
         }
 
         if (hasForecast) {
-            val forecastLabelLayout = textMeasurer.measure(
-                forecastLabel,
-                labelStyle.copy(color = forecastLabelColor),
-            )
             drawText(forecastLabelLayout, topLeft = androidx.compose.ui.geometry.Offset(left, 4.dp.toPx()))
             val end = chart.forecastPoints.last()
             val endX = xOf(end.date)
@@ -947,12 +878,20 @@ internal fun TodayChart(
             )
         }
 
+        val axisLabelTop = bottom + axisLabelGap
+        val startX = left
+        val endX = right - endLayout.size.width
         drawLabel(chart.limit.toString(), left - 6.dp.toPx(), limitY - 6.dp.toPx(), alignRight = true)
         drawLabel("0", left - 6.dp.toPx(), bottom - 8.dp.toPx(), alignRight = true)
-        drawLabel(formatChartDate(chart.windowStart), left, bottom + 6.dp.toPx())
-        val todayX = xOf(chart.today)
-        drawLabel(todayLabel, todayX, bottom + 6.dp.toPx(), center = true)
-        drawLabel(formatChartDate(chart.windowEnd), right, bottom + 6.dp.toPx(), alignRight = true)
+        drawText(startLayout, topLeft = androidx.compose.ui.geometry.Offset(startX, axisLabelTop))
+        drawText(endLayout, topLeft = androidx.compose.ui.geometry.Offset(endX, axisLabelTop))
+        val todayLeft = xOf(chart.today) - todayLayout.size.width / 2f
+        val todayRight = todayLeft + todayLayout.size.width
+        val todayLabelFits = todayLeft >= startX + startLayout.size.width + axisLabelSpacing &&
+            todayRight <= endX - axisLabelSpacing
+        if (todayLabelFits) {
+            drawText(todayLayout, topLeft = androidx.compose.ui.geometry.Offset(todayLeft, axisLabelTop))
+        }
     }
 }
 
@@ -1192,13 +1131,6 @@ private fun boldLead(text: String, marker: String, includeMarker: Boolean): Anno
         append(text.substring(leadEnd))
     }
 }
-
-private data class HeroPalette(
-    val loud: Boolean,
-    val status: Color,
-    val label: Color,
-    val supporting: Color,
-)
 
 private data class HeroFigure(
     val big: String,

@@ -1,6 +1,5 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,11 +53,11 @@ import com.fahrnerlabs.nomadtrack.ui.components.AddStaySheet
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.LoudCard
 import com.fahrnerlabs.nomadtrack.ui.components.NoVisaCard
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
-import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.model.CountryDetailStayUi
@@ -76,7 +71,6 @@ import com.fahrnerlabs.nomadtrack.ui.util.noVisaNeededLabel
 import com.fahrnerlabs.nomadtrack.ui.util.periodLabel
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
@@ -162,7 +156,7 @@ private fun CountryHeader(
             }
         },
         subtitleContent = if (state.isLoading) {
-            { GreyBlock(width = 150, height = 12) }
+            { SkeletonBlock(width = 150, height = 12) }
         } else {
             null
         },
@@ -202,7 +196,7 @@ private fun CountryContent(
             }
         }
         item(key = "stays-title") {
-            SectionLabel(
+            KitSectionLabel(
                 text = stringResource(R.string.country_stays_section, state.stays.size),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -236,7 +230,7 @@ private fun CountryContent(
             }
         }
         item(key = "visas-title") {
-            SectionLabel(
+            KitSectionLabel(
                 text = stringResource(R.string.country_visas_section),
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -273,17 +267,11 @@ private fun CountryLimitCard(
     val colors = MaterialTheme.nomadColors
     val level = state.limitStatus
     val loud = level.isLoud
-    val container = when (level) {
-        StatusLevel.WARNING -> colors.warningLoudFill
-        StatusLevel.DANGER -> colors.dangerLoudFill
-        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.card
-    }
     val statusColor = when (level) {
         StatusLevel.WARNING -> colors.warning
         StatusLevel.DANGER -> colors.danger
         StatusLevel.GOOD, StatusLevel.NORMAL -> colors.ink
     }
-    val labelColor = if (loud) statusColor else colors.muted
     val supportingColor = if (loud) colors.supportingOnLoudFill else colors.muted
     val levelLabel = statusLevelLabel(level)
     val limitReached = state.daysThisPeriod >= RESIDENCY_THRESHOLD_DAYS
@@ -293,85 +281,82 @@ private fun CountryLimitCard(
     } else {
         0f
     }
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("country_limit_card")
-            .semantics(mergeDescendants = true) { contentDescription = levelLabel },
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = colors.ink),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (level == StatusLevel.WARNING) {
-                    NomadIcon(
-                        icon = NomadIcons.StatusWarn,
-                        contentDescription = null,
-                        tint = statusColor,
-                        size = 18.dp,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.country_limit_label).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                    color = labelColor,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = state.daysThisPeriod.toString(),
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = statusColor,
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.country_limit_of_days, RESIDENCY_THRESHOLD_DAYS),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (loud) statusColor else colors.muted,
-                    modifier = Modifier.padding(bottom = 5.dp),
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            TodayLimitBar(ratio = ratio, level = level)
-            Spacer(Modifier.height(10.dp))
-            val supportText = when {
-                limitReached -> stringResource(
-                    R.string.country_limit_reached,
-                    state.daysThisPeriod,
-                    state.countryName,
-                )
-                state.chart == null -> stringResource(R.string.country_little_data, state.recordedDays)
-                else -> {
-                    val daysLeftText = pluralStringResource(
-                        R.plurals.country_limit_days_left,
-                        daysLeft,
-                        daysLeft,
-                    )
-                    val projectionText = countryProjectionText(state.projection, state.period)
-                    if (projectionText != null) "$daysLeftText · $projectionText" else daysLeftText
-                }
-            }
-            Text(
-                text = supportText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = supportingColor,
-                modifier = Modifier.testTag("country_limit_support"),
+    val supportText = when {
+        limitReached -> stringResource(
+            R.string.country_limit_reached,
+            state.daysThisPeriod,
+            state.countryName,
+        )
+        state.chart == null -> stringResource(R.string.country_little_data, state.recordedDays)
+        else -> {
+            val daysLeftText = pluralStringResource(
+                R.plurals.country_limit_days_left,
+                daysLeft,
+                daysLeft,
             )
-            if (state.daysLifetime != state.daysThisPeriod) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.country_days_lifetime, state.daysLifetime),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = supportingColor,
-                    modifier = Modifier.testTag("country_limit_lifetime"),
-                )
-            }
+            val projectionText = countryProjectionText(state.projection, state.period)
+            if (projectionText != null) "$daysLeftText · $projectionText" else daysLeftText
+        }
+    }
+    val cardModifier = modifier
+        .fillMaxWidth()
+        .testTag("country_limit_card")
+        .semantics(mergeDescendants = true) { contentDescription = levelLabel }
+    val body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = state.daysThisPeriod.toString(),
+                style = KitFigureStyle,
+                color = statusColor,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(R.string.country_limit_of_days, RESIDENCY_THRESHOLD_DAYS),
+                style = KitFigureUnitStyle.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
+                color = if (loud) statusColor else colors.muted,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        TodayLimitBar(ratio = ratio, level = level, onLoud = loud, showLimitMarker = true)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = supportText,
+            style = KitBodyStyle,
+            color = supportingColor,
+            modifier = Modifier.testTag("country_limit_support"),
+        )
+        if (state.daysLifetime != state.daysThisPeriod) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.country_days_lifetime, state.daysLifetime),
+                style = KitSubStyle,
+                color = supportingColor,
+                modifier = Modifier.testTag("country_limit_lifetime"),
+            )
+        }
+    }
+    if (loud) {
+        LoudCard(
+            label = stringResource(R.string.country_limit_label),
+            level = level,
+            icon = if (level == StatusLevel.DANGER) NomadIcons.StatusDanger else NomadIcons.StatusWarn,
+            modifier = cardModifier,
+            content = body,
+        )
+    } else {
+        KitCard(
+            modifier = cardModifier,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.country_limit_label).uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                color = colors.muted,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(Modifier.height(8.dp))
+            body()
         }
     }
 }
@@ -404,27 +389,22 @@ private fun CountryChartCard(
         state.daysThisPeriod,
         RESIDENCY_THRESHOLD_DAYS,
     )
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("country_chart_card"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier.testTag("country_chart_card"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(
-                text = stringResource(R.string.country_chart_title, periodText).uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                color = colors.muted,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(6.dp))
-            TodayChart(
-                chart = chart,
-                loud = false,
-                description = chartDescription,
-            )
-        }
+        Text(
+            text = stringResource(R.string.country_chart_title, periodText).uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+            color = colors.muted,
+            fontWeight = FontWeight.Medium,
+        )
+        Spacer(Modifier.height(6.dp))
+        TodayChart(
+            chart = chart,
+            loud = false,
+            description = chartDescription,
+        )
     }
 }
 
@@ -435,29 +415,26 @@ private fun CountryStaysCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.nomadColors
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
     ) {
         if (state.stays.isEmpty()) {
             Text(
                 text = stringResource(R.string.country_no_stays),
-                style = MaterialTheme.typography.bodyMedium,
+                style = KitBodyStyle,
                 color = colors.muted,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(vertical = 12.dp),
             )
         } else {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                state.stays.forEachIndexed { index, stay ->
-                    if (index > 0) {
-                        HorizontalDivider(color = colors.line)
-                    }
-                    CountryStayRow(
-                        stay = stay,
-                        onClick = { onStayClick(stay.id) },
-                    )
+            state.stays.forEachIndexed { index, stay ->
+                if (index > 0) {
+                    HorizontalDivider(color = colors.line)
                 }
+                CountryStayRow(
+                    stay = stay,
+                    onClick = { onStayClick(stay.id) },
+                )
             }
         }
     }
@@ -479,9 +456,9 @@ private fun CountryStayRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(vertical = 12.dp)
             .testTag("country_stay_row_${stay.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -489,8 +466,7 @@ private fun CountryStayRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = range,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
+                style = KitTitleStyle,
                 color = colors.ink,
             )
             Spacer(Modifier.height(2.dp))
@@ -500,20 +476,20 @@ private fun CountryStayRow(
                     val edited = stringResource(R.string.country_stay_edited)
                     Text(
                         text = "${stayStatusLabel(stay.confidence)} · $edited",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = KitSubStyle,
                         color = colors.muted,
                     )
                 }
                 else -> Text(
                     text = stayStatusLabel(stay.confidence),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = KitSubStyle,
                     color = colors.muted,
                 )
             }
         }
         Text(
             text = stringResource(R.string.country_stay_duration, stay.durationDays),
-            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            style = KitTitleStyle.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
             color = colors.ink,
         )
@@ -564,7 +540,7 @@ private fun EditedStayLine(
     } + ", $editedLabel"
     Text(
         text = visual,
-        style = MaterialTheme.typography.bodySmall,
+        style = KitSubStyle,
         color = colors.muted,
         modifier = modifier.clearAndSetSemantics { contentDescription = spoken },
     )
@@ -600,15 +576,12 @@ private fun CountrySchengenCard(
     val nextLine = state.schengenNextFullAllowanceEpochMs?.let { ms ->
         stringResource(R.string.country_schengen_next, formatDayMonth(ms))
     }
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("country_schengen_card"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+    KitCard(
+        modifier = modifier.testTag("country_schengen_card"),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -620,21 +593,20 @@ private fun CountrySchengenCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.country_schengen_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle,
                     color = colors.ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = windowLine,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = KitSubStyle,
                     color = colors.muted,
                 )
                 if (nextLine != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = nextLine,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = KitSubStyle,
                         color = colors.muted,
                     )
                 }
@@ -652,21 +624,15 @@ private fun CountryVisasSection(
     val colors = MaterialTheme.nomadColors
     val active = state.activeVisa
     if (active != null || state.pastVisas.isNotEmpty()) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                if (active != null) {
-                    VisaRow(visa = active, onClick = { onVisaClick(active.id) })
+        KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
+            if (active != null) {
+                VisaRow(visa = active, onClick = { onVisaClick(active.id) })
+            }
+            state.pastVisas.forEachIndexed { index, visa ->
+                if (active != null || index > 0) {
+                    HorizontalDivider(color = colors.line)
                 }
-                state.pastVisas.forEachIndexed { index, visa ->
-                    if (active != null || index > 0) {
-                        HorizontalDivider(color = colors.line)
-                    }
-                    VisaRow(visa = visa, onClick = { onVisaClick(visa.id) })
-                }
+                VisaRow(visa = visa, onClick = { onVisaClick(visa.id) })
             }
         }
     } else {
@@ -698,9 +664,9 @@ private fun VisaRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(vertical = 12.dp)
             .testTag("country_visa_row_${visa.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -709,14 +675,15 @@ private fun VisaRow(
             val title = visaTitleLabel(visa.type.displayLabel(), visa.isSchengenScope)
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = if (visa.isActiveNow) FontWeight.SemiBold else FontWeight.Normal,
+                style = KitTitleStyle.copy(
+                    fontWeight = if (visa.isActiveNow) FontWeight.SemiBold else FontWeight.Normal,
+                ),
                 color = colors.ink,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = "${formatDayMonth(visa.validFromEpochMs)} – ${formatDayMonth(visa.validUntilEpochMs)}",
-                style = MaterialTheme.typography.bodySmall,
+                style = KitSubStyle,
                 color = colors.muted,
             )
         }
@@ -738,36 +705,18 @@ private fun CountryEmptyContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.nomadColors
     Box(
         modifier = modifier
             .padding(contentPadding)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text(
-                    text = stringResource(R.string.country_empty_title, state.countryName),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.ink,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.country_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.muted,
-                )
-                Spacer(Modifier.height(16.dp))
-                NomadButton(
-                    text = stringResource(R.string.country_add_stay),
-                    onClick = onAddStayClick,
-                )
-            }
-        }
+        KitEmptyState(
+            icon = NomadIcons.MapPin,
+            title = stringResource(R.string.country_empty_title, state.countryName),
+            body = stringResource(R.string.country_empty_body),
+            primaryLabel = stringResource(R.string.country_add_stay),
+            onPrimary = onAddStayClick,
+        )
     }
 }
 
@@ -776,79 +725,8 @@ private fun CountryLoadingContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.nomadColors
-    val loadingLabel = stringResource(R.string.country_loading)
-    Column(
-        modifier = modifier
-            .padding(contentPadding)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .testTag("country_loading")
-            .semantics(mergeDescendants = true) { contentDescription = loadingLabel },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text(
-                    text = stringResource(R.string.country_limit_label).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
-                    color = colors.muted,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 150, height = 34)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 220, height = 14)
-                Spacer(Modifier.height(16.dp))
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 8)
-            }
-        }
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-                GreyBlock(width = 140, height = 11)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 160)
-            }
-        }
-        repeat(3) {
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        GreyBlock(width = 160, height = 14)
-                        Spacer(Modifier.height(8.dp))
-                        GreyBlock(width = 100, height = 11)
-                    }
-                    GreyBlock(width = 32, height = 14)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GreyBlock(
-    modifier: Modifier = Modifier,
-    width: Int = 0,
-    height: Int,
-) {
-    val colors = MaterialTheme.nomadColors
-    val base = if (width > 0) modifier.width(width.dp) else modifier
-    Box(
-        modifier = base
-            .height(height.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(colors.track),
+    KitLoadingContent(
+        testTag = "country_loading",
+        modifier = modifier.padding(contentPadding),
     )
 }
