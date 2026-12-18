@@ -495,6 +495,22 @@ Today (rows 8 to 11), Country detail (29, 30) and Statistics (62 to 65) are buil
 - The Add stay sheet keeps the Notes field; fields are Country, Entered, Left, Still here (Left disabled with "—" while on), with Save stay then Cancel stacked.
 - Today keeps the tracking-off banner and the row 11 rows (gap rows, recent stays, documents, visa prompt, detected-stay progress, backup notice, weak-days row) in kit cards.
 
+### RC3 screens B (FAH-721)
+
+Stays (rows 12, 13; Weak days row 31 merged into it), the Add stay / country search / option sheets (15, 16, 19), the stay detail and its dialogs (17, 20 to 28) are built on the kit. The old Weak days screen, route and view model are removed; the Today weak-days row opens Stays with the **Needs attention** filter selected, and the filter is the kit segmented control with counts ("All (24)", "Needs attention (3)"). The **All** view stays calm (confidence tag only); the **Needs attention** view shows only stays with weak days in the last 90 days and adds the weak-days line on each card.
+
+Deviations from the frames, all in the build:
+
+- Day dates keep the app's zero-padded day (`03 Dec 2026`) as everywhere else; the frames draw `3 Dec 2026`. Country names come from `CountryCatalog` in English in both languages.
+- Stays counts are the real stay counts (the frame's sample shows 24 stays while drawing five).
+- The Add stay sheet keeps the Notes field (as in RC3 A) and offers **Add photo** and **Add document** as two Secondary buttons because the system picker differs per source; the detail frame draws one generic Add attachment.
+- Stay detail keeps the existing sections the generic detail frame does not draw: border events, day-by-day evidence, applicable visas and merge with neighbour. The status block reports the stay's confidence (High/Medium/Low) with the entered date and length; the facts card carries country, entered, left, days and notes. Delete is a Quiet danger button at the end of the screen (not a header icon); split is in the header overflow; the destructive confirm names the evidence and crossing removal and uses the `NomadDialog` Destructive button.
+- Edit mode is the editor frame: close X (asks "Discard changes?" when the form changed; system back uses the same guard), the stay form fields (country, entered, left, still here, notes) without the generic form's section labels, and one bottom **Save stay** bar, no Cancel button.
+- The evidence kind picker uses the kit option sheet (tap a row to confirm, no Cancel) rather than a radio list with Save; `OptionsBottomSheet` and `CountrySearchSheet` are the same kit sheet pattern (handle, 56 dp rows, ink check, option list scrolls when it overflows), used by the shared flows too.
+- `ConfirmDangerDialog` now shows the Dive Hub danger mark; merge confirmation uses the Secondary confirm of the kit confirm dialog.
+
+Goldens: `stays_*`, `stay_detail_*`, `stay_edit_*`, `country_search_*` and `options_sheet_*` in `androidApp/src/test/screenshots/` cover en and de, 1.0x and 2.0x font, light and dark; `stays_light.png` and `stays_dark.png` are re-recorded.
+
 ## Decisions
 
 Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.
@@ -529,4 +545,4 @@ Status **fixed** (only the owner reopens, through an ADR where one exists), **re
 | Overlapping planned trips | **fixed** (owner, 2026-12-15) | Owner: overlaps are allowed with a warning and marked in the Trips list, not only in the editor; a calendar day inside two trips counts once, for the trip that starts later (same start: later-saved). See Trips and trip editor | Implemented in FAH-723, `TripOverlap` in `SimulateTrips.kt`; no schema or ADR change |
 | Planned trips never enter the recorded history; planned and recorded stay visibly apart | **fixed** | [ADR 0015](docs/decisions/0015-planned-trips-behind-the-wall.md) | none |
 | No dynamic colour (Material You) | **fixed** | Owner, 2026-12-14. No ADR; this file is the record (`NomadTrackTheme.kt` already does not offer it) | none |
-| Icon set | **fixed**, in code (FAH-711) | Owner, 2026-12-15: one set, Lucide 1.92.0 (ISC; Feather-derived icons MIT), no mix with Material or hand-drawn icons; the near substitutes and the 11 different shapes in [docs/design/icons.md](docs/design/icons.md) are accepted. Status marks (circle-check, triangle, octagon) stay the Dive Hub shapes. Stroke 2 or 1.75 is open until the owner picks on the device; one constant (`NomadIcons.StrokeWidth`). Notices in About and `THIRD_PARTY_NOTICES.md` | Built in FAH-711 (`ui/components/NomadIcons.kt`, `NomadIcon.kt`, `IconTile.kt`); Material icons removed |
+| Icon set | **fixed**, in code (FAH-711) | Owner, 2026-12-15: one set, Lucide 1.92.0 (ISC; Feather-derived icons MIT), no mix with Material or hand-drawn icons; the near substitutes and the 11 different shapes in [docs/design/icons.md](docs/design/icons.md) are accepted. Status marks (circle-check, triangle, octagon) stay the Dive Hub shapes. Stroke **2** (owner decision 2026-12-18, FAH-717); one constant (`NomadIcons.StrokeWidth`). Notices in About and `THIRD_PARTY_NOTICES.md` | Built in FAH-711 (`ui/components/NomadIcons.kt`, `NomadIcon.kt`, `IconTile.kt`); Material icons removed |

@@ -1,48 +1,54 @@
 package com.fahrnerlabs.nomadtrack.evidence
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.vector.ImageVector
-import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
-import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.BorderCrossing
-import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
 import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
 import com.fahrnerlabs.nomadtrack.domain.model.Evidence
-import com.fahrnerlabs.nomadtrack.ui.util.countryCodeToFlag
+import com.fahrnerlabs.nomadtrack.domain.model.dateLabel
+import com.fahrnerlabs.nomadtrack.ui.components.AppDatePickerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
+import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIconButton
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.screens.KitSectionLabel
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
-import androidx.compose.ui.res.stringResource
-import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -50,20 +56,25 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+
+private val CrossingLabelStyle = TextStyle(
+    fontSize = 16.sp,
+    lineHeight = 21.sp,
+    fontWeight = FontWeight.Medium,
+)
+
+private val CrossingSubStyle = TextStyle(
+    fontSize = 13.sp,
+    lineHeight = 17.5.sp,
+)
 
 /**
- * Border-crossing rows on StayDetail: the entry crossing (always — every
- * stay has one) and the exit crossing (only when the stay is closed).
- * Each row shows date + from/to country flags, lists any attached
- * evidence files, and exposes "+" affordances for attaching new
- * evidence directly to the crossing. Crossing-attached evidence is
- * scored separately from stay-window evidence (it documents the
- * border event itself, not presence on a particular day inside the
- * stay).
+ * Border crossings on Stay detail: the entry crossing and, when the stay is closed, the
+ * exit crossing. Each card shows the date (tap to edit), from/to country and the evidence
+ * attached to the crossing itself.
  */
 @Composable
+@Suppress("LongParameterList")
 fun CrossingsSection(
     entryCrossing: BorderCrossing?,
     exitCrossing: BorderCrossing?,
@@ -80,15 +91,11 @@ fun CrossingsSection(
     if (entryCrossing == null) return
     var editing by remember { mutableStateOf<BorderCrossing?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = stringResource(R.string.staydetail_border_events),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
+        KitSectionLabel(text = stringResource(R.string.staydetail_border_events))
         Text(
             text = stringResource(R.string.staydetail_border_events_caption),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = CrossingSubStyle,
+            color = MaterialTheme.nomadColors.muted,
         )
         CrossingRow(
             label = stringResource(R.string.staydetail_crossing_entry),
@@ -126,6 +133,7 @@ fun CrossingsSection(
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun CrossingRow(
     label: String,
     crossing: BorderCrossing,
@@ -136,88 +144,79 @@ private fun CrossingRow(
     onRemoveEvidence: (Evidence) -> Unit,
     onEditDates: () -> Unit,
 ) {
-    Card(
+    val colors = MaterialTheme.nomadColors
+    val tz = TimeZone.currentSystemDefault()
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.card,
+        contentColor = colors.ink,
+        border = androidx.compose.foundation.BorderStroke(1.dp, colors.line),
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CrossingCountry(
+                    crossing = crossing,
+                    label = label,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onPickPhoto) {
-                    NomadIcon(
-                        NomadIcons.Plus,
-                        contentDescription = stringResource(R.string.staydetail_attach_photo),
-                    )
-                }
+                NomadIconButton(
+                    icon = NomadIcons.Plus,
+                    contentDescription = stringResource(R.string.staydetail_attach_photo),
+                    onClick = onPickPhoto,
+                    tint = colors.muted,
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val fromCountry = crossing.fromCountryCode
-                val toCountry = crossing.toCountryCode
-                if (fromCountry != null) {
-                    Text(text = countryCodeToFlag(fromCountry), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(text = "→", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.width(6.dp))
-                if (toCountry != null) {
-                    Text(text = countryCodeToFlag(toCountry), style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = CountryCatalog.nameFor(toCountry),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.staydetail_destination_unknown),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-            val dateLabel =
-                crossing.dateLabel(TimeZone.currentSystemDefault(), transitSuffix = true)
-            // AssistChip, not bare clickable text (review §6.4): 2 dp padding made
-            // the edit affordance a sub-target, and nothing signalled tappability.
-            AssistChip(
+            val dateLabel = crossing.dateLabel(tz, transitSuffix = true)
+            NomadButton(
+                text = dateLabel,
                 onClick = onEditDates,
-                label = { Text(dateLabel) },
+                style = NomadButtonStyle.Secondary,
+                size = NomadButtonSize.Compact,
                 leadingIcon = {
-                    NomadIcon(
-                        icon = NomadIcons.Pencil,
-                        contentDescription = null,
-                        size = AssistChipDefaults.IconSize,
-                    )
+                    NomadIcon(icon = NomadIcons.Pencil, contentDescription = null, size = 16.dp)
                 },
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AttachChip(
+                NomadButton(
                     text = stringResource(R.string.staydetail_chip_photo),
-                    icon = NomadIcons.Camera,
                     onClick = onPickPhoto,
+                    style = NomadButtonStyle.Secondary,
+                    size = NomadButtonSize.Compact,
+                    leadingIcon = {
+                        NomadIcon(icon = NomadIcons.Camera, contentDescription = null, size = 16.dp)
+                    },
                 )
-                AttachChip(
+                NomadButton(
                     text = stringResource(R.string.staydetail_chip_document),
-                    icon = NomadIcons.FileText,
                     onClick = onPickDoc,
+                    style = NomadButtonStyle.Secondary,
+                    size = NomadButtonSize.Compact,
+                    leadingIcon = {
+                        NomadIcon(
+                            icon = NomadIcons.FileText,
+                            contentDescription = null,
+                            size = 16.dp,
+                        )
+                    },
                 )
             }
             if (evidence.isNotEmpty()) {
-                Spacer(Modifier.height(4.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    evidence.forEach { e ->
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
+                    evidence.forEachIndexed { index, item ->
+                        if (index > 0) {
+                            HorizontalDivider(color = colors.line)
+                        }
                         CrossingEvidenceRow(
-                            evidence = e,
-                            onOpen = { onOpenEvidence(e) },
-                            onRemove = { onRemoveEvidence(e) },
+                            evidence = item,
+                            onOpen = { onOpenEvidence(item) },
+                            onRemove = { onRemoveEvidence(item) },
                         )
                     }
                 }
@@ -227,18 +226,41 @@ private fun CrossingRow(
 }
 
 @Composable
-private fun AttachChip(text: String, icon: ImageVector, onClick: () -> Unit) {
-    AssistChip(
-        onClick = onClick,
-        label = { Text(text) },
-        leadingIcon = {
-            NomadIcon(
-                icon = icon,
-                contentDescription = null,
-                size = AssistChipDefaults.IconSize,
+private fun CrossingCountry(
+    crossing: BorderCrossing,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.nomadColors
+    val from = crossing.fromCountryCode
+    val to = crossing.toCountryCode
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (from != null) {
+            CountryBadge(countryCode = from, size = CountryBadgeDefaults.rowSize)
+        } else {
+            IconTile(icon = NomadIcons.Globe)
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, style = CrossingLabelStyle, color = colors.ink)
+            Text(
+                text = when {
+                    from != null && to != null ->
+                        "${CountryCatalog.nameFor(from)} → ${CountryCatalog.nameFor(to)}"
+                    to != null -> stringResource(
+                        R.string.staydetail_arrived_in,
+                        CountryCatalog.nameFor(to),
+                    )
+                    else -> stringResource(R.string.staydetail_destination_unknown)
+                },
+                style = CrossingSubStyle,
+                color = colors.muted,
             )
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -247,6 +269,8 @@ private fun CrossingEvidenceRow(
     onOpen: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val colors = MaterialTheme.nomadColors
+    var confirmDelete by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -257,44 +281,37 @@ private fun CrossingEvidenceRow(
         NomadIcon(
             icon = NomadIcons.Paperclip,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = colors.muted,
             size = 16.dp,
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.padding(horizontal = 4.dp))
         Text(
             text = evidence.type.displayLabel(),
-            style = MaterialTheme.typography.bodySmall,
+            style = CrossingSubStyle,
+            color = colors.ink,
             modifier = Modifier.weight(1f),
         )
-        // Full-size target + real icon (review §6.4: was an unlabeled "×" in a
-        // 28 dp button), and deletion confirms first (§6.1.1).
-        var confirmDelete by remember { mutableStateOf(false) }
-        IconButton(onClick = { confirmDelete = true }) {
-            NomadIcon(
-                icon = NomadIcons.X,
-                contentDescription = stringResource(R.string.staydetail_remove_evidence),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (confirmDelete) {
-            ConfirmDangerDialog(
-                title = stringResource(R.string.staydetail_delete_evidence_title),
-                body = stringResource(R.string.staydetail_delete_evidence_body),
-                confirmLabel = stringResource(R.string.staydetail_delete),
-                onConfirm = { confirmDelete = false; onRemove() },
-                onDismiss = { confirmDelete = false },
-            )
-        }
+        NomadIconButton(
+            icon = NomadIcons.X,
+            contentDescription = stringResource(R.string.staydetail_remove_evidence),
+            onClick = { confirmDelete = true },
+            tint = colors.muted,
+        )
+    }
+    if (confirmDelete) {
+        ConfirmDangerDialog(
+            title = stringResource(R.string.staydetail_delete_evidence_title),
+            body = stringResource(R.string.staydetail_delete_evidence_body),
+            confirmLabel = stringResource(R.string.staydetail_delete),
+            onConfirm = {
+                confirmDelete = false
+                onRemove()
+            },
+            onDismiss = { confirmDelete = false },
+        )
     }
 }
 
-/**
- * Two-date editor for a [BorderCrossing]. The user picks the day they left
- * the previous country (departure) and the day they arrived in the new
- * country (arrival). Single-day crossings have both equal; long-haul or
- * date-line crossings get an arrival strictly later than the departure.
- * Validates `arrival >= departure` before letting the user confirm.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditCrossingDatesDialog(
@@ -312,6 +329,7 @@ private fun EditCrossingDatesDialog(
 
     NomadDialog(
         title = stringResource(R.string.staydetail_crossing_dates_title),
+        body = stringResource(R.string.staydetail_crossing_dates_caption),
         onDismissRequest = onDismiss,
         confirmLabel = stringResource(R.string.comp_save),
         confirmStyle = NomadButtonStyle.Primary,
@@ -323,40 +341,35 @@ private fun EditCrossingDatesDialog(
         },
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = stringResource(R.string.staydetail_crossing_dates_caption),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                DateFieldRow(
+                CrossingDateField(
                     label = stringResource(R.string.staydetail_departed),
                     sublabel = crossing.fromCountryCode?.let {
                         stringResource(
                             R.string.staydetail_departed_from,
-                            "${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}",
+                            CountryCatalog.nameFor(it),
                         )
                     } ?: stringResource(R.string.staydetail_departed_from_previous),
+                    countryCode = crossing.fromCountryCode,
                     date = depDate,
                     onClick = { showDeparturePicker = true },
                 )
-                DateFieldRow(
+                CrossingDateField(
                     label = stringResource(R.string.staydetail_arrived),
                     sublabel = crossing.toCountryCode?.let {
                         stringResource(
                             R.string.staydetail_arrived_in,
-                            "${countryCodeToFlag(it)} ${CountryCatalog.nameFor(it)}",
+                            CountryCatalog.nameFor(it),
                         )
                     } ?: stringResource(R.string.staydetail_arrived_in_next),
+                    countryCode = crossing.toCountryCode,
                     date = arrDate,
+                    error = if (arrDate < depDate) {
+                        stringResource(R.string.staydetail_arrival_before_departure)
+                    } else {
+                        null
+                    },
                     onClick = { showArrivalPicker = true },
                 )
-                if (arrDate < depDate) {
-                    Text(
-                        text = stringResource(R.string.staydetail_arrival_before_departure),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
             }
         },
     )
@@ -384,33 +397,93 @@ private fun EditCrossingDatesDialog(
 }
 
 @Composable
-private fun DateFieldRow(
+private fun CrossingDateField(
     label: String,
     sublabel: String,
+    countryCode: String?,
     date: LocalDate,
     onClick: () -> Unit,
+    error: String? = null,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = label, style = MaterialTheme.typography.labelMedium)
+    val colors = MaterialTheme.nomadColors
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (countryCode != null) {
+                CountryBadge(
+                    countryCode = countryCode,
+                    size = CountryBadgeDefaults.rowSize,
+                )
+            } else {
+                IconTile(icon = NomadIcons.Globe)
+            }
+            Column {
+                Text(
+                    text = label,
+                    style = CrossingLabelStyle,
+                    color = colors.ink,
+                )
+                Text(
+                    text = sublabel,
+                    style = CrossingSubStyle,
+                    color = colors.muted,
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .background(
+                    color = colors.card,
+                    shape = shape,
+                )
+                .border(
+                    width = if (error != null) 2.dp else 1.dp,
+                    color = if (error != null) colors.danger else colors.muted,
+                    shape = shape,
+                )
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Text(
-                text = sublabel,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = formatFullDate(date),
+                style = androidx.compose.ui.text.TextStyle(
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                ),
+                color = colors.ink,
+                modifier = Modifier.weight(1f),
+            )
+            NomadIcon(
+                icon = NomadIcons.CalendarDays,
+                contentDescription = null,
+                tint = colors.muted,
+                size = 20.dp,
             )
         }
-        Text(
-            text = date.toString(),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        if (error != null) {
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                NomadIcon(
+                    icon = NomadIcons.StatusDanger,
+                    contentDescription = null,
+                    tint = colors.danger,
+                    size = 16.dp,
+                )
+                Text(
+                    text = error,
+                    style = CrossingSubStyle,
+                    color = colors.danger,
+                )
+            }
+        }
     }
 }
-

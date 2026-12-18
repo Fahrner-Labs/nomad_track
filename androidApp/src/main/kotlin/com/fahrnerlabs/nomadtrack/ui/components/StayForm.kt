@@ -65,6 +65,13 @@ data class StayFormActions(
  *
  * The default exit shares the entry's noon anchor — the old midnight default
  * made an untouched form fail "exit before entry" validation (review §6.1.3).
+ *
+ * A supplied [controller] is a snapshot of the stay values it was created with;
+ * [StayFormState] fields other than `currentOpenStayCountry`, `busy`,
+ * `submitError` and `excludeDayMillisUtc` are read only on creation. Callers
+ * whose stay values can change externally (the stay editor) key the controller
+ * on those values, or omit `controller` and let the form create it from
+ * `stateKey`.
  */
 @Composable
 fun StayForm(
@@ -72,11 +79,17 @@ fun StayForm(
     actions: StayFormActions,
     modifier: Modifier = Modifier,
     stackedActions: Boolean = false,
+    controller: StayFormController? = null,
+    showActions: Boolean = true,
+    onDirtyChange: ((Boolean) -> Unit)? = null,
 ) {
     val tz = TimeZone.currentSystemDefault()
-    val form = remember(state.stateKey) { StayFormController(state, tz) }
+    val form = controller ?: remember(state.stateKey) { StayFormController(state, tz) }
     LaunchedEffect(form.stillHere, state.currentOpenStayCountry) {
         form.syncStillHere(state.currentOpenStayCountry)
+    }
+    LaunchedEffect(form.isDirty) {
+        onDirtyChange?.invoke(form.isDirty)
     }
     // Resolved at composition — the Save onClick below is a plain lambda.
     val exitBeforeEntryError = stringResource(R.string.comp_stayform_exit_before_entry)
@@ -88,12 +101,14 @@ fun StayForm(
         tz = tz,
         exitBeforeEntryError = exitBeforeEntryError,
         stackedActions = stackedActions,
+        showActions = showActions,
         modifier = modifier,
     )
     StayFormDialogs(form = form, tz = tz, excludeDayMillisUtc = state.excludeDayMillisUtc)
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun StayFormContent(
     form: StayFormController,
     state: StayFormState,
@@ -101,6 +116,7 @@ private fun StayFormContent(
     tz: TimeZone,
     exitBeforeEntryError: String,
     stackedActions: Boolean,
+    showActions: Boolean,
     modifier: Modifier,
 ) {
     val countryLocked = form.isCountryLocked(state.currentOpenStayCountry)
@@ -159,51 +175,53 @@ private fun StayFormContent(
         if (form.errorText == null && state.submitError != null && error != null) {
             FormError(error)
         }
-        if (stackedActions) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                NomadButton(
-                    text = if (state.busy) {
-                        stringResource(R.string.comp_saving)
-                    } else {
-                        stringResource(R.string.comp_save_stay)
-                    },
-                    enabled = !state.busy && form.country.isNotBlank(),
-                    loading = state.busy,
-                    block = true,
-                    onClick = { form.submit(actions, exitBeforeEntryError) },
-                )
-                NomadButton(
-                    text = stringResource(R.string.comp_cancel),
-                    onClick = actions.onCancel,
-                    enabled = !state.busy,
-                    style = NomadButtonStyle.Quiet,
-                    block = true,
-                )
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                NomadButton(
-                    text = stringResource(R.string.comp_cancel),
-                    onClick = actions.onCancel,
-                    enabled = !state.busy,
-                    style = NomadButtonStyle.Secondary,
-                )
-                NomadButton(
-                    text = if (state.busy) {
-                        stringResource(R.string.comp_saving)
-                    } else {
-                        stringResource(R.string.comp_save)
-                    },
-                    enabled = !state.busy && form.country.isNotBlank(),
-                    loading = state.busy,
-                    onClick = { form.submit(actions, exitBeforeEntryError) },
-                )
+        if (showActions) {
+            if (stackedActions) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    NomadButton(
+                        text = if (state.busy) {
+                            stringResource(R.string.comp_saving)
+                        } else {
+                            stringResource(R.string.comp_save_stay)
+                        },
+                        enabled = !state.busy && form.country.isNotBlank(),
+                        loading = state.busy,
+                        block = true,
+                        onClick = { form.submit(actions, exitBeforeEntryError) },
+                    )
+                    NomadButton(
+                        text = stringResource(R.string.comp_cancel),
+                        onClick = actions.onCancel,
+                        enabled = !state.busy,
+                        style = NomadButtonStyle.Quiet,
+                        block = true,
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    NomadButton(
+                        text = stringResource(R.string.comp_cancel),
+                        onClick = actions.onCancel,
+                        enabled = !state.busy,
+                        style = NomadButtonStyle.Secondary,
+                    )
+                    NomadButton(
+                        text = if (state.busy) {
+                            stringResource(R.string.comp_saving)
+                        } else {
+                            stringResource(R.string.comp_save)
+                        },
+                        enabled = !state.busy && form.country.isNotBlank(),
+                        loading = state.busy,
+                        onClick = { form.submit(actions, exitBeforeEntryError) },
+                    )
+                }
             }
         }
     }
@@ -267,18 +285,23 @@ private fun StayFormDialogs(
 }
 
 @Stable
-private class StayFormController(
+class StayFormController(
     state: StayFormState,
     private val tz: TimeZone,
 ) {
     private val todayAtNoon = Clock.System.now().toLocalDateTime(tz).date
         .let { LocalDateTime(it, LocalTime(12, 0)).toInstant(tz) }
+    private val initialCountry = state.initialCountryCode.orEmpty()
+    private val initialEntryAt = state.initialEntryAt ?: todayAtNoon
+    private val initialExitAt: Instant? = state.initialExitAt ?: state.initialEntryAt ?: todayAtNoon
+    private val initialStillHere = state.initialStillHere
+    private val initialNotes = state.initialNotes.orEmpty()
 
-    var country by mutableStateOf(state.initialCountryCode.orEmpty())
-    var entryAt by mutableStateOf(state.initialEntryAt ?: todayAtNoon)
-    var exitAt by mutableStateOf<Instant?>(state.initialExitAt ?: state.initialEntryAt ?: todayAtNoon)
-    var stillHere by mutableStateOf(state.initialStillHere)
-    var notes by mutableStateOf(state.initialNotes.orEmpty())
+    var country by mutableStateOf(initialCountry)
+    var entryAt by mutableStateOf(initialEntryAt)
+    var exitAt by mutableStateOf(initialExitAt)
+    var stillHere by mutableStateOf(initialStillHere)
+    var notes by mutableStateOf(initialNotes)
     var errorText by mutableStateOf<String?>(null)
     // Auto-open the country picker when no country was provided (gap-fill flows
     // still need one picked); pre-filled forms open with everything set.
@@ -289,6 +312,13 @@ private class StayFormController(
     // Remember the user's country selection before "Still here" forced it to the
     // current open stay's country, so we can restore it on toggle off.
     private var savedCountry by mutableStateOf<String?>(null)
+
+    val isDirty: Boolean
+        get() = country != initialCountry ||
+            entryAt != initialEntryAt ||
+            exitAt != initialExitAt ||
+            stillHere != initialStillHere ||
+            notes != initialNotes
 
     fun isCountryLocked(currentOpenStayCountry: String?): Boolean =
         stillHere && currentOpenStayCountry != null

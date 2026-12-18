@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Weak days screen -->
-    <string name="weakdays_title">Schwache Tage</string>
-    <plurals name="weakdays_count_in_lookback">
-        <item quantity="one">%1$d in den letzten %2$d Tagen</item>
-        <item quantity="other">%1$d in den letzten %2$d Tagen</item>
-    </plurals>
-    <string name="weakdays_back">Zurück</string>
-    <string name="weakdays_intro">Diese Tage haben nur dünne direkte Nachweise. Öffne den Aufenthalt, um eine Buchung, Quittung oder ein anderes Dokument anzuhängen, das sie abdeckt.</string>
-    <string name="weakdays_empty_title">Keine schwachen Tage</string>
-    <string name="weakdays_empty_caption">Jeder Tag deiner jüngeren Historie ist mindestens moderat belegt.</string>
+    <!-- Weak day row labels -->
     <string name="weakdays_no_pings">keine Pings</string>
     <string name="weakdays_buckets">%1$d/4 Zeitfenster</string>
     <string name="weakdays_no_docs">keine Nachweise</string>

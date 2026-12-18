@@ -27,7 +27,8 @@
     <string name="comp_stayform_exit_before_entry">Exit must be on or after entry</string>
     <string name="comp_country_none_label">None — use current country</string>
     <string name="comp_country_search_placeholder">Search by name or code</string>
-    <string name="comp_country_no_matches">No matches for \"%1$s\"</string>
+    <string name="comp_country_no_matches">No country matches “%1$s”</string>
+    <string name="comp_country_no_matches_body">Check the spelling or search by code, for example “TH”.</string>
     <string name="comp_selected">Selected</string>
     <string name="comp_now">now</string>
     <string name="comp_just_now">just now</string>
@@ -81,4 +82,8 @@
     <string name="comp_hold_almost">Almost there …</string>
     <string name="comp_hold_count">Keep holding · %1$d of %2$d s</string>
     <string name="comp_hold_reduced">Reduced motion: the bar moves once a second and the label counts. Keep holding.</string>
+    <string name="comp_discard_title">Discard changes?</string>
+    <string name="comp_discard_body">You changed this stay. If you close now, the changes are lost.</string>
+    <string name="comp_keep_editing">Keep editing</string>
+    <string name="comp_discard">Discard</string>
 </resources>

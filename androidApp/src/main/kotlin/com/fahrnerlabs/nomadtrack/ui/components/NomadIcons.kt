@@ -76,6 +76,7 @@ object NomadIcons {
     val Plus: ImageVector by lazy { buildPlus(StrokeWidth) }
     val Radar: ImageVector by lazy { buildRadar(StrokeWidth) }
     val RefreshCw: ImageVector by lazy { buildRefreshCw(StrokeWidth) }
+    val Search: ImageVector by lazy { buildSearch(StrokeWidth) }
     val Settings: ImageVector by lazy { buildSettings(StrokeWidth) }
     val Share: ImageVector by lazy { buildShare(StrokeWidth) }
     val ShieldCheck: ImageVector by lazy { buildShieldCheck(StrokeWidth) }
@@ -147,6 +148,7 @@ object NomadIcons {
         "plus",
         "radar",
         "refresh-cw",
+        "search",
         "settings",
         "share",
         "shield-check",
@@ -234,6 +236,7 @@ object NomadIcons {
         "plus" to ::buildPlus,
         "radar" to ::buildRadar,
         "refresh-cw" to ::buildRefreshCw,
+        "search" to ::buildSearch,
         "settings" to ::buildSettings,
         "share" to ::buildShare,
         "shield-check" to ::buildShieldCheck,
@@ -2094,6 +2097,30 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("M8 16H3v5"),
+        )
+        }.build()
+
+    private fun buildSearch(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "Search",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 11 11 m -8 0 a 8 8 0 1 1 16 0 a 8 8 0 1 1 -16 0"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("m21 21-4.3-4.3"),
         )
         }.build()
 
