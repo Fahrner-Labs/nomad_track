@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack.viewmodel
 
 import android.app.Application
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.data.database.InMemoryDatabase
 import com.fahrnerlabs.nomadtrack.data.geocoding.ReverseGeocoder
@@ -34,6 +36,8 @@ import com.fahrnerlabs.nomadtrack.preferences.AndroidUserPreferences
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -72,6 +76,9 @@ class DetailLiveDataTest {
     private lateinit var evidence: SqlDelightEvidenceRepository
     private lateinit var pings: SqlDelightLocationPingRepository
     private lateinit var trips: SqlDelightPlannedTripRepository
+    private val viewModels = mutableListOf<ViewModel>()
+
+    private fun <T : ViewModel> track(viewModel: T): T = viewModel.also { viewModels += it }
 
     @Before
     fun setUp() {
@@ -91,6 +98,12 @@ class DetailLiveDataTest {
 
     @After
     fun tearDown() {
+        runBlocking {
+            viewModels.forEach { viewModel ->
+                viewModel.viewModelScope.coroutineContext[Job]?.cancelAndJoin()
+            }
+        }
+        viewModels.clear()
         Dispatchers.resetMain()
         database.close()
     }
@@ -110,7 +123,7 @@ class DetailLiveDataTest {
             createdAt = clock.now(),
         )
 
-    private fun visaDetail(visaId: Long) = VisaDetailViewModel(
+    private fun visaDetail(visaId: Long) = track(VisaDetailViewModel(
         visaId = visaId,
         visaRepository = visas,
         visaEvidenceRepository = visaEvidence,
@@ -118,7 +131,7 @@ class DetailLiveDataTest {
         reminderTriggers = VisaReminderTriggers(context, SharedPrefsVisaReminderStore(context)),
         limitReminderTriggers = LimitReminderTriggers(context, SharedPrefsLimitReminderStore(context)),
         clock = clock,
-    )
+    ))
 
     private suspend fun insertDocument(notes: String? = null): Long =
         documents.insert(
@@ -133,16 +146,16 @@ class DetailLiveDataTest {
             createdAt = clock.now(),
         )
 
-    private fun documentDetail(documentId: Long) = PersonalDocumentDetailViewModel(
+    private fun documentDetail(documentId: Long) = track(PersonalDocumentDetailViewModel(
         documentId = documentId,
         repository = documents,
         evidenceRepository = documentEvidence,
         evidenceFileStore = EvidenceFileStore(context),
         reminderTriggers = DocumentReminderTriggers(context, SharedPrefsDocumentReminderStore(context)),
         clock = clock,
-    )
+    ))
 
-    private fun stayDetail(stayId: Long) = StayDetailViewModel(
+    private fun stayDetail(stayId: Long) = track(StayDetailViewModel(
         stayId = stayId,
         stayRepository = stays,
         evidenceRepository = evidence,
@@ -156,7 +169,7 @@ class DetailLiveDataTest {
         },
         observeCitizenships = ObserveCitizenships(documents, clock),
         clock = clock,
-    )
+    ))
 
     private suspend fun insertCrossings() = run {
         val start = Instant.parse("2026-12-01T00:00:00Z")
@@ -179,7 +192,7 @@ class DetailLiveDataTest {
         )
     }
 
-    private fun tripEditor(tripId: Long?) = PlannedTripEditorViewModel(
+    private fun tripEditor(tripId: Long?) = track(PlannedTripEditorViewModel(
         tripId = tripId,
         repository = trips,
         evidenceFileStore = EvidenceFileStore(context),
@@ -190,21 +203,21 @@ class DetailLiveDataTest {
         observeCitizenships = ObserveCitizenships(documents, clock),
         userPreferences = AndroidUserPreferences(context),
         clock = clock,
-    )
+    ))
 
     @Test
     fun `refreshed visas list opens the detail by the new id after records are replaced`() = runBlocking {
         insertVisa(notes = "first")
         visas.deleteAll()
         val newId = insertVisa(notes = "restored")
-        val list = VisasViewModel(
+        val list = track(VisasViewModel(
             visas,
             documents,
             stays,
             trips,
             AndroidUserPreferences(context),
             clock,
-        )
+        ))
         val state = withTimeout(5_000) {
             list.state.first { !it.isLoading && it.documentCount == 1 }
         }
