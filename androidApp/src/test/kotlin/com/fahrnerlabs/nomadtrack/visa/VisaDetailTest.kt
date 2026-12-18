@@ -89,6 +89,21 @@ class VisaDetailTest {
     }
 
     @Test
+    fun `country fact shows a flag beside the country name`() {
+        setContent(
+            state = VisaDetailState(visa = sampleVisa(), fileStore = fileStore, now = now),
+            actions = VisaDetailActions(),
+        )
+
+        composeRule.onNodeWithText("Country").assertIsDisplayed()
+        composeRule.onNodeWithText("Thailand").assertIsDisplayed()
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithTag("detail_fact_flag").fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
     fun `a danger visa reads its expired days and supporting sentence`() {
         setContent(
             state = VisaDetailState(

@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -52,6 +51,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.DetailDeleteButton
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailDeleteConfirmDialog
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactCard
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactDivider
+import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactLeading
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactRow
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailLoadingContent
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailNotFound
@@ -295,7 +295,7 @@ private fun PersonalDocumentDetailBody(
             facts.forEachIndexed { index, fact ->
                 if (index > 0) DetailFactDivider()
                 DetailFactRow(
-                    icon = fact.icon,
+                    leading = fact.leading,
                     label = fact.label,
                     value = fact.value,
                     trailing = fact.copyValue?.let { value ->
@@ -342,7 +342,7 @@ private fun PersonalDocumentDetailBody(
 }
 
 private data class DocumentFact(
-    val icon: ImageVector,
+    val leading: DetailFactLeading,
     val label: String,
     val value: String,
     val copyValue: String? = null,
@@ -352,14 +352,14 @@ private data class DocumentFact(
 private fun documentFacts(document: PersonalDocument, expiryText: String?): List<DocumentFact> = buildList {
     add(
         DocumentFact(
-            icon = NomadIcons.MapPin,
+            leading = DetailFactLeading.Country(document.countryCode),
             label = stringResource(R.string.documents_issuing_country),
             value = CountryCatalog.nameFor(document.countryCode),
         ),
     )
     add(
         DocumentFact(
-            icon = NomadIcons.IdCard,
+            leading = DetailFactLeading.Icon(NomadIcons.IdCard),
             label = stringResource(R.string.documents_type),
             value = document.type.displayLabel(),
         ),
@@ -367,7 +367,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     document.documentNumber?.let { number ->
         add(
             DocumentFact(
-                icon = NomadIcons.FileText,
+                leading = DetailFactLeading.Icon(NomadIcons.FileText),
                 label = stringResource(R.string.documents_document_number),
                 value = number,
                 copyValue = number,
@@ -377,7 +377,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     document.fullName?.let { name ->
         add(
             DocumentFact(
-                icon = NomadIcons.User,
+                leading = DetailFactLeading.Icon(NomadIcons.User),
                 label = stringResource(R.string.documents_full_name),
                 value = name,
             ),
@@ -386,7 +386,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     document.nationality?.takeIf { it.isNotBlank() }?.let { code ->
         add(
             DocumentFact(
-                icon = NomadIcons.Globe,
+                leading = DetailFactLeading.Country(code),
                 label = stringResource(R.string.documents_nationality),
                 value = CountryCatalog.nameFor(code),
             ),
@@ -395,7 +395,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     document.issuedAt?.let { issued ->
         add(
             DocumentFact(
-                icon = NomadIcons.CalendarDays,
+                leading = DetailFactLeading.Icon(NomadIcons.CalendarDays),
                 label = stringResource(R.string.documents_issued),
                 value = formatFullDate(issued.toEpochMilliseconds()),
             ),
@@ -403,7 +403,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     }
     add(
         DocumentFact(
-            icon = NomadIcons.CalendarDays,
+            leading = DetailFactLeading.Icon(NomadIcons.CalendarDays),
             label = stringResource(R.string.documents_valid_until),
             value = expiryText ?: stringResource(R.string.documents_no_expiry),
         ),
@@ -411,7 +411,7 @@ private fun documentFacts(document: PersonalDocument, expiryText: String?): List
     document.notes?.let { notes ->
         add(
             DocumentFact(
-                icon = NomadIcons.FileText,
+                leading = DetailFactLeading.Icon(NomadIcons.FileText),
                 label = stringResource(R.string.documents_notes),
                 value = notes,
             ),

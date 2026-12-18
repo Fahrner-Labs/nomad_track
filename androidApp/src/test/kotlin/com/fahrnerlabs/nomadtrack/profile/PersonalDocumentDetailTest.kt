@@ -90,6 +90,25 @@ class PersonalDocumentDetailTest {
     }
 
     @Test
+    fun `issuing country and nationality facts show flags beside the country names`() {
+        setContent(
+            state = PersonalDocumentDetailState(
+                document = sampleDocument(),
+                fileStore = fileStore,
+                now = now,
+            ),
+            actions = PersonalDocumentDetailActions(),
+        )
+
+        composeRule.onNodeWithText("Issuing country").assertIsDisplayed()
+        composeRule.onNodeWithText("Nationality").performScrollTo().assertIsDisplayed()
+        assertEquals(
+            2,
+            composeRule.onAllNodesWithTag("detail_fact_flag").fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
     fun `not found state names the missing document and goes back`() {
         var back = false
         setContent(

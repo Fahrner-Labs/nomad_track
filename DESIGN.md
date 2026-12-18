@@ -527,6 +527,9 @@ Deviations from the frames, all in the build:
 - Detail facts keep the app's extra fields beside the frame list: Issued and Document
   number on a visa; Document number (with copy), Full name and Nationality on a personal
   document. Max stay reads "days per entry" as before.
+- Country facts on visa and document detail (Country, Issuing country, Nationality) lead
+  with the 40 dp `CountryBadge` flag beside the country name instead of the FAH-706 detail
+  frame's map-pin icon tile, following the FAH-707 "flag or icon" rule.
 - Attachments use one Secondary "Add attachment" button that opens the kind picker first,
   then the photo or document picker chosen from the kind (image kinds use the photo picker,
   PDF kinds the document picker). Rows keep the existing `EvidenceRow` (thumbnail, kind,

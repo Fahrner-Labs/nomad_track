@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
+import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.IconTile
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
@@ -124,9 +126,14 @@ internal fun DetailFactCard(
     )
 }
 
+internal sealed interface DetailFactLeading {
+    data class Icon(val icon: ImageVector) : DetailFactLeading
+    data class Country(val countryCode: String) : DetailFactLeading
+}
+
 @Composable
 internal fun DetailFactRow(
-    icon: ImageVector,
+    leading: DetailFactLeading,
     label: String,
     value: String,
     modifier: Modifier = Modifier,
@@ -138,7 +145,14 @@ internal fun DetailFactRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        IconTile(icon = icon)
+        when (leading) {
+            is DetailFactLeading.Icon -> IconTile(icon = leading.icon)
+            is DetailFactLeading.Country -> CountryBadge(
+                countryCode = leading.countryCode,
+                size = CountryBadgeDefaults.rowSize,
+                modifier = Modifier.testTag("detail_fact_flag"),
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,

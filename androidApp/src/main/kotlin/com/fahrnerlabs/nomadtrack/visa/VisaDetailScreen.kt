@@ -20,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +46,7 @@ import com.fahrnerlabs.nomadtrack.ui.screens.DetailDeleteButton
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailDeleteConfirmDialog
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactCard
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactDivider
+import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactLeading
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailFactRow
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailLoadingContent
 import com.fahrnerlabs.nomadtrack.ui.screens.DetailNotFound
@@ -299,7 +299,7 @@ private fun VisaDetailBody(
         DetailFactCard {
             facts.forEachIndexed { index, fact ->
                 if (index > 0) DetailFactDivider()
-                DetailFactRow(icon = fact.icon, label = fact.label, value = fact.value)
+                DetailFactRow(leading = fact.leading, label = fact.label, value = fact.value)
             }
         }
         DetailAttachmentSection(
@@ -333,7 +333,7 @@ private fun VisaDetailBody(
 }
 
 private data class VisaFact(
-    val icon: ImageVector,
+    val leading: DetailFactLeading,
     val label: String,
     val value: String,
 )
@@ -342,14 +342,14 @@ private data class VisaFact(
 private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     add(
         VisaFact(
-            icon = NomadIcons.MapPin,
+            leading = DetailFactLeading.Country(visa.countryCode),
             label = stringResource(R.string.visadetail_country),
             value = CountryCatalog.nameFor(visa.countryCode),
         ),
     )
     add(
         VisaFact(
-            icon = NomadIcons.IdCard,
+            leading = DetailFactLeading.Icon(NomadIcons.IdCard),
             label = stringResource(R.string.visadetail_type),
             value = visaTitleLabel(
                 visa.type.displayLabel(),
@@ -359,14 +359,14 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     )
     add(
         VisaFact(
-            icon = NomadIcons.CalendarDays,
+            leading = DetailFactLeading.Icon(NomadIcons.CalendarDays),
             label = stringResource(R.string.visadetail_valid_from),
             value = formatFullDate(visa.validFrom.toEpochMilliseconds()),
         ),
     )
     add(
         VisaFact(
-            icon = NomadIcons.CalendarDays,
+            leading = DetailFactLeading.Icon(NomadIcons.CalendarDays),
             label = stringResource(R.string.visadetail_valid_until),
             value = formatFullDate(visa.validUntil.toEpochMilliseconds()),
         ),
@@ -374,7 +374,7 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     visa.issuedAt?.let { issued ->
         add(
             VisaFact(
-                icon = NomadIcons.CalendarDays,
+                leading = DetailFactLeading.Icon(NomadIcons.CalendarDays),
                 label = stringResource(R.string.visadetail_issued),
                 value = formatFullDate(issued.toEpochMilliseconds()),
             ),
@@ -383,7 +383,7 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     visa.maxStayDays?.let { maxStay ->
         add(
             VisaFact(
-                icon = NomadIcons.Timer,
+                leading = DetailFactLeading.Icon(NomadIcons.Timer),
                 label = stringResource(R.string.visadetail_max_stay),
                 value = pluralStringResource(R.plurals.visadetail_days_per_entry, maxStay, maxStay),
             ),
@@ -391,7 +391,7 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     }
     add(
         VisaFact(
-            icon = NomadIcons.ArrowLeftRight,
+            leading = DetailFactLeading.Icon(NomadIcons.ArrowLeftRight),
             label = stringResource(R.string.visadetail_entries),
             value = if (visa.multiEntry) {
                 stringResource(R.string.visadetail_multi_entry)
@@ -403,7 +403,7 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     visa.documentNumber?.let { number ->
         add(
             VisaFact(
-                icon = NomadIcons.FileText,
+                leading = DetailFactLeading.Icon(NomadIcons.FileText),
                 label = stringResource(R.string.visadetail_document_number),
                 value = number,
             ),
@@ -412,7 +412,7 @@ private fun visaFacts(visa: Visa): List<VisaFact> = buildList {
     visa.notes?.let { notes ->
         add(
             VisaFact(
-                icon = NomadIcons.FileText,
+                leading = DetailFactLeading.Icon(NomadIcons.FileText),
                 label = stringResource(R.string.visadetail_notes),
                 value = notes,
             ),
