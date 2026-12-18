@@ -357,3 +357,28 @@ Checked against the code on 2026-12-18 (`AboutScreen.kt`, `LegalLinks.kt`, `Acco
 | `error` | `new in this design` | No error-state component in ui/components; StatusBanner is the nearest. Looked at the component list only. |
 | `error-inline` | `new in this design` | No inline error component found in ui/components (StatusBanner is the nearest). Looked at the component list only. |
 
+
+## FAH-719 group 4 (onboarding permission pages and baseline, `docs/design/FAH-719/onboarding.html`)
+
+Checked against the code and strings on 2026-12-18 (`TrackingSetupScreen.kt`, `TrackingSetupFlow.kt`, `OnboardingBaselineScreen.kt`, `strings_onboarding.xml`). Draws only what FAH-703 decided (permission moments, brief approved, PR #64 merged): first launch asks nothing; location is requested only by Use my current location or by Turn on tracking; notifications at the end of the setup. No state is new in this design.
+
+### `setup` (rows 2 to 5, guided tracking setup)
+
+| State | Status | Source or reason |
+|---|---|---|
+| `intro` | `exists` | `TrackingSetupStep.Intro`: reason first, Turn on tracking, Not now. |
+| `foreground-denied` | `exists` | `ForegroundDenied`, can ask again: Try again. |
+| `foreground-blocked` | `exists` | `ForegroundDenied` with `foregroundPermanentlyDenied`: Open app settings. |
+| `background` | `exists` | `Background`: rationale, Allow in background. |
+| `background-denied` / `background-blocked` | `exists` | `BackgroundDenied`, retry or app settings. |
+| `battery` / `battery-allowed` | `exists` | `Battery`, optional; already-exempt variant offers Continue only. |
+| `notifications` | `exists` | `Notifications`, asked at the end. |
+| `done` / `done-clean` | `exists` | `Done` with follow-up notes for battery on and notifications off, or without. |
+
+### `baseline` (rows 6 and 7, starting country)
+
+| State | Status | Source or reason |
+|---|---|---|
+| `idle`, `denied`, `blocked` | `exists` | `BaselineResolveState.Idle`; `blocked` adds Open app settings. |
+| `resolving`, `resolved`, `confirmed`, `skipped` | `exists` | `BaselineResolveState` cases. |
+| `error-location`, `error-country`, `error-save` | `exists` | `Failed` with the three message strings. |
