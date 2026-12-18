@@ -23,12 +23,12 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | # | Screen | Mockup | Status |
 |---|---|---|---|
 | 1 | Onboarding: Welcome | FAH-690 `welcome` | approved |
-| 2 | Onboarding: Location while app is open (permission page) | FAH-719 `onboarding.html` `setup` states `intro`, `foreground-denied`, `foreground-blocked` | drawn, awaiting merge |
-| 3 | Onboarding: Location in background (permission page) | FAH-719 `onboarding.html` `setup` states `background`, `background-denied`, `background-blocked` | drawn, awaiting merge |
-| 4 | Onboarding: Notifications (permission page) | FAH-719 `onboarding.html` `setup` state `notifications` | drawn, awaiting merge |
-| 5 | Onboarding: Battery optimization (recommended page) | FAH-719 `onboarding.html` `setup` states `battery`, `battery-allowed` | drawn, awaiting merge |
-| 6 | Onboarding: Starting country / baseline — waiting state | FAH-719 `onboarding.html` `baseline` states `idle`, `denied`, `blocked` | drawn, awaiting merge |
-| 7 | Onboarding baseline — Resolving / Resolved / Confirmed / Failed / Skipped | FAH-719 `onboarding.html` `baseline` states `resolving`, `resolved`, `confirmed`, `skipped`, `error-*` | drawn, awaiting merge |
+| 2 | Onboarding: Location while app is open (permission page) | FAH-719 `onboarding.html` `setup` states `intro`, `foreground-denied`, `foreground-blocked` | approved |
+| 3 | Onboarding: Location in background (permission page) | FAH-719 `onboarding.html` `setup` states `background`, `background-denied`, `background-blocked` | approved |
+| 4 | Onboarding: Notifications (permission page) | FAH-719 `onboarding.html` `setup` state `notifications` | approved |
+| 5 | Onboarding: Battery optimization (recommended page) | FAH-719 `onboarding.html` `setup` states `battery`, `battery-allowed` | approved |
+| 6 | Onboarding: Starting country / baseline — waiting state | FAH-719 `onboarding.html` `baseline` states `idle`, `denied`, `blocked` | approved |
+| 7 | Onboarding baseline — Resolving / Resolved / Confirmed / Failed / Skipped | FAH-719 `onboarding.html` `baseline` states `resolving`, `resolved`, `confirmed`, `skipped`, `error-*` | approved |
 | 8 | Today / Overview — all scenario states | FAH-658 `today`, `r7-*`, forecast sheets | approved; built on the kit |
 | 9 | Today — loading skeleton | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
 | 10 | Today — Add stay sheet | FAH-706 `sheet` | kit, awaiting approval; built on the kit |
@@ -90,9 +90,9 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 66 | Settings | FAH-658 `settings`; FAH-707 `settings` (default, attention, delete-row) | approved; regroup drawn, awaiting merge |
 | 67 | Settings — Reminders and warnings | FAH-658 `reminders` | approved |
 | 68 | Settings — NumericSelector sheet (warning leads) | styleguide numeric selector (variant A) | approved |
-| 69 | Settings — app lock toggle / device-auth confirmation | App lock sub-screen: FAH-707 `applock` (default, off); FAH-719 `lock-share.html` `applocksetup` (screen lock missing). The device-auth step is the Android BiometricPrompt (system UI, the app supplies only the two strings); it is shown as a marked placeholder in `lock` state `prompt` | drawn, awaiting merge |
+| 69 | Settings — app lock toggle / device-auth confirmation | App lock sub-screen: FAH-707 `applock` (default, off); FAH-719 `lock-share.html` `applocksetup` (screen lock missing). The device-auth step is the Android BiometricPrompt (system UI, the app supplies only the two strings); it is shown as a marked placeholder in `lock` state `prompt` | approved |
 | 70 | Settings — re-lock timeout picker | FAH-706 `dialog` option | kit, awaiting approval |
-| 71 | Lock screen / biometric unlock screen | FAH-719 `lock-share.html` `lock` (default, prompt) | drawn, awaiting merge |
+| 71 | Lock screen / biometric unlock screen | FAH-719 `lock-share.html` `lock` (default, prompt) | approved |
 | 72 | Settings — Delete all data confirm | FAH-707 `delete-all` (hold sheet: default live, hold-1..3, done, cancelled, reduced, a11y-confirm, result); row: `settings` delete-row | drawn, awaiting merge; replaces the plain confirm |
 | 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` (Auto-backup row); FAH-719 `dialogs.html` `interval` (default, changed) and `autofolder` (default, folder-none); the folder picker itself is the Android system screen, not drawn | approved |
 | 74 | Settings — PDF export language sheet | FAH-706 `dialog` option | kit, awaiting approval |
@@ -104,12 +104,12 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 80 | Settings — Tracking health | FAH-707 `health` (default, attention, off, no-pings) | drawn, awaiting merge; Recent pings and Stays that need attention moved in |
 | 81 | Settings — Diagnostics / Recent pings (empty) | FAH-707 `health` no-pings (Recent pings is a section of Tracking health) | merged into Tracking health |
 | 82 | Diagnostics — populated pings | FAH-707 `health` default (Recent pings section, last) | merged into Tracking health |
-| 83 | Settings — Share diagnostic logs | FAH-719 `lock-share.html` `logs` (default, no-logs); the Android share sheet is system UI, not drawn | drawn, awaiting merge |
+| 83 | Settings — Share diagnostic logs | FAH-719 `lock-share.html` `logs` (default, no-logs); the Android share sheet is system UI, not drawn | approved |
 | 84 | Settings — About & legal / open-source licences | FAH-719 `about-menu.html` `about` (default; carries the Lucide ISC, Feather MIT and circle-flags MIT notices) | approved |
 | 85 | Avatar menu (bottom sheet, owner choice 2026-12-18) | FAH-719 `about-menu.html` `avatarmenu` (default; kit sheet from the avatar, replaces the dropdown) | approved |
 | 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed; Map screen, route, view model and MapLibre dependency removed in FAH-723 |
-| 87 | Share receiver — empty | FAH-719 `lock-share.html` `share` (empty) | drawn, awaiting merge |
-| 88 | Share receiver — loading / ready / failed / no-documents states | FAH-719 `lock-share.html` `share` (loading, default, document, no-documents, busy, failed) | drawn, awaiting merge |
+| 87 | Share receiver — empty | FAH-719 `lock-share.html` `share` (empty) | approved |
+| 88 | Share receiver — loading / ready / failed / no-documents states | FAH-719 `lock-share.html` `share` (loading, default, document, no-documents, busy, failed) | approved |
 | 89 | Settings — Rules sub-screen (Home country, Tax-year start, 183-day estimate, Schengen) | FAH-707 `rules` | drawn, awaiting merge; new |
 | 90 | Settings — Backup and export sub-screen (Back up, Check and restore, Export) | FAH-707 `backup` | drawn, awaiting merge; new |
 | 91 | Settings — App lock sub-screen | FAH-707 `applock` | drawn, awaiting merge; new |
