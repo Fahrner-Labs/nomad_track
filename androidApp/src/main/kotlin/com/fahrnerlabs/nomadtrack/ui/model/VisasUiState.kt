@@ -8,26 +8,47 @@ import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.Visa
 import com.fahrnerlabs.nomadtrack.domain.model.VisaScope
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
+import com.fahrnerlabs.nomadtrack.domain.model.deriveCitizenships
+import com.fahrnerlabs.nomadtrack.domain.model.isSchengenExempt
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
+import com.fahrnerlabs.nomadtrack.domain.usecase.LimitKind
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_THRESHOLD_DAYS
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusCheck
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentCandidate
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSelection
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
+import com.fahrnerlabs.nomadtrack.domain.usecase.calculateSchengenDays
+import com.fahrnerlabs.nomadtrack.domain.usecase.statusLevel
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 @Immutable
 data class VisasUiState(
     val loud: VisasDocumentUi? = null,
+    val schengen: VisasSchengenUi? = null,
     val sections: List<VisasSectionUi> = emptyList(),
     val past: List<VisasDocumentUi> = emptyList(),
     /** True only for the initial placeholder value, before the DB flows emit. */
     val isLoading: Boolean = false,
 ) {
-    val activeCount: Int
+    private val documentedActiveCount: Int
         get() = (if (loud != null) 1 else 0) + sections.sumOf { it.documents.size }
+    val activeCount: Int
+        get() = documentedActiveCount + if (schengen != null) 1 else 0
     val documentCount: Int
-        get() = activeCount + past.size
+        get() = documentedActiveCount + past.size
 }
+
+@Immutable
+data class VisasSchengenUi(
+    val daysUsed: Int,
+    val daysLeft: Int,
+    val level: StatusLevel,
+    val citizenshipUnknown: Boolean,
+)
 
 @Immutable
 data class VisasSectionUi(
@@ -107,6 +128,27 @@ internal fun buildVisasUiState(
         sections = sections,
         past = selection.past.map { it.toUi() },
         isLoading = false,
+    )
+}
+
+internal fun buildSchengenUi(
+    stays: List<CountryStay>,
+    personalDocuments: List<PersonalDocument>,
+    today: LocalDate,
+    now: Instant,
+    thresholds: StatusThresholds = StatusThresholds.Default,
+): VisasSchengenUi? {
+    val citizenships = deriveCitizenships(personalDocuments, now)
+    if (isSchengenExempt(citizenships)) return null
+    val used = calculateSchengenDays(stays, today, now)
+    return VisasSchengenUi(
+        daysUsed = used,
+        daysLeft = SCHENGEN_THRESHOLD_DAYS - used,
+        level = statusLevel(
+            StatusCheck.Limit(LimitKind.SCHENGEN, SCHENGEN_THRESHOLD_DAYS, used),
+            thresholds,
+        ),
+        citizenshipUnknown = citizenships.isEmpty(),
     )
 }
 

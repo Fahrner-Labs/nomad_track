@@ -178,6 +178,29 @@ class VisasUiStateMappingTest {
         assertEquals(0, empty.documentCount)
     }
 
+    @Test
+    fun `schengen row is hidden for an exempt passport and shown for others`() {
+        val germanPassport = document(1, PersonalDocumentType.PASSPORT, "DE", validUntil = today.plusDays(900))
+        assertNull(buildSchengenUi(emptyList(), listOf(germanPassport), today, now))
+
+        val usPassport = document(2, PersonalDocumentType.PASSPORT, "US", validUntil = today.plusDays(900))
+        val usRow = buildSchengenUi(emptyList(), listOf(usPassport), today, now)!!
+        assertFalse(usRow.citizenshipUnknown)
+        assertEquals(0, usRow.daysUsed)
+        assertEquals(90, usRow.daysLeft)
+        assertEquals(StatusLevel.NORMAL, usRow.level)
+    }
+
+    @Test
+    fun `schengen row counts schengen days and marks unknown citizenship`() {
+        val stay = stay(1, "DE", entryDaysAgo = 10)
+        val row = buildSchengenUi(listOf(stay), emptyList(), today, now)!!
+        assertTrue(row.citizenshipUnknown)
+        assertEquals(11, row.daysUsed)
+        assertEquals(79, row.daysLeft)
+        assertEquals(StatusLevel.NORMAL, row.level)
+    }
+
     private fun plusDays(days: Int): LocalDate = today.plusDays(days)
 
     private fun LocalDate.plusDays(days: Int): LocalDate =

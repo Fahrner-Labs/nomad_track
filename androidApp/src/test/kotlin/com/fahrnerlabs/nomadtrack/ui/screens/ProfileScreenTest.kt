@@ -51,12 +51,6 @@ class ProfileScreenTest {
         assertTextDisplayed("Border crossings")
         assertTextDisplayed("11 this year")
 
-        assertTextDisplayed("Residence and tax")
-        assertTextDisplayed("Home country")
-        assertTextDisplayed("DE · Germany")
-        assertTextDisplayed("Tax year start")
-        assertTextDisplayed("January · calendar year")
-
         assertTextDisplayed("Passport · Germany")
         assertTextDisplayed("Residence permit · Japan")
         assertTextDisplayed("Driver’s licence · Germany")
@@ -107,12 +101,12 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun `existing home country and tax year pickers still open`() {
+    fun `home country and tax year rows are gone from profile`() {
         setContent(ScreenshotSampleData.profileState)
 
-        composeRule.onNodeWithTag("profile_home_country_row").performScrollTo().performClick()
-        composeRule.onNodeWithText("None — use current country").assertIsDisplayed()
-        composeRule.onNodeWithText("None — use current country").performClick()
+        assertTrue(composeRule.onAllNodesWithText("Residence and tax").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Home country").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Tax year start").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -123,8 +117,6 @@ class ProfileScreenTest {
         listOf(
             "profile_statistics_row",
             "profile_documents_row",
-            "profile_home_country_row",
-            "profile_tax_year_row",
             "profile_add_document_row",
             "profile_settings_row",
         ).forEach { tag ->
@@ -142,7 +134,7 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun `talkback order reads profile card, record, residence, documents, then app`() {
+    fun `talkback order reads profile card, record, documents, then app`() {
         setContent(ScreenshotSampleData.profileState)
 
         val orderedTags = listOf(
@@ -150,8 +142,6 @@ class ProfileScreenTest {
             "profile_statistics_row",
             "profile_documents_row",
             "profile_crossings_row",
-            "profile_home_country_row",
-            "profile_tax_year_row",
             "profile_add_document_row",
             "profile_document_row",
             "profile_settings_row",
@@ -168,13 +158,11 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun `loading marks the area busy, keeps static labels and shows no guessed figures`() {
+    fun `loading marks the area busy and shows no guessed figures`() {
         setContent(ScreenshotSampleData.profileLoadingState)
 
         composeRule.onNodeWithContentDescription("Loading").assertIsDisplayed()
-        composeRule.onNodeWithText("Statistics", useUnmergedTree = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Personal documents", useUnmergedTree = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Border crossings", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithTag("profile_loading").assertIsDisplayed()
         assertTrue(composeRule.onAllNodesWithTag("profile_document_row").fetchSemanticsNodes().isEmpty())
         listOf("11 this year", "3 documents", "900d left", "Expired").forEach { text ->
             assertTrue(
@@ -189,7 +177,6 @@ class ProfileScreenTest {
         var added = false
         setContent(
             state = ScreenshotSampleData.profileEmptyState,
-            homeCountryCode = null,
             actions = actions(onAddDocumentClick = { added = true }),
         )
 
@@ -197,7 +184,6 @@ class ProfileScreenTest {
         assertTextDisplayed("0 documents")
         assertTextDisplayed("No crossings this year")
         assertTextDisplayed("No documents yet")
-        assertTextDisplayed("Not set — 183-day card follows current country")
         composeRule.onNodeWithTag("profile_empty_add_document").performScrollTo().performClick()
         assertTrue(added)
         assertTrue(composeRule.onAllNodesWithTag("profile_document_row").fetchSemanticsNodes().isEmpty())
@@ -205,7 +191,7 @@ class ProfileScreenTest {
 
     @Test
     fun `empty add button meets the 48 dp touch target`() {
-        setContent(ScreenshotSampleData.profileEmptyState, homeCountryCode = null)
+        setContent(ScreenshotSampleData.profileEmptyState)
         val minPx = with(composeRule.density) { 48.dp.toPx() }
         val height = composeRule.onNodeWithTag("profile_empty_add_document")
             .fetchSemanticsNode().boundsInRoot.height
@@ -218,16 +204,12 @@ class ProfileScreenTest {
 
     private fun setContent(
         state: ProfileUiState,
-        homeCountryCode: String? = "DE",
-        taxYearStartMonth: Int = 1,
         actions: ProfileScreenActions = actions(),
     ) {
         composeRule.setContent {
             NomadTrackTheme(darkTheme = false) {
                 ProfileScreen(
                     state = state,
-                    homeCountryCode = homeCountryCode,
-                    taxYearStartMonth = taxYearStartMonth,
                     actions = actions,
                 )
             }
@@ -240,8 +222,6 @@ class ProfileScreenTest {
         onAddDocumentClick: () -> Unit = {},
         onDocumentClick: (Long) -> Unit = {},
     ) = ProfileScreenActions(
-        onHomeCountryChange = {},
-        onTaxYearStartMonthChange = {},
         onDocumentClick = onDocumentClick,
         onAddDocumentClick = onAddDocumentClick,
         onStatsClick = onStatsClick,

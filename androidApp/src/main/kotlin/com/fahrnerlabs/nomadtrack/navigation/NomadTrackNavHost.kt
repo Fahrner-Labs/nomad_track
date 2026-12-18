@@ -215,18 +215,9 @@ fun NomadTrackNavHost(
         composable<NomadTrackRoute.Profile> {
             val profileVm: ProfileViewModel = koinViewModel()
             val state by profileVm.state.collectAsStateWithLifecycle()
-            val profilePrefs = org.koin.compose.koinInject<
-                com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences,
-                >()
-            val homeCountry by profilePrefs.homeCountryCode.collectAsStateWithLifecycle()
-            val taxYearStart by profilePrefs.taxYearStartMonth.collectAsStateWithLifecycle()
             ProfileScreen(
                 state = state,
-                homeCountryCode = homeCountry,
-                taxYearStartMonth = taxYearStart,
                 actions = ProfileScreenActions(
-                    onHomeCountryChange = profilePrefs::setHomeCountryCode,
-                    onTaxYearStartMonthChange = profilePrefs::setTaxYearStartMonth,
                     onDocumentClick = { id ->
                         navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))
                     },
