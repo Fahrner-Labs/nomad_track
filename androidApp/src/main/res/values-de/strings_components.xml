@@ -27,7 +27,8 @@
     <string name="comp_stayform_exit_before_entry">Ausreise muss am oder nach dem Einreisetag liegen</string>
     <string name="comp_country_none_label">Keins — aktuelles Land verwenden</string>
     <string name="comp_country_search_placeholder">Nach Name oder Code suchen</string>
-    <string name="comp_country_no_matches">Keine Treffer für \"%1$s\"</string>
+    <string name="comp_country_no_matches">Kein Land passt zu „%1$s“</string>
+    <string name="comp_country_no_matches_body">Prüfe die Schreibweise oder suche nach dem Code, zum Beispiel „TH“.</string>
     <string name="comp_selected">Ausgewählt</string>
     <string name="comp_now">jetzt</string>
     <string name="comp_just_now">gerade eben</string>
@@ -81,4 +82,8 @@
     <string name="comp_hold_almost">Gleich geschafft …</string>
     <string name="comp_hold_count">Weiter halten · %1$d von %2$d s</string>
     <string name="comp_hold_reduced">Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.</string>
+    <string name="comp_discard_title">Änderungen verwerfen?</string>
+    <string name="comp_discard_body">Du hast diesen Aufenthalt geändert. Wenn du jetzt schließt, gehen die Änderungen verloren.</string>
+    <string name="comp_keep_editing">Weiter bearbeiten</string>
+    <string name="comp_discard">Verwerfen</string>
 </resources>

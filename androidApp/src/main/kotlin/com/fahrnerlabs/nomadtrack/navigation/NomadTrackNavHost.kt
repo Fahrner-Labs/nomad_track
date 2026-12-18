@@ -69,14 +69,12 @@ import com.fahrnerlabs.nomadtrack.ui.screens.StatsScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.StaysScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.VisasScreenActions
-import com.fahrnerlabs.nomadtrack.ui.screens.WeakDaysScreen
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.OverviewViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.CountryDetailViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.ProfileViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
-import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreen
 import com.fahrnerlabs.nomadtrack.planner.PlannerScreenActions
 import com.fahrnerlabs.nomadtrack.planner.PlannedTripEditorScreen
@@ -143,11 +141,12 @@ fun NomadTrackNavHost(
                 )
             }
         }
-        composable<NomadTrackRoute.Stays> {
+        composable<NomadTrackRoute.Stays> { backStackEntry ->
             CompositionLocalProvider(
                 LocalSharedTransitionScope provides sharedScope,
                 LocalAnimatedContentScope provides this,
             ) {
+                val route = backStackEntry.toRoute<NomadTrackRoute.Stays>()
                 val staysVm: StaysViewModel = koinViewModel()
                 val state by staysVm.state.collectAsStateWithLifecycle()
                 val busy by staysVm.busy.collectAsStateWithLifecycle()
@@ -156,6 +155,7 @@ fun NomadTrackNavHost(
                     busy = busy,
                     onBack = { navController.popBackStack() },
                     onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
+                    initialAttention = route.attention,
                     onAddStay = { country, entry, exit, notes, onResult ->
                         staysVm.addManualStay(country, entry, exit, notes, onResult)
                     },
@@ -372,16 +372,6 @@ fun NomadTrackNavHost(
             )
             }
         }
-        composable<NomadTrackRoute.WeakDays> {
-            val viewModel: WeakDaysViewModel = koinViewModel()
-            val state by viewModel.state.collectAsStateWithLifecycle()
-            WeakDaysScreen(
-                state = state,
-                onBack = { navController.popBackStack() },
-                onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
-                contentPadding = contentPadding,
-            )
-        }
         composable<NomadTrackRoute.ShareReceiver>(
             deepLinks = listOf(
                 navDeepLink<NomadTrackRoute.ShareReceiver>(basePath = "nomadtrack://share-receiver"),
@@ -478,7 +468,7 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
         busy = busy,
         clock = clock,
         actions = OverviewScreenActions(
-            onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays) },
+            onSeeAllStaysClick = { navController.navigate(NomadTrackRoute.Stays()) },
             on183DayCardClick = { navController.navigate(NomadTrackRoute.Stats) },
             onSchengenCardClick = { navController.navigate(NomadTrackRoute.Stats) },
             onStayClick = { stayId -> navController.navigate(NomadTrackRoute.StayDetail(stayId)) },
@@ -487,7 +477,7 @@ private fun OverviewPage(navController: NavHostController, contentPadding: Paddi
                 navController.navigate(NomadTrackRoute.VisaEditor(initialCountryCode = countryCode))
             },
             onBackupStatusClick = { navController.navigate(NomadTrackRoute.Settings) },
-            onWeakDaysClick = { navController.navigate(NomadTrackRoute.WeakDays) },
+            onWeakDaysClick = { navController.navigate(NomadTrackRoute.Stays(attention = true)) },
             onVisaExpiryClick = { visaId -> navController.navigate(NomadTrackRoute.VisaDetail(visaId)) },
             onPersonalDocumentClick = { id ->
                 navController.navigate(NomadTrackRoute.PersonalDocumentDetail(id))

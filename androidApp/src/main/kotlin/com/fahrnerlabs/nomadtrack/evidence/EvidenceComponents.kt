@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +40,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.time.Instant
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIconButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 
 
 @Composable
@@ -52,48 +54,50 @@ fun EvidenceRow(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = MaterialTheme.nomadColors
+    var confirmDelete by remember { mutableStateOf(false) }
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         EvidenceThumbnail(file)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = typeLabel,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = colors.ink,
             )
             val extension = file.extension.uppercase().ifBlank { "FILE" }
             val timestamp = formatFullDateTime(createdAt.toEpochMilliseconds())
             Text(
                 text = "$extension · $timestamp",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.muted,
             )
         }
-        // Deletion confirms first (review §6.1.1): evidence is the app's core
-        // value and used to be the only data deletable with a single mis-tap.
-        var confirmDelete by remember { mutableStateOf(false) }
-        IconButton(onClick = { confirmDelete = true }) {
-            NomadIcon(
-                icon = NomadIcons.Trash2,
-                contentDescription = stringResource(R.string.staydetail_delete_evidence),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (confirmDelete) {
-            ConfirmDangerDialog(
-                title = stringResource(R.string.staydetail_delete_evidence_title),
-                body = stringResource(R.string.staydetail_delete_evidence_body),
-                confirmLabel = stringResource(R.string.staydetail_delete),
-                onConfirm = { confirmDelete = false; onDelete() },
-                onDismiss = { confirmDelete = false },
-            )
-        }
+        NomadIconButton(
+            icon = NomadIcons.Trash2,
+            contentDescription = stringResource(R.string.staydetail_delete_evidence),
+            onClick = { confirmDelete = true },
+            tint = colors.muted,
+        )
+    }
+    if (confirmDelete) {
+        ConfirmDangerDialog(
+            title = stringResource(R.string.staydetail_delete_evidence_title),
+            body = stringResource(R.string.staydetail_delete_evidence_body),
+            confirmLabel = stringResource(R.string.staydetail_delete),
+            onConfirm = {
+                confirmDelete = false
+                onDelete()
+            },
+            onDismiss = { confirmDelete = false },
+        )
     }
 }
 

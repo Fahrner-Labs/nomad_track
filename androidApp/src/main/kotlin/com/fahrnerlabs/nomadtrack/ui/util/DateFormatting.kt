@@ -48,6 +48,24 @@ fun formatFullDate(dt: LocalDateTime): String {
 fun formatFullDate(date: LocalDate): String =
     formatFullDate(LocalDateTime(date, LocalTime(0, 0)))
 
+/** "Mon, 14 Dec 2026" / "Mo., 14. Dez. 2026" — a day with its short localized weekday. */
+fun formatWeekdayDate(date: LocalDate): String {
+    val weekday = runCatching {
+        java.time.DayOfWeek.of(date.dayOfWeek.ordinal + 1)
+            .getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())
+    }.getOrNull() ?: weekdayFallback[date.dayOfWeek.ordinal]
+    return "$weekday, ${formatFullDate(date)}"
+}
+
+private val weekdayFallback = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+/** "12 Nov – 14 Nov 2026" for dates in the same year, otherwise both with the year; one day shows once. */
+fun formatDateRange(start: LocalDate, end: LocalDate): String = when {
+    start == end -> formatFullDate(start)
+    start.year == end.year -> "${formatDayMonth(start)} – ${formatFullDate(end)}"
+    else -> "${formatFullDate(start)} – ${formatFullDate(end)}"
+}
+
 /** "26 May – 14 Jun 2026" when both fall in the same year, otherwise full both sides. */
 fun formatDateRange(
     startEpochMs: Long,
