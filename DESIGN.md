@@ -495,6 +495,68 @@ Today (rows 8 to 11), Country detail (29, 30) and Statistics (62 to 65) are buil
 - The Add stay sheet keeps the Notes field; fields are Country, Entered, Left, Still here (Left disabled with "—" while on), with Save stay then Cancel stacked.
 - Today keeps the tracking-off banner and the row 11 rows (gap rows, recent stays, documents, visa prompt, detected-stay progress, backup notice, weak-days row) in kit cards.
 
+### RC3 C: Visas, visa and document detail and editors, Profile (FAH-722)
+
+Visas (rows 32 to 34) is built to the FAH-707 `visas` frame (variant A): one list in
+categories ordered Limit, Stay permission, Residence permit/long-term visa, Passport, Other
+documents; the Schengen 90/180 row is the Limit row and appears only when the Schengen rule
+applies. Citizenship is derived from valid passports and ID cards (`deriveCitizenships`,
+`isSchengenExempt`): an EU/EEA/CH passport or ID hides the row, an empty set keeps it with the
+quiet note asking for a passport or ID card in Profile, and a non-exempt passport shows it
+without a note. The collapsed Past group of FAH-701 stays at the bottom with dashed history
+cards; Add visa is the inline button under the header (Primary, Secondary when the loud card
+is shown) and there is no FAB. Rows carry flags and the kit card styling.
+
+Visa detail and editor (rows 35 to 40), personal document detail and editor (rows 45 to 49)
+and Profile (rows 41 and 42) are built on the existing kit plus the new shared pieces in
+`ui/screens/RecordDetailKit.kt` and `ui/screens/RecordEditorKit.kt` (`DetailStatusBlock`,
+`DetailFactCard`/`DetailFactRow`, `DetailAttachmentSection`, `DetailDeleteButton`,
+`DetailNotFound`, `EditorSaveBar`, `EditorErrorSummary`, `FormSection`). No existing shared
+kit component was changed (FAH-721 Stays runs in parallel). Profile keeps the card, "Your
+record" and the documents; the Residence and tax group and both pickers are removed because
+Home country and Tax-year start moved to Settings > Rules (RC3 E1); rows 43 and 44 stay
+opened from Rules.
+
+Deviations from the frames, all in the build:
+
+- The Schengen row on Visas is informational and has no chevron: the app has no Schengen
+  destination reachable from the Visas tab, so a chevron would be a dead affordance.
+- Visa and document detail use the validity period (valid from/issued to expiry) for the
+  status bar; the stay-permission day countdown stays on the Visas list loud card and row,
+  because the detail view models do not observe the current stay.
+- Detail facts keep the app's extra fields beside the frame list: Issued and Document
+  number on a visa; Document number (with copy), Full name and Nationality on a personal
+  document. Max stay reads "days per entry" as before.
+- Attachments use one Secondary "Add attachment" button that opens the kind picker first,
+  then the photo or document picker chosen from the kind (image kinds use the photo picker,
+  PDF kinds the document picker). Rows keep the existing `EvidenceRow` (thumbnail, kind,
+  timestamp, delete with confirm) instead of the frame's file-name rows, so the existing
+  evidence actions stay and the shared evidence component is untouched. The kind picker
+  reuses `OptionsBottomSheet`.
+- Delete is a Quiet danger button at the end of the detail ("Delete visa"/"Delete
+  document") opening the kit destructive `NomadDialog` with the danger mark; it is no longer
+  a header icon. The header has Edit only.
+- The visa editor keeps the existing fields the model has: a coverage segmented control for
+  Schengen countries, document number, issued date and notes, and multi-entry as a switch
+  (the model is a boolean `multiEntry`; there is no double-entry value and no per-visa
+  reminder switch, reminders are global in Settings). Section labels are About this visa /
+  Validity / Limits / Notes. Validation shows a summary notice and inline errors on the
+  country and the two validity dates; the existing view-model checks stay as the last guard.
+- The personal document editor keeps Holder (full name, nationality) and Notes, with the
+  issuing country inline error and summary; dates stay optional.
+- Profile's card shows the derived citizenship with flags and a neutral user icon, not a
+  user name or initials, because the app has no user name; its loading state uses the kit
+  loading skeleton (`KitLoadingContent`).
+- No schema, migration or ADR change.
+
+Goldens: `visas_*`, `visa_*`, `document_*` and `profile_*` in
+`androidApp/src/test/screenshots/` cover the Visas list states (default, Schengen citizen
+and unknown, past open, only past, expired here, empty, loading, long, many), visa detail
+and editor (default, warning, danger, loading, not found, no attachments; add, edit,
+errors), personal document detail and editor in the same states, and Profile (default,
+empty, loading) in en and de at 1.0x and 2.0x font, light and dark.
+
+
 ## Decisions
 
 Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.

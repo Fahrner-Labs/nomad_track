@@ -6,9 +6,18 @@
     <string name="visadetail_edit">Bearbeiten</string>
     <string name="visadetail_delete">Löschen</string>
     <string name="visadetail_delete_title">Visum löschen?</string>
-    <string name="visadetail_delete_body">Dieser Visumseintrag und seine Anhänge werden entfernt. Fortfahren?</string>
+    <string name="visadetail_delete_body">Dieses Visum und seine Anhänge werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.</string>
     <string name="visadetail_delete_confirm">Löschen</string>
+    <string name="visadetail_delete_visa">Visum löschen</string>
+    <string name="visadetail_not_found_title">Dieses Visum gibt es nicht mehr</string>
+    <string name="visadetail_not_found_body">Es wurde auf diesem Gerät gelöscht. Geh zurück zur Liste.</string>
+    <string name="visadetail_back_to_list">Zurück zu Visa</string>
     <string name="visadetail_attachment_kind_title">Welche Art von Anhang?</string>
+    <string name="visadetail_details_section">Angaben</string>
+    <string name="visadetail_attachment_section">Anhänge</string>
+    <string name="visadetail_attachment_empty_title">Noch keine Anhänge</string>
+    <string name="visadetail_attachment_empty_body">Füge ein Foto oder ein PDF des Visums als Nachweis hinzu.</string>
+    <string name="visadetail_add_attachment">Anhang hinzufügen</string>
     <string name="visadetail_document_number">Dokument-Nr.</string>
     <string name="visadetail_issued">Ausgestellt</string>
     <string name="visadetail_max_stay">Max. Aufenthalt</string>
@@ -49,6 +58,19 @@
     <string name="visadetail_multi_entry_caption">Erlaubt die Wiedereinreise innerhalb des Gültigkeitszeitraums</string>
     <string name="visadetail_notes_placeholder">z. B. Visum am Konsulat Hanoi ausgestellt, abgeholt am 14. März</string>
     <string name="visadetail_save">Visum speichern</string>
+    <string name="visadetail_document_number_placeholder">z. B. V1234567</string>
+    <string name="visadetail_max_stay_placeholder">90</string>
+    <string name="visadetail_country_required">Wähle ein Land.</string>
+    <string name="visadetail_valid_from_required">Wähle ein Startdatum.</string>
+    <string name="visadetail_valid_until_required">Wähle ein Enddatum.</string>
+    <plurals name="visadetail_errors_title">
+        <item quantity="one">%1$d Feld braucht Aufmerksamkeit</item>
+        <item quantity="other">%1$d Felder brauchen Aufmerksamkeit</item>
+    </plurals>
+    <plurals name="visadetail_errors_body">
+        <item quantity="one">Korrigiere es, um das Visum zu speichern.</item>
+        <item quantity="other">Korrigiere sie, um das Visum zu speichern.</item>
+    </plurals>
     <string name="visadetail_type_sheet_title">Visumtyp</string>
     <string name="visadetail_country_sheet_title">Land des Visums</string>
     <string name="visadetail_country_dates_required">Land und Gültigkeitsdaten sind erforderlich</string>

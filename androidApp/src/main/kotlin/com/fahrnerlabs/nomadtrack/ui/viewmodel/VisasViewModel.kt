@@ -11,6 +11,7 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentsInput
 import com.fahrnerlabs.nomadtrack.domain.usecase.buildVisasDocuments
 import com.fahrnerlabs.nomadtrack.domain.usecase.selectVisasDocuments
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
+import com.fahrnerlabs.nomadtrack.ui.model.buildSchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.buildVisasUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,6 +60,14 @@ class VisasViewModel(
             visas = visas,
             personalDocuments = documents,
             currentStay = currentStay,
+        ).copy(
+            schengen = buildSchengenUi(
+                stays = stays,
+                personalDocuments = documents,
+                today = today,
+                now = now,
+                thresholds = thresholds,
+            ),
         )
     }
         .flowOn(Dispatchers.Default)

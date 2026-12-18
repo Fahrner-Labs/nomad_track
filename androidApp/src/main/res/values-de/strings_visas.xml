@@ -8,8 +8,9 @@
     </plurals>
     <string name="visas_add">Visum hinzufügen</string>
     <string name="visas_loading">Wird geladen</string>
-    <string name="visas_empty_title">Noch keine Dokumente</string>
-    <string name="visas_empty_caption">Erfasse ein Visum, das dir ausgestellt wurde oder das du beantragt hast, oder hinterlege Reisepass und Aufenthaltstitel im Profil. Wir warnen dich, bevor eines abläuft.</string>
+    <string name="visas_empty_title">Noch keine Visa oder Aufenthaltstitel</string>
+    <string name="visas_empty_caption">Füge ein Visum, einen Aufenthaltstitel oder eine Aufenthaltsberechtigung hinzu. NomadTrack zeigt dir dann, wie viele Tage übrig sind.</string>
+    <string name="visas_section_limit">Limit</string>
     <string name="visas_section_stay_permission">Aufenthaltsberechtigung</string>
     <string name="visas_section_residence">Aufenthaltstitel, Langzeitvisa</string>
     <string name="visas_section_passport">Reisepass</string>
@@ -75,4 +76,9 @@
     <string name="visas_past_reason_replaced_document">Durch ein neueres Dokument ersetzt</string>
     <string name="visas_past_reason_not_here">Du bist nicht in %1$s und hast keine Reise dorthin geplant</string>
     <string name="visas_past_reason_not_schengen">Kein aktueller oder geplanter Aufenthalt im Schengen-Raum</string>
+    <string name="visas_schengen_title">Schengen 90/180</string>
+    <string name="visas_schengen_subtitle">Tage in den letzten 180</string>
+    <string name="visas_schengen_line">%1$d von %2$d Tagen · noch %3$d</string>
+    <string name="visas_schengen_line_over">%1$d von %2$d Tagen · %3$d drüber</string>
+    <string name="visas_schengen_unknown">Staatsangehörigkeit unbekannt. Hinterlege Reisepass oder Personalausweis im Profil, um dies auszublenden, falls es nicht für dich gilt.</string>
 </resources>
