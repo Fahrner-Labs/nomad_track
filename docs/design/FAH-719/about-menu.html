@@ -244,6 +244,12 @@ html.squint #frame{filter:blur(6px)}
 .app .loadp{display:flex;flex-direction:column;align-items:center;gap:12px}.app .loadp svg{width:32px;height:32px;color:var(--text-2)}
 .app .menu{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 0;width:min(260px,100%);margin:0 12px 0 auto}
 .app .menu button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:calc(14px*var(--fs));padding:0 16px;min-height:48px;text-align:left}
+.app .sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:6px}
+.app .sheet .grip{width:32px;height:4px;border-radius:2px;background:var(--outline);align-self:center;margin:4px 0 10px}
+.app .who{display:flex;align-items:center;gap:14px;padding:4px 0 12px}
+.app .who .avl{width:48px;height:48px;border-radius:50%;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
+.app .who .avl svg{width:24px;height:24px}
+.app .nrow{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 0;border-top:1px solid var(--line);color:var(--text);text-decoration:none;min-width:0}
 </style>
 </head>
 <body>
@@ -310,13 +316,12 @@ function about(v){const h=H(v);const {L,ic}=h; if(v.state!=='default') return na
    <h2 class="t-sec">${L('Open-source licenses','Open-Source-Lizenzen')}</h2><p class="t-label" style="padding:0 4px">${L('NomadTrack is built with these open-source components. Tap to open a project.','NomadTrack nutzt diese Open-Source-Komponenten. Tippen, um ein Projekt zu öffnen.')}</p>
    <div class="card">${OSS.map(o=>lrow(o[0],o[1])).join('')}</div></main></div>`;}
 
+/* B: kit bottom sheet from the avatar */
 function avatarmenu(v){const h=H(v);const {L,ic}=h; if(v.state!=='default') return na(v);
-  const menu=`<div class="menu" role="menu" aria-label="${L('Profile and settings','Profil und Einstellungen')}"><button role="menuitem">${ic('user')}${L('Profile','Profil')}</button><button role="menuitem">${ic('settings')}${L('Settings','Einstellungen')}</button></div>`;
-  return `${tall(h.v)}<div class="app ${h.cls}" style="position:relative">${h.sb}${h.top(L('Today','Heute'))}
-   <div style="position:absolute;inset:0;background:var(--scrim);opacity:0" aria-hidden="true"></div>
-   <div style="margin-top:-8px;position:relative;z-index:2">${menu}</div>
-   <main class="scroll" style="opacity:.6" aria-hidden="true"><div class="card pad"><div class="sk" style="width:60%"></div></div><div class="card pad"><div class="sk" style="width:80%"></div></div></main></div>`;}
-
+  const r=(i,t,s)=>`<a class="nrow" href="#" role="menuitem"><span class="tile">${ic(i)}</span><div class="grow" style="flex:1;min-width:0"><div class="mid">${t}</div><div class="sub">${s}</div></div><span class="chev">${ic('chevron-right')}</span></a>`;
+  return `${tall(h.v)}<div class="app ${h.cls} ovl">${h.sb}<div style="flex:1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${L('Your account','Dein Konto')}"><div class="grip"></div>
+   <div class="who"><span class="avl">${ic('user-round')}</span><div style="min-width:0"><div class="mid">Alex Sample</div><div class="sub">${L('Home country: Germany','Heimatland: Deutschland')}</div></div></div>
+   <div role="menu">${r('user',L('Profile','Profil'),L('Passport, home country, tax year','Reisepass, Heimatland, Steuerjahr'))}${r('settings',L('Settings','Einstellungen'),L('Tracking, backup, app lock, rules','Tracking, Backup, App-Sperre, Regeln'))}</div></div></div>`;}
 const X=(k,t)=>[k,t];
 const MOCK={
   ticket:'FAH-719-about-menu', sampleNote:'Sample data, invented',
@@ -325,7 +330,7 @@ const MOCK={
   screenStates:{about:['default'],avatarmenu:['default']},
   stateInfo:{
     about:{default:X('exists','AboutScreen.kt: version, disclaimer, Legal links (privacy policy, legal notice), open-source list (OPEN_SOURCE_COMPONENTS in LegalLinks.kt) with the Lucide ISC and Feather MIT notice and the circle-flags MIT notice. The page scrolls; the frame is drawn at full length. The two legal URLs are placeholders in the build (example.com, TODO release).')},
-    avatarmenu:{default:X('exists','AccountAvatarAction.kt: DropdownMenu with Profile and Settings, opened from the 48 dp avatar on a top-level header.')}
+    avatarmenu:{default:X('new','Owner decision 2026-12-18 (option B, FAH-719): the 48 dp avatar opens a kit bottom sheet (name, home country, then Profile and Settings rows with a one-line description) instead of the DropdownMenu in AccountAvatarAction.kt. The build changes on RC3.')}
   },
   pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
     ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],['--bg','--text','text'],['--text-2','--track','non-text']],

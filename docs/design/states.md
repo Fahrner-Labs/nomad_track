@@ -259,7 +259,7 @@ Checked against the code on 2026-12-18 (`AboutScreen.kt`, `LegalLinks.kt`, `Acco
 
 | State | Status | Source or reason |
 |---|---|---|
-| `default` | `exists` | AccountAvatarAction.kt: dropdown with Profile and Settings, opened from the 48 dp avatar on a top-level header. The screen behind it is a sample. |
+| `default` | `new in this design` | Owner decision 2026-12-18 (option B): the 48 dp avatar opens a kit bottom sheet (name, home country, Profile and Settings rows with a one-line description) instead of the dropdown in AccountAvatarAction.kt. The build changes on RC3. The screen behind the scrim is a placeholder. |
 
 ## FAH-706 (component kit)
 
