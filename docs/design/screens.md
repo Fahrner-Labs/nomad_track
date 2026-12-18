@@ -105,8 +105,8 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 81 | Settings — Diagnostics / Recent pings (empty) | FAH-707 `health` no-pings (Recent pings is a section of Tracking health) | merged into Tracking health |
 | 82 | Diagnostics — populated pings | FAH-707 `health` default (Recent pings section, last) | merged into Tracking health |
 | 83 | Settings — Share diagnostic logs | FAH-719 `lock-share.html` `logs` (default, no-logs); the Android share sheet is system UI, not drawn | drawn, awaiting merge |
-| 84 | Settings — About & legal / open-source licences | none | needs frame |
-| 85 | Avatar menu dropdown | none (menu pattern in `header` pushed-menu is an overflow menu, not the avatar menu) | needs frame |
+| 84 | Settings — About & legal / open-source licences | FAH-719 `about-menu.html` `about` (default; carries the Lucide ISC, Feather MIT and circle-flags MIT notices) | drawn, awaiting merge |
+| 85 | Avatar menu (bottom sheet, owner choice 2026-12-18) | FAH-719 `about-menu.html` `avatarmenu` (default; kit sheet from the avatar, replaces the dropdown) | drawn, awaiting merge |
 | 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed; Map screen, route, view model and MapLibre dependency removed in FAH-723 |
 | 87 | Share receiver — empty | FAH-719 `lock-share.html` `share` (empty) | drawn, awaiting merge |
 | 88 | Share receiver — loading / ready / failed / no-documents states | FAH-719 `lock-share.html` `share` (loading, default, document, no-documents, busy, failed) | drawn, awaiting merge |
