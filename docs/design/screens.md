@@ -23,12 +23,12 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | # | Screen | Mockup | Status |
 |---|---|---|---|
 | 1 | Onboarding: Welcome | FAH-690 `welcome` | approved |
-| 2 | Onboarding: Location while app is open (permission page) | FAH-719 `onboarding.html` `setup` states `intro`, `foreground-denied`, `foreground-blocked` | drawn, awaiting merge |
-| 3 | Onboarding: Location in background (permission page) | FAH-719 `onboarding.html` `setup` states `background`, `background-denied`, `background-blocked` | drawn, awaiting merge |
-| 4 | Onboarding: Notifications (permission page) | FAH-719 `onboarding.html` `setup` state `notifications` | drawn, awaiting merge |
-| 5 | Onboarding: Battery optimization (recommended page) | FAH-719 `onboarding.html` `setup` states `battery`, `battery-allowed` | drawn, awaiting merge |
-| 6 | Onboarding: Starting country / baseline — waiting state | FAH-719 `onboarding.html` `baseline` states `idle`, `denied`, `blocked` | drawn, awaiting merge |
-| 7 | Onboarding baseline — Resolving / Resolved / Confirmed / Failed / Skipped | FAH-719 `onboarding.html` `baseline` states `resolving`, `resolved`, `confirmed`, `skipped`, `error-*` | drawn, awaiting merge |
+| 2 | Onboarding: Location while app is open (permission page) | FAH-719 `onboarding.html` `setup` states `intro`, `foreground-denied`, `foreground-blocked` | approved |
+| 3 | Onboarding: Location in background (permission page) | FAH-719 `onboarding.html` `setup` states `background`, `background-denied`, `background-blocked` | approved |
+| 4 | Onboarding: Notifications (permission page) | FAH-719 `onboarding.html` `setup` state `notifications` | approved |
+| 5 | Onboarding: Battery optimization (recommended page) | FAH-719 `onboarding.html` `setup` states `battery`, `battery-allowed` | approved |
+| 6 | Onboarding: Starting country / baseline — waiting state | FAH-719 `onboarding.html` `baseline` states `idle`, `denied`, `blocked` | approved |
+| 7 | Onboarding baseline — Resolving / Resolved / Confirmed / Failed / Skipped | FAH-719 `onboarding.html` `baseline` states `resolving`, `resolved`, `confirmed`, `skipped`, `error-*` | approved |
 | 8 | Today / Overview — all scenario states | FAH-658 `today`, `r7-*`, forecast sheets | approved; built on the kit |
 | 9 | Today — loading skeleton | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
 | 10 | Today — Add stay sheet | FAH-706 `sheet` | kit, awaiting approval; built on the kit |
