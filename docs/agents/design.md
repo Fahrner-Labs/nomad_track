@@ -16,6 +16,17 @@ NomadTrack renders its main screens on the JVM with Roborazzi and Robolectric, s
 screenshots a reviewer can open without a device. The review gate uses its default stages: Staff Engineer, then the
 Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate configuration is NomadTrack-specific.
 
+## Design contract
+
+- Screen register: [docs/design/screens.md](../design/screens.md) - one row per screen, dialog, sheet and state.
+- Kit (shared components, names as in code): [docs/design/components.md](../design/components.md); the gate check
+  that fails on raw platform components in screens: `verifyNomadKitUsage` in `./gradlew gate` (`NomadButtonTest`,
+  `ScreenKitCheck`).
+- Mappings from mockup to code: [docs/design/icons.md](../design/icons.md) (Material to Lucide).
+- Fidelity captures of the running app (including a scrolled state of each top-level screen: Today, Trips, Visas):
+  the QA Engineer's device pass through `pc-device-qa` on the Android test device ([qa.md](qa.md)), attached to the
+  issue. Goldens and previews are not fidelity material.
+
 ## Where the goldens are
 
 `androidApp/src/test/screenshots/` holds one committed PNG per screen and theme:

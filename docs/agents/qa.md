@@ -18,6 +18,8 @@ Project rules for verifying NomadTrack on the Android test device.
   crossing was observed.
 - Never grant permissions with `adb` when the issue is about the permission flow: tap through it as a user would.
 - Name the build in every report: the release tag, or the commit for a debug build.
+- Restore tests include a real backup file in each older supported format (for example V7) and check that the
+  restore result says what did not come back.
 - Test data only. Never put real personal documents, passport scans or real location history on the test device.
 
 ## Debug sample-data scenarios
