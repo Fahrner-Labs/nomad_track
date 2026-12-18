@@ -1,15 +1,16 @@
 ---
 title: Agent skills
-summary: The stack skills installed in the repository, how to vet and install one, and the project rules that win over them.
+summary: The stack skills in the Paperclip company library pinned to upstream commits, how to vet one, and the project rules that win over them.
 status: living
-date: 2026-12-11
+date: 2026-12-18
 ---
 
 # Agent skills
 
 Rule (see [AGENTS.md](../AGENTS.md#agent-skills)): load the skills your task names. Before using one, read its entry
-under [Overrides](#overrides). Role-specific and generic engineering skills live in the Paperclip company library,
-not here (see [Generic engineering skills](#generic-engineering-skills)).
+under [Overrides](#overrides). The stack skills live in the Paperclip company library, pinned to upstream commits,
+not in this repository. Role-specific and generic engineering skills live there too (see
+[Generic engineering skills](#generic-engineering-skills)).
 
 ## How to search, vet and install
 
@@ -20,25 +21,23 @@ not here (see [Generic engineering skills](#generic-engineering-skills)).
 - Vet: the author and their affiliation, the repository's last activity, every bundled file (`SKILL.md` and
   `references/`), no scripts and no remote fetches, and the overlap with the skills we already have. A skill that
   fails is not installed; say why on the Paperclip issue.
-- Install at project level, copied and pinned, telemetry off:
-  `DISABLE_TELEMETRY=1 npx skills add <owner/repo> -s <skill> -a claude-code --copy -y`.
-  Files land in `.claude/skills/<skill>/`, the pin in `skills-lock.json`. Restore them from the lock with
-  `npx skills install --frozen-lockfile -a claude-code`; it leaves `.claude/skills/` unchanged.
-- Never edit installed skill files; project adjustments go under [Overrides](#overrides).
+- A new skill is vetted on a Paperclip issue and the CTO imports it into the library at a 40-character commit.
+  Updating a skill means a new import at a new commit, vetted the same way.
+- Never fork a library skill to change it; project adjustments go under [Overrides](#overrides).
 
-## Installed
+## In the Paperclip library
 
-| Skill | Source | For | Since |
-|---|---|---|---|
-| koin | insertkoinio/koin-skills | dependency injection, modules and view-model wiring | 2026-12-11 |
-| gradle-best-practices | gradle/gradle-skills | auditing and changing Gradle builds | 2026-12-11 |
-| android-permissions-security | android/skills | permissions and exported-component security | 2026-12-11 |
-| edge-to-edge | android/skills | system bars, insets and the IME | 2026-12-11 |
-| jetpack-compose-performance | android/skills | diagnosing Compose jank and recomposition | 2026-12-11 |
-| compose-state-and-effects | chrisbanes/skills | state ownership, hoisting and effects | 2026-12-11 |
-| kotlin-concurrency-and-flow | chrisbanes/skills | coroutine scopes, Flow state and events | 2026-12-11 |
-| compose-ui-testing-patterns | chrisbanes/skills | Compose UI and screenshot tests | 2026-12-11 |
-| roborazzi | takahirom/roborazzi | Roborazzi tasks, capture API, previews and troubleshooting | 2026-12-11 |
+| Skill | Source | Pin | For | Since |
+|---|---|---|---|---|
+| koin | insertkoinio/koin-skills | 1366a31c1619af3b240e2e262d70f4c69dc99bc7 | dependency injection, modules and view-model wiring | 2026-12-11 |
+| gradle-best-practices | gradle/gradle-skills | 6d30a9c0dcf863a421f4a0895e34c6a40c844fb1 | auditing and changing Gradle builds | 2026-12-11 |
+| android-permissions-security | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | permissions and exported-component security | 2026-12-11 |
+| edge-to-edge | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | system bars, insets and the IME | 2026-12-11 |
+| jetpack-compose-performance | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | diagnosing Compose jank and recomposition | 2026-12-11 |
+| compose-state-and-effects | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | state ownership, hoisting and effects | 2026-12-11 |
+| kotlin-concurrency-and-flow | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | coroutine scopes, Flow state and events | 2026-12-11 |
+| compose-ui-testing-patterns | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | Compose UI and screenshot tests | 2026-12-11 |
+| roborazzi | takahirom/roborazzi | 561cc00d9c493ba0ec7e46dae667cac227dcf88d | Roborazzi tasks, capture API, previews and troubleshooting | 2026-12-11 |
 
 ## Areas without a skill
 
