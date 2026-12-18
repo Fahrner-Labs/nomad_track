@@ -245,6 +245,22 @@ Checked against the code on 2026-12-18 (branch of FAH-719, based on `main` after
 | `no-documents` | `exists` | Ready, target Personal document, none on file (NoDocumentsState). |
 | `busy` | `exists` | Ready with busy = true: Attach loads, the rest is disabled. |
 
+## FAH-719 group 3 (About and avatar menu, `docs/design/FAH-719/about-menu.html`)
+
+Checked against the code on 2026-12-18 (`AboutScreen.kt`, `LegalLinks.kt`, `AccountAvatarAction.kt`). No state is new in this design.
+
+### `about`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | AboutScreen.kt: version, disclaimer, Legal links (privacy policy, legal notice), open-source list (`OPEN_SOURCE_COMPONENTS`) with the Lucide ISC and Feather MIT notice and the circle-flags MIT notice. The page scrolls; the frame is drawn at full length. The two legal URLs are placeholders in the build (example.com, release TODO). |
+
+### `avatarmenu`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | AccountAvatarAction.kt: dropdown with Profile and Settings, opened from the 48 dp avatar on a top-level header. The screen behind it is a sample. |
+
 ## FAH-706 (component kit)
 
 ### `icons`
