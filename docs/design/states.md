@@ -209,6 +209,42 @@ Checked against the code on 2026-12-16 (branch of FAH-719, based on `main`). No 
 | `default` | `exists` | Folder chosen with OpenDocumentTree (NomadTrackNavHost.kt). |
 | `folder-none` | `exists` | Auto-backup on, no folder yet. |
 
+## FAH-719 group 2 (lock and share, `docs/design/FAH-719/lock-share.html`)
+
+Checked against the code on 2026-12-18 (branch of FAH-719, based on `main` after #66 and #69). No state is new in this design.
+
+### `lock`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | LockScreen.kt: lock icon, "Locked", subtitle, Unlock button. |
+| `prompt` | `exists` | Unlock opens the Android BiometricPrompt (`lock_prompt_title`, `lock_prompt_confirm_title`). System UI: the frame shows a marked placeholder with the two strings the app supplies. |
+
+### `applocksetup`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | `settings_app_lock_unavailable`: no screen lock on the device, the switch stays off. |
+
+### `logs`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | Troubleshoot rows of SettingsScreen.kt; Share diagnostic logs hands the file to the Android share sheet (DiagnosticLogSharing.kt). Where these rows sit in the regrouped Settings is not decided. |
+| `no-logs` | `exists` | No log file: a system Toast with `diag_no_logs`. |
+
+### `share`
+
+| State | Status | Source or reason |
+|---|---|---|
+| `default` | `exists` | ShareReceiverState.Ready, target Stay, with suggestions (ShareReceiverScreen.kt). |
+| `loading` | `exists` | ShareReceiverState.Loading. |
+| `empty` | `exists` | ShareReceiverState.Empty. |
+| `failed` | `exists` | ShareReceiverState.Failed (message only, no retry in the build). |
+| `document` | `exists` | Ready, target Personal document, documents on file. |
+| `no-documents` | `exists` | Ready, target Personal document, none on file (NoDocumentsState). |
+| `busy` | `exists` | Ready with busy = true: Attach loads, the rest is disabled. |
+
 ## FAH-706 (component kit)
 
 ### `icons`
