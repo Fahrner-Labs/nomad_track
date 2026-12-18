@@ -102,6 +102,23 @@ class ScreenKitCheckTest {
     }
 
     @Test
+    fun `a raw Scaffold used with ScreenHeader fails with ScreenScaffold`() {
+        val source = SourceFile(
+            "androidApp/src/main/kotlin/com/fahrnerlabs/nomadtrack/ui/screens/ExampleScreen.kt",
+            """
+            fun f() {
+                ScreenHeader.TopLevel(title = "Today", onProfileClick = {}, onSettingsClick = {})
+                Scaffold(topBar = {}) {}
+            }
+            """.trimIndent(),
+        )
+        val violation = ScreenKitCheck.findViolations(listOf(source)).single()
+        assertEquals(3, violation.line)
+        assertEquals("raw Scaffold with ScreenHeader", violation.usage)
+        assertEquals("ScreenScaffold", violation.replacement)
+    }
+
+    @Test
     fun `the clean app source tree has no kit violations`() {
         val sourcesRoot = generateSequence(File("").absoluteFile) { it.parentFile }
             .map { File(it, "androidApp/src/main/kotlin") }

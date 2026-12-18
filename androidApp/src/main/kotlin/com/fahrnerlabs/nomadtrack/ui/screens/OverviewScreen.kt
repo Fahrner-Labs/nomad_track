@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +48,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormActions
 import com.fahrnerlabs.nomadtrack.ui.components.StayFormState
 import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
@@ -86,7 +86,7 @@ fun OverviewScreen(
         state.isTrackingEnabled -> stringResource(R.string.today_header_tracking_on, dateLabel)
         else -> stringResource(R.string.today_header_tracking_off, dateLabel)
     }
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

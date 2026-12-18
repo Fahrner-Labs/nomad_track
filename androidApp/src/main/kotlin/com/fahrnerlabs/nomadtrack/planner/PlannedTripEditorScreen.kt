@@ -25,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,6 +72,7 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadTextField
 import com.fahrnerlabs.nomadtrack.ui.components.RadioOptionPickerDialog
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeaderNavigation
+import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.model.TripEditorPreviewUi
 import com.fahrnerlabs.nomadtrack.ui.model.TripEditorSchengenUi
@@ -254,7 +254,7 @@ internal fun PlannedTripEditorContent(
         actions.onDraftChange(countryCode, startDate, endDate)
     }
 
-    Scaffold(
+    ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {

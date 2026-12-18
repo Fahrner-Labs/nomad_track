@@ -27,6 +27,8 @@ object ScreenKitCheck {
 
     private fun call(name: String) = Regex("""\b${Regex.escape(name)}\s*\(""")
 
+    private val screenHeaderToken = Regex("""\bScreenHeader\b""")
+
     private val rules = listOf(
         Rule("raw Button", "NomadButton", call("Button")),
         Rule("raw FilledTonalButton", "NomadButton", call("FilledTonalButton")),
@@ -65,7 +67,8 @@ object ScreenKitCheck {
         val violations = mutableListOf<KitViolation>()
         for (source in sources) {
             if (source.path in allowedFiles) continue
-            val lines = source.content.withoutCommentsAndStrings().split('\n')
+            val stripped = source.content.withoutCommentsAndStrings()
+            val lines = stripped.split('\n')
             lines.forEachIndexed { index, line ->
                 for (rule in rules) {
                     if (rule.pattern.containsMatchIn(line)) {
@@ -76,6 +79,14 @@ object ScreenKitCheck {
                             replacement = rule.replacement,
                         )
                     }
+                }
+                if (screenHeaderToken.containsMatchIn(stripped) && call("Scaffold").containsMatchIn(line)) {
+                    violations += KitViolation(
+                        path = source.path,
+                        line = index + 1,
+                        usage = "raw Scaffold with ScreenHeader",
+                        replacement = "ScreenScaffold",
+                    )
                 }
             }
         }

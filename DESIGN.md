@@ -164,7 +164,7 @@ Single-column phone layout inside `Scaffold`, one swipeable `Home` pager with th
 
 Flat, tonal. Zero shadow elevation. Hierarchy is the surface ladder: background → list cards `surfaceContainerLow` → interactive `surfaceContainerHigh` → chips and tracks `surfaceContainerHighest`. In light theme, white cards may carry a 1 dp `outlineVariant` hairline; in dark theme tone difference is enough.
 
-One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThin`) and blurs the tab content scrolling beneath it. Top bars are not frosted (Scaffold lays content out below them). Content layers are never glass.
+One exception, chrome only: the bottom navigation bar is frosted (Haze `ultraThin`) and blurs the tab content scrolling beneath it. The screen header is not frosted: `ScreenHeader` is pinned with an opaque `page` background including the status-bar inset; content starts below it and scrolls underneath it, with a 1 dp `outline` divider only once content has scrolled under it. Content layers are never glass.
 
 ## Shapes
 
