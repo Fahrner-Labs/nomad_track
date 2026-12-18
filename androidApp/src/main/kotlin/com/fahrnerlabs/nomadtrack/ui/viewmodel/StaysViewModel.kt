@@ -7,10 +7,16 @@ import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
 import com.fahrnerlabs.nomadtrack.domain.usecase.AddManualStayUseCase
+import com.fahrnerlabs.nomadtrack.domain.usecase.findWeakDays
 import com.fahrnerlabs.nomadtrack.domain.usecase.withCalculatedConfidence
+import com.fahrnerlabs.nomadtrack.ui.model.OverviewUiState
 import com.fahrnerlabs.nomadtrack.ui.model.toRecentStayUi
 import com.fahrnerlabs.nomadtrack.ui.model.StaysUiState
+import com.fahrnerlabs.nomadtrack.ui.model.weakDaysByStay
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,18 +57,33 @@ class StaysViewModel(
             }
             combine(pings, evidenceRepository.observeAll()) { allPings, allEvidence ->
                 val now = clock.now()
+                val timeZone = TimeZone.currentSystemDefault()
                 // Derivation has no pings/evidence and writes LOW on every row,
                 // so recompute here. Cost is O(stays × pings + stay-days ×
                 // evidence); old pings are thinned, which keeps it bounded.
                 val enriched = stays.withCalculatedConfidence(allPings, allEvidence, now)
+                val today = now.toLocalDateTime(timeZone).date
+                val weakWindowStart = today.minus(
+                    OverviewUiState.WEAK_DAYS_LOOKBACK_DAYS,
+                    DateTimeUnit.DAY,
+                )
+                val weakDays = findWeakDays(
+                    stays = enriched,
+                    pings = allPings,
+                    evidence = allEvidence,
+                    windowStart = weakWindowStart,
+                    windowEnd = today,
+                    now = now,
+                )
                 StaysUiState(
                     stays = enriched.sortedByDescending { it.entryAt }
                         .map { it.toRecentStayUi(now) },
                     coveredDayMillisUtc = computeCoveredDays(
                         stays = enriched,
-                        timeZone = TimeZone.currentSystemDefault(),
+                        timeZone = timeZone,
                         now = now,
                     ),
+                    weakDaysByStay = weakDaysByStay(weakDays),
                 )
             }
         }
@@ -70,7 +91,7 @@ class StaysViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = StaysUiState(emptyList()),
+            initialValue = StaysUiState(emptyList(), isLoading = true),
         )
 
     fun addManualStay(

@@ -1,33 +1,20 @@
 package com.fahrnerlabs.nomadtrack.ui.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.fahrnerlabs.nomadtrack.R
-import androidx.compose.ui.res.stringResource
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 
 /**
- * Single-choice picker with radio rows. Used for "what kind of evidence is this?" after
- * the user attaches a file. The [initialSelection] seeds the radio state; the caller's
- * [onConfirm] receives whatever the user landed on when tapping Save.
+ * Single-choice picker for "what kind of evidence is this?" after the user attaches a file.
+ * Renders the kit options sheet (docs/design/FAH-706/mockup.html `dialog` option): the
+ * initial selection carries the check, tapping a row confirms it and dismisses.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T : Any> RadioOptionPickerDialog(
     title: String,
@@ -37,30 +24,26 @@ fun <T : Any> RadioOptionPickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (T) -> Unit,
 ) {
-    var selection by remember { mutableStateOf(initialSelection) }
-    NomadDialog(
-        title = title,
+    val colors = MaterialTheme.nomadColors
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        confirmLabel = stringResource(R.string.comp_save),
-        confirmStyle = NomadButtonStyle.Primary,
-        onConfirm = { onConfirm(selection) },
-        content = {
-            LazyColumn(modifier = Modifier.heightIn(max = 400.dp)) {
-                items(options, key = { it }) { option ->
-                    val isSelected = option == selection
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { selection = option }
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = isSelected, onClick = { selection = option })
-                        Spacer(Modifier.size(8.dp))
-                        Text(text = labelOf(option), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        },
-    )
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = colors.card,
+        contentColor = colors.ink,
+        tonalElevation = 0.dp,
+        dragHandle = null,
+    ) {
+        OptionsSheetContent(
+            title = title,
+            options = options,
+            selected = initialSelection,
+            labelOf = labelOf,
+            onSelect = { option ->
+                onConfirm(option)
+                onDismiss()
+            },
+        )
+    }
 }

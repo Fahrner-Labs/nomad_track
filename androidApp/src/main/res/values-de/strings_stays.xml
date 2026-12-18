@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="stays_title">Alle Aufenthalte</string>
-    <plurals name="stays_recorded">
-        <item quantity="one">%1$d erfasst</item>
-        <item quantity="other">%1$d erfasst</item>
-    </plurals>
+    <!-- Stays screen -->
+    <string name="stays_title">Aufenthalte</string>
     <string name="stays_add">Aufenthalt hinzufügen</string>
     <string name="stays_empty_title">Noch keine Aufenthalte</string>
-    <string name="stays_empty_caption">Aktiviere das Tracking in den Einstellungen — deine Länderaufenthalte erscheinen dann hier.</string>
+    <string name="stays_empty_caption">NomadTrack erfasst deinen ersten Aufenthalt automatisch, solange das Tracking läuft. Du kannst auch einen von Hand hinzufügen.</string>
+    <string name="stays_filter_all">Alle (%1$d)</string>
+    <string name="stays_filter_attention">Braucht Aufmerksamkeit (%1$d)</string>
+    <string name="stays_attention_intro">Aufenthalte mit Tagen, die kaum belegt sind. Öffne einen, um Nachweise zu ergänzen oder ihn zu korrigieren.</string>
+    <string name="stays_attention_empty_title">Kein Aufenthalt braucht Aufmerksamkeit</string>
+    <string name="stays_attention_empty_body">Jeder Aufenthalt hat genug Nachweise für seine Tage.</string>
+    <string name="stays_confidence">Konfidenz: %1$s</string>
+    <plurals name="stays_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="stays_weak_days">
+        <item quantity="one">%1$d schwacher Tag · %2$s</item>
+        <item quantity="other">%1$d schwache Tage · %2$s</item>
+    </plurals>
     <string name="stays_save_failed">Aufenthalt konnte nicht gespeichert werden.</string>
 </resources>

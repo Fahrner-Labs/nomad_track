@@ -7,7 +7,7 @@ date: 2026-12-15
 
 # Icon mapping, Material to Lucide
 
-Owner decision (2026-12-15): **one icon set, Lucide** (ISC licence, https://lucide.dev; the mockup uses lucide-static 1.92.0), no mix with other sets or hand-drawn icons. Open: stroke width **2** (Lucide default) or **1.75** (the weight of the first mockup); both are shown side by side on the mapping sheet in `docs/design/FAH-706/mockup.html` and the owner decides on the device. **Status marks** (circle with check, triangle, octagon) stay as drawn for Dive Hub and are not Lucide.
+Owner decision (2026-12-15): **one icon set, Lucide** (ISC licence, https://lucide.dev; the mockup uses lucide-static 1.92.0), no mix with other sets or hand-drawn icons. Owner decision (2026-12-18): **stroke width 2** (Lucide default), chosen on the device (FAH-717). **Status marks** (circle with check, triangle, octagon) stay as drawn for Dive Hub and are not Lucide.
 
 Source of the list: `Icons.*` call sites in `androidApp/src/main` (69 name variants, 60 distinct glyphs once Filled and Outlined of the same name and `Place`/`LocationOn` are merged). The code name of the Lucide icon is its file name in lucide-static; the Compose vector is generated from that SVG (`NomadIcons`).
 
@@ -16,7 +16,7 @@ Source of the list: `Icons.*` call sites in `androidApp/src/main` (69 name varia
 **Build (FAH-711, 2026-12-16):** `NomadIcons` is generated from the Lucide 1.92.0 SVGs checked in at
 `androidApp/src/main/icons/lucide/` with Valkyrie CLI 1.2.1 (Apache-2.0), through
 `scripts/generate_nomad_icons.py`. Every Lucide icon shares the one stroke constant
-`NomadIcons.StrokeWidth`; it ships at 2f until the owner picks 2 or 1.75 on the device. The three status
+`NomadIcons.StrokeWidth`, fixed at 2f by the owner's decision of 2026-12-18 (FAH-717). The three status
 marks keep their Dive Hub stroke (2 and 2.2). `briefcase`, `play` and `circle-play` are included with the
 accepted alternatives above. The licences (Lucide ISC and the Feather MIT notice) are on the About
 licences list and in `THIRD_PARTY_NOTICES.md`.
@@ -69,6 +69,7 @@ licences list and in `THIRD_PARTY_NOTICES.md`.
 | Map | map | exact | Stays empty state |
 | SwapHoriz | arrow-left-right | exact | Border crossings |
 | CalendarMonth | calendar-days | exact | Dates |
+| — | search | exact | Country search field (FAH-721) |
 | — | chevron-down | exact | Picker fields (FAH-723) |
 | — | layers | exact | Overlap marker and line (FAH-723) |
 | Timer | timer | exact | Lead time |
