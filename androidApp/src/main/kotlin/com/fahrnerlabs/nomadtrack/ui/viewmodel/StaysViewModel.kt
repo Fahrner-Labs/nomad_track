@@ -3,6 +3,7 @@ package com.fahrnerlabs.nomadtrack.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fahrnerlabs.nomadtrack.domain.model.LocationPing
+import com.fahrnerlabs.nomadtrack.domain.model.attributionZone
 import com.fahrnerlabs.nomadtrack.domain.repository.CountryStayRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.EvidenceRepository
 import com.fahrnerlabs.nomadtrack.domain.repository.LocationPingRepository
@@ -67,8 +68,16 @@ class StaysViewModel(
                     OverviewUiState.WEAK_DAYS_LOOKBACK_DAYS,
                     DateTimeUnit.DAY,
                 )
+                // Only stays overlapping the lookback window can contribute weak
+                // days; skip the rest before the per-stay scoring pass.
+                val weakWindowStays = enriched.filter { stay ->
+                    val zone = stay.attributionZone()
+                    val entryDate = stay.entryAt.toLocalDateTime(zone).date
+                    val exitDate = (stay.exitAt ?: now).toLocalDateTime(zone).date
+                    exitDate >= weakWindowStart && entryDate <= today
+                }
                 val weakDays = findWeakDays(
-                    stays = enriched,
+                    stays = weakWindowStays,
                     pings = allPings,
                     evidence = allEvidence,
                     windowStart = weakWindowStart,

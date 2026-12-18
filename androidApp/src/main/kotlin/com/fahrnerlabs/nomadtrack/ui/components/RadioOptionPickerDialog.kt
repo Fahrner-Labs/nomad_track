@@ -12,7 +12,9 @@ import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 /**
  * Single-choice picker for "what kind of evidence is this?" after the user attaches a file.
  * Renders the kit options sheet (docs/design/FAH-706/mockup.html `dialog` option): the
- * initial selection carries the check, tapping a row confirms it and dismisses.
+ * initial selection carries the check, and tapping a row confirms it immediately (the
+ * callers clear their pending state, which closes the sheet). [onDismiss] handles a
+ * scrim tap or system back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +44,6 @@ fun <T : Any> RadioOptionPickerDialog(
             labelOf = labelOf,
             onSelect = { option ->
                 onConfirm(option)
-                onDismiss()
             },
         )
     }

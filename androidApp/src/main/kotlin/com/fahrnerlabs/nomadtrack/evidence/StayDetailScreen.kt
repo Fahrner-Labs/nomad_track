@@ -1,6 +1,7 @@
 package com.fahrnerlabs.nomadtrack.evidence
 
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1054,13 +1055,21 @@ internal fun StayEditContent(
         initialExitAt = stay.exitAt,
         initialStillHere = stay.exitAt == null,
         initialNotes = stay.notes,
+        currentOpenStayCountry = stay.takeIf { it.exitAt == null }?.countryCode,
         submitError = submitError,
     )
-    val form = remember(stay.id) { StayFormController(formState, tz) }
+    // The controller is a snapshot of the stay values; keying it on those values
+    // resets the form when tracking closes the stay while the editor is open.
+    val form = remember(stay.id, stay.countryCode, stay.entryAt, stay.exitAt, stay.notes) {
+        StayFormController(formState, tz)
+    }
     val formActions = StayFormActions(onCancel = onClose, onSubmit = onSave)
     var dirty by remember(stay.id) { mutableStateOf(false) }
     var showDiscard by remember(stay.id) { mutableStateOf(false) }
     val exitError = stringResource(R.string.comp_stayform_exit_before_entry)
+    BackHandler(enabled = true) {
+        if (dirty) showDiscard = true else onClose()
+    }
     ScreenScaffold(
         modifier = modifier.padding(contentPadding),
         contentWindowInsets = WindowInsets(0, 0, 0, 0),

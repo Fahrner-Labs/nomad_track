@@ -1,12 +1,16 @@
 package com.fahrnerlabs.nomadtrack.evidence
 
 import android.app.Application
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -38,7 +42,7 @@ import kotlin.time.Instant
 class StayDetailContentTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val stay = CountryStay(
         id = 7,
@@ -230,6 +234,80 @@ class StayDetailContentTest {
         composeRule.onNodeWithContentDescription("Close").performClick()
         composeRule.onNodeWithText("Discard").performClick()
         composeRule.runOnIdle { assertTrue(closed) }
+    }
+
+    @Test
+    fun `system back closes an unchanged editor`() {
+        var closed = false
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                StayEditContent(
+                    stay = stay,
+                    busy = false,
+                    submitError = null,
+                    onClose = { closed = true },
+                    onSave = { _, _, _, _ -> },
+                )
+            }
+        }
+
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.waitForIdle()
+
+        composeRule.runOnIdle { assertTrue(closed) }
+    }
+
+    @Test
+    fun `system back in a changed editor asks before discarding`() {
+        var closed = false
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                StayEditContent(
+                    stay = stay,
+                    busy = false,
+                    submitError = null,
+                    onClose = { closed = true },
+                    onSave = { _, _, _, _ -> },
+                )
+            }
+        }
+
+        composeRule.onNode(hasSetTextAction()).performTextInput(" — changed")
+        composeRule.waitForIdle()
+        composeRule.runOnUiThread {
+            composeRule.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Discard changes?").assertIsDisplayed()
+        composeRule.runOnIdle { assertTrue(!closed) }
+        composeRule.onNodeWithText("Discard").performClick()
+        composeRule.runOnIdle { assertTrue(closed) }
+    }
+
+    @Test
+    fun `closing the open stay externally clears Still here so Save keeps it closed`() {
+        val openStay = stay.copy(exitAt = null)
+        var currentStay by mutableStateOf(openStay)
+        var savedExit: Instant? = stay.exitAt
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                StayEditContent(
+                    stay = currentStay,
+                    busy = false,
+                    submitError = null,
+                    onClose = {},
+                    onSave = { _, _, exit, _ -> savedExit = exit },
+                )
+            }
+        }
+
+        composeRule.runOnIdle { currentStay = stay }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("stay_save_button").performClick()
+        composeRule.runOnIdle { assertEquals(stay.exitAt, savedExit) }
     }
 
     private fun setContent(

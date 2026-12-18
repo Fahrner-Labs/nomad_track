@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
@@ -40,5 +41,23 @@ class OptionsSheetTest {
         composeRule.onNodeWithText("Tourist").assertIsDisplayed().assertIsSelected()
         composeRule.onNodeWithText("Business").performClick()
         assertEquals("Business", picked)
+    }
+
+    @Test
+    fun `a long option list scrolls to its last option`() {
+        val options = (1..20).map { "Option $it" }
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                OptionsSheetContent(
+                    title = "Visa type",
+                    options = options,
+                    selected = "Option 1",
+                    labelOf = { it },
+                    onSelect = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Option 20").performScrollTo().assertIsDisplayed()
     }
 }

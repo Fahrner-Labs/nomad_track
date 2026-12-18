@@ -65,6 +65,13 @@ data class StayFormActions(
  *
  * The default exit shares the entry's noon anchor — the old midnight default
  * made an untouched form fail "exit before entry" validation (review §6.1.3).
+ *
+ * A supplied [controller] is a snapshot of the stay values it was created with;
+ * [StayFormState] fields other than `currentOpenStayCountry`, `busy`,
+ * `submitError` and `excludeDayMillisUtc` are read only on creation. Callers
+ * whose stay values can change externally (the stay editor) key the controller
+ * on those values, or omit `controller` and let the form create it from
+ * `stateKey`.
  */
 @Composable
 fun StayForm(
