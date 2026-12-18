@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NomadTrack FAH-719 lock and share mockup</title>
+<!--
+  FAH-719 lock and share. Built from pc-design-brief (templates/mockup.html) on the FAH-707 shell: self-contained, no network.
+  Icons: Lucide (ISC licence), inlined, drawn at stroke 2 (owner decision 2026-12-16). Sample data is invented.
+  render.mjs drives it through the URL: ?screen= &device= &theme= &lang= &state= &variant= &bare=1
+-->
+<style>
+/* ===== TOKENS: the project's own values (DESIGN.md "Status levels, colours and thresholds", Color.kt). Dark first. ===== */
+:root[data-theme=dark]{
+  --bg:#12171B; --surface:#1B2229; --text:#EAEFF2; --text-2:#9AA8B3; --line:#262A32;
+  --accent:#8FA8FF; --on-accent:#0B1226; --skeleton:#2A2F38; --track:#2A2F38; --badge:#2A303A; --outline:#9AA8B3;
+  --info:#9AA8B3; --info-bg:#1B2229; --warn:#F2B44A; --warn-bg:#3A2B10; --warn-fill:#5E4207; --danger:#FF8A97; --danger-bg:#3D151C; --danger-fill:#661A26; --on-danger:#2B0A10; --on-warn:#1F1500; --scrim:#000000B3;
+  --good:#5FC58A; --good-bg:#14301F; --sup:#D2D7DF;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#F2F4F6; --surface:#FFFFFF; --text:#141A1F; --text-2:#5A6873; --line:#E6E8ED;
+  --accent:#3550D6; --on-accent:#FFFFFF; --skeleton:#E3E6EC; --track:#E3E6EC; --badge:#E4E7EE; --outline:#5A6873;
+  --info:#5A6873; --info-bg:#FFFFFF; --warn:#8A5300; --warn-bg:#FFF1D6; --warn-fill:#FFD98A; --danger:#B3122B; --danger-bg:#FDEAED; --danger-fill:#F9C3CB; --on-danger:#FFFFFF; --on-warn:#FFFFFF; --scrim:#00000099;
+  --good:#1F7A4A; --good-bg:#E4F4EB; --sup:#44505B;
+  --font:Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+}
+
+/* ===== Shell (leave as is) ===== */
+*{box-sizing:border-box} html,body{margin:0}
+body{font:15px/1.4 var(--font);background:#0000;color:var(--text)}
+html:not(.bare) body{background:#888 linear-gradient(45deg,#8a8a8a 25%,#0000 25% 75%,#8a8a8a 75%) 0 0/24px 24px;min-height:100vh}
+#bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;
+  background:#1d1d1f;color:#f2f2f2;font:13px/1.2 system-ui,sans-serif}
+#bar label{display:flex;gap:4px;align-items:center} #bar select{font:inherit}
+#bar .note{margin-left:auto;background:#ffd54a;color:#222;padding:2px 8px;border-radius:4px;font-weight:600}
+#stage{padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#frame{background:var(--bg);color:var(--text);container:frame/inline-size;overflow:auto;position:relative;display:flex;flex-direction:column;
+  box-shadow:0 2px 24px #0006;border-radius:12px}
+#frame>*{flex:1 0 auto}
+#caption{font:12px system-ui,sans-serif;color:#111;background:#fffc;padding:2px 8px;border-radius:4px}
+html.bare #bar,html.bare #caption{display:none} html.bare #stage{padding:0}
+html.bare #frame{box-shadow:none;border-radius:0;height:auto!important;min-height:100vh;overflow:visible}
+html.squint #frame{filter:blur(6px)}
+[data-pointer=coarse] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:44px;min-width:44px}
+[data-device=android] :is(button,a,select,input,[role=button],[role=tab]):not([data-target-exempt]){min-height:48px;min-width:48px}
+.sk{display:inline-block;height:.9em;border-radius:4px;background:var(--skeleton);vertical-align:middle;animation:sk 1.6s ease-in-out infinite}
+@keyframes sk{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid}
+.notice svg{flex:none;width:20px;height:20px}
+.notice.info{background:var(--info-bg);border-color:var(--info)} .notice.info svg{color:var(--info)}
+.app .notice{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .notice strong{display:block;font-weight:600}
+.notice.warning{background:var(--warn-bg);border-color:var(--warn)} .notice.warning svg{color:var(--warn)}
+.notice.danger{background:var(--danger-bg);border-color:var(--danger)} .notice.danger svg{color:var(--danger)}
+
+/* ===== SCREEN CSS: sizes are dp-like px times --fs (font scale 1.0 or 2.0) ===== */
+.app{--fs:1;display:flex;flex-direction:column;min-height:100%;font-variant-numeric:tabular-nums}
+.app.fs200{--fs:2}
+.app h1,.app h2,.app p{margin:0}
+.app a{color:inherit;text-decoration:none}
+.app .t-head{font-size:calc(26px*var(--fs));line-height:1.18;font-weight:600;letter-spacing:-.2px}
+.app .t-title{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500}
+.app .t-body{font-size:calc(14px*var(--fs));line-height:1.4}
+.app .t-label{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2)}
+.app .t-sec{font-size:calc(12px*var(--fs));line-height:1.3;font-weight:500;letter-spacing:.4px;text-transform:uppercase;color:var(--text-2);margin:8px 4px 0}
+.app .muted{color:var(--text-2)}
+.app .scroll{flex:1;padding:8px 20px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.app .scroll.center{align-items:center;text-align:center;padding-top:40px;gap:14px}
+.app .sb{height:24px;flex:none;display:flex;align-items:center;justify-content:flex-end;padding:0 12px}
+.app .smp{font-size:10px;color:var(--text-2);letter-spacing:.2px}
+.app .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 14px 6px 20px}
+.app .top>div:first-child{min-width:0;padding-top:calc(5px*var(--fs));flex:1 1 8em}
+.app .top .tr{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.app .top{flex-wrap:wrap}
+.app .pill.ov{display:inline-flex;align-items:center;gap:4px}
+.app .pill.ov svg{width:12px;height:12px}
+.app .bar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;padding:0 4px 4px 4px;min-height:56px}
+.app .bar h1{margin:0;font-size:calc(20px*var(--fs));line-height:1.2;font-weight:500;flex:1 1 5em;min-width:0;padding:10px 4px 6px}
+.app .bar .tbtn{margin-left:auto}
+.app .ibtn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:0;background:none;color:var(--text);border-radius:24px;padding:0;flex:none;font:inherit}
+.app .ibtn.av{background:none;color:var(--text-2)} .app .ibtn .avc{width:36px;height:36px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center}
+.app .tbtn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:calc(14px*var(--fs));border-radius:12px;flex:none}
+.app svg.i{width:20px;height:20px;flex:none}
+.app .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px;min-width:0}
+.app .card.pad{padding:14px 16px}
+.app .card.q-warn{background:var(--warn-bg);border-color:var(--warn-bg)}
+.app .card.q-danger{background:var(--danger-bg);border-color:var(--danger-bg)}
+.app .card.past{background:none;border-style:dashed}
+.app .row{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:56px;border-top:1px solid var(--line);font-size:calc(14px*var(--fs));line-height:1.3;min-width:0}
+.app .row[style*="padding:0"]{min-height:0} /* the row inside a self-contained list card (visa, trip, stay) is not a kit row */
+.app .row:first-child{border-top:0}
+.app .row .grow{flex:1;min-width:0}
+.app .row .v{font-weight:600;white-space:nowrap}
+.app .mid{font-size:calc(16px*var(--fs));line-height:1.3;font-weight:500;overflow-wrap:anywhere}
+.app .sub{font-size:calc(13px*var(--fs));line-height:1.35;color:var(--text-2);overflow-wrap:anywhere}
+.app .chev{color:var(--text-2)}
+.app .tile.dn{background:var(--danger-bg);color:var(--danger)}
+.app .tile{width:36px;height:36px;border-radius:10px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none}
+.app .fl{width:40px;height:40px;border-radius:50%;flex:none;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+.app .cb{width:40px;height:40px;border-radius:50%;background:var(--badge);color:var(--text-2);display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:600;letter-spacing:.3px}
+.app .cb.sm{width:32px;height:32px;font-size:11px}
+.app .lv{display:flex;align-items:flex-start;gap:8px;font-size:calc(14px*var(--fs));font-weight:600;line-height:1.3;margin-top:8px}
+.app .lv svg{width:18px;height:18px;flex:none;margin-top:1px}
+.app .lv.good{color:var(--good)} .app .lv.warn{color:var(--warn)} .app .lv.danger{color:var(--danger)}
+.app .lv.normal{color:var(--text-2);font-weight:400}
+.app .lv span{color:inherit;overflow-wrap:anywhere}
+.app .track{position:relative;height:8px;border-radius:4px;background:var(--track);margin-top:10px}
+.app .track i{display:block;height:100%;border-radius:4px;background:var(--text-2)}
+.app .track.warn i{background:var(--warn)} .app .track.danger i{background:var(--danger)}
+.app .track u{position:absolute;right:0;top:-3px;bottom:-3px;border-right:2px dashed var(--text-2);text-decoration:none}
+.app .loud{border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.app .loud.warn{background:var(--warn-fill)} .app .loud.danger{background:var(--danger-fill)}
+.app .loud .lab{display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:calc(14px*var(--fs));line-height:1.3}
+.app .loud.warn .lab{color:var(--warn)} .app .loud.danger .lab{color:var(--danger)}
+.app .loud .lab svg{width:22px;height:22px;flex:none}
+.app .loud .big{font-size:calc(34px*var(--fs));line-height:1.05;font-weight:600;letter-spacing:-.4px;margin-top:4px}
+.app .loud .big small{font-size:calc(16px*var(--fs));font-weight:500;margin-left:6px;color:var(--sup)}
+.app .loud .sub{color:var(--sup);font-size:calc(14px*var(--fs))}
+.app .loud .track{background:#0003} .app .loud .track u{border-color:var(--sup)}
+.app .loud .link{margin-top:6px}
+.app .link{display:inline-flex;align-items:center;gap:4px;min-height:48px;color:var(--accent);font-weight:600;font-size:calc(14px*var(--fs));background:none;border:0;padding:0;font-family:inherit}
+.app .loud .link{color:var(--text)}
+/* Button shape decided by the owner 2026-12-15: 12 dp rectangle, kit size (48 dp, 14 sp, padding 10/16). width:100% is placement (kit .btn.block). */
+.app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:var(--accent);color:var(--on-accent);font-family:inherit;font-weight:600;min-height:48px;width:100%;font-size:calc(14px*var(--fs));line-height:1.2;border-radius:12px;padding:calc(10px*var(--fs)) 16px;text-align:center}
+.app .btn.out{background:var(--surface);color:var(--text);border:1px solid var(--outline)}
+.app .btn.quiet{background:none;color:var(--accent);border-color:transparent}
+.app.ovl{background:var(--scrim);display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.app .sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.app .sheet .grip{width:32px;height:4px;border-radius:2px;background:var(--outline);align-self:center;margin:4px 0 6px}
+.app .sheet h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .cmp{display:grid;grid-template-columns:1fr auto auto;column-gap:16px;row-gap:0;align-items:baseline;border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--bg)}
+.app .cmp>*{padding:8px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs))}
+.app .cmp>.h{border-top:0;font-size:calc(12px*var(--fs));color:var(--text-2);text-align:right;line-height:1.25}
+.app .cmp>.h:first-child{text-align:left}
+.app .cmp>.n{text-align:right;font-weight:600}
+.app .cmp>.n.b{color:var(--danger)}
+.app .cmp>:nth-child(-n+3){border-top:0}
+.app .cmp.c2{grid-template-columns:1fr auto}.app .cmp.c2>:nth-child(-n+3){border-top:1px solid var(--line)}.app .cmp.c2>:nth-child(-n+2){border-top:0}
+.app .hold{position:relative;overflow:hidden;container-type:inline-size;width:100%;min-height:48px;border:0;box-shadow:inset 0 0 0 2px var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:0;font-family:inherit;font-weight:600;font-size:calc(14px*var(--fs));display:block}
+.app .hold .hl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:calc(10px*var(--fs)) 16px;line-height:1.2;text-align:center;line-height:1.2}
+.app .hold .hf{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:var(--danger);color:var(--on-danger);overflow:hidden}
+.app .hold .hf .hl{box-sizing:border-box;width:100cqw;position:absolute;left:0;top:0;bottom:0}
+.app .holdhint{font-size:calc(13px*var(--fs));line-height:1.35;text-align:center;color:var(--text-2);margin-top:-6px}
+.app .holdhint.w{color:var(--text)}
+.app .dlg{background:var(--surface);border-radius:28px;padding:24px;margin:0 16px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.app .dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px}.app .dlg .acts .btn{width:auto}
+.app.fs200 .dlg .acts,.app .dlg .acts.stack1{flex-direction:column-reverse;align-items:stretch}.app.fs200 .dlg .acts .btn,.app .dlg .acts.stack1 .btn{width:100%}
+.app .dlg h2{margin:0;font-size:calc(20px*var(--fs));line-height:1.25;font-weight:500}
+.app .btn.destructive{background:var(--danger);color:var(--on-danger)}
+.app .anno{position:absolute;top:34px;left:12px;right:12px;font:600 11px/1.3 system-ui,sans-serif;color:#ffd54a;background:#000000CC;border-radius:6px;padding:5px 8px;z-index:2}
+.app .actions{flex:none;padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.app .disc{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 4px;background:none;border:0;border-top:1px solid var(--line);color:var(--text-2);font-family:inherit;text-align:left}
+.app .disc .mid{color:var(--text-2);font-weight:500}
+.app .nav{flex:none;display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.app .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:6px 0;color:var(--text-2);font-size:calc(12px*var(--fs));text-decoration:none;position:relative}
+.app .nav a[aria-current=page]{color:var(--text);font-weight:600}
+.app .sw{width:52px;min-height:48px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.app .sw i{display:block;width:52px;height:32px;border-radius:16px;background:var(--track);border:2px solid var(--outline);position:relative}
+.app .sw i:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:var(--text-2)}
+.app .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
+.app .sw[aria-checked=true] i:after{left:26px;top:4px;width:20px;height:20px;background:var(--on-accent)}
+.app .swh{display:flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;flex:none}
+.app .pill{display:inline-block;font-size:calc(11px*var(--fs));font-weight:500;letter-spacing:.4px;border-radius:8px;padding:2px 8px;background:var(--badge);color:var(--text-2)}
+.app .pill.g{background:var(--good-bg);color:var(--good)} .app .pill.w{background:var(--warn-bg);color:var(--warn)} .app .pill.d{background:var(--danger-bg);color:var(--danger)}
+.app .fld{display:flex;flex-direction:column;gap:6px}
+.app .fld>label,.app .fld>.lbl{font-size:calc(13px*var(--fs));line-height:1.3;color:var(--text-2);font-weight:500}
+.app .ctl{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;background:var(--surface);color:var(--text);border:1px solid var(--outline);border-radius:12px;font:inherit;font-size:calc(15px*var(--fs));width:100%;text-align:left}
+.app .ctl .ph{color:var(--text-2)}
+.app .ctl .fill{flex:1;min-width:0;overflow-wrap:anywhere}
+.app .ctl svg.i{color:var(--text-2);width:20px;height:20px}
+.app .seg{display:flex;border:1px solid var(--outline);border-radius:12px;overflow:hidden;background:var(--surface)}
+.app .seg button{flex:1;min-height:48px;border:0;background:none;color:var(--text-2);font:inherit;font-size:calc(14px*var(--fs));font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;line-height:1.2}
+.app .seg button+button{border-left:1px solid var(--outline)}
+.app .seg button[aria-checked=true]{background:var(--badge);color:var(--text);font-weight:600}
+.app .seg svg.i{width:16px;height:16px}
+.app.fs200 .seg{flex-direction:column}
+.app.fs200 .seg button+button{border-left:0;border-top:1px solid var(--outline)}
+.app .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:28px 12px 8px}
+.app .empty .big-b{width:56px;height:56px;border-radius:16px;background:var(--track);color:var(--text-2);display:flex;align-items:center;justify-content:center}
+.app .empty .big-b svg{width:26px;height:26px}
+.app .gap{height:4px}
+.app .skr{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.app .skr .cb{background:var(--skeleton)}
+.app .skr .grow{flex:1;display:flex;flex-direction:column;gap:8px}
+/* ===== FAH-719 additions (all built from kit tokens; new ones named in the header comment) ===== */
+:root[data-theme=dark]{--range:#2B3558}
+:root[data-theme=light]{--range:#DDE3FA}
+.app.ovl.mid{justify-content:center;padding-bottom:24px}
+.app.ovl .sb .smp{color:#ddd}
+.app .btn[disabled]{background:var(--track);color:var(--text-2);border-color:transparent}
+.app .btn.quiet[disabled]{background:none;color:var(--text-2);opacity:.9}
+.app .dlg.datep{padding:16px;gap:8px}
+.app .dlg .cap{font-size:calc(12px*var(--fs));line-height:1.3;color:var(--text-2)}
+.app .dlg .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.app .dlg .head h2{font-size:calc(22px*var(--fs))}
+.app .dlg .head .ph{color:var(--text-2)}
+.app .mon{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.app .mon .t-title{font-weight:500}
+.app .cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.app .cal .wd{font-size:calc(12px*var(--fs));color:var(--text-2);min-height:36px;display:flex;align-items:center;justify-content:center}
+.app .cal .d,.app .cal .blank{min-height:48px;display:flex;align-items:center;justify-content:center;font-size:calc(14px*var(--fs));position:relative;color:var(--text);padding:0;border:0;background:none;font-family:inherit}
+.app .cal .d.today span{outline:1px solid var(--outline);outline-offset:-1px}
+.app .cal .d span{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.app .cal .d.in{background:var(--range)}
+.app .cal .d.s{background:linear-gradient(90deg,transparent 50%,var(--range) 50%)}
+.app .cal .d.e{background:linear-gradient(270deg,transparent 50%,var(--range) 50%)}
+.app .cal .d.s.e{background:none}
+.app .cal .d.s span,.app .cal .d.e span{background:var(--accent);color:var(--on-accent);font-weight:600;outline:0}
+.app .cal .clip{grid-column:1/-1;height:44px;overflow:hidden;display:grid;grid-template-columns:repeat(7,1fr);align-content:start}
+.app .xrow{display:flex;gap:12px;align-items:center;min-width:0}
+.app .xrow .grow{flex:1;min-width:0}
+.app .fac{display:flex;flex-direction:column;gap:6px}
+.app .fac .fh{display:flex;justify-content:space-between;gap:12px;font-size:calc(14px*var(--fs));font-weight:500}
+.app .fac .fh span:last-child{color:var(--text-2);font-weight:500}
+.app .fac .bar6{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.app .fac .bar6 i{display:block;height:100%;background:var(--text-2);border-radius:3px}
+.app .fac.low .bar6 i{background:var(--warn)}
+.app .pill.a{background:var(--badge);color:var(--accent)}
+.app .gcard{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.app .gcard .xrow{align-items:flex-start}
+.app .attrow{display:flex;gap:12px;align-items:center;padding:8px 0;min-height:56px;border-top:1px solid var(--line)}
+.app .attrow:first-child{border-top:0}
+.app .pair2{display:flex;gap:8px}.app.fs200 .pair2{flex-direction:column}
+.app .sheetmid{display:flex;flex-direction:column;gap:12px}
+.app .valbox{display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:72px;border:1px solid var(--outline);border-radius:12px;background:var(--surface);padding:6px 14px}
+.app .valbox b{font-size:calc(48px*var(--fs));line-height:1.1;font-weight:600;letter-spacing:-.5px}
+.app .valbox span{font-size:calc(16px*var(--fs));color:var(--text-2)}
+.app .wasrow{display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:center;align-items:center;font-size:calc(14px*var(--fs));color:var(--text-2)}
+.app .wasrow .link{min-height:48px}
+.app .ruler{position:relative;height:64px;overflow:hidden}
+.app .ruler svg{width:100%;height:100%;display:block}
+.app .pmrow{display:flex;gap:12px;align-items:center}
+.app .pmrow .btn{width:48px;flex:none;padding:0;font-size:22px}
+.app .pmrow .txt{flex:1;text-align:center;font-size:calc(12px*var(--fs));line-height:1.35;color:var(--text-2)}
+.app .field-in{display:flex;flex-direction:column;gap:12px}
+.app .sysnote{margin-top:8px;padding:8px 10px;border:1px dashed var(--outline);border-radius:8px;font-size:calc(12px*var(--fs));line-height:1.35;color:var(--text-2);text-align:left}
+.app .sysnote b{display:block;color:var(--text);font-weight:600}
+.app .scrimfull{position:absolute;inset:0;background:var(--scrim)}
+.app .sysbox{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:var(--surface);border-radius:28px;padding:24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;border:1px solid var(--line)}
+.app .toast{position:absolute;left:20px;right:20px;bottom:40px;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:calc(14px*var(--fs));line-height:1.3}
+.app .loadp{display:flex;flex-direction:column;align-items:center;gap:12px}.app .loadp svg{width:32px;height:32px;color:var(--text-2)}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage"><div id="frame"></div><div id="caption"></div></div>
+<script>
+const FLAG={"US":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"M256 0h256v64l-32 32 32 32v64l-32 32 32 32v64l-32 32 32 32v64l-256 32L0 448v-64l32-32-32-32v-64z\"/><path fill=\"#D80027\" d=\"M224 64h288v64H224Zm0 128h288v64H256ZM0 320h512v64H0Zm0 128h512v64H0Z\"/><path fill=\"#0052B4\" d=\"M0 0h256v256H0Z\"/><path fill=\"#EEEEEE\" d=\"m187 243 57-41h-70l57 41-22-67zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67zm162-81 57-41h-70l57 41-22-67zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67Zm162-82 57-41h-70l57 41-22-67Zm-81 0 57-41H93l57 41-22-67zm-81 0 57-41H12l57 41-22-67Z\"/></svg>","GB":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"m0 0 8 22-8 23v23l32 54-32 54v32l32 48-32 48v32l32 54-32 54v68l22-8 23 8h23l54-32 54 32h32l48-32 48 32h32l54-32 54 32h68l-8-22 8-23v-23l-32-54 32-54v-32l-32-48 32-48v-32l-32-54 32-54V0l-22 8-23-8h-23l-54 32-54-32h-32l-48 32-48-32h-32l-54 32L68 0H0z\"/><path fill=\"#0052B4\" d=\"M336 0v108L444 0Zm176 68L404 176h108zM0 176h108L0 68ZM68 0l108 108V0Zm108 512V404L68 512ZM0 444l108-108H0Zm512-108H404l108 108Zm-68 176L336 404v108z\"/><path fill=\"#D80027\" d=\"M0 0v45l131 131h45L0 0zm208 0v208H0v96h208v208h96V304h208v-96H304V0h-96zm259 0L336 131v45L512 0h-45zM176 336 0 512h45l131-131v-45zm160 0 176 176v-45L381 336h-45z\"/></svg>","PT":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#6DA544\" d=\"M0 512h167l37.9-260.3L167 0H0z\"/><path fill=\"#D80027\" d=\"M512 0H167v512h345z\"/><path fill=\"#FFDA44\" d=\"M78 256 A89 89 0 1 0 256 256 A89 89 0 1 0 78 256 Z\"/><path fill=\"#D80027\" d=\"M116.9 211.5V267a50 50 0 1 0 100.1 0v-55.6H117z\"/><path fill=\"#EEEEEE\" d=\"M167 283.8c-9.2 0-16.7-7.5-16.7-16.7V245h33.4v22c0 9.2-7.5 16.7-16.7 16.7z\"/></svg>","JP":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"M0 0h512v512H0z\"/><path fill=\"#D80027\" d=\"M144.7 256 A111.3 111.3 0 1 0 367.3 256 A111.3 111.3 0 1 0 144.7 256 Z\"/></svg>","TH":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#D80027\" d=\"M0 0h512v89l-79.2 163.7L512 423v89H0v-89l82.7-169.6L0 89z\"/><path fill=\"#EEEEEE\" d=\"M0 89h512v78l-42.6 91.2L512 345v78H0v-78l40-92.5L0 167z\"/><path fill=\"#0052B4\" d=\"M0 167h512v178H0z\"/></svg>","ES":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#FFDA44\" d=\"m0 128 256-32 256 32v256l-256 32L0 384Z\"/><path fill=\"#EEEEEE\" d=\"M196 168q-11 1-15 11l-5-1q-15 1-16 16c-1 15 7 16 16 16q11 0 15-11a16 16 0 0 0 17-4 16 16 0 0 0 17 4 16 16 0 1 0 10-20 16 16 0 0 0-27-5q-4-6-12-6m0 8q8 1 8 8 0 8-8 8-7 0-8-8 1-7 8-8m24 0q8 1 8 8 0 8-8 8-7 0-8-8 1-7 8-8m-44 10 4 1 4 8q-1 7-8 7-9 0-8-8 1-7 8-8m64 0q8 1 8 8 0 8-8 8-7 0-8-7l4-8zm-112 38v80h16v-80zm80 0v40c-26 0-48 14-48 32s22 32 48 32 48-14 48-32v-72zm64 0v80h16v-80z\"/><path fill=\"#FF9811\" d=\"M200 160h16v32h-16z\"/><path fill=\"#D80027\" d=\"M0 0v128h512V0zm208 184c-22 0-40 11-40 24l8 8h64l8-8c0-13-18-24-40-24m-72 8a8 8 0 0 0-8 8v8a8 8 0 1 0 16 0v-8a8 8 0 0 0-8-8m144 0a8 8 0 0 0-8 8v8a8 8 0 1 0 16 0v-8a8 8 0 0 0-8-8m-120 32v24h-38a4 4 0 0 0-4 4 4 4 0 0 0 4 4h38v40a24 24 0 0 0 24 24 24 24 0 0 0 24-24 24 24 0 0 0 24 24 24 24 0 0 0 24-24v-24h-48v-48zm72 8a10 10 0 0 0-10 10v12a10 10 0 1 0 20 0v-12a10 10 0 0 0-10-10m24 16v8h38a4 4 0 0 0 4-4 4 4 0 0 0-4-4zm-134 24a4 4 0 0 0-4 4 4 4 0 0 0 4 4h28a4 4 0 0 0 4-4 4 4 0 0 0-4-4zm144 0a4 4 0 0 0-4 4 4 4 0 0 0 4 4h28a4 4 0 0 0 4-4 4 4 0 0 0-4-4zM0 384v128h512V384z\"/><path fill=\"#FFDA44\" d=\"M186 196a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m22 0a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6m22 0a6 6 0 0 0-6 6 6 6 0 0 0 6 6 6 6 0 0 0 6-6 6 6 0 0 0-6-6\"/><path fill=\"#FF9811\" d=\"M128 208a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16zm144 0a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16zm-96 8v8h64v-8zm-8 16v8h8v16h-8v8h32v-8h-8v-16h8v-8zm-8 40v24q1 12 9 19v-43zm19 0v47h10v-47zm20 0v43q9-7 9-19v-24zm-71 32a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16zm144 0a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16z\"/><path fill=\"#338AF3\" d=\"M208 256a16 16 0 0 0-16 16 16 16 0 0 0 16 16 16 16 0 0 0 16-16 16 16 0 0 0-16-16m-80 64a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16zm144 0a8 8 0 1 0 0 16h16a8 8 0 1 0 0-16z\"/></svg>","DE":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#FFDA44\" d=\"m0 345 256.7-25.5L512 345v167H0z\"/><path fill=\"#D80027\" d=\"m0 167 255-23 257 23v178H0z\"/><path fill=\"#333333\" d=\"M0 0h512v167H0z\"/></svg>","VN":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#D80027\" d=\"M0 0h512v512H0Z\"/><path fill=\"#FFDA44\" d=\"m176 378 208-150H128l208 150-80-244Z\"/></svg>","TR":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#D80027\" d=\"M0 0h512v512H0z\"/><path fill=\"#EEEEEE\" d=\"M208 115a141 141 0 1 0 106 242q-25 13-54 13a114 114 0 1 1 54-215 141 141 0 0 0-106-40m142 67v56l-54 18 54 17v57l33-46 54 18-33-46 33-46-54 18z\"/></svg>","MX":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"M144 0h223l33 256-33 256H144l-32-256z\"/><path fill=\"#D80027\" d=\"M368 0h144v512H368z\"/><path fill=\"#751A46\" d=\"M256 174c22 11 12 33 11 34l-2-4c-4-15-13-33-31-18v11q10 1 11 11-11 12-4 26l4 8-13 23 29-7 18 18v-11l11 11 23-11-35-21-2-13c22-2 34 4 51 29 9-83-45-86-64-86Z\"/><path fill=\"#6DA544\" d=\"M209 183q-5 4-4 12 1 11 10 15c3 2 8 0 10 3 3 3-2 5-4 6q-8 5-9 14 3 10 12 15c2 2 7 4 5 7q-4 2-9-2-12-6-19-19c-2-3-1-10-7-10-7 2-4 10-2 14q8 14 21 23 9 8 20 3 10-6 4-17c-3-6-11-8-14-14-2-3 2-4 4-6q8-4 9-11-2-13-14-15-6 1-7-6c-1-3 3-7 0-11q-2-3-6-1\"/><path fill=\"#496E2D\" d=\"M0 0v512h144V0zm164 235a5 5 0 0 0-5 5 97 97 0 0 0 194 0 5 5 0 0 0-5-5 5 5 0 0 0-5 5 87 87 0 1 1-174 0 5 5 0 0 0-5-5m35 25-4 1q-3 4 1 8 23 21 54 24v17h12v-17q31-3 54-24 4-4 1-8-4-3-8 0a78 78 0 0 1-106 0z\"/><path fill=\"#338AF3\" d=\"M256 316q-21 0-40-13l6-9c20 13 48 13 68 0l7 9q-18 13-41 13\"/><path fill=\"#FF9811\" d=\"M250 299 H262 A11 11 0 0 1 273 310 V310 A11 11 0 0 1 262 321 H250 A11 11 0 0 1 239 310 V310 A11 11 0 0 1 250 299 Z\"/><path fill=\"#FFDA44\" d=\"m234 186-12 11v11l18-9q4-3 1-7zm-62 79a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10m169 0a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10m-69 4-16 8v5l15-1 4-9zm-83 23a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10m135 0a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10m-108 21a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10m81 0a10 10 0 0 0-10 10 10 10 0 0 0 10 10 10 10 0 0 0 10-10 10 10 0 0 0-10-10\"/></svg>","GE":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"M0 0h224l32 32 32-32h224v224l-32 32 32 32v224H288l-32-32-32 32H0V288l32-32-32-32Z\"/><path fill=\"#D80027\" d=\"M224 0v224H0v64h224v224h64V288h224v-64H288V0h-64zm-96 96v32H96v32h32v32h32v-32h32v-32h-32V96h-32zm224 0v32h-32v32h32v32h32v-32h32v-32h-32V96h-32zM128 320v32H96v32h32v32h32v-32h32v-32h-32v-32h-32zm224 0v32h-32v32h32v32h32v-32h32v-32h-32v-32h-32z\"/></svg>","AE":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#A2001D\" d=\"M0 0h167l52.3 252L167 512H0z\"/><path fill=\"#EEEEEE\" d=\"m167 167 170.8-44.6L512 167v178l-173.2 36.9L167 345z\"/><path fill=\"#6DA544\" d=\"M167 0h345v167H167z\"/><path fill=\"#333333\" d=\"M167 345h345v167H167z\"/></svg>","BA":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#FFDA44\" d=\"M0 0h445.3l33.9 255-33.9 257-323.7-134.3L0 66.8z\"/><path fill=\"#0052B4\" d=\"M0 66.8V512h445.4z\"/><path fill=\"#0052B4\" d=\"M445.3 0H512v512h-66.7z\"/><path fill=\"#EEEEEE\" d=\"m354.6 456-8.3 25.6h-26.8l21.7 15.8-8.3 25.5 21.7-15.8 21.7 15.8-8.3-25.5 21.7-15.8h-26.8zm-55-55.4-8.3 25.5h-26.8l21.7 15.8-8.3 25.5 21.7-15.8 21.7 15.8-8.3-25.5 21.7-15.8h-26.8zM244.4 345l-8.3 25.5h-26.8l21.7 15.8-8.3 25.5 21.7-15.8 21.7 15.8-8.3-25.5 21.7-15.8h-26.8zm-55.1-55.7-8.3 25.5h-26.8l21.7 15.8-8.3 25.5 21.7-15.8L211 356l-8.3-25.5 21.7-15.8h-26.8zm-55.4-55.7-8.3 25.5H98.8l21.7 15.8-8.3 25.5 21.7-15.8 21.7 15.8-8.3-25.5L169 259h-26.8zM78.7 178l-8.3 25.5H43.6l21.7 15.8-8.3 25.5L78.7 229l21.7 15.8-8.3-25.5 21.7-15.8H87zm-55.2-55.7-8.3 25.5h-26.8l21.7 15.8L1.8 189l21.7-15.8L45.2 189l-8.3-25.5 21.7-15.8H31.8z\"/></svg>","ID":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#EEEEEE\" d=\"m0 256 249.6-41.3L512 256v256H0z\"/><path fill=\"#D80027\" d=\"M0 0h512v256H0z\"/></svg>","EU":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#0052B4\" d=\"M0 0h512v512H0z\"/><path fill=\"#FFDA44\" d=\"m256 100.2 8.3 25.5H291l-21.7 15.7 8.3 25.6-21.7-15.8-21.7 15.8 8.3-25.6-21.7-15.7h26.8zm-110.2 45.6 24 12.2 18.9-19-4.2 26.5 23.9 12.2-26.5 4.2-4.2 26.5-12.2-24-26.5 4.3 19-19zM100.2 256l25.5-8.3V221l15.7 21.7 25.6-8.3-15.8 21.7 15.8 21.7-25.6-8.3-15.7 21.7v-26.8zm45.6 110.2 12.2-24-19-18.9 26.5 4.2 12.2-23.9 4.2 26.5 26.5 4.2-24 12.2 4.3 26.5-19-19zM256 411.8l-8.3-25.5H221l21.7-15.7-8.3-25.6 21.7 15.8 21.7-15.8-8.3 25.6 21.7 15.7h-26.8zm110.2-45.6-24-12.2-18.9 19 4.2-26.5-23.9-12.2 26.5-4.2 4.2-26.5 12.2 24 26.5-4.3-19 19zM411.8 256l-25.5 8.3V291l-15.7-21.7-25.6 8.3 15.8-21.7-15.8-21.7 25.6 8.3 15.7-21.7v26.8zm-45.6-110.2-12.2 24 19 18.9-26.5-4.2-12.2 23.9-4.2-26.5-26.5-4.2 24-12.2-4.3-26.5 19 19z\"/></svg>"};
+const LUCIDE={"layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /><path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /><path d=\"M10 20h4\" /><circle cx=\"16\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","id-card":"<path d=\"M16 10h2\" /><path d=\"M16 14h2\" /><path d=\"M6.17 15a3 3 0 0 1 5.66 0\" /><circle cx=\"9\" cy=\"11\" r=\"2\" /><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m9 12 2 2 4-4\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","octagon-alert":"<path d=\"M12 16h.01\" /><path d=\"M12 8v4\" /><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","chevron-up":"<path d=\"m18 15-6-6-6 6\" />","arrow-left":"<path d=\"m12 19-7-7 7-7\" /><path d=\"M19 12H5\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","battery-warning":"<path d=\"M10 17h.01\" /><path d=\"M10 7v6\" /><path d=\"M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2\" /><path d=\"M22 11v2\" /><path d=\"M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2\" />","battery-full":"<rect width=\"16\" height=\"10\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /><line x1=\"22\" x2=\"22\" y1=\"11\" y2=\"13\" /><line x1=\"6\" x2=\"6\" y1=\"11\" y2=\"13\" /><line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"13\" /><line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"13\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","database-backup":"<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 12a9 3 0 0 0 5 2.69\" /><path d=\"M21 9.3V5\" /><path d=\"M3 5v14a9 3 0 0 0 6.47 2.88\" /><path d=\"M12 12v4h4\" /><path d=\"M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16\" />","file-down":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M12 18v-6\" /><path d=\"m9 15 3 3 3-3\" />","file-search":"<path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"m9 18-1.5-1.5\" /><circle cx=\"5\" cy=\"14\" r=\"3\" />","archive-restore":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h2\" /><path d=\"M20 8v11a2 2 0 0 1-2 2h-2\" /><path d=\"m9 15 3-3 3 3\" /><path d=\"M12 12v9\" />","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /><path d=\"M2 12h20\" />","calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />","gauge":"<path d=\"m12 14 4-4\" /><path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />","languages":"<path d=\"m5 8 6 6\" /><path d=\"m4 14 6-6 2-3\" /><path d=\"M2 5h12\" /><path d=\"M7 2h1\" /><path d=\"m22 22-5-10-5 10\" /><path d=\"M14 18h6\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /><path d=\"M10 12h4\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","radio-tower":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\" /><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\" /><circle cx=\"12\" cy=\"9\" r=\"2\" /><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\" /><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\" /><path d=\"M9.5 18h5\" /><path d=\"m8 22 4-11 4 11\" />","file-clock":"<path d=\"M16 22h2a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><circle cx=\"8\" cy=\"16\" r=\"6\" /><path d=\"M9.5 17.5 8 16.25V14\" />","list-filter":"<path d=\"M3 6h18\" /><path d=\"M7 12h10\" /><path d=\"M10 18h4\" />","pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" /><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /><path d=\"M8 16H3v5\" />","circle-pause":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\" /><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\" />","signal":"<path d=\"M2 20h.01\" /><path d=\"M7 20v-4\" /><path d=\"M12 20v-8\" /><path d=\"M17 20V8\" /><path d=\"M22 4v16\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","file-text":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />","circle-help":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" /><path d=\"M12 17h.01\" />","hard-drive-download":"<path d=\"M12 2v8\" /><path d=\"m16 6-4 4-4-4\" /><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" /><path d=\"M6 18h.01\" /><path d=\"M10 18h.01\" />"};
+LUCIDE['camera']='<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" />';
+LUCIDE['timer']='<line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" />';
+LUCIDE['folder-open']='<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />';
+
+/* ---- helpers: language, dates, small components ---- */
+LUCIDE['arrow-right']='<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';LUCIDE['loader-circle']='<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
+LUCIDE['trash-2']='<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>';
+const MONTHS={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.']};
+function H(v){
+  const de=v.lang==='de', L=(a,b)=>de?b:a;
+  const ic=(n,c='i')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]||''}</svg>`;
+  const p=s=>s.split('-').map(Number);
+  const dt=(s,noY)=>{const [y,m,d]=p(s);const mo=MONTHS[v.lang][m-1];return de?`${d}. ${mo}${noY?'':' '+y}`:`${d} ${mo}${noY?'':' '+y}`;};
+  const rg=(a,b)=>{const [ya]=p(a),[yb]=p(b);return ya===yb?`${dt(a,true)} – ${dt(b)}`:`${dt(a)} – ${dt(b)}`;};
+  const days=n=>L(`${n} day${n===1?'':'s'}`,`${n} Tag${n===1?'':'e'}`);
+  const lvIcon={good:'circle-check',warn:'triangle-alert',danger:'octagon-alert',info:'info'};
+  const lv=(k,text,icon)=>`<div class="lv ${k==='info'?'normal':k}">${(k==='normal'&&!icon)?'':ic(icon||lvIcon[k])}<span>${text}</span></div>`;
+  const cb=(code,sm)=>(!sm&&FLAG[code])?`<img class="fl" alt="" src="data:image/svg+xml,${encodeURIComponent(FLAG[code])}">`:`<span class="cb ${sm?'sm':''}" aria-hidden="true">${code}</span>`;
+  const sb=`<div class="sb"><span class="smp">${L('Sample data, invented','Beispieldaten, erfunden')}</span></div>`;
+  const avatar=`<button class="ibtn av" aria-label="${L('Profile and settings','Profil und Einstellungen')}"><span class="avc">${ic('user-round')}</span></button>`;
+  const top=(t,s,av=true,act='')=>`<header class="top"><div><h1 class="t-head">${t}</h1>${s?`<p class="t-label" style="margin-top:2px">${s}</p>`:''}</div><div class="tr">${act}${av?avatar:''}</div></header>`;
+  const bar=(t,trail='',icon='chevron-left',lab)=>`<header class="bar"><button class="ibtn" aria-label="${lab||L('Back','Zurück')}">${ic(icon)}</button><h1>${t}</h1>${trail}</header>`;
+  const nav=on=>`<nav class="nav" aria-label="${L('Main navigation','Hauptnavigation')}">${[['house',L('Today','Heute')],['luggage',L('Trips','Reisen')],['id-card',L('Visas','Visa')]].map((x,i)=>`<a href="#" ${i===on?'aria-current="page"':''}>${ic(x[0])}${x[1]}</a>`).join('')}</nav>`;
+  const track=(pct,k)=>`<div class="track ${k||''}" role="img" aria-label="${pct} %"><i style="width:${pct}%"></i><u></u></div>`;
+  const loud=o=>`<section class="loud ${o.k}" aria-label="${o.label}"><div class="lab">${ic(lvIcon[o.k])}<span>${o.label}</span></div>
+    ${o.big!=null?`<div class="big">${o.big}<small>${o.unit}</small></div>`:`<p class="t-title" style="margin-top:2px">${o.title}</p>`}<p class="sub">${o.sub}</p>${o.pct!=null?track(o.pct,o.k):''}${o.foot||''}</section>`;
+  const link=t=>`<a class="link" href="#">${t}</a>`;
+  const chevRow=(inner,tint)=>`<a class="card ${tint?'q-'+tint:''}" href="#" style="display:block"><div class="row" style="padding:12px 0">${inner}<span class="chev">${ic('chevron-right')}</span></div></a>`;
+  const vrow=o=>`<a class="card ${o.tint?'q-'+o.tint:''}" href="#" style="display:block;padding:12px 16px"><div class="row" style="padding:0;border:0">${o.tile?`<span class="tile">${ic(o.tile)}</span>`:cb(o.code)}<div class="grow">${o.type?`<div class="t-label" style="text-transform:uppercase;letter-spacing:.4px;font-weight:500">${o.type}</div>`:''}<div class="mid">${o.title}</div><div class="sub">${o.sub}</div></div><span class="chev">${ic('chevron-right')}</span></div>${o.line||''}${o.bar?track(o.bar[0],o.bar[1]):''}</a>`;
+  const sk=(w)=>`<span class="sk" style="width:${w}"></span>`;
+  const empty=(icon,t,b,btn)=>`<div class="empty"><div class="big-b">${ic(icon)}</div><h2 class="t-title">${t}</h2><p class="t-body muted">${b}</p>${btn||''}</div>`;
+  const cls=v.variant.includes('f200')?'fs200':'';
+  return {G_stay:L('Stay permission','Aufenthaltsberechtigung'),de,L,ic,dt,rg,days,lv,cb,sb,top,bar,nav,track,loud,link,chevRow,vrow,sk,empty,cls,v};
+}
+const na=v=>`<div class="app" style="align-items:center;justify-content:center;color:var(--text-2);font-size:14px;padding:24px;text-align:center">n/a: ${v.state==='default'?'':'state “'+v.state+'” '}does not exist on the ${v.screen} screen</div>`;
+const tall=v=>v.variant.includes('f200')?'<style>#frame{height:auto!important;min-height:915px}</style>':'';
+const wrap=(h,inner)=>`${tall(h.v)}<div class="app ${h.cls}">${h.sb}${inner}</div>`;
+LUCIDE['share']='<path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />';
+LUCIDE['fingerprint']='<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /> <path d="M14 13.12c0 2.38 0 6.38-1 8.88" /> <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /> <path d="M2 12a10 10 0 0 1 18-6" /> <path d="M2 16h.01" /> <path d="M21.8 16c.2-2 .131-5.354 0-6" /> <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /> <path d="M8.65 22c.21-.66.45-1.32.57-2" /> <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />';
+LUCIDE['images']='<path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /> <path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /> <circle cx="13" cy="7" r="1" fill="currentColor" /> <rect x="8" y="2" width="14" height="14" rx="2" />';
+LUCIDE['external-link']='<path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />';
+LUCIDE['chevron-down']='<path d="m6 9 6 6 6-6"/>';
+/* ===== FAH-719 group 2: lock and share (rows 69, 71, 83, 87, 88). Strings are the build's own (values and values-de); sample data is invented. ===== */
+const B=(t,cls='',dis=false,icon='')=>`<button class="btn ${cls}" ${dis?'disabled':''}>${icon}${t}</button>`;
+const SYS=(h,t)=>`<div class="sysnote"><b>${h.L('Android system screen','Android-Systemansicht')}</b>${t}</div>`;
+
+/* ---- Lock screen (row 71) and the device-auth step (row 69, system BiometricPrompt) ---- */
+function lock(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','prompt'].includes(st)) return na(v);
+  const body=`<main class="scroll center" style="justify-content:center;flex:1"><div class="empty"><div class="big-b" aria-hidden="true">${ic('lock')}</div><h1 class="t-head">${L('Locked','Gesperrt')}</h1><p class="t-body muted">${L('Unlock with your fingerprint, face, or device lock.','Mit Fingerabdruck, Gesicht oder Gerätesperre entsperren.')}</p></div></main>
+    <div class="actions">${B(L('Unlock','Entsperren'),'',false,ic('fingerprint'))}</div>`;
+  if(st==='default') return wrap(h,body);
+  return `${tall(h.v)}<div class="app ${h.cls}" style="position:relative">${h.sb}${body}<div class="scrimfull" aria-hidden="true"></div>
+    <div class="sysbox" role="dialog" aria-label="${L('Unlock NomadTrack','NomadTrack entsperren')}"><span class="tile">${ic('fingerprint')}</span><div class="mid">${L('Unlock NomadTrack','NomadTrack entsperren')}</div>
+    <p class="sub">${L('Confirm it’s you','Identität bestätigen')}</p>${SYS(h,L('The prompt is drawn by Android. The app supplies only the title and the subtitle above.','Die Abfrage zeichnet Android. Die App liefert nur Titel und Untertitel.'))}</div></div>`;}
+
+function applocksetup(v){const h=H(v);const {L,ic}=h; if(v.state!=='default') return na(v);
+  return wrap(h,`${h.bar(L('App lock','App-Sperre'))}<main class="scroll"><div class="card"><div class="row"><div class="grow"><div class="mid">${L('Lock NomadTrack','NomadTrack sperren')}</div><div class="sub">${L('Set up a screen lock on this device first','Richte zuerst eine Displaysperre auf diesem Gerät ein')}</div></div>
+    <span class="swh"><button class="sw" role="switch" aria-checked="false" aria-disabled="true" aria-label="${L('Lock NomadTrack','NomadTrack sperren')}" style="opacity:.55"><i></i></button></span></div></div></main>`);}
+
+/* ---- Troubleshoot: Share diagnostic logs (row 83): hands the log file to the Android share sheet ---- */
+function logs(v){const h=H(v);const {L,ic}=h;const st=v.state; if(!['default','no-logs'].includes(st)) return na(v);
+  const row=(tile,t,s,right)=>`<a class="row" href="#"><span class="tile">${ic(tile)}</span><div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div>${right||`<span class="chev">${ic('chevron-right')}</span>`}</a>`;
+  const sw=`<span class="swh"><button class="sw" role="switch" aria-checked="false" aria-label="${L('Detailed logging','Detailliertes Logging')}"><i></i></button></span>`;
+  return wrap(h,`${h.bar(L('Troubleshoot','Fehlersuche'))}<main class="scroll"><div class="card">
+    ${row('radio-tower',L('Tracking health','Tracking-Status'),L('System status, permissions, last ping, ping counts','Systemstatus, Berechtigungen, letzter Ping, Ping-Anzahl'))}
+    ${row('file-text',L('Detailed logging','Detailliertes Logging'),L('Record extra diagnostic detail. Turn on to reproduce an issue, then share the logs below.','Zusätzliche Diagnosedetails aufzeichnen. Zum Nachstellen eines Problems einschalten, danach die Protokolle unten teilen.'),sw)}
+    ${row('share',L('Share diagnostic logs','Diagnoseprotokolle teilen'),L('Export the on-device log to send for support. No location coordinates are included.','Das lokale Protokoll für den Support exportieren. Es enthält keine Standortkoordinaten.'),`<span class="chev">${ic('external-link')}</span>`)}</div>
+    <p class="t-label" style="padding:0 4px">${L('The row opens the Android share sheet with the log file (system screen, not drawn here).','Die Zeile öffnet das Android-Teilen-Menü mit der Protokolldatei (Systemansicht, hier nicht gezeichnet).')}</p></main>
+    ${st==='no-logs'?`<div class="toast" role="status">${L('No diagnostic logs yet.','Noch keine Diagnoseprotokolle.')}</div>`:''}`);}
+
+/* ---- Share receiver (rows 87, 88) ---- */
+function share(v){const h=H(v);const {L,ic,cb}=h;const st=v.state;
+  if(!['default','loading','empty','failed','document','no-documents','busy'].includes(st)) return na(v);
+  const head=h.bar(L('Attach shared file','Geteilte Datei anhängen'),'','x',L('Close','Schließen'));
+  if(st==='loading') return wrap(h,`${head}<main class="scroll center" style="justify-content:center"><div class="loadp" role="status">${ic('loader-circle')}<span class="t-body muted">${L('Looking for a matching stay…','Passender Aufenthalt wird gesucht…')}</span></div></main>`);
+  if(st==='empty') return wrap(h,`${head}<main class="scroll center" style="justify-content:center">${h.empty('share',L('Nothing to attach','Nichts zum Anhängen'),L('Share a photo or document from another app to attach it here.','Teile ein Foto oder Dokument aus einer anderen App, um es hier anzuhängen.'),B(L('Close','Schließen'),'out'))}</main>`);
+  if(st==='failed') return wrap(h,`${head}<main class="scroll center" style="justify-content:center"><div class="empty"><div class="big-b" style="background:var(--danger-bg);color:var(--danger)">${ic('octagon-alert')}</div><h2 class="t-title">${L('Couldn’t read the shared file.','Die geteilte Datei konnte nicht gelesen werden.')}</h2>${B(L('Close','Schließen'),'out')}</div></main>`);
+  const doc=st==='document'||st==='no-documents', busy=st==='busy';
+  const prev=`<div class="card pad"><div class="xrow">${cb('TH')}<div class="grow"><div class="mid">${L('Image','Bild')}</div><div class="sub">${L('Geotag: Thailand','Geotag: Thailand')}</div></div></div></div>`;
+  const seg=(lab,opts,on)=>`<div class="fld"><div class="lbl">${lab}</div><div class="seg" role="radiogroup">${opts.map((o,i)=>`<button role="radio" aria-checked="${i===on}">${o}</button>`).join('')}</div></div>`;
+  const pick=(lab,val,hint)=>`<div class="fld"><div class="lbl">${lab}</div><button class="ctl"><span class="fill">${val}</span>${ic('chevron-down')}</button>${hint?`<div class="sub">${hint}</div>`:''}</div>`;
+  const tag=(t,k)=>`<span class="pill ${k||''}">${t}</span>`;
+  const ring=on=>on?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':'';
+  const sug=(code,t,sub,reason,tg,on)=>`<a class="card" href="#" style="display:block;padding:12px 16px;${ring(on)}"><div class="row" style="padding:0;border:0">${cb(code)}<div class="grow"><div class="mid">${t}</div><div class="sub">${sub}</div><div class="sub">${reason}</div><div style="margin-top:6px">${tg}</div></div>${on?`<span style="color:var(--accent)">${ic('check')}</span>`:''}</div></a>`;
+  const stay=`${seg(L('Attach to','Anhängen an'),[L('A stay','Einen Aufenthalt'),L('A personal document','Ein persönliches Dokument')],0)}
+    ${pick(L('Kind of evidence','Art des Nachweises'),L('Lodging','Unterkunft'))}
+    ${seg(L('What does this document prove?','Was belegt dieses Dokument?'),[L('Day(s) in country','Tag(e) im Land'),L('Border crossing in','Grenzübertritt (Einreise)'),L('Border crossing out','Grenzübertritt (Ausreise)')],0)}
+    ${pick(L('Date range','Zeitraum'),L('No range set','Kein Zeitraum festgelegt'),L('Tap to pick the period this evidence covers','Tippe, um den Zeitraum zu wählen, den dieser Nachweis abdeckt'))}
+    <h2 class="t-sec">${L('Attach to','Anhängen an')}</h2>
+    ${sug('TH','Thailand',h.rg('2026-12-03','2026-12-16'),L('Taken on a day in this stay','An einem Tag dieses Aufenthalts aufgenommen'),tag(L('Best match','Beste Übereinstimmung'),'a'),true)}
+    ${sug('VN','Vietnam',h.rg('2026-11-12','2026-12-02'),L('Recent stay','Kürzlicher Aufenthalt'),tag(L('Maybe','Vielleicht')),false)}
+    ${sug('PT','Portugal',h.rg('2026-08-01','2026-11-11'),L('Recent stay','Kürzlicher Aufenthalt'),tag(L('Fallback','Ausweichoption')),false)}`;
+  const docrow=(code,t,s,on)=>`<a class="card" href="#" style="display:block;padding:12px 16px;${ring(on)}"><div class="row" style="padding:0;border:0">${cb(code)}<div class="grow"><div class="mid">${t}</div><div class="sub">${s}</div></div>${on?`<span style="color:var(--accent)">${ic('check')}</span>`:''}</div></a>`;
+  const docs=`${seg(L('Attach to','Anhängen an'),[L('A stay','Einen Aufenthalt'),L('A personal document','Ein persönliches Dokument')],1)}
+    ${pick(L('Kind of scan','Art des Scans'),L('Photo page','Foto-Seite'))}
+    ${st==='no-documents'?`<div class="card pad"><div class="mid">${L('No documents yet','Noch keine Dokumente')}</div><p class="sub" style="margin-top:6px">${L('Add a passport or ID under the Profile tab first, then share again to attach this file.','Füge zuerst unter dem Profil-Tab einen Pass oder Ausweis hinzu und teile die Datei dann erneut, um sie anzuhängen.')}</p></div>`
+      :`<h2 class="t-sec">${L('Attach to','Anhängen an')}</h2>${docrow('US',L('Passport · United States','Reisepass · Vereinigte Staaten'),L(`Valid until ${h.dt('2031-03-05')}`,`Gültig bis ${h.dt('2031-03-05')}`),true)}${docrow('PT',L('Residence permit · Portugal','Aufenthaltstitel · Portugal'),L(`Valid until ${h.dt('2027-01-05')}`,`Gültig bis ${h.dt('2027-01-05')}`),false)}`}`;
+  return wrap(h,`${head}<main class="scroll">${prev}${doc?docs:stay}</main><div class="actions">${B(L('Attach','Anhängen'),'',busy||st==='no-documents',busy?ic('loader-circle'):'')}</div>`);}
+
+const X=(k,t)=>[k,t];
+const MOCK={
+  ticket:'FAH-719-lock-share', sampleNote:'Sample data, invented',
+  devices:['android'], themes:['dark','light'], langs:['en','de'], longestLang:'de',
+  states:['default','prompt','no-logs','loading','empty','failed','document','no-documents','busy'],
+  variants:['a','a-f200'], screenVariants:{},
+  screenStates:{lock:['default','prompt'],applocksetup:['default'],logs:['default','no-logs'],share:['default','loading','empty','failed','document','no-documents','busy']},
+  stateInfo:{
+    lock:{default:X('exists','LockScreen.kt: lock icon, "Locked", subtitle, Unlock button (strings_lock.xml).'),prompt:X('exists','Unlock opens the Android BiometricPrompt (lock_prompt_title, lock_prompt_confirm_title). The prompt is system UI: the frame marks it as such and shows only the two strings the app supplies.')},
+    applocksetup:{default:X('exists','settings_app_lock_unavailable: no screen lock on the device, the switch cannot be turned on.')},
+    logs:{default:X('exists','Troubleshoot rows in SettingsScreen.kt; Share diagnostic logs opens the Android share sheet through DiagnosticLogSharing.kt. Where these rows sit in the regrouped Settings is not decided yet.'),'no-logs':X('exists','No log file yet: a Toast with diag_no_logs (system toast).')},
+    share:{default:X('exists','ShareReceiverState.Ready, target Stay, with stay suggestions (ShareReceiverScreen.kt).'),loading:X('exists','ShareReceiverState.Loading.'),empty:X('exists','ShareReceiverState.Empty.'),failed:X('exists','ShareReceiverState.Failed.'),document:X('exists','Ready, target Personal document with documents on file.'),'no-documents':X('exists','Ready, target Personal document, no documents on file (NoDocumentsState).'),busy:X('exists','Ready with busy = true: the Attach button loads, nothing else is enabled.')}
+  },
+  pairs:[['--text','--bg','text'],['--text','--surface','text'],['--text-2','--bg','text'],['--text-2','--surface','text'],['--text-2','--badge','text'],
+    ['--on-accent','--accent','text'],['--accent','--bg','text'],['--accent','--surface','text'],['--accent','--badge','text'],['--outline','--bg','non-text'],['--outline','--surface','non-text'],
+    ['--danger','--danger-bg','text'],['--bg','--text','text'],['--text-2','--track','non-text'],['--accent','--surface','non-text']],
+  strings:{en:{},de:{}},
+  screens:{lock,applocksetup,logs,share}
+};
+
+/* ===== Shell script (leave as is) ===== */
+const DEVICES={phone:[390,844,'coarse'],tablet:[820,1180,'coarse'],desktop:[1440,900,'fine'],android:[412,915,'coarse']};
+const ICONS={home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',warning:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  danger:'<path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=n=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
+const q=new URLSearchParams(location.search);
+const S={screen:(q.get('screen')||'').replace('deleteall','delete-all')||Object.keys(MOCK.screens)[0],device:q.get('device')||MOCK.devices[0],theme:q.get('theme')||MOCK.themes[0],
+  lang:q.get('lang')||MOCK.langs[0],state:q.get('state')||'default',variant:q.get('variant')||MOCK.variants[0],squint:q.get('squint')==='1'};
+if(q.get('bare')==='1')document.documentElement.classList.add('bare');
+function draw(){
+  const de=document.documentElement, f=document.getElementById('frame'), [w,h,pointer]=DEVICES[S.device];
+  de.dataset.theme=S.theme; de.lang=S.lang; de.classList.toggle('squint',S.squint);
+  Object.assign(f.style,{width:w+'px',height:h+'px'}); f.dataset.device=S.device; f.dataset.pointer=pointer;
+  f.innerHTML=MOCK.screens[S.screen]({...S,t:MOCK.strings[S.lang],icon});
+  const si=(MOCK.stateInfo&&MOCK.stateInfo[S.screen]||{})[S.state];
+  if(si&&si[0]==='new') f.insertAdjacentHTML('beforeend','<span data-target-exempt style="position:absolute;top:5px;left:12px;font:600 10px/1 system-ui,sans-serif;letter-spacing:.4px;padding:3px 6px;border-radius:4px;background:var(--accent);color:var(--on-accent)">NEW</span>');
+  else if(si&&si[0]!=='exists') f.insertAdjacentHTML('beforeend','<span style="position:absolute;top:5px;left:12px;font:500 10px/1 system-ui,sans-serif;padding:3px 6px;border-radius:4px;border:1px solid var(--outline);color:var(--text-2)">'+si[0]+'</span>');
+  document.getElementById('caption').textContent=[MOCK.sampleNote,MOCK.ticket,S.screen,S.device,S.theme,S.lang,S.state,S.variant].join(' · ');
+  try{history.replaceState(null,'','?'+new URLSearchParams({...S,squint:S.squint?'1':'0'}))}catch(e){/* file:// may refuse; fine */}
+}
+function bar(){
+  const sel=(k,opts)=>`<label>${k} <select data-k="${k}">${opts.map(o=>`<option ${o===S[k]?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const b=document.getElementById('bar');
+  // Only the states this screen really offers; each carries its status (docs/design/states.md): exists, NEW (new in this design), unverified, unreachable.
+  const sts=(MOCK.screenStates&&MOCK.screenStates[S.screen])||MOCK.states, info=(MOCK.stateInfo&&MOCK.stateInfo[S.screen])||{};
+  const tag=o=>{const i=info[o]; return !i?'':i[0]==='new'?' · NEW':i[0]==='exists'?'':' · '+i[0];};
+  const stSel=`<label>state <select data-k="state">${sts.map(o=>`<option value="${o}" ${o===S.state?'selected':''}>${o}${tag(o)}</option>`).join('')}</select></label>`;
+  const cur=info[S.state];
+  b.innerHTML=sel('screen',Object.keys(MOCK.screens))+sel('device',MOCK.devices)+sel('theme',MOCK.themes)+sel('lang',MOCK.langs)
+    +stSel+sel('variant',(MOCK.screenVariants&&MOCK.screenVariants[S.screen])||MOCK.variants)+`<label><input type="checkbox" data-k="squint" ${S.squint?'checked':''}> squint</label><span class="note">${MOCK.sampleNote}</span>`
+    +(cur?`<span class="stn" style="flex-basis:100%;font-size:12px;color:#ffd54a">${cur[0]==='new'?'NEW in this design':cur[0]}: ${cur[1]}</span>`:'');
+  b.onchange=e=>{const k=e.target.dataset.k; S[k]=k==='squint'?e.target.checked:e.target.value;
+    if(k==='screen'){const l=(MOCK.screenStates&&MOCK.screenStates[S.screen])||MOCK.states; if(!l.includes(S.state)) S.state=l[0]; const v=(MOCK.screenVariants&&MOCK.screenVariants[S.screen])||MOCK.variants; if(!v.includes(S.variant)) S.variant=v[0];}
+    bar(); draw()};
+}
+window.MOCK=MOCK; window.DEVICES=DEVICES;
+bar(); draw();
+</script>
+</body>
+</html>

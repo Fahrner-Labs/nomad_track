@@ -39,14 +39,14 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 15 | CountrySearchSheet (incl. search, selected check) | FAH-706 `dialog` country | kit, awaiting approval |
 | 16 | CountrySearchSheet — no matches | FAH-706 `dialog` country-empty | kit, awaiting approval |
 | 17 | DatePickerDialog (single) | FAH-706 `dialog` date | kit, awaiting approval |
-| 18 | DatePickerDialog (range) | FAH-719 `dialogs.html` `rangepicker` (default, empty, start-only) | drawn, awaiting merge |
+| 18 | DatePickerDialog (range) | FAH-719 `dialogs.html` `rangepicker` (default, empty, start-only) | approved |
 | 19 | OptionsBottomSheet (generic single-choice) | FAH-706 `dialog` option | kit, awaiting approval |
 | 20 | Stay detail | FAH-706 `detail` (stay content in the build ticket) | kit, awaiting approval |
 | 21 | Stay detail — edit mode | FAH-706 `form` | kit, awaiting approval |
 | 22 | Stay detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
 | 23 | Stay detail — split-stay date dialog | FAH-706 `dialog` date | kit, awaiting approval |
-| 24 | Stay detail — Crossing dates dialog | FAH-719 `dialogs.html` `crossing` (default, multi-day, error, unknown-country) | drawn, awaiting merge |
-| 25 | Stay detail — Day-by-day breakdown dialog | FAH-719 `dialogs.html` `daybreak` (default, verified, medium, low) | drawn, awaiting merge |
+| 24 | Stay detail — Crossing dates dialog | FAH-719 `dialogs.html` `crossing` (default, multi-day, error, unknown-country) | approved |
+| 25 | Stay detail — Day-by-day breakdown dialog | FAH-719 `dialogs.html` `daybreak` (default, verified, medium, low) | approved |
 | 26 | Stay detail — Merge confirmation dialog | FAH-706 `dialog` confirm | kit, awaiting approval |
 | 27 | Stay detail — evidence kind picker (`RadioOptionPickerDialog`) | FAH-706 `dialog` option | kit, awaiting approval |
 | 28 | Stay detail — evidence delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
@@ -77,7 +77,7 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 53 | Planned trip editor — add | FAH-707 `trip` (live projection: default, ok, over, overlap, no-data, draft) | approved; replaces the FAH-706 form for this screen; built in FAH-723 |
 | 54 | Planned trip editor — edit (“Edit Trip”) | FAH-707 `trip` (same editor, filled) | approved; built in FAH-723 |
 | 55 | Planned trip editor — delete confirm | FAH-706 `dialog` destructive | approved; built in FAH-723 |
-| 56 | Planned trip editor — graduate card / confirm | FAH-719 `dialogs.html` `graduate` (default, one, busy, confirm) | drawn, awaiting merge |
+| 56 | Planned trip editor — graduate card / confirm | FAH-719 `dialogs.html` `graduate` (default, one, busy, confirm) | approved |
 | 57 | What-If — populated (screen) | none: the projection is live in the trip editor, FAH-707 `trip`; planned trips in `trips` | merged into Trips; screen, route and entry point removed in FAH-723 |
 | 58 | What-If — empty (screen) | none: Trips empty, FAH-707 `trips` empty | merged into Trips; screen, route and entry point removed in FAH-723 |
 | 59 | What-If — trip editor sheet, add | FAH-707 `trip` (draft state is the unsaved "what if") | merged into Trips; sheet removed in FAH-723 |
@@ -90,11 +90,11 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 66 | Settings | FAH-658 `settings`; FAH-707 `settings` (default, attention, delete-row) | approved; regroup drawn, awaiting merge |
 | 67 | Settings — Reminders and warnings | FAH-658 `reminders` | approved |
 | 68 | Settings — NumericSelector sheet (warning leads) | styleguide numeric selector (variant A) | approved |
-| 69 | Settings — app lock toggle / device-auth confirmation | App lock sub-screen: FAH-707 `applock` (default, off); the system device-auth step is not drawn | partly drawn, awaiting merge; device-auth step needs frame |
+| 69 | Settings — app lock toggle / device-auth confirmation | App lock sub-screen: FAH-707 `applock` (default, off); FAH-719 `lock-share.html` `applocksetup` (screen lock missing). The device-auth step is the Android BiometricPrompt (system UI, the app supplies only the two strings); it is shown as a marked placeholder in `lock` state `prompt` | drawn, awaiting merge |
 | 70 | Settings — re-lock timeout picker | FAH-706 `dialog` option | kit, awaiting approval |
-| 71 | Lock screen / biometric unlock screen | none | needs frame |
+| 71 | Lock screen / biometric unlock screen | FAH-719 `lock-share.html` `lock` (default, prompt) | drawn, awaiting merge |
 | 72 | Settings — Delete all data confirm | FAH-707 `delete-all` (hold sheet: default live, hold-1..3, done, cancelled, reduced, a11y-confirm, result); row: `settings` delete-row | drawn, awaiting merge; replaces the plain confirm |
-| 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` (Auto-backup row); FAH-719 `dialogs.html` `interval` (default, changed) and `autofolder` (default, folder-none); the folder picker itself is the Android system screen, not drawn | drawn, awaiting merge |
+| 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` (Auto-backup row); FAH-719 `dialogs.html` `interval` (default, changed) and `autofolder` (default, folder-none); the folder picker itself is the Android system screen, not drawn | approved |
 | 74 | Settings — PDF export language sheet | FAH-706 `dialog` option | kit, awaiting approval |
 | 75 | Settings — PDF/CSV system create-document picker | FAH-706 `dialog` handoff | kit, awaiting approval |
 | 76 | Settings — Backup to ZIP system picker | FAH-706 `dialog` handoff | kit, awaiting approval |
@@ -104,12 +104,12 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 80 | Settings — Tracking health | FAH-707 `health` (default, attention, off, no-pings) | drawn, awaiting merge; Recent pings and Stays that need attention moved in |
 | 81 | Settings — Diagnostics / Recent pings (empty) | FAH-707 `health` no-pings (Recent pings is a section of Tracking health) | merged into Tracking health |
 | 82 | Diagnostics — populated pings | FAH-707 `health` default (Recent pings section, last) | merged into Tracking health |
-| 83 | Settings — Share diagnostic logs | none (kit: handoff) | needs frame |
+| 83 | Settings — Share diagnostic logs | FAH-719 `lock-share.html` `logs` (default, no-logs); the Android share sheet is system UI, not drawn | drawn, awaiting merge |
 | 84 | Settings — About & legal / open-source licences | none | needs frame |
 | 85 | Avatar menu dropdown | none (menu pattern in `header` pushed-menu is an overflow menu, not the avatar menu) | needs frame |
 | 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed; Map screen, route, view model and MapLibre dependency removed in FAH-723 |
-| 87 | Share receiver — empty | none | needs frame |
-| 88 | Share receiver — loading / ready / failed / no-documents states | none | needs frame |
+| 87 | Share receiver — empty | FAH-719 `lock-share.html` `share` (empty) | drawn, awaiting merge |
+| 88 | Share receiver — loading / ready / failed / no-documents states | FAH-719 `lock-share.html` `share` (loading, default, document, no-documents, busy, failed) | drawn, awaiting merge |
 | 89 | Settings — Rules sub-screen (Home country, Tax-year start, 183-day estimate, Schengen) | FAH-707 `rules` | drawn, awaiting merge; new |
 | 90 | Settings — Backup and export sub-screen (Back up, Check and restore, Export) | FAH-707 `backup` | drawn, awaiting merge; new |
 | 91 | Settings — App lock sub-screen | FAH-707 `applock` | drawn, awaiting merge; new |
