@@ -1,0 +1,142 @@
+[
+  {
+    "id": "a4e7e419-c267-4226-abd0-7a66db29f34f",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/addyosmani/web-quality-skills",
+    "fullName": "addyosmani/web-quality-skills",
+    "trackingRef": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "accessibility",
+        "path": "skills/accessibility/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "best-practices",
+        "path": "skills/best-practices/SKILL.md",
+        "selection": "excluded"
+      }
+    ]
+  },
+  {
+    "id": "16dce4e2-443c-465c-abee-fe42c87e7b47",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/android/skills",
+    "fullName": "android/skills",
+    "trackingRef": "3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "jetpack-compose-performance",
+        "path": "jetpack-compose/jetpack-compose-performance/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "android-permissions-security",
+        "path": "security/android-permissions-security/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "edge-to-edge",
+        "path": "system/edge-to-edge/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "agp-9-upgrade",
+        "path": "build-system/agp/agp-9-upgrade/SKILL.md",
+        "selection": "excluded"
+      }
+    ]
+  },
+  {
+    "id": "58af866f-aefa-4f41-910f-f5008dbc3769",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/chrisbanes/skills",
+    "fullName": "chrisbanes/skills",
+    "trackingRef": "7e993ebc2ac3346271625037c856769bcd345dd8",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "compose-state-and-effects",
+        "path": "skills/compose-state-and-effects/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "compose-ui-testing-patterns",
+        "path": "skills/compose-ui-testing-patterns/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "kotlin-concurrency-and-flow",
+        "path": "skills/kotlin-concurrency-and-flow/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "model-guidance-watch",
+        "path": ".agents/skills/model-guidance-watch/SKILL.md",
+        "selection": "excluded"
+      }
+    ]
+  },
+  {
+    "id": "a858436f-ab21-451a-8f39-7a0bb9b6978f",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/gradle/gradle-skills",
+    "fullName": "gradle/gradle-skills",
+    "trackingRef": "6d30a9c0dcf863a421f4a0895e34c6a40c844fb1",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "gradle-best-practices",
+        "path": "skills/gradle-best-practices/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "gradle-wrapper-upgrade",
+        "path": "skills/gradle-wrapper-upgrade/SKILL.md",
+        "selection": "excluded"
+      }
+    ]
+  },
+  {
+    "id": "85450a24-a10f-4ba6-b449-22aa895ca638",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/insertkoinio/koin-skills",
+    "fullName": "InsertKoinIO/koin-skills",
+    "trackingRef": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "koin",
+        "path": "plugin/skills/koin/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "koin",
+        "path": "src/skills/koin/SKILL.md",
+        "selection": "selected"
+      },
+      {
+        "name": "di-migration",
+        "path": "plugin/skills/di-migration/SKILL.md",
+        "selection": "excluded"
+      }
+    ]
+  },
+  {
+    "id": "ee81d804-aa48-4241-a6fc-3783a31a40f7",
+    "companyId": "fd46b302-7a2b-4e98-999a-bdc50d339fb5",
+    "repositoryUrl": "https://github.com/takahirom/roborazzi",
+    "fullName": "takahirom/roborazzi",
+    "trackingRef": "561cc00d9c493ba0ec7e46dae667cac227dcf88d",
+    "enabled": true,
+    "entries": [
+      {
+        "name": "roborazzi",
+        "path": "skills/roborazzi/SKILL.md",
+        "selection": "selected"
+      }
+    ]
+  }
+]

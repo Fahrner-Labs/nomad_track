@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check library skill pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/check-skill-pins.py
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
