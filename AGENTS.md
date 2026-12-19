@@ -78,8 +78,8 @@ The database schema lives in `sharedLogic/src/commonMain/sqldelight/` (`*.sq` ta
 
 ## Agent skills
 
-- Load the skills your task names and read their entry in [docs/skills.md](docs/skills.md#overrides) first; skills are
-  installed with telemetry off, copied and pinned.
+- Load the skills your task names and read their entry in [docs/skills.md](docs/skills.md#overrides) first; the stack
+  skills are in the Paperclip company library, pinned to upstream commits.
 - Issue tracker: Paperclip (specs as issue documents, tickets as child issues). See [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md).
 - Domain docs: single context, glossary `docs/glossary.md`, ADRs `docs/decisions/`. See [docs/agents/domain.md](docs/agents/domain.md).
 - Review: standards and checklists a review checks against. See [docs/agents/review.md](docs/agents/review.md).
