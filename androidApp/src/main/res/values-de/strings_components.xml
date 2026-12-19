@@ -82,6 +82,7 @@
     <string name="comp_hold_almost">Gleich geschafft …</string>
     <string name="comp_hold_count">Weiter halten · %1$d von %2$d s</string>
     <string name="comp_hold_reduced">Bewegung reduziert: Der Balken springt je Sekunde, die Beschriftung zählt. Weiter halten.</string>
+    <string name="comp_hold_tap_hint">%1$s, oder die Aktion „%2$s“ verwenden</string>
     <string name="comp_discard_title">Änderungen verwerfen?</string>
     <string name="comp_discard_body">Du hast diesen Aufenthalt geändert. Wenn du jetzt schließt, gehen die Änderungen verloren.</string>
     <string name="comp_keep_editing">Weiter bearbeiten</string>

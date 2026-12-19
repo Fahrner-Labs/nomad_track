@@ -6,7 +6,11 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.assertIsDisplayed
@@ -451,6 +455,21 @@ class RestoreScreenTest {
         composeRule.onNodeWithText(
             "Format v99 is newer than this app understands (up to v9)",
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `technical details exposes collapsed and expanded state`() {
+        setContent(RestoreSampleData.storageFailure)
+
+        val details = composeRule.onNodeWithTag("restore_problem_tech")
+        details.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        details.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
+
+        details.performScrollTo().performClick()
+        details.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Expanded"))
+
+        details.performClick()
+        details.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
     }
 
     @Test
