@@ -19,7 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,21 +34,30 @@ import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
  * switch is the 52 x 32 dp control with an outline when off and the accent fill when on.
  */
 @Composable
+@Suppress("LongParameterList")
 fun NomadSwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null,
+    switchContentDescription: String? = null,
+    testTag: String? = null,
 ) {
     val colors = MaterialTheme.nomadColors
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
             .heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (leadingIcon != null) {
+            IconTile(icon = leadingIcon)
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -53,7 +66,7 @@ fun NomadSwitchRow(
                     fontSize = 16.sp,
                     lineHeight = 21.sp,
                 ),
-                color = colors.ink,
+                color = if (enabled) colors.ink else colors.muted,
             )
             if (subtitle != null) {
                 Text(
@@ -63,7 +76,12 @@ fun NomadSwitchRow(
                 )
             }
         }
-        KitSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        KitSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            description = switchContentDescription,
+        )
     }
 }
 
@@ -71,23 +89,47 @@ fun NomadSwitchRow(
 private fun KitSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean,
+    description: String?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.nomadColors
     Box(
         modifier = modifier
             .size(width = 52.dp, height = 48.dp)
-            .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch),
+            .then(
+                if (description != null) {
+                    Modifier.semantics { contentDescription = description }
+                } else {
+                    Modifier
+                },
+            )
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                onValueChange = onCheckedChange,
+                role = Role.Switch,
+            ),
         contentAlignment = Alignment.Center,
     ) {
+        val trackColor = when {
+            !enabled -> colors.track
+            checked -> colors.accent
+            else -> colors.track
+        }
+        val borderColor = when {
+            !enabled -> colors.muted
+            checked -> colors.accent
+            else -> colors.muted
+        }
         Box(
             modifier = Modifier
                 .size(width = 52.dp, height = 32.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(if (checked) colors.accent else colors.track)
+                .background(trackColor)
                 .border(
-                    width = if (checked) 0.dp else 2.dp,
-                    color = if (checked) colors.accent else colors.muted,
+                    width = if (checked && enabled) 0.dp else 2.dp,
+                    color = borderColor,
                     shape = RoundedCornerShape(16.dp),
                 ),
         ) {
@@ -99,7 +141,13 @@ private fun KitSwitch(
                     )
                     .size(if (checked) 20.dp else 16.dp)
                     .clip(CircleShape)
-                    .background(if (checked) colors.onAccent else colors.muted),
+                    .background(
+                        when {
+                            !enabled -> colors.muted
+                            checked -> colors.onAccent
+                            else -> colors.muted
+                        },
+                    ),
             )
         }
     }

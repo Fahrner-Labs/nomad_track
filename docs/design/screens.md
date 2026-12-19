@@ -89,17 +89,17 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 63 | Statistics — little data | FAH-658 `r2-stats-data` | approved; built on the kit |
 | 64 | Statistics — empty | FAH-658 `stats` + FAH-706 `states` empty | approved; built on the kit |
 | 65 | Statistics — loading | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
-| 66 | Settings | FAH-658 `settings`; FAH-707 `settings` (default, attention, delete-row) | approved; regroup drawn, awaiting merge |
-| 67 | Settings — Reminders and warnings | FAH-658 `reminders` | approved |
-| 68 | Settings — NumericSelector sheet (warning leads) | styleguide numeric selector (variant A) | approved |
+| 66 | Settings | FAH-658 `settings`; FAH-707 `settings` (default, attention, delete-row) | approved; built in FAH-724 |
+| 67 | Settings — Reminders and warnings | FAH-658 `reminders` | approved; built in FAH-724 |
+| 68 | Settings — NumericSelector sheet (warning leads) | styleguide numeric selector (variant A) | approved; built in FAH-724 |
 | 69 | Settings — app lock toggle / device-auth confirmation | App lock sub-screen: FAH-707 `applock` (default, off); FAH-719 `lock-share.html` `applocksetup` (screen lock missing). The device-auth step is the Android BiometricPrompt (system UI, the app supplies only the two strings); it is shown as a marked placeholder in `lock` state `prompt` | approved |
-| 70 | Settings — re-lock timeout picker | FAH-706 `dialog` option | kit, awaiting approval |
+| 70 | Settings — re-lock timeout picker | FAH-706 `dialog` option | kit, awaiting approval; built in FAH-724 |
 | 71 | Lock screen / biometric unlock screen | FAH-719 `lock-share.html` `lock` (default, prompt) | approved |
 | 72 | Settings — Delete all data confirm | FAH-707 `delete-all` (hold sheet: default live, hold-1..3, done, cancelled, reduced, a11y-confirm, result); row: `settings` delete-row | drawn, awaiting merge; replaces the plain confirm |
 | 73 | Settings — Auto-backup toggle / interval NumericSelector / folder tree picker | FAH-707 `backup` (Auto-backup row); FAH-719 `dialogs.html` `interval` (default, changed) and `autofolder` (default, folder-none); the folder picker itself is the Android system screen, not drawn | approved |
-| 74 | Settings — PDF export language sheet | FAH-706 `dialog` option | kit, awaiting approval |
-| 75 | Settings — PDF/CSV system create-document picker | FAH-706 `dialog` handoff | kit, awaiting approval |
-| 76 | Settings — Backup to ZIP system picker | FAH-706 `dialog` handoff | kit, awaiting approval |
+| 74 | Settings — PDF export language sheet | FAH-706 `dialog` option | kit, awaiting approval; built in FAH-724 |
+| 75 | Settings — PDF/CSV system create-document picker | FAH-706 `dialog` handoff | kit, awaiting approval; built in FAH-724 |
+| 76 | Settings — Backup to ZIP system picker | FAH-706 `dialog` handoff | kit, awaiting approval; built in FAH-724 |
 | 77 | Settings — Check a backup system picker / dialog / errors | FAH-690 `summary`, `problem`; FAH-707 `backup` (Backup check row, check-warn) | approved; row in drawn, awaiting merge |
 | 78 | Settings — Restore from backup system picker / confirm dialog | FAH-690 `summary`, `done`; FAH-707 `restore` (hold sheet on every phone: default live, hold-1..3, done, cancelled, reduced, a11y-confirm) | approved; hold sheet drawn, awaiting merge |
 | 79 | Settings — Backup-check in-progress / restore inspecting transient states | FAH-690 `summary` checking, restoring | approved |
@@ -112,8 +112,8 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 86 | Map | none: no entry point in the build; no Map or What-If icon in the mockup set | removed; Map screen, route, view model and MapLibre dependency removed in FAH-723 |
 | 87 | Share receiver — empty | FAH-719 `lock-share.html` `share` (empty) | approved |
 | 88 | Share receiver — loading / ready / failed / no-documents states | FAH-719 `lock-share.html` `share` (loading, default, document, no-documents, busy, failed) | approved |
-| 89 | Settings — Rules sub-screen (Home country, Tax-year start, 183-day estimate, Schengen) | FAH-707 `rules` | drawn, awaiting merge; new |
+| 89 | Settings — Rules sub-screen (Home country, Tax-year start, 183-day estimate, Schengen) | FAH-707 `rules` | approved; built in FAH-724 |
 | 90 | Settings — Backup and export sub-screen (Back up, Check and restore, Export) | FAH-707 `backup` | drawn, awaiting merge; new |
-| 91 | Settings — App lock sub-screen | FAH-707 `applock` | drawn, awaiting merge; new |
+| 91 | Settings — App lock sub-screen | FAH-707 `applock` | approved; built in FAH-724 |
 | 92 | Restore with data — hold-to-confirm sheet | FAH-707 `restore` | drawn, awaiting merge; new component `HoldToConfirmButton` |
 | 93 | Delete all data — hold-to-confirm sheet and result | FAH-707 `delete-all` | drawn, awaiting merge; new |

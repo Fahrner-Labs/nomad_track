@@ -49,6 +49,8 @@ data class BackupSettings(
     val homeCountryCodePresent: Boolean = homeCountryCode != null,
     val taxYearStartMonth: Int? = null,
     val useSimplifiedProjection: Boolean? = null,
+    val show183DayOnToday: Boolean? = null,
+    val showSchengenOnToday: Boolean? = null,
 )
 
 interface BackupSettingsTarget {
@@ -65,6 +67,8 @@ interface BackupSettingsTarget {
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
+    fun setShow183DayOnToday(enabled: Boolean)
+    fun setShowSchengenOnToday(enabled: Boolean)
 }
 
 interface BackupSettingsStore : BackupSettingsTarget {
@@ -114,6 +118,8 @@ fun BackupSettings.applyTo(target: BackupSettingsTarget?) {
         if (month in TAX_YEAR_START_MONTH_RANGE) target.setTaxYearStartMonth(month)
     }
     useSimplifiedProjection?.let(target::setUseSimplifiedProjection)
+    show183DayOnToday?.let(target::setShow183DayOnToday)
+    showSchengenOnToday?.let(target::setShowSchengenOnToday)
 }
 
 private fun applyWarningLead(target: BackupSettingsTarget, kind: WarningLeadKind, value: Int) {
@@ -149,6 +155,8 @@ object BackupSettingsSerializer : KSerializer<BackupSettings> {
             )
             putIfNotNull("tax_year_start_month", value.taxYearStartMonth)
             putIfNotNull("use_simplified_projection", value.useSimplifiedProjection)
+            putIfNotNull("show_183_day_on_today", value.show183DayOnToday)
+            putIfNotNull("show_schengen_on_today", value.showSchengenOnToday)
         }
         jsonEncoder.encodeJsonElement(obj)
     }
@@ -177,6 +185,8 @@ object BackupSettingsSerializer : KSerializer<BackupSettings> {
             homeCountryCodePresent = obj.homeCountryKeyPresent(),
             taxYearStartMonth = obj.intOrNull("tax_year_start_month"),
             useSimplifiedProjection = obj.booleanOrNull("use_simplified_projection"),
+            show183DayOnToday = obj.booleanOrNull("show_183_day_on_today"),
+            showSchengenOnToday = obj.booleanOrNull("show_schengen_on_today"),
         )
     }
 }

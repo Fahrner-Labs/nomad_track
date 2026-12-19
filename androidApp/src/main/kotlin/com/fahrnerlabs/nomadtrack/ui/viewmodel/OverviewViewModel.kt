@@ -162,6 +162,10 @@ class OverviewViewModel(
         )
     }.combine(userPreferences.warningLeads) { snapshot, thresholds ->
         snapshot.copy(warningThresholds = thresholds)
+    }.combine(userPreferences.show183DayOnToday) { snapshot, show183Day ->
+        snapshot.copy(show183DayOnToday = show183Day)
+    }.combine(userPreferences.showSchengenOnToday) { snapshot, showSchengen ->
+        snapshot.copy(showSchengenOnToday = showSchengen)
     }
 
     private val prefsFlow = combine(
@@ -282,6 +286,8 @@ class OverviewViewModel(
                 plannedTrips = plannedTrips,
                 thresholds = prefs.warningThresholds,
                 tz = timeZone,
+                show183DayOnToday = prefs.show183DayOnToday,
+                showSchengenOnToday = prefs.showSchengenOnToday,
             ),
         )
         return OverviewUiState(
@@ -352,6 +358,8 @@ class OverviewViewModel(
         val citizenships: Set<String>,
         val warningThresholds: StatusThresholds,
         val isTrackingEnabled: Boolean,
+        val show183DayOnToday: Boolean = true,
+        val showSchengenOnToday: Boolean = true,
     )
 }
 
@@ -405,6 +413,8 @@ internal data class TodayLimitsUiInputs(
     val plannedTrips: List<PlannedTrip> = emptyList(),
     val thresholds: StatusThresholds,
     val tz: TimeZone = TimeZone.currentSystemDefault(),
+    val show183DayOnToday: Boolean = true,
+    val showSchengenOnToday: Boolean = true,
 )
 
 internal fun buildTodayLimitsUi(inputs: TodayLimitsUiInputs): TodayLimitsUi? {
@@ -423,6 +433,8 @@ internal fun buildTodayLimitsUi(inputs: TodayLimitsUiInputs): TodayLimitsUi? {
             plannedTrips = inputs.plannedTrips,
             thresholds = inputs.thresholds,
             tz = inputs.tz,
+            show183DayOnToday = inputs.show183DayOnToday,
+            showSchengenOnToday = inputs.showSchengenOnToday,
         ),
     )
     val selection = selectTodayHero(candidates) ?: return null

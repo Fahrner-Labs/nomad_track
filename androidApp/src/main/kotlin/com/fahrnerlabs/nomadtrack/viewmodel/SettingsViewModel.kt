@@ -40,6 +40,9 @@ class SettingsViewModel(
     val homeCountryCode: StateFlow<String?> = userPreferences.homeCountryCode
     val taxYearStartMonth: StateFlow<Int> = userPreferences.taxYearStartMonth
     val useSimplifiedProjection: StateFlow<Boolean> = userPreferences.useSimplifiedProjection
+    val show183DayOnToday: StateFlow<Boolean> = userPreferences.show183DayOnToday
+    val showSchengenOnToday: StateFlow<Boolean> = userPreferences.showSchengenOnToday
+    val lastBackupAt = userPreferences.lastBackupAt
     val verboseLogging: StateFlow<Boolean> = userPreferences.verboseLogging
     val autoBackupEnabled: StateFlow<Boolean> = userPreferences.autoBackupEnabled
     val autoBackupIntervalDays: StateFlow<Int> = userPreferences.autoBackupIntervalDays
@@ -66,6 +69,14 @@ class SettingsViewModel(
 
     fun setUseSimplifiedProjection(enabled: Boolean) {
         userPreferences.setUseSimplifiedProjection(enabled)
+    }
+
+    fun setShow183DayOnToday(enabled: Boolean) {
+        userPreferences.setShow183DayOnToday(enabled)
+    }
+
+    fun setShowSchengenOnToday(enabled: Boolean) {
+        userPreferences.setShowSchengenOnToday(enabled)
     }
 
     fun setVerboseLogging(enabled: Boolean) {

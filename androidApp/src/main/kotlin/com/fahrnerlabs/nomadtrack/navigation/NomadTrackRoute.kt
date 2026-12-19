@@ -20,6 +20,15 @@ sealed interface NomadTrackRoute {
     data object Settings : NomadTrackRoute
 
     @Serializable
+    data object Rules : NomadTrackRoute
+
+    @Serializable
+    data object AppLock : NomadTrackRoute
+
+    @Serializable
+    data object BackupAndExport : NomadTrackRoute
+
+    @Serializable
     data object RemindersAndWarnings : NomadTrackRoute
 
     @Serializable

@@ -28,6 +28,16 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
     )
     override val useSimplifiedProjection: StateFlow<Boolean> = _useSimplifiedProjection.asStateFlow()
 
+    private val _show183DayOnToday = MutableStateFlow(
+        prefs.getBoolean(KEY_SHOW_183_ON_TODAY, true),
+    )
+    override val show183DayOnToday: StateFlow<Boolean> = _show183DayOnToday.asStateFlow()
+
+    private val _showSchengenOnToday = MutableStateFlow(
+        prefs.getBoolean(KEY_SHOW_SCHENGEN_ON_TODAY, true),
+    )
+    override val showSchengenOnToday: StateFlow<Boolean> = _showSchengenOnToday.asStateFlow()
+
     private val _lastBackupAt = MutableStateFlow(
         prefs.getLong(KEY_LAST_BACKUP_AT, 0L)
             .takeIf { it > 0L }
@@ -127,6 +137,16 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         _useSimplifiedProjection.value = enabled
     }
 
+    override fun setShow183DayOnToday(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_183_ON_TODAY, enabled).apply()
+        _show183DayOnToday.value = enabled
+    }
+
+    override fun setShowSchengenOnToday(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHOW_SCHENGEN_ON_TODAY, enabled).apply()
+        _showSchengenOnToday.value = enabled
+    }
+
     override fun setLastBackupAt(instant: Instant?) {
         val ms = instant?.toEpochMilliseconds() ?: 0L
         prefs.edit().apply {
@@ -218,6 +238,8 @@ class AndroidUserPreferences(context: Context) : UserPreferences {
         const val KEY_HOME_COUNTRY = "home_country_code"
         const val KEY_TAX_YEAR_START_MONTH = "tax_year_start_month"
         const val KEY_SIMPLIFIED_PROJECTION = "use_simplified_projection"
+        const val KEY_SHOW_183_ON_TODAY = "show_183_day_on_today"
+        const val KEY_SHOW_SCHENGEN_ON_TODAY = "show_schengen_on_today"
         const val KEY_LAST_BACKUP_AT = "last_backup_at_ms"
         const val KEY_AUTO_BACKUP_ENABLED = "auto_backup_enabled"
         const val KEY_AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"

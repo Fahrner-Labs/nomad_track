@@ -90,6 +90,8 @@ data class TodayLimitInputs(
     val schengenDays: Int,
     val recordedDays: Int,
     val schengenApplies: Boolean,
+    val show183DayOnToday: Boolean = true,
+    val showSchengenOnToday: Boolean = true,
     val visas: List<Visa>,
     val personalDocuments: List<PersonalDocument>,
     val plannedTrips: List<PlannedTrip> = emptyList(),
@@ -97,6 +99,41 @@ data class TodayLimitInputs(
     val thresholds: StatusThresholds = StatusThresholds.Default,
     val tz: TimeZone = TimeZone.currentSystemDefault(),
 )
+
+private fun TodayLimitInputs.schengenCandidate(inSchengenArea: Boolean): TodayCandidate.Limit? {
+    val showSchengen = schengenApplies &&
+        (inSchengenArea || recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS)
+    if (!showSchengenOnToday || !showSchengen) return null
+    val limit = SCHENGEN_THRESHOLD_DAYS
+    val used = schengenDays
+    val level = if (inSchengenArea) {
+        statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), thresholds)
+    } else {
+        StatusLevel.NORMAL
+    }
+    return TodayCandidate.Limit(
+        limitKind = TodayLimitKind.SCHENGEN,
+        level = level,
+        limitDays = limit,
+        daysUsed = used,
+        daysLeft = limit - used,
+        consequenceDate = today.plusDays(maxOf(0, limit - used)),
+    )
+}
+
+private fun TodayLimitInputs.rule183Candidate(country: String): TodayCandidate.Limit? {
+    if (!show183DayOnToday) return null
+    val taxUsed = daysInCurrentCountry
+    return TodayCandidate.Limit(
+        limitKind = TodayLimitKind.RULE_183,
+        level = taxLimitStatusLevel(taxUsed, RESIDENCY_THRESHOLD_DAYS, thresholds),
+        limitDays = RESIDENCY_THRESHOLD_DAYS,
+        daysUsed = taxUsed,
+        daysLeft = (RESIDENCY_THRESHOLD_DAYS - 1) - taxUsed,
+        consequenceDate = today.plusDays(maxOf(0, RESIDENCY_THRESHOLD_DAYS - taxUsed)),
+        countryCode = country,
+    )
+}
 
 fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     val current = inputs.currentStay
@@ -113,38 +150,11 @@ fun buildTodayCandidates(inputs: TodayLimitInputs): List<TodayCandidate> {
     )
 
     val inSchengenArea = current != null && current.countryCode in inputs.schengenCountries
-    val showSchengen = inputs.schengenApplies &&
-        (inSchengenArea || inputs.recordedDays >= SCHENGEN_FORECAST_MIN_RECORDED_DAYS)
-    if (showSchengen) {
-        val limit = SCHENGEN_THRESHOLD_DAYS
-        val used = inputs.schengenDays
-        val level = if (inSchengenArea) {
-            statusLevel(StatusCheck.Limit(LimitKind.SCHENGEN, limit, used), inputs.thresholds)
-        } else {
-            StatusLevel.NORMAL
-        }
-        candidates += TodayCandidate.Limit(
-            limitKind = TodayLimitKind.SCHENGEN,
-            level = level,
-            limitDays = limit,
-            daysUsed = used,
-            daysLeft = limit - used,
-            consequenceDate = today.plusDays(maxOf(0, limit - used)),
-        )
-    }
+    inputs.schengenCandidate(inSchengenArea)?.let { candidates += it }
 
     if (current == null) return candidates
     val country = current.countryCode
-    val taxUsed = inputs.daysInCurrentCountry
-    candidates += TodayCandidate.Limit(
-        limitKind = TodayLimitKind.RULE_183,
-        level = taxLimitStatusLevel(taxUsed, RESIDENCY_THRESHOLD_DAYS, inputs.thresholds),
-        limitDays = RESIDENCY_THRESHOLD_DAYS,
-        daysUsed = taxUsed,
-        daysLeft = (RESIDENCY_THRESHOLD_DAYS - 1) - taxUsed,
-        consequenceDate = today.plusDays(maxOf(0, RESIDENCY_THRESHOLD_DAYS - taxUsed)),
-        countryCode = country,
-    )
+    inputs.rule183Candidate(country)?.let { candidates += it }
 
     val activeStayPermissions = inputs.visas.filter { visa ->
         visa.isActiveFor(country, inputs.now) &&

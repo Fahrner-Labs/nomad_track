@@ -55,6 +55,8 @@ class AndroidBackupSettingsStore(
             homeCountryCodePresent = true,
             taxYearStartMonth = userPreferences.taxYearStartMonth.value,
             useSimplifiedProjection = userPreferences.useSimplifiedProjection.value,
+            show183DayOnToday = userPreferences.show183DayOnToday.value,
+            showSchengenOnToday = userPreferences.showSchengenOnToday.value,
         )
     }
 
@@ -111,5 +113,13 @@ class AndroidBackupSettingsStore(
 
     override fun setUseSimplifiedProjection(enabled: Boolean) {
         userPreferences.setUseSimplifiedProjection(enabled)
+    }
+
+    override fun setShow183DayOnToday(enabled: Boolean) {
+        userPreferences.setShow183DayOnToday(enabled)
+    }
+
+    override fun setShowSchengenOnToday(enabled: Boolean) {
+        userPreferences.setShowSchengenOnToday(enabled)
     }
 }

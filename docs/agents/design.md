@@ -41,8 +41,8 @@ Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate 
 | `visas_*`, `visa_*` | Visas list states and visa detail/editor in en and de at 1.0x and 2.0x font, light and dark (FAH-722) |
 | `stats_light.png`, `stats_dark.png` | Stats |
 | `profile_*`, `document_*` | Profile and personal document detail/editor in en and de at 1.0x and 2.0x font, light and dark (FAH-722) |
-| `settings_light.png`, `settings_dark.png` | Settings |
-| `reminders_light.png`, `reminders_dark.png` | Reminders and warnings |
+| `settings_*`, `rules_*`, `applock_*`, `reminders_*` | Settings (default, attention), Rules, App lock (default, off) and Reminders and warnings in en and de at 1.0x and 2.0x font, light and dark (FAH-724) |
+| `numeric_selector_*`, `relock_picker_*`, `pdf_language_*`, `handoff_*` | Numeric warning-lead selector, re-lock timeout and PDF language option sheets, and the system picker handoff (ZIP default and cancelled, PDF default) in en and de at 1.0x and 2.0x font, light and dark (FAH-724) |
 | `country_badge_light.png`, `country_badge_dark.png` | Country badge component (three sizes, neutral fallback) |
 | `restore_*` | Restore flow and onboarding welcome choices: every state in en and de at default and 200 % font scale, light and dark (FAH-702) |
 | `permission_*` | First-stay setup (no permission on entry, current-location, manual pick, denied) and guided tracking setup (intro, background rationale, battery, notifications, done) in en and de, light and dark (FAH-703) |

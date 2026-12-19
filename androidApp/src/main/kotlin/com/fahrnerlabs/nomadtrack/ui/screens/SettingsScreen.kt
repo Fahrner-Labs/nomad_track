@@ -10,86 +10,62 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.fahrnerlabs.nomadtrack.R
-import com.fahrnerlabs.nomadtrack.domain.applock.AppLockTimeout
-import com.fahrnerlabs.nomadtrack.domain.export.PdfExportLanguage
-import com.fahrnerlabs.nomadtrack.ui.components.Chevron
-import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
-import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRowStyle
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import com.fahrnerlabs.nomadtrack.R
+import com.fahrnerlabs.nomadtrack.domain.model.CountryCatalog
+import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
+import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
+import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
+import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.IconTileTint
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.NomadSwitchRow
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
-import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
-import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
-import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
-import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
-import com.fahrnerlabs.nomadtrack.ui.components.ConfirmDangerDialog
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
+import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
+import kotlin.time.Instant
 
-private const val AUTO_BACKUP_INTERVAL_MIN_DAYS = 1
-private const val AUTO_BACKUP_INTERVAL_MAX_DAYS = 90
-private const val AUTO_BACKUP_INTERVAL_DEFAULT_DAYS = 7
-
-/** The values the settings screen renders. */
+/** The values the regrouped Settings screen renders. */
 data class SettingsUi(
     val isTrackingEnabled: Boolean,
     val hasAllPermissions: Boolean,
     val batteryOptimizationIgnored: Boolean,
+    val homeCountryCode: String?,
+    val taxYearStartMonth: Int,
     val useSimplifiedProjection: Boolean,
-    val verboseLogging: Boolean,
+    val show183DayOnToday: Boolean = true,
+    val showSchengenOnToday: Boolean = true,
+    val warningLeads: StatusThresholds = StatusThresholds.Default,
     val appLockAvailable: Boolean,
     val appLockEnabled: Boolean,
-    val appLockTimeout: AppLockTimeout,
-    val autoBackupEnabled: Boolean,
-    val autoBackupIntervalDays: Int,
-    val autoBackupFolderLabel: String?,
-    val exportInProgress: Boolean,
-    val exportMessage: String?,
-    val backupInProgress: Boolean,
-    val backupMessage: String?,
+    val lastBackupAt: Instant? = null,
     val appVersion: String,
-    val pdfExportLanguage: PdfExportLanguage = PdfExportLanguage.ENGLISH,
+    val appLanguage: String? = null,
+    val verboseLogging: Boolean = false,
 )
 
-/** The callbacks the settings screen raises. */
+/** The callbacks the Settings screen raises. */
 data class SettingsActions(
-    val onToggleTracking: (Boolean) -> Unit,
-    val onSetupTrackingClick: () -> Unit,
-    val onDisableBatteryOptimizationClick: () -> Unit,
-    val onUseSimplifiedProjectionChange: (Boolean) -> Unit,
-    val onVerboseLoggingChange: (Boolean) -> Unit,
-    val onAppLockEnabledChange: (Boolean) -> Unit,
-    val onAppLockTimeoutChange: (AppLockTimeout) -> Unit,
-    val onAutoBackupEnabledChange: (Boolean) -> Unit,
-    val onAutoBackupIntervalChange: (Int) -> Unit,
-    val onAutoBackupFolderClick: () -> Unit,
-    val onDiagnosticsClick: () -> Unit,
-    val onShareLogsClick: () -> Unit,
+    val onTrackingClick: () -> Unit,
+    val onRulesClick: () -> Unit,
+    val onRemindersClick: () -> Unit,
+    val onBackupAndExportClick: () -> Unit,
+    val onAppLockClick: () -> Unit,
+    val onLanguageClick: () -> Unit,
     val onAboutClick: () -> Unit,
-    val onRemindersAndWarningsClick: () -> Unit,
     val onDeleteAllData: () -> Unit,
-    val onExportCsvClick: () -> Unit,
-    val onExportPdfClick: (PdfExportLanguage) -> Unit,
-    val onBackupClick: () -> Unit,
-    val onRestoreClick: () -> Unit,
-    val onCheckBackupClick: () -> Unit,
-    val onOpenExport: (() -> Unit)? = null,
-    val onOpenBackup: (() -> Unit)? = null,
+    val onVerboseLoggingChange: (Boolean) -> Unit = {},
+    val onShareLogsClick: () -> Unit = {},
     val onBack: () -> Unit,
 )
 
@@ -100,34 +76,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    var showAutoBackupIntervalPicker by remember { mutableStateOf(false) }
-    var showAppLockTimeoutPicker by remember { mutableStateOf(false) }
-    var showPdfLanguagePicker by remember { mutableStateOf(false) }
     var showDeleteAllConfirm by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val openLabel = stringResource(R.string.settings_open)
-    LaunchedEffect(ui.exportMessage, actions.onOpenExport) {
-        val message = ui.exportMessage ?: return@LaunchedEffect
-        val action = actions.onOpenExport
-        val result = snackbarHostState.showSnackbar(
-            message = message,
-            actionLabel = if (action != null) openLabel else null,
-        )
-        if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
-            action()
-        }
-    }
-    LaunchedEffect(ui.backupMessage, actions.onOpenBackup) {
-        val message = ui.backupMessage ?: return@LaunchedEffect
-        val action = actions.onOpenBackup
-        val result = snackbarHostState.showSnackbar(
-            message = message,
-            actionLabel = if (action != null) openLabel else null,
-        )
-        if (action != null && result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
-            action()
-        }
-    }
+    val colors = MaterialTheme.nomadColors
     ScreenScaffold(
         modifier = modifier
             .fillMaxSize()
@@ -139,63 +89,159 @@ fun SettingsScreen(
                 onNavigationClick = actions.onBack,
             )
         },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
     ) { innerPadding ->
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        TrackingSection(ui, actions)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(top = 8.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SettingsCardGroup(title = stringResource(R.string.settings_tracking_section)) {
+                TrackingSummaryRow(ui = ui, onClick = actions.onTrackingClick)
+            }
 
-        // Home country + tax year start moved to Profile: they are facts
-        // about the person (Profile = who you are), not app behaviour
-        // (Settings = how the app behaves).
-        RulesSection(ui, actions.onUseSimplifiedProjectionChange)
-        RemindersAndWarningsSection(onClick = actions.onRemindersAndWarningsClick)
-        PrivacySection(
-            ui = ui,
-            onAppLockEnabledChange = actions.onAppLockEnabledChange,
-            onAppLockTimeoutClick = { showAppLockTimeoutPicker = true },
-            onDeleteAllClick = { showDeleteAllConfirm = true },
-        )
-        BackupAndExportSection(
-            ui = ui,
-            actions = actions,
-            onPdfLanguageClick = { showPdfLanguagePicker = true },
-            onAutoBackupEnabledChange = actions.onAutoBackupEnabledChange,
-            onAutoBackupIntervalClick = { showAutoBackupIntervalPicker = true },
-            onAutoBackupFolderClick = actions.onAutoBackupFolderClick,
-        )
-        TroubleshootSection(ui, actions)
-        AboutSection(ui = ui, onAboutClick = actions.onAboutClick)
-        Spacer(Modifier.height(8.dp))
-    }
-    }
+            SettingsCardGroup(title = stringResource(R.string.settings_rules_section)) {
+                SettingsRow(
+                    title = stringResource(R.string.rules_home_country_title),
+                    leading = { IconTile(icon = NomadIcons.Flag) },
+                    subtitle = ui.homeCountryCode?.let { CountryCatalog.nameFor(it) }
+                        ?: stringResource(R.string.settings_rules_home_country_not_set),
+                    onClick = actions.onRulesClick,
+                    testTag = "settings_rules_home_country",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.rules_tax_year_start_title),
+                    leading = { IconTile(icon = NomadIcons.CalendarDays) },
+                    subtitle = taxYearStartSummary(ui.taxYearStartMonth),
+                    onClick = actions.onRulesClick,
+                    testTag = "settings_rules_tax_year",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.rules_183_title),
+                    leading = { IconTile(icon = NomadIcons.Gauge) },
+                    subtitle = countingSummary(
+                        taxYearStartMonth = ui.taxYearStartMonth,
+                        simplified = ui.useSimplifiedProjection,
+                    ),
+                    onClick = actions.onRulesClick,
+                    testTag = "settings_rules_183",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.rules_schengen_title),
+                    leading = { IconTile(icon = NomadIcons.Globe) },
+                    subtitle = if (ui.showSchengenOnToday) {
+                        stringResource(R.string.settings_schengen_summary_shown)
+                    } else {
+                        stringResource(R.string.settings_schengen_summary_hidden)
+                    },
+                    onClick = actions.onRulesClick,
+                    testTag = "settings_rules_schengen",
+                )
+            }
 
-    if (showPdfLanguagePicker) {
-        // Endonyms — identical in every UI locale, so they are not translated.
-        OptionsBottomSheet(
-            title = stringResource(R.string.settings_pdf_language_title),
-            options = PdfExportLanguage.entries.toList(),
-            selected = ui.pdfExportLanguage,
-            labelOf = {
-                when (it) {
-                    PdfExportLanguage.ENGLISH -> "English"
-                    PdfExportLanguage.GERMAN -> "Deutsch"
-                }
-            },
-            onDismiss = { showPdfLanguagePicker = false },
-            onSelect = { language ->
-                showPdfLanguagePicker = false
-                actions.onExportPdfClick(language)
-            },
-        )
+            SettingsCardGroup(title = stringResource(R.string.settings_reminders_section)) {
+                SettingsRow(
+                    title = stringResource(R.string.settings_reminders_limits_title),
+                    leading = { IconTile(icon = NomadIcons.Bell) },
+                    subtitle = stringResource(
+                        R.string.settings_reminders_limits_summary,
+                        ui.warningLeads.warningLead(WarningLeadKind.STAY_PERMISSION),
+                    ),
+                    onClick = actions.onRemindersClick,
+                    testTag = "settings_reminders_limits",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.settings_reminders_documents_title),
+                    leading = { IconTile(icon = NomadIcons.FileClock) },
+                    subtitle = stringResource(
+                        R.string.settings_reminders_documents_summary,
+                        ui.warningLeads.warningLead(WarningLeadKind.PASSPORT),
+                        ui.warningLeads.warningLead(WarningLeadKind.RESIDENCE_PERMIT),
+                    ),
+                    onClick = actions.onRemindersClick,
+                    testTag = "settings_reminders_documents",
+                )
+            }
+
+            SettingsCardGroup(title = stringResource(R.string.settings_privacy_section)) {
+                SettingsRow(
+                    title = stringResource(R.string.settings_backup_export_section),
+                    leading = { IconTile(icon = NomadIcons.DatabaseBackup) },
+                    subtitle = ui.lastBackupAt?.let {
+                        stringResource(R.string.settings_last_backup, formatDayMonth(it.toEpochMilliseconds()))
+                    } ?: stringResource(R.string.settings_no_backup),
+                    onClick = actions.onBackupAndExportClick,
+                    testTag = "settings_backup_export",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.settings_app_lock_title),
+                    leading = { IconTile(icon = NomadIcons.Lock) },
+                    subtitle = when {
+                        !ui.appLockAvailable -> stringResource(R.string.settings_app_lock_unavailable)
+                        ui.appLockEnabled -> stringResource(R.string.settings_app_lock_summary_on)
+                        else -> stringResource(R.string.settings_app_lock_off)
+                    },
+                    onClick = actions.onAppLockClick,
+                    testTag = "settings_app_lock",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(R.string.settings_delete_all_title),
+                    leading = { IconTile(icon = NomadIcons.Trash2, tint = IconTileTint.Danger) },
+                    subtitle = stringResource(R.string.settings_delete_all_subtitle),
+                    titleColor = colors.danger,
+                    onClick = { showDeleteAllConfirm = true },
+                    testTag = "settings_delete_all",
+                )
+            }
+
+            SettingsCardGroup(title = stringResource(R.string.settings_about_section)) {
+                SettingsRow(
+                    title = stringResource(R.string.settings_language_title),
+                    leading = { IconTile(icon = NomadIcons.Languages) },
+                    subtitle = appLanguageSummary(ui.appLanguage),
+                    onClick = actions.onLanguageClick,
+                    testTag = "settings_language",
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = "NomadTrack",
+                    leading = { IconTile(icon = NomadIcons.Info) },
+                    subtitle = stringResource(R.string.settings_about_subtitle, ui.appVersion),
+                    onClick = actions.onAboutClick,
+                    testTag = "settings_about",
+                )
+            }
+
+            SettingsCardGroup(title = stringResource(R.string.settings_troubleshoot_section)) {
+                    NomadSwitchRow(
+                        title = stringResource(R.string.settings_verbose_logging_title),
+                        subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
+                        checked = ui.verboseLogging,
+                        onCheckedChange = actions.onVerboseLoggingChange,
+                        leadingIcon = NomadIcons.Bug,
+                        switchContentDescription = stringResource(R.string.settings_verbose_logging_title),
+                        testTag = "settings_verbose_logging",
+                    )
+                    SettingsRowDivider()
+                    SettingsRow(
+                        title = stringResource(R.string.settings_share_logs_title),
+                        leading = { IconTile(icon = NomadIcons.FileText) },
+                        subtitle = stringResource(R.string.settings_share_logs_subtitle),
+                        onClick = actions.onShareLogsClick,
+                        testTag = "settings_share_logs",
+                    )
+            }
+            Spacer(Modifier.height(4.dp))
+        }
     }
 
     if (showDeleteAllConfirm) {
@@ -210,370 +256,71 @@ fun SettingsScreen(
             onDismiss = { showDeleteAllConfirm = false },
         )
     }
-
-    if (showAppLockTimeoutPicker) {
-        OptionsBottomSheet(
-            title = stringResource(R.string.settings_app_lock_relock_picker_title),
-            options = AppLockTimeout.entries.toList(),
-            selected = ui.appLockTimeout,
-            labelOf = { appLockTimeoutLabel(it) },
-            onDismiss = { showAppLockTimeoutPicker = false },
-            onSelect = actions.onAppLockTimeoutChange,
-        )
-    }
-
-    if (showAutoBackupIntervalPicker) {
-        NumericSelector(
-            label = stringResource(R.string.settings_interval_picker_title),
-            unit = stringResource(R.string.settings_interval_unit_days),
-            min = AUTO_BACKUP_INTERVAL_MIN_DAYS.toDouble(),
-            max = AUTO_BACKUP_INTERVAL_MAX_DAYS.toDouble(),
-            step = 1.0,
-            value = ui.autoBackupIntervalDays.coerceIn(
-                AUTO_BACKUP_INTERVAL_MIN_DAYS,
-                AUTO_BACKUP_INTERVAL_MAX_DAYS,
-            ).toDouble(),
-            defaultValue = AUTO_BACKUP_INTERVAL_DEFAULT_DAYS.toDouble(),
-            onConfirm = { days ->
-                showAutoBackupIntervalPicker = false
-                actions.onAutoBackupIntervalChange(days.roundToInt())
-            },
-            onCancel = { showAutoBackupIntervalPicker = false },
-        )
-    }
 }
 
 @Composable
-private fun TrackingSection(ui: SettingsUi, actions: SettingsActions) {
-    SettingsGroup(title = stringResource(R.string.settings_tracking_section)) {
-        TrackingToggleRow(
-            enabled = ui.isTrackingEnabled,
-            hasAllPermissions = ui.hasAllPermissions,
-            onToggle = actions.onToggleTracking,
-        )
-        if (!ui.hasAllPermissions) {
-            SettingsDivider()
-            SettingsActionRow(
-                icon = NomadIcons.Lock,
-                title = stringResource(R.string.settings_setup_tracking_title),
-                subtitle = stringResource(R.string.settings_setup_tracking_subtitle),
-                onClick = actions.onSetupTrackingClick,
-            )
-        } else if (ui.isTrackingEnabled && !ui.batteryOptimizationIgnored) {
-            SettingsDivider()
-            SettingsActionRow(
-                icon = NomadIcons.BatteryWarning,
-                title = stringResource(R.string.settings_battery_title),
-                subtitle = stringResource(R.string.settings_battery_subtitle),
-                onClick = actions.onDisableBatteryOptimizationClick,
-            )
-        }
+private fun TrackingSummaryRow(ui: SettingsUi, onClick: () -> Unit) {
+    val colors = MaterialTheme.nomadColors
+    val attention = when {
+        ui.hasAllPermissions && ui.isTrackingEnabled && !ui.batteryOptimizationIgnored ->
+            stringResource(R.string.settings_tracking_attention_battery)
+        !ui.hasAllPermissions -> stringResource(R.string.settings_tracking_attention_permissions)
+        else -> null
     }
-}
-
-@Composable
-private fun RulesSection(
-    ui: SettingsUi,
-    onUseSimplifiedProjectionChange: (Boolean) -> Unit,
-) {
-    SettingsGroup(title = stringResource(R.string.settings_rules_section)) {
-        SettingsToggleRow(
-            icon = NomadIcons.Calculator,
-            title = stringResource(R.string.settings_simplified_projection_title),
-            subtitle = if (ui.useSimplifiedProjection) {
-                stringResource(R.string.settings_simplified_projection_on)
+    SettingsRow(
+        title = stringResource(R.string.settings_tracking_section),
+        leading = { IconTile(icon = NomadIcons.MapPin) },
+        subtitle = if (attention == null) {
+            if (ui.isTrackingEnabled) {
+                stringResource(R.string.settings_tracking_summary_on)
             } else {
-                stringResource(R.string.settings_simplified_projection_off)
-            },
-            checked = ui.useSimplifiedProjection,
-            onCheckedChange = onUseSimplifiedProjectionChange,
-        )
-    }
-}
-
-@Composable
-private fun RemindersAndWarningsSection(onClick: () -> Unit) {
-    SettingsGroup(title = stringResource(R.string.settings_reminders_section)) {
-        SettingsActionRow(
-            icon = NomadIcons.Bell,
-            title = stringResource(R.string.reminders_title),
-            subtitle = stringResource(R.string.settings_reminders_subtitle),
-            onClick = onClick,
-        )
-    }
-}
-
-@Composable
-private fun PrivacySection(
-    ui: SettingsUi,
-    onAppLockEnabledChange: (Boolean) -> Unit,
-    onAppLockTimeoutClick: () -> Unit,
-    onDeleteAllClick: () -> Unit,
-) {
-    SettingsGroup(title = stringResource(R.string.settings_privacy_section)) {
-        AppLockToggleRow(
-            available = ui.appLockAvailable,
-            enabled = ui.appLockEnabled,
-            onToggle = onAppLockEnabledChange,
-        )
-        if (ui.appLockEnabled) {
-            SettingsDivider()
-            SettingsActionRow(
-                icon = NomadIcons.Timer,
-                title = stringResource(R.string.settings_app_lock_relock_title),
-                subtitle = appLockTimeoutLabel(ui.appLockTimeout),
-                onClick = onAppLockTimeoutClick,
-            )
-        }
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.Trash2,
-            title = stringResource(R.string.settings_delete_all_title),
-            subtitle = stringResource(R.string.settings_delete_all_subtitle),
-            onClick = onDeleteAllClick,
-        )
-    }
-}
-
-@Composable
-private fun BackupAndExportSection(
-    ui: SettingsUi,
-    actions: SettingsActions,
-    onPdfLanguageClick: () -> Unit,
-    onAutoBackupEnabledChange: (Boolean) -> Unit,
-    onAutoBackupIntervalClick: () -> Unit,
-    onAutoBackupFolderClick: () -> Unit,
-) {
-    SettingsGroup(title = stringResource(R.string.settings_backup_export_section)) {
-        SettingsToggleRow(
-            icon = NomadIcons.RefreshCw,
-            title = stringResource(R.string.settings_autobackup_title),
-            subtitle = if (ui.autoBackupEnabled) {
-                if (ui.autoBackupFolderLabel == null) {
-                    stringResource(R.string.settings_autobackup_enabled_pick_folder)
-                } else {
-                    stringResource(
-                        R.string.settings_autobackup_schedule,
-                        autoBackupIntervalLabel(ui.autoBackupIntervalDays),
-                        ui.autoBackupFolderLabel,
-                    )
-                }
-            } else {
-                stringResource(R.string.settings_autobackup_off)
-            },
-            checked = ui.autoBackupEnabled,
-            onCheckedChange = onAutoBackupEnabledChange,
-        )
-        if (ui.autoBackupEnabled) {
-            SettingsDivider()
-            SettingsActionRow(
-                icon = NomadIcons.Clock,
-                title = stringResource(R.string.settings_interval_title),
-                subtitle = autoBackupIntervalLabel(ui.autoBackupIntervalDays).replaceFirstChar { it.titlecase() },
-                onClick = onAutoBackupIntervalClick,
-            )
-            SettingsDivider()
-            SettingsActionRow(
-                icon = NomadIcons.FolderOpen,
-                title = stringResource(R.string.settings_backup_folder_title),
-                subtitle = ui.autoBackupFolderLabel ?: stringResource(R.string.settings_backup_folder_pick),
-                onClick = onAutoBackupFolderClick,
-            )
-        }
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.FileText,
-            title = stringResource(R.string.settings_export_csv_title),
-            subtitle = if (ui.exportInProgress) stringResource(R.string.settings_working) else null,
-            onClick = actions.onExportCsvClick,
-            enabled = !ui.exportInProgress,
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.FileDown,
-            title = stringResource(R.string.settings_export_pdf_title),
-            subtitle = null,
-            onClick = onPdfLanguageClick,
-            enabled = !ui.exportInProgress,
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.Archive,
-            title = stringResource(R.string.settings_backup_zip_title),
-            subtitle = if (ui.backupInProgress) {
-                stringResource(R.string.settings_working)
-            } else {
-                stringResource(R.string.settings_backup_zip_subtitle)
-            },
-            onClick = actions.onBackupClick,
-            enabled = !ui.backupInProgress,
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.History,
-            title = stringResource(R.string.settings_restore_title),
-            subtitle = stringResource(R.string.settings_restore_subtitle),
-            onClick = actions.onRestoreClick,
-            enabled = !ui.backupInProgress,
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.ClipboardCheck,
-            title = stringResource(R.string.settings_check_backup_title),
-            subtitle = stringResource(R.string.settings_check_backup_subtitle),
-            onClick = actions.onCheckBackupClick,
-            enabled = !ui.backupInProgress,
-        )
-    }
-}
-
-@Composable
-private fun TroubleshootSection(ui: SettingsUi, actions: SettingsActions) {
-    SettingsGroup(title = stringResource(R.string.settings_troubleshoot_section)) {
-        SettingsActionRow(
-            icon = NomadIcons.Activity,
-            title = stringResource(R.string.settings_tracking_health_title),
-            subtitle = stringResource(R.string.settings_tracking_health_subtitle),
-            onClick = actions.onDiagnosticsClick,
-        )
-        SettingsDivider()
-        SettingsToggleRow(
-            icon = NomadIcons.Bug,
-            title = stringResource(R.string.settings_verbose_logging_title),
-            subtitle = stringResource(R.string.settings_verbose_logging_subtitle),
-            checked = ui.verboseLogging,
-            onCheckedChange = actions.onVerboseLoggingChange,
-        )
-        SettingsDivider()
-        SettingsActionRow(
-            icon = NomadIcons.FileText,
-            title = stringResource(R.string.settings_share_logs_title),
-            subtitle = stringResource(R.string.settings_share_logs_subtitle),
-            onClick = actions.onShareLogsClick,
-        )
-    }
-}
-
-@Composable
-private fun AboutSection(ui: SettingsUi, onAboutClick: () -> Unit) {
-    SettingsGroup(title = stringResource(R.string.settings_about_section)) {
-        SettingsActionRow(
-            icon = NomadIcons.Info,
-            title = stringResource(R.string.about_open),
-            subtitle = stringResource(R.string.about_open_subtitle),
-            onClick = onAboutClick,
-        )
-        SettingsDivider()
-        AboutRow(version = ui.appVersion)
-    }
-}
-
-@Composable
-private fun autoBackupIntervalLabel(days: Int): String = when (days) {
-    1 -> stringResource(R.string.settings_interval_daily)
-    7 -> stringResource(R.string.settings_interval_weekly)
-    30 -> stringResource(R.string.settings_interval_monthly)
-    else -> stringResource(R.string.settings_interval_every_days, days)
-}
-
-
-@Composable
-private fun appLockTimeoutLabel(timeout: AppLockTimeout): String = when (timeout) {
-    AppLockTimeout.IMMEDIATE -> stringResource(R.string.applock_timeout_immediate)
-    AppLockTimeout.AFTER_30_SECONDS -> stringResource(R.string.applock_timeout_30s)
-    AppLockTimeout.AFTER_5_MINUTES -> stringResource(R.string.applock_timeout_5min)
-    AppLockTimeout.COLD_START_ONLY -> stringResource(R.string.applock_timeout_cold_start)
-}
-
-@Composable
-private fun AppLockToggleRow(
-    available: Boolean,
-    enabled: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    IconLeadRow(
-        icon = NomadIcons.Fingerprint,
-        title = stringResource(R.string.settings_app_lock_title),
-        subtitle = when {
-            !available -> stringResource(R.string.settings_app_lock_unavailable)
-            enabled -> stringResource(R.string.settings_app_lock_on)
-            else -> stringResource(R.string.settings_app_lock_off)
-        },
-        trailing = {
-            Switch(checked = enabled, onCheckedChange = onToggle, enabled = available)
-        },
-    )
-}
-
-@Composable
-private fun TrackingToggleRow(
-    enabled: Boolean,
-    hasAllPermissions: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    val haptic = LocalHapticFeedback.current
-    IconLeadRow(
-        icon = NomadIcons.LocateFixed,
-        title = stringResource(R.string.settings_location_tracking_title),
-        subtitle = if (enabled) {
-            stringResource(R.string.settings_tracking_on)
-        } else if (!hasAllPermissions) {
-            stringResource(R.string.settings_tracking_off_permissions)
+                stringResource(R.string.settings_tracking_off)
+            }
         } else {
-            stringResource(R.string.settings_tracking_off)
+            null
         },
-        trailing = {
-            Switch(
-                checked = enabled,
-                onCheckedChange = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onToggle(it)
-                },
-                enabled = true,
-            )
+        subtitleContent = attention?.let {
+            {
+                SettingsStatusLine(
+                    icon = NomadIcons.StatusWarn,
+                    text = it,
+                    color = colors.warning,
+                )
+            }
         },
-    )
-}
-
-@Composable
-private fun SettingsActionRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String?,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-) {
-    IconLeadRow(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
         onClick = onClick,
-        style = IconLeadRowStyle(enabled = enabled),
-        trailing = { Chevron() },
+        testTag = "settings_tracking",
     )
 }
 
 @Composable
-private fun SettingsToggleRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String?,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    IconLeadRow(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        trailing = { Switch(checked = checked, onCheckedChange = onCheckedChange) },
-    )
+private fun taxYearStartSummary(month: Int): String {
+    val monthName = settingsMonthName(settingsMonthNames(), month)
+    return stringResource(R.string.settings_rules_tax_year_value, 1, monthName)
 }
 
 @Composable
-private fun AboutRow(version: String) {
-    IconLeadRow(
-        icon = NomadIcons.Info,
-        title = "NomadTrack",
-        subtitle = stringResource(R.string.settings_version, version),
-    )
+private fun countingSummary(taxYearStartMonth: Int, simplified: Boolean): String {
+    val period = if (taxYearStartMonth == 1) {
+        stringResource(R.string.settings_period_calendar_year)
+    } else {
+        stringResource(
+            R.string.settings_period_tax_year_from,
+            settingsMonthName(settingsMonthNames(), taxYearStartMonth),
+        )
+    }
+    val counting = if (simplified) {
+        stringResource(R.string.settings_counting_simplified)
+    } else {
+        stringResource(R.string.settings_counting_cadence)
+    }
+    return stringResource(R.string.settings_183_summary, period, counting)
+}
+
+@Composable
+private fun appLanguageSummary(tag: String?): String = when (tag?.substringBefore('-')?.lowercase()) {
+    null, "" -> stringResource(R.string.settings_language_system_default)
+    "de" -> "Deutsch"
+    "en" -> "English"
+    else -> tag
 }

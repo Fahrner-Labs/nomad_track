@@ -72,6 +72,9 @@ licences list and in `THIRD_PARTY_NOTICES.md`.
 | — | search | exact | Country search field (FAH-721) |
 | — | chevron-down | exact | Picker fields (FAH-723) |
 | — | layers | exact | Overlap marker and line (FAH-723) |
+| — | gauge | exact | Settings: 183-day estimate row (FAH-724) |
+| — | file-clock | exact | Settings: Document reminders row (FAH-724) |
+| — | database-backup | exact | Settings: Backup and export row (FAH-724) |
 | Timer | timer | exact | Lead time |
 | Schedule | clock | exact | Time |
 | Autorenew | refresh-cw | exact | Retry, auto |

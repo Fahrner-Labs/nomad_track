@@ -52,4 +52,65 @@
     <string name="settings_about_section">About</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_pdf_language_title">PDF language</string>
+
+    <!-- FAH-724: Settings regroup, Rules, App lock, backup/export handoff -->
+    <string name="settings_tracking_summary_on">On · all checks fine</string>
+    <string name="settings_tracking_attention_battery">Needs attention · battery use is restricted</string>
+    <string name="settings_tracking_attention_permissions">Needs attention · setup incomplete</string>
+    <string name="settings_rules_home_country_not_set">Not set</string>
+    <string name="settings_rules_tax_year_value">%1$d %2$s</string>
+    <string name="settings_period_calendar_year">Calendar year</string>
+    <string name="settings_period_tax_year_from">Tax year from %1$s</string>
+    <string name="settings_counting_simplified">simplified</string>
+    <string name="settings_counting_cadence">last-90-day cadence</string>
+    <string name="settings_183_summary">%1$s · %2$s</string>
+    <string name="settings_schengen_summary_shown">90 days in 180 · shown on Today</string>
+    <string name="settings_schengen_summary_hidden">90 days in 180 · hidden on Today</string>
+    <string name="settings_reminders_limits_title">Limit warnings</string>
+    <string name="settings_reminders_limits_summary">Warn at %1$d%% left · at least 7 days</string>
+    <string name="settings_reminders_documents_title">Document reminders</string>
+    <string name="settings_reminders_documents_summary">Passport %1$d days · permits %2$d days</string>
+    <string name="settings_last_backup">Last backup %1$s</string>
+    <string name="settings_no_backup">No backup yet</string>
+    <string name="settings_about_subtitle">Version %1$s · licences</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_system_default">System default</string>
+
+    <string name="rules_title">Rules</string>
+    <string name="rules_home_tax_section">Home country and tax year</string>
+    <string name="rules_home_country_title">Home country</string>
+    <string name="rules_home_country_not_set">Not set</string>
+    <string name="rules_tax_year_start_title">Tax-year start</string>
+    <string name="rules_home_tax_note">The 183-day estimate counts days in each country from the tax-year start. Your recorded days do not change.</string>
+    <string name="rules_183_title">183-day estimate</string>
+    <string name="rules_183_section">183-day estimate</string>
+    <string name="rules_show_on_today">Show on Today</string>
+    <string name="rules_show_183_subtitle">The estimate for your home country and the country you are in</string>
+    <string name="rules_show_183_switch">Show 183-day estimate on Today</string>
+    <string name="rules_counting_title">Counting</string>
+    <string name="rules_counting_picker_title">183-day counting</string>
+    <string name="rules_counting_simplified_option">Simplified</string>
+    <string name="rules_counting_cadence_option">Last-90-day cadence</string>
+    <string name="rules_schengen_title">Schengen</string>
+    <string name="rules_schengen_section">Schengen 90/180</string>
+    <string name="rules_show_schengen_subtitle">Days in Schengen countries in any 180-day window</string>
+    <string name="rules_show_schengen_switch">Show Schengen 90/180 on Today</string>
+    <string name="rules_limits_fixed_title">The limits are fixed</string>
+    <string name="rules_limits_fixed_body">90 days in 180 and 183 days cannot be changed. You choose when you are warned.</string>
+    <string name="rules_limit_warnings_title">Limit warnings</string>
+    <string name="rules_limit_warnings_subtitle">When the app warns you</string>
+
+    <string name="applock_lock_title">Lock NomadTrack</string>
+    <string name="applock_lock_subtitle">Ask for biometrics or your PIN when the app opens</string>
+    <string name="applock_lock_after_title">Lock after</string>
+
+    <string name="settings_handoff_csv_title">Export stays as CSV</string>
+    <string name="settings_handoff_pdf_title">Export stays as PDF</string>
+    <string name="settings_handoff_zip_title">Back up to a file</string>
+    <string name="settings_handoff_body">NomadTrack hands over to Android’s file picker. You choose the folder and the file name. NomadTrack cannot see other files there.</string>
+    <string name="settings_handoff_choose">Choose location</string>
+    <string name="settings_handoff_cancelled_title">No file chosen</string>
+    <string name="settings_handoff_cancelled_body">Nothing was saved and nothing changed. You can try again.</string>
+    <string name="settings_handoff_retry">Choose location again</string>
+    <string name="settings_app_lock_summary_on">Biometrics</string>
 </resources>

@@ -27,6 +27,12 @@ interface UserPreferences {
      */
     val useSimplifiedProjection: StateFlow<Boolean>
 
+    /** Whether the 183-day estimate is shown on Today. */
+    val show183DayOnToday: StateFlow<Boolean>
+
+    /** Whether the Schengen 90/180 limit is shown on Today. */
+    val showSchengenOnToday: StateFlow<Boolean>
+
     /**
      * When the user last successfully exported a backup. Null = never. Used to
      * surface a "back up your data" nudge on the Overview screen with intensity
@@ -79,6 +85,8 @@ interface UserPreferences {
     fun setHomeCountryCode(code: String?)
     fun setTaxYearStartMonth(month: Int)
     fun setUseSimplifiedProjection(enabled: Boolean)
+    fun setShow183DayOnToday(enabled: Boolean)
+    fun setShowSchengenOnToday(enabled: Boolean)
     fun setLastBackupAt(instant: Instant?)
     fun setAutoBackupEnabled(enabled: Boolean)
     fun setAutoBackupIntervalDays(days: Int)

@@ -52,4 +52,65 @@
     <string name="settings_about_section">Über</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_pdf_language_title">PDF-Sprache</string>
+
+    <!-- FAH-724: Settings regroup, Rules, App lock, backup/export handoff -->
+    <string name="settings_tracking_summary_on">An · alle Prüfungen in Ordnung</string>
+    <string name="settings_tracking_attention_battery">Braucht Aufmerksamkeit · Akkunutzung ist eingeschränkt</string>
+    <string name="settings_tracking_attention_permissions">Braucht Aufmerksamkeit · Einrichtung unvollständig</string>
+    <string name="settings_rules_home_country_not_set">Nicht festgelegt</string>
+    <string name="settings_rules_tax_year_value">%1$d. %2$s</string>
+    <string name="settings_period_calendar_year">Kalenderjahr</string>
+    <string name="settings_period_tax_year_from">Steuerjahr ab %1$s</string>
+    <string name="settings_counting_simplified">vereinfacht</string>
+    <string name="settings_counting_cadence">Kadenz der letzten 90 Tage</string>
+    <string name="settings_183_summary">%1$s · %2$s</string>
+    <string name="settings_schengen_summary_shown">90 Tage in 180 · auf Heute angezeigt</string>
+    <string name="settings_schengen_summary_hidden">90 Tage in 180 · auf Heute ausgeblendet</string>
+    <string name="settings_reminders_limits_title">Limit-Warnungen</string>
+    <string name="settings_reminders_limits_summary">Warnen bei %1$d%% Rest · mindestens 7 Tage</string>
+    <string name="settings_reminders_documents_title">Dokument-Erinnerungen</string>
+    <string name="settings_reminders_documents_summary">Reisepass %1$d Tage · Aufenthaltstitel %2$d Tage</string>
+    <string name="settings_last_backup">Letztes Backup %1$s</string>
+    <string name="settings_no_backup">Noch kein Backup</string>
+    <string name="settings_about_subtitle">Version %1$s · Lizenzen</string>
+    <string name="settings_language_title">Sprache</string>
+    <string name="settings_language_system_default">Systemstandard</string>
+
+    <string name="rules_title">Regeln</string>
+    <string name="rules_home_tax_section">Heimatland und Steuerjahr</string>
+    <string name="rules_home_country_title">Heimatland</string>
+    <string name="rules_home_country_not_set">Nicht festgelegt</string>
+    <string name="rules_tax_year_start_title">Beginn des Steuerjahres</string>
+    <string name="rules_home_tax_note">Die 183-Tage-Schätzung zählt die Tage je Land ab Beginn des Steuerjahres. Deine erfassten Tage ändern sich nicht.</string>
+    <string name="rules_183_title">183-Tage-Schätzung</string>
+    <string name="rules_183_section">183-Tage-Schätzung</string>
+    <string name="rules_show_on_today">Auf Heute anzeigen</string>
+    <string name="rules_show_183_subtitle">Die Schätzung für dein Heimatland und das aktuelle Land</string>
+    <string name="rules_show_183_switch">183-Tage-Schätzung auf Heute anzeigen</string>
+    <string name="rules_counting_title">Zählweise</string>
+    <string name="rules_counting_picker_title">183-Tage-Zählweise</string>
+    <string name="rules_counting_simplified_option">Vereinfacht</string>
+    <string name="rules_counting_cadence_option">Kadenz der letzten 90 Tage</string>
+    <string name="rules_schengen_title">Schengen</string>
+    <string name="rules_schengen_section">Schengen 90/180</string>
+    <string name="rules_show_schengen_subtitle">Tage in Schengen-Ländern in einem beliebigen 180-Tage-Fenster</string>
+    <string name="rules_show_schengen_switch">Schengen 90/180 auf Heute anzeigen</string>
+    <string name="rules_limits_fixed_title">Die Limits sind fest</string>
+    <string name="rules_limits_fixed_body">90 Tage in 180 und 183 Tage lassen sich nicht ändern. Du wählst, wann du gewarnt wirst.</string>
+    <string name="rules_limit_warnings_title">Limit-Warnungen</string>
+    <string name="rules_limit_warnings_subtitle">Wann die App warnt</string>
+
+    <string name="applock_lock_title">NomadTrack sperren</string>
+    <string name="applock_lock_subtitle">Beim Öffnen nach Biometrie oder PIN fragen</string>
+    <string name="applock_lock_after_title">Sperren nach</string>
+
+    <string name="settings_handoff_csv_title">Aufenthalte als CSV exportieren</string>
+    <string name="settings_handoff_pdf_title">Aufenthalte als PDF exportieren</string>
+    <string name="settings_handoff_zip_title">In eine Datei sichern</string>
+    <string name="settings_handoff_body">NomadTrack übergibt an die Dateiauswahl von Android. Du wählst Ordner und Dateinamen. NomadTrack sieht dort keine anderen Dateien.</string>
+    <string name="settings_handoff_choose">Speicherort wählen</string>
+    <string name="settings_handoff_cancelled_title">Keine Datei gewählt</string>
+    <string name="settings_handoff_cancelled_body">Es wurde nichts gespeichert und nichts verändert. Du kannst es erneut versuchen.</string>
+    <string name="settings_handoff_retry">Speicherort erneut wählen</string>
+    <string name="settings_app_lock_summary_on">Biometrie</string>
 </resources>
