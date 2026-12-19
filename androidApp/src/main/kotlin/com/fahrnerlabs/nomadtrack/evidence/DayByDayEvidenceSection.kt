@@ -24,8 +24,10 @@ import androidx.compose.runtime.Composable
 import com.fahrnerlabs.nomadtrack.ui.components.ConfidenceChip
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
 import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
+import com.fahrnerlabs.nomadtrack.ui.util.formatWeekdayDate
 import com.fahrnerlabs.nomadtrack.ui.util.weakDaySubtitle
 import com.fahrnerlabs.nomadtrack.ui.components.bandColors
+import com.fahrnerlabs.nomadtrack.ui.screens.KitSectionLabel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,12 +49,7 @@ fun DayByDayEvidenceSection(days: List<DayConfidence>) {
     if (days.isEmpty()) return
     var picked by remember { mutableStateOf<DayConfidence?>(null) }
 
-    Text(
-        text = stringResource(R.string.staydetail_daybyday_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Spacer(Modifier.height(4.dp))
+    KitSectionLabel(text = stringResource(R.string.staydetail_daybyday_title))
     Text(
         text = stringResource(R.string.staydetail_daybyday_caption),
         style = MaterialTheme.typography.bodySmall,
@@ -160,7 +157,7 @@ private fun WeakDayRow(day: DayConfidence, onClick: () -> Unit) {
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = day.date.toString(),
+                text = formatWeekdayDate(day.date),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
             )
@@ -177,7 +174,7 @@ private fun WeakDayRow(day: DayConfidence, onClick: () -> Unit) {
 @Composable
 private fun DayBreakdownDialog(day: DayConfidence, onDismiss: () -> Unit) {
     NomadDialog(
-        title = day.date.toString(),
+        title = formatWeekdayDate(day.date),
         onDismissRequest = onDismiss,
         confirmLabel = stringResource(R.string.staydetail_close),
         confirmStyle = NomadButtonStyle.Quiet,

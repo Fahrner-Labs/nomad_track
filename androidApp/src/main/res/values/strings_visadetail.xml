@@ -6,9 +6,18 @@
     <string name="visadetail_edit">Edit</string>
     <string name="visadetail_delete">Delete</string>
     <string name="visadetail_delete_title">Delete visa?</string>
-    <string name="visadetail_delete_body">This visa record and its attachments will be removed. Continue?</string>
+    <string name="visadetail_delete_body">This visa and its attachments are removed from this phone. This cannot be undone.</string>
     <string name="visadetail_delete_confirm">Delete</string>
+    <string name="visadetail_delete_visa">Delete visa</string>
+    <string name="visadetail_not_found_title">This visa no longer exists</string>
+    <string name="visadetail_not_found_body">It was deleted on this phone. Go back to the list.</string>
+    <string name="visadetail_back_to_list">Back to Visas</string>
     <string name="visadetail_attachment_kind_title">What kind of attachment?</string>
+    <string name="visadetail_details_section">Details</string>
+    <string name="visadetail_attachment_section">Attachments</string>
+    <string name="visadetail_attachment_empty_title">No attachments yet</string>
+    <string name="visadetail_attachment_empty_body">Add a photo or a PDF of the visa as evidence.</string>
+    <string name="visadetail_add_attachment">Add attachment</string>
     <string name="visadetail_document_number">Document #</string>
     <string name="visadetail_issued">Issued</string>
     <string name="visadetail_max_stay">Max stay</string>
@@ -49,6 +58,19 @@
     <string name="visadetail_multi_entry_caption">Allows re-entry within the validity window</string>
     <string name="visadetail_notes_placeholder">e.g. visa issued at consulate Hanoi, picked up on 14 Mar</string>
     <string name="visadetail_save">Save visa</string>
+    <string name="visadetail_document_number_placeholder">e.g. V1234567</string>
+    <string name="visadetail_max_stay_placeholder">90</string>
+    <string name="visadetail_country_required">Choose a country.</string>
+    <string name="visadetail_valid_from_required">Choose a start date.</string>
+    <string name="visadetail_valid_until_required">Choose an end date.</string>
+    <plurals name="visadetail_errors_title">
+        <item quantity="one">%1$d field needs attention</item>
+        <item quantity="other">%1$d fields need attention</item>
+    </plurals>
+    <plurals name="visadetail_errors_body">
+        <item quantity="one">Fix it to save the visa.</item>
+        <item quantity="other">Fix them to save the visa.</item>
+    </plurals>
     <string name="visadetail_type_sheet_title">Visa type</string>
     <string name="visadetail_country_sheet_title">Visa country</string>
     <string name="visadetail_country_dates_required">Country and validity dates are required</string>

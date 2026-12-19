@@ -18,8 +18,19 @@
     <string name="staydetail_evidence_date_title">When is this evidence from?</string>
     <string name="staydetail_set_date">Set date</string>
     <string name="staydetail_delete_title">Delete this stay?</string>
-    <string name="staydetail_delete_body">The stay and any attached evidence (photos, documents) will be permanently removed. This cannot be undone.</string>
+    <plurals name="staydetail_delete_body">
+        <item quantity="one">The stay, its %1$d evidence file and its crossings are removed from this phone. Day counts change. This cannot be undone.</item>
+        <item quantity="other">The stay, its %1$d evidence files and its crossings are removed from this phone. Day counts change. This cannot be undone.</item>
+    </plurals>
     <string name="staydetail_delete">Delete</string>
+    <string name="staydetail_delete_stay">Delete stay</string>
+    <string name="staydetail_details">Details</string>
+    <string name="staydetail_field_country">Country</string>
+    <string name="staydetail_field_entered">Entered</string>
+    <string name="staydetail_field_left">Left</string>
+    <string name="staydetail_field_days">Days</string>
+    <string name="staydetail_field_notes">Notes</string>
+    <string name="staydetail_status_supporting">Entered %1$s · %2$s.</string>
     <string name="staydetail_days_here">days here</string>
     <string name="staydetail_days">days</string>
     <string name="staydetail_applicable_visas">Applicable visa(s)</string>

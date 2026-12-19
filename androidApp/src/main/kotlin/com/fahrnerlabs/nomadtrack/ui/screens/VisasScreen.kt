@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,26 +42,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.model.PersonalDocumentType
 import com.fahrnerlabs.nomadtrack.domain.model.VisaType
 import com.fahrnerlabs.nomadtrack.domain.usecase.DocumentKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.ExpiredDocumentState
+import com.fahrnerlabs.nomadtrack.domain.usecase.SCHENGEN_THRESHOLD_DAYS
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusLevel
 import com.fahrnerlabs.nomadtrack.domain.usecase.VisasDocumentSource
 import com.fahrnerlabs.nomadtrack.domain.usecase.isLoud
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
-import com.fahrnerlabs.nomadtrack.ui.components.EmptyState
+import com.fahrnerlabs.nomadtrack.ui.components.LoudCard
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
+import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
-import com.fahrnerlabs.nomadtrack.ui.components.SectionLabel
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisasSchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
@@ -72,8 +73,6 @@ import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.formatFullDate
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
 import com.fahrnerlabs.nomadtrack.ui.util.visaTitleLabel
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
-import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 
 @Composable
 fun VisasScreen(
@@ -85,15 +84,10 @@ fun VisasScreen(
     val colors = MaterialTheme.nomadColors
     val subtitle = when {
         state.isLoading || state.documentCount == 0 -> null
-        state.past.isNotEmpty() -> stringResource(
+        else -> stringResource(
             R.string.visas_summary_active_past,
             state.activeCount,
             state.past.size,
-        )
-        else -> pluralStringResource(
-            R.plurals.visas_document_count,
-            state.documentCount,
-            state.documentCount,
         )
     }
     ScreenScaffold(
@@ -126,13 +120,9 @@ fun VisasScreen(
                 contentPadding = innerPadding,
                 modifier = Modifier.fillMaxSize(),
             )
-            state.documentCount == 0 -> EmptyState(
-                icon = NomadIcons.IdCard,
-                title = stringResource(R.string.visas_empty_title),
-                caption = stringResource(R.string.visas_empty_caption),
-                contentPadding = innerPadding.plusBottom(24.dp),
-                actionLabel = stringResource(R.string.visas_add),
-                onAction = actions.onAddVisaClick,
+            state.documentCount == 0 -> VisasEmptyContent(
+                contentPadding = innerPadding,
+                onAddVisaClick = actions.onAddVisaClick,
             )
             else -> VisasContent(
                 state = state,
@@ -150,16 +140,37 @@ fun VisasScreen(
 }
 
 @Composable
+private fun VisasEmptyContent(
+    contentPadding: PaddingValues,
+    onAddVisaClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        KitEmptyState(
+            icon = NomadIcons.IdCard,
+            title = stringResource(R.string.visas_empty_title),
+            body = stringResource(R.string.visas_empty_caption),
+            primaryLabel = stringResource(R.string.visas_add),
+            onPrimary = onAddVisaClick,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
 private fun VisasContent(
     state: VisasUiState,
     contentPadding: PaddingValues,
     onAddVisaClick: () -> Unit,
     onDocumentClick: (VisasDocumentUi) -> Unit,
 ) {
-    val colors = MaterialTheme.nomadColors
     var pastExpanded by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("visas_list"),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -192,7 +203,8 @@ private fun VisasContent(
                 }
             }
         }
-        if (state.loud == null && state.sections.isEmpty() && state.past.isNotEmpty()) {
+        val noActiveDocuments = state.loud == null && state.schengen == null && state.sections.isEmpty()
+        if (noActiveDocuments && state.past.isNotEmpty()) {
             item(key = "visas-no-active") {
                 Column(
                     modifier = Modifier
@@ -204,26 +216,39 @@ private fun VisasContent(
                 ) {
                     Text(
                         text = stringResource(R.string.visas_no_active_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.ink,
+                        style = KitTitleStyle,
+                        color = MaterialTheme.nomadColors.ink,
                     )
                     Text(
                         text = stringResource(R.string.visas_no_active_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.muted,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        style = KitBodyStyle,
+                        color = MaterialTheme.nomadColors.muted,
+                        textAlign = TextAlign.Center,
                     )
+                }
+            }
+        }
+        state.schengen?.let { schengen ->
+            item(key = "section-limit") {
+                KitSectionLabel(
+                    text = stringResource(R.string.visas_section_limit),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            item(key = "schengen-row") {
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    VisasSchengenRow(schengen = schengen)
                 }
             }
         }
         state.sections.forEach { section ->
             item(key = "section-${section.kind}") {
-                SectionLabel(
+                KitSectionLabel(
                     text = sectionTitle(section.kind),
                     modifier = Modifier.padding(
                         start = 16.dp,
                         end = 16.dp,
-                        top = if (state.loud != null) 4.dp else 0.dp,
+                        top = if (state.loud != null || state.schengen != null) 4.dp else 0.dp,
                     ),
                 )
             }
@@ -255,6 +280,114 @@ private fun VisasContent(
 }
 
 @Composable
+private fun VisasSchengenRow(
+    schengen: VisasSchengenUi,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.nomadColors
+    val tinted = schengen.level.isLoud
+    val container = when (schengen.level) {
+        StatusLevel.DANGER -> colors.dangerCalmTint
+        StatusLevel.WARNING -> colors.warningCalmTint
+        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.card
+    }
+    val lineColor = when (schengen.level) {
+        StatusLevel.DANGER -> colors.danger
+        StatusLevel.WARNING -> colors.warning
+        StatusLevel.GOOD -> colors.good
+        StatusLevel.NORMAL -> colors.muted
+    }
+    val levelLabel = statusLevelLabel(schengen.level)
+    val lineText = if (schengen.daysLeft < 0) {
+        stringResource(
+            R.string.visas_schengen_line_over,
+            schengen.daysUsed,
+            SCHENGEN_THRESHOLD_DAYS,
+            -schengen.daysLeft,
+        )
+    } else {
+        stringResource(
+            R.string.visas_schengen_line,
+            schengen.daysUsed,
+            SCHENGEN_THRESHOLD_DAYS,
+            schengen.daysLeft,
+        )
+    }
+    KitCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .testTag("visas_schengen_row")
+            .semantics(mergeDescendants = true) { contentDescription = levelLabel },
+        container = container,
+        borderColor = if (tinted) container else colors.line,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CountryBadge(
+                countryCode = "EU",
+                size = CountryBadgeDefaults.rowSize,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.visas_schengen_title),
+                    style = KitTitleStyle,
+                    color = colors.ink,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.visas_schengen_subtitle),
+                    style = KitSubStyle,
+                    color = colors.muted,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            statusIcon(schengen.level)?.let { icon ->
+                NomadIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    tint = lineColor,
+                    size = 18.dp,
+                )
+            }
+            Text(
+                text = lineText,
+                style = KitBodyStyle.copy(
+                    fontWeight = if (schengen.level == StatusLevel.NORMAL) {
+                        FontWeight.Normal
+                    } else {
+                        FontWeight.SemiBold
+                    },
+                ),
+                color = lineColor,
+            )
+        }
+        if (schengen.citizenshipUnknown) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.visas_schengen_unknown),
+                style = KitSubStyle,
+                color = colors.muted,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        TodayLimitBar(
+            ratio = schengen.daysUsed.toFloat() / SCHENGEN_THRESHOLD_DAYS,
+            level = schengen.level,
+        )
+    }
+}
+
+@Composable
 private fun VisasPastToggle(
     count: Int,
     expanded: Boolean,
@@ -281,22 +414,22 @@ private fun VisasPastToggle(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.visas_past_title, count),
-                style = MaterialTheme.typography.titleMedium,
+                style = KitTitleStyle,
                 fontWeight = FontWeight.Medium,
                 color = colors.ink,
             )
             Text(
                 text = stringResource(R.string.visas_past_caption),
-                style = MaterialTheme.typography.bodySmall,
+                style = KitSubStyle,
                 color = colors.muted,
             )
         }
         NomadIcon(
-            icon = NomadIcons.ChevronRight,
+            icon = NomadIcons.ChevronDown,
             contentDescription = null,
             tint = colors.muted,
             size = 20.dp,
-            modifier = Modifier.rotate(if (expanded) -90f else 90f),
+            modifier = Modifier.rotate(if (expanded) 180f else 0f),
         )
     }
 }
@@ -309,48 +442,47 @@ private fun VisasPastCard(
 ) {
     val colors = MaterialTheme.nomadColors
     val expiryDate = doc.validUntilEpochMs?.let { formatFullDate(it) }
-    Card(
-        onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .testTag("visas_past_card")
-            .dashedBorder(colors.line),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = colors.ink),
-    ) {
-        Row(
+    Box(modifier = modifier.fillMaxWidth().dashedBorder(colors.line, 16.dp)) {
+        KitCard(
+            onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .heightIn(min = 48.dp)
+                .testTag("visas_past_card"),
+            container = Color.Transparent,
+            borderColor = Color.Transparent,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            CountryBadge(
-                countryCode = doc.countryCode,
-                size = CountryBadgeDefaults.rowSize,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = documentTitle(doc),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = colors.ink,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CountryBadge(
+                    countryCode = doc.countryCode,
+                    size = CountryBadgeDefaults.rowSize,
                 )
-                if (expiryDate != null) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.visas_subtitle_expired, expiryDate),
-                        style = MaterialTheme.typography.bodySmall,
+                        text = documentTitle(doc),
+                        style = KitTitleStyle,
+                        color = colors.ink,
+                    )
+                    if (expiryDate != null) {
+                        Text(
+                            text = stringResource(R.string.visas_subtitle_expired, expiryDate),
+                            style = KitSubStyle,
+                            color = colors.muted,
+                        )
+                    }
+                    Text(
+                        text = pastReason(doc),
+                        style = KitSubStyle,
                         color = colors.muted,
                     )
                 }
-                Text(
-                    text = pastReason(doc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.muted,
-                )
+                Chevron()
             }
-            Chevron()
         }
     }
 }
@@ -371,12 +503,12 @@ private fun pastReason(doc: VisasDocumentUi): String = when (doc.expiredState) {
     ExpiredDocumentState.NEEDS_ATTENTION, null -> ""
 }
 
-private fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
+private fun Modifier.dashedBorder(color: Color, radius: Dp): Modifier = drawBehind {
     val strokeWidth = 1.dp.toPx()
     val dash = 4.dp.toPx()
     drawRoundRect(
         color = color,
-        cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx()),
+        cornerRadius = CornerRadius(radius.toPx(), radius.toPx()),
         style = Stroke(
             width = strokeWidth,
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash), 0f),
@@ -391,11 +523,6 @@ private fun VisasLoudCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.nomadColors
-    val container = when (doc.level) {
-        StatusLevel.DANGER -> colors.dangerLoudFill
-        StatusLevel.WARNING -> colors.warningLoudFill
-        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.card
-    }
     val statusColor = when (doc.level) {
         StatusLevel.DANGER -> colors.danger
         StatusLevel.WARNING -> colors.warning
@@ -404,77 +531,55 @@ private fun VisasLoudCard(
     val figure = loudFigure(doc)
     val stayRatio = stayBarRatio(doc)
     val levelLabel = statusLevelLabel(doc.level)
-    Card(
+    LoudCard(
+        label = documentTitle(doc),
+        level = doc.level,
+        icon = statusIcon(doc.level),
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .testTag("visas_loud_card")
             .semantics(mergeDescendants = true) { contentDescription = levelLabel },
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = colors.ink),
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                statusIcon(doc.level)?.let { icon ->
-                    NomadIcon(
-                        icon = icon,
-                        contentDescription = null,
-                        tint = statusColor,
-                        size = 18.dp,
-                    )
-                }
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = figure.big,
+                style = KitFigureStyle,
+                color = statusColor,
+            )
+            if (figure.unit.isNotBlank()) {
+                Spacer(Modifier.width(6.dp))
                 Text(
-                    text = documentTitle(doc).uppercase(),
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                    text = figure.unit,
+                    style = KitFigureUnitStyle,
                     color = statusColor,
-                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(bottom = 5.dp),
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    text = figure.big,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = statusColor,
-                )
-                if (figure.unit.isNotBlank()) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = figure.unit,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = statusColor,
-                        modifier = Modifier.padding(bottom = 5.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = figure.supporting,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.supportingOnLoudFill,
-            )
-            if (stayRatio != null) {
-                Spacer(Modifier.height(12.dp))
-                TodayLimitBar(ratio = stayRatio, level = doc.level)
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(
-                    when (doc.source) {
-                        VisasDocumentSource.VISA -> R.string.visas_open_visa
-                        VisasDocumentSource.PERSONAL_DOCUMENT -> R.string.visas_open_document
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = colors.accent,
-            )
         }
+        Text(
+            text = figure.supporting,
+            style = KitBodyStyle,
+            color = colors.supportingOnLoudFill,
+        )
+        if (stayRatio != null) {
+            Spacer(Modifier.height(6.dp))
+            TodayLimitBar(ratio = stayRatio, level = doc.level, onLoud = true)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(
+                when (doc.source) {
+                    VisasDocumentSource.VISA -> R.string.visas_open_visa
+                    VisasDocumentSource.PERSONAL_DOCUMENT -> R.string.visas_open_document
+                },
+            ),
+            style = KitBodyStyle,
+            fontWeight = FontWeight.Medium,
+            color = colors.accent,
+        )
     }
 }
 
@@ -500,69 +605,69 @@ private fun VisasDocumentRow(
     val lineColor = when (doc.level) {
         StatusLevel.DANGER -> colors.danger
         StatusLevel.WARNING -> colors.warning
-        StatusLevel.GOOD, StatusLevel.NORMAL -> colors.good
+        StatusLevel.GOOD -> colors.good
+        StatusLevel.NORMAL -> colors.muted
     }
     val levelLabel = statusLevelLabel(doc.level)
     val stayRatio = stayBarRatio(doc)
-    Card(
+    KitCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .testTag("visas_document_row")
             .semantics(mergeDescendants = true) { contentDescription = levelLabel },
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = colors.ink),
+        container = container,
+        borderColor = if (tinted) container else colors.line,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CountryBadge(
-                    countryCode = doc.countryCode,
-                    size = CountryBadgeDefaults.rowSize,
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = documentTitle(doc),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = titleColor,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = documentSubtitle(doc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                    )
-                }
-                Chevron()
-            }
-            if (stayRatio != null) {
-                Spacer(Modifier.height(12.dp))
-                TodayLimitBar(ratio = stayRatio, level = doc.level)
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                statusIcon(doc.level)?.let { icon ->
-                    NomadIcon(
-                        icon = icon,
-                        contentDescription = null,
-                        tint = lineColor,
-                        size = 18.dp,
-                    )
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CountryBadge(
+                countryCode = doc.countryCode,
+                size = CountryBadgeDefaults.rowSize,
+            )
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = documentStatusLine(doc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = lineColor,
+                    text = documentTitle(doc),
+                    style = KitTitleStyle,
+                    color = titleColor,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = documentSubtitle(doc),
+                    style = KitSubStyle,
+                    color = subtitleColor,
                 )
             }
+            Chevron()
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            statusIcon(doc.level)?.let { icon ->
+                NomadIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    tint = lineColor,
+                    size = 18.dp,
+                )
+            }
+            Text(
+                text = documentStatusLine(doc),
+                style = KitBodyStyle,
+                fontWeight = FontWeight.SemiBold,
+                color = lineColor,
+            )
+        }
+        if (stayRatio != null) {
+            Spacer(Modifier.height(8.dp))
+            TodayLimitBar(ratio = stayRatio, level = doc.level)
         }
     }
 }
@@ -582,57 +687,34 @@ private fun VisasLoadingContent(
             .semantics(mergeDescendants = true) { contentDescription = loadingLabel },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                GreyBlock(width = 120, height = 11)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 150, height = 34)
-                Spacer(Modifier.height(10.dp))
-                GreyBlock(width = 240, height = 14)
-                Spacer(Modifier.height(16.dp))
-                GreyBlock(modifier = Modifier.fillMaxWidth(), height = 8)
-            }
-        }
-        repeat(3) {
-            Card(
-                shape = MaterialTheme.shapes.medium,
-                colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-            ) {
+        repeat(3) { index ->
+            KitCard(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    GreyBlock(modifier = Modifier.size(40.dp), height = 40, circle = true)
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(colors.track),
+                    )
                     Column(modifier = Modifier.weight(1f)) {
-                        GreyBlock(width = 140, height = 14)
+                        SkeletonBlock(
+                            modifier = Modifier.fillMaxWidth(if (index == 0) 0.7f else 0.55f),
+                            height = 12,
+                        )
                         Spacer(Modifier.height(8.dp))
-                        GreyBlock(width = 100, height = 11)
+                        SkeletonBlock(
+                            modifier = Modifier.fillMaxWidth(if (index == 0) 0.9f else 0.75f),
+                            height = 10,
+                        )
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun GreyBlock(
-    modifier: Modifier = Modifier,
-    width: Int = 0,
-    height: Int,
-    circle: Boolean = false,
-) {
-    val colors = MaterialTheme.nomadColors
-    val base = if (width > 0) modifier.width(width.dp) else modifier
-    Box(
-        modifier = base
-            .height(height.dp)
-            .clip(if (circle) CircleShape else RoundedCornerShape(6.dp))
-            .background(colors.track),
-    )
 }
 
 @Composable

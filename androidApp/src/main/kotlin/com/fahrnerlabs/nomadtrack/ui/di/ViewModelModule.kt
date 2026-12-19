@@ -8,7 +8,6 @@ import com.fahrnerlabs.nomadtrack.ui.viewmodel.ProfileViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StatsViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.StaysViewModel
 import com.fahrnerlabs.nomadtrack.ui.viewmodel.VisasViewModel
-import com.fahrnerlabs.nomadtrack.ui.viewmodel.WeakDaysViewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
@@ -26,5 +25,4 @@ val viewModelModule = module {
     factory { (countryCode: String) ->
         CountryDetailViewModel(countryCode, get(), get(), get(), get(), get(), get())
     }
-    factory { WeakDaysViewModel(get(), get(), get(), get()) }
 }

@@ -11,7 +11,7 @@ sealed interface NomadTrackRoute {
     data object Overview : NomadTrackRoute
 
     @Serializable
-    data object Stays : NomadTrackRoute
+    data class Stays(val attention: Boolean = false) : NomadTrackRoute
 
     @Serializable
     data object Stats : NomadTrackRoute
@@ -54,9 +54,6 @@ sealed interface NomadTrackRoute {
 
     @Serializable
     data class CountryDetail(val countryCode: String) : NomadTrackRoute
-
-    @Serializable
-    data object WeakDays : NomadTrackRoute
 
     @Serializable
     data object ShareReceiver : NomadTrackRoute

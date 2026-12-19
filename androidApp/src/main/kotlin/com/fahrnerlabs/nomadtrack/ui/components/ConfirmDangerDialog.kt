@@ -4,9 +4,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 
 /**
- * The destructive-action confirmation dialog (review §4.16) — warning icon,
- * error-colored confirm, Cancel dismiss. Previously four hand-rolled
- * AlertDialogs, only two of which remembered the error-colored confirm.
+ * The destructive-action confirmation dialog (docs/design/components.md): the kit
+ * [NomadDialog] with the danger mark, Quiet Cancel and filled Destructive confirm.
  */
 @Composable
 fun ConfirmDangerDialog(
@@ -24,7 +23,7 @@ fun ConfirmDangerDialog(
         confirmLabel = confirmLabel,
         confirmEnabled = confirmEnabled,
         onConfirm = onConfirm,
-        statusMark = NomadIcons.StatusWarn,
+        statusMark = NomadIcons.StatusDanger,
         statusTint = MaterialTheme.colorScheme.error,
     )
 }

@@ -8,8 +8,9 @@
     </plurals>
     <string name="visas_add">Add visa</string>
     <string name="visas_loading">Loading</string>
-    <string name="visas_empty_title">No documents yet</string>
-    <string name="visas_empty_caption">Add a visa you’ve been issued or applied for, or store your passport and permits in Profile. We’ll warn you before one expires.</string>
+    <string name="visas_empty_title">No visas or permits yet</string>
+    <string name="visas_empty_caption">Add a visa, a residence permit or a stay permission. NomadTrack then shows how many days are left.</string>
+    <string name="visas_section_limit">Limit</string>
     <string name="visas_section_stay_permission">Stay permission</string>
     <string name="visas_section_residence">Residence permit, long-term visa</string>
     <string name="visas_section_passport">Passport</string>
@@ -75,4 +76,9 @@
     <string name="visas_past_reason_replaced_document">Replaced by a newer document</string>
     <string name="visas_past_reason_not_here">You are not in %1$s and have no trip planned there</string>
     <string name="visas_past_reason_not_schengen">No current or planned stay in the Schengen area</string>
+    <string name="visas_schengen_title">Schengen 90/180</string>
+    <string name="visas_schengen_subtitle">Days in the last 180</string>
+    <string name="visas_schengen_line">%1$d of %2$d days · %3$d left</string>
+    <string name="visas_schengen_line_over">%1$d of %2$d days · %3$d over</string>
+    <string name="visas_schengen_unknown">Citizenship unknown. Add your passport or ID card in Profile to hide this if it does not apply to you.</string>
 </resources>

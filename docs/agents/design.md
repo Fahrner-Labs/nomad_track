@@ -35,9 +35,12 @@ Design Consultant for issues labelled `ui`, then the owner. Nothing in the gate 
 |---|---|
 | `overview_light.png`, `overview_dark.png` | Today / Overview |
 | `stays_light.png`, `stays_dark.png` | Stays list |
-| `visas_light.png`, `visas_dark.png` | Visas list |
+| `stays_*` | Stays list states (default, attention, attention-empty, empty, loading, long) in en and de at 1.0x and 2.0x font, light and dark (FAH-721) |
+| `stay_detail_*`, `stay_edit_*` | Stay detail (default, no attachments, low confidence) and edit mode in en and de at 1.0x and 2.0x font, light and dark (FAH-721) |
+| `country_search_*`, `options_sheet_*` | Country search sheet (matches, no matches) and the kit option/evidence picker sheet in en and de at 1.0x and 2.0x font, light and dark (FAH-721) |
+| `visas_*`, `visa_*` | Visas list states and visa detail/editor in en and de at 1.0x and 2.0x font, light and dark (FAH-722) |
 | `stats_light.png`, `stats_dark.png` | Stats |
-| `profile_light.png`, `profile_dark.png` | Profile and personal documents |
+| `profile_*`, `document_*` | Profile and personal document detail/editor in en and de at 1.0x and 2.0x font, light and dark (FAH-722) |
 | `settings_light.png`, `settings_dark.png` | Settings |
 | `reminders_light.png`, `reminders_dark.png` | Reminders and warnings |
 | `country_badge_light.png`, `country_badge_dark.png` | Country badge component (three sizes, neutral fallback) |

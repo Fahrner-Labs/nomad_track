@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
@@ -46,7 +47,7 @@ private val SegmentedLabelStyle = TextStyle(
  */
 @Composable
 fun <T> NomadSegmentedField(
-    label: String,
+    label: String?,
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
@@ -57,12 +58,14 @@ fun <T> NomadSegmentedField(
     val shape = RoundedCornerShape(12.dp)
     val stacked = LocalDensity.current.fontScale >= STACK_OPTIONS_FONT_SCALE
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = SegmentedLabelStyle,
-            color = colors.muted,
-        )
-        Spacer(Modifier.height(6.dp))
+        if (label != null) {
+            Text(
+                text = label,
+                style = SegmentedLabelStyle,
+                color = colors.muted,
+            )
+            Spacer(Modifier.height(6.dp))
+        }
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
@@ -85,6 +88,7 @@ fun <T> NomadSegmentedField(
                             selected = option == selected,
                             onClick = { onSelect(option) },
                             modifier = Modifier.fillMaxWidth(),
+                            minHeight = if (label == null) 48.dp else 52.dp,
                         )
                     }
                 }
@@ -110,6 +114,7 @@ fun <T> NomadSegmentedField(
                             selected = option == selected,
                             onClick = { onSelect(option) },
                             modifier = Modifier.weight(1f),
+                            minHeight = if (label == null) 48.dp else 52.dp,
                         )
                     }
                 }
@@ -124,11 +129,12 @@ private fun SegmentOption(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    minHeight: Dp = 52.dp,
 ) {
     val colors = MaterialTheme.nomadColors
     Box(
         modifier = modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = minHeight)
             .background(if (selected) colors.badge else colors.card)
             .selectable(
                 selected = selected,

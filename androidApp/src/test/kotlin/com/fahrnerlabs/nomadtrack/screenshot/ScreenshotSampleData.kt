@@ -41,6 +41,7 @@ import com.fahrnerlabs.nomadtrack.ui.model.TodayChartPointUi
 import com.fahrnerlabs.nomadtrack.ui.model.TodayChartUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisaPromptUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasDocumentUi
+import com.fahrnerlabs.nomadtrack.ui.model.VisasSchengenUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasSectionUi
 import com.fahrnerlabs.nomadtrack.ui.model.VisasUiState
 import com.fahrnerlabs.nomadtrack.ui.util.MS_PER_DAY
@@ -137,33 +138,6 @@ object ScreenshotSampleData {
         personalDocumentType = PersonalDocumentType.PASSPORT,
     )
 
-    val visasState = VisasUiState(
-        loud = thailandStayPermission,
-        sections = listOf(
-            VisasSectionUi(DocumentKind.STAY_PERMISSION, listOf(japanStayPermission)),
-            VisasSectionUi(DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA, listOf(portugalResidencePermit)),
-            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
-        ),
-    )
-
-    val visasClearState = VisasUiState(
-        sections = listOf(
-            VisasSectionUi(DocumentKind.STAY_PERMISSION, listOf(japanStayPermission)),
-            VisasSectionUi(
-                DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
-                listOf(
-                    portugalResidencePermit.copy(
-                        level = StatusLevel.GOOD,
-                        expiryLevel = StatusLevel.GOOD,
-                        daysLeft = 700,
-                        validUntilEpochMs = now + 700 * MS_PER_DAY,
-                    ),
-                ),
-            ),
-            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
-        ),
-    )
-
     private val vietnamPastStay = VisasDocumentUi(
         source = VisasDocumentSource.VISA,
         id = 5,
@@ -192,6 +166,138 @@ object ScreenshotSampleData {
         expiredState = ExpiredDocumentState.QUIET_NOT_RELEVANT,
     )
 
+    private val indonesiaPastStay = VisasDocumentUi(
+        source = VisasDocumentSource.VISA,
+        id = 8,
+        countryCode = "ID",
+        countryName = "Indonesia",
+        kind = DocumentKind.STAY_PERMISSION,
+        level = StatusLevel.NORMAL,
+        expiryLevel = StatusLevel.DANGER,
+        daysLeft = -90,
+        validUntilEpochMs = now - 90 * MS_PER_DAY,
+        visaType = VisaType.TOURIST,
+        expiredState = ExpiredDocumentState.QUIET_NOT_RELEVANT,
+    )
+
+    private val schengenRow = VisasSchengenUi(
+        daysUsed = 41,
+        daysLeft = 49,
+        level = StatusLevel.NORMAL,
+        citizenshipUnknown = false,
+    )
+
+    val visasState = VisasUiState(
+        loud = thailandStayPermission,
+        schengen = schengenRow,
+        sections = listOf(
+            VisasSectionUi(DocumentKind.STAY_PERMISSION, listOf(japanStayPermission)),
+            VisasSectionUi(DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA, listOf(portugalResidencePermit)),
+            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
+        ),
+        past = listOf(vietnamPastStay, thailandPastStay, indonesiaPastStay),
+    )
+
+    val visasSchengenCitizenState = visasState.copy(schengen = null)
+
+    val visasSchengenUnknownState = visasState.copy(
+        schengen = schengenRow.copy(citizenshipUnknown = true),
+    )
+
+    val visasLongState = visasState.copy(
+        sections = listOf(
+            VisasSectionUi(
+                DocumentKind.STAY_PERMISSION,
+                listOf(
+                    japanStayPermission,
+                    thailandStayPermission.copy(
+                        source = VisasDocumentSource.VISA,
+                        id = 20,
+                        countryCode = "AE",
+                        countryName = "United Arab Emirates",
+                        level = StatusLevel.GOOD,
+                        expiryLevel = StatusLevel.GOOD,
+                        stayLevel = StatusLevel.GOOD,
+                        daysLeft = 300,
+                        maxStayDays = 30,
+                        daysUsedOnStay = 12,
+                        visaType = VisaType.TOURIST,
+                    ),
+                ),
+            ),
+            VisasSectionUi(
+                DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+                listOf(
+                    portugalResidencePermit.copy(
+                        id = 21,
+                        countryCode = "BA",
+                        countryName = "Bosnia and Herzegovina",
+                    ),
+                ),
+            ),
+            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
+        ),
+    )
+
+    val visasManyState = visasState.copy(
+        sections = listOf(
+            VisasSectionUi(
+                DocumentKind.STAY_PERMISSION,
+                listOf(
+                    japanStayPermission,
+                    japanStayPermission.copy(id = 10, countryCode = "TH", countryName = "Thailand"),
+                    japanStayPermission.copy(id = 11, countryCode = "VN", countryName = "Vietnam"),
+                    japanStayPermission.copy(id = 12, countryCode = "TR", countryName = "Türkiye"),
+                    japanStayPermission.copy(id = 13, countryCode = "MX", countryName = "Mexico"),
+                ),
+            ),
+            VisasSectionUi(
+                DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+                listOf(
+                    portugalResidencePermit,
+                    portugalResidencePermit.copy(id = 14, countryCode = "ES", countryName = "Spain"),
+                    portugalResidencePermit.copy(id = 15, countryCode = "TH", countryName = "Thailand"),
+                    portugalResidencePermit.copy(id = 16, countryCode = "AE", countryName = "United Arab Emirates"),
+                ),
+            ),
+            VisasSectionUi(
+                DocumentKind.PASSPORT,
+                listOf(
+                    germanyPassport,
+                    germanyPassport.copy(id = 17, source = VisasDocumentSource.VISA, visaType = VisaType.OTHER),
+                ),
+            ),
+            VisasSectionUi(
+                DocumentKind.OTHER_DOCUMENT,
+                listOf(
+                    germanyPassport.copy(
+                        id = 18,
+                        personalDocumentType = PersonalDocumentType.DRIVERS_LICENSE,
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    val visasClearState = VisasUiState(
+        schengen = schengenRow,
+        sections = listOf(
+            VisasSectionUi(DocumentKind.STAY_PERMISSION, listOf(japanStayPermission)),
+            VisasSectionUi(
+                DocumentKind.RESIDENCE_PERMIT_OR_LONG_TERM_VISA,
+                listOf(
+                    portugalResidencePermit.copy(
+                        level = StatusLevel.GOOD,
+                        expiryLevel = StatusLevel.GOOD,
+                        daysLeft = 700,
+                        validUntilEpochMs = now + 700 * MS_PER_DAY,
+                    ),
+                ),
+            ),
+            VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
+        ),
+    )
+
     private val expiredAttention = VisasDocumentUi(
         source = VisasDocumentSource.VISA,
         id = 7,
@@ -208,6 +314,7 @@ object ScreenshotSampleData {
     )
 
     val visasPastState = VisasUiState(
+        schengen = schengenRow,
         sections = visasClearState.sections,
         past = listOf(vietnamPastStay, thailandPastStay),
     )
@@ -218,6 +325,7 @@ object ScreenshotSampleData {
 
     val visasExpiredAttentionState = VisasUiState(
         loud = expiredAttention,
+        schengen = schengenRow,
         sections = listOf(
             VisasSectionUi(DocumentKind.PASSPORT, listOf(germanyPassport)),
         ),

@@ -37,7 +37,7 @@ class VisasScreenTest {
         val loud = composeRule.onNodeWithTag("visas_loud_card")
         loud.assertIsDisplayed()
         loud.assertContentDescriptionEquals("Danger")
-        composeRule.onNodeWithText("THAILAND · NO VISA NEEDED").assertIsDisplayed()
+        composeRule.onNodeWithText("Thailand · No visa needed").assertIsDisplayed()
         composeRule.onNodeWithText("1").assertIsDisplayed()
         composeRule.onNodeWithText("day left on this stay").assertIsDisplayed()
         composeRule.onNodeWithText("Day 29 of 30", substring = true).assertIsDisplayed()
@@ -138,7 +138,7 @@ class VisasScreenTest {
         val loud = composeRule.onNodeWithTag("visas_loud_card")
         loud.assertIsDisplayed()
         loud.assertContentDescriptionEquals("Danger")
-        composeRule.onNodeWithText("THAILAND · TOURIST").assertIsDisplayed()
+        composeRule.onNodeWithText("Thailand · Tourist").assertIsDisplayed()
         assertTrue(
             composeRule.onAllNodesWithText("Expired", substring = true).fetchSemanticsNodes().isNotEmpty(),
         )
@@ -158,6 +158,39 @@ class VisasScreenTest {
         composeRule.onNodeWithText("Past · 2").assertIsDisplayed()
         assertTrue(composeRule.onAllNodesWithTag("visas_loud_card").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithTag("visas_document_row").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `schengen row leads the list and reads its limit usage`() {
+        setContent(ScreenshotSampleData.visasState)
+
+        val row = composeRule.onNodeWithTag("visas_schengen_row")
+        row.assertIsDisplayed()
+        row.assertContentDescriptionEquals("Normal")
+        composeRule.onNodeWithText("Schengen 90/180").assertIsDisplayed()
+        composeRule.onNodeWithText("Days in the last 180").assertIsDisplayed()
+        composeRule.onNodeWithText("41 of 90 days · 49 left").assertIsDisplayed()
+        val schTop = row.fetchSemanticsNode().boundsInRoot.top
+        val firstDocTop = composeRule.onAllNodesWithTag("visas_document_row")[0]
+            .fetchSemanticsNode().boundsInRoot.top
+        assertTrue("Schengen row ($schTop) must be above the stay permission rows ($firstDocTop)", schTop < firstDocTop)
+    }
+
+    @Test
+    fun `schengen row is hidden for an exempt citizen and carries the unknown note otherwise`() {
+        setContent(ScreenshotSampleData.visasSchengenCitizenState)
+        assertTrue(composeRule.onAllNodesWithTag("visas_schengen_row").fetchSemanticsNodes().isEmpty())
+        assertTrue(composeRule.onAllNodesWithText("Schengen 90/180").fetchSemanticsNodes().isEmpty())
+    }
+
+    @Test
+    fun `unknown citizenship keeps the schengen row and asks for a passport or ID card`() {
+        setContent(ScreenshotSampleData.visasSchengenUnknownState)
+
+        composeRule.onNodeWithTag("visas_schengen_row").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "Citizenship unknown. Add your passport or ID card in Profile to hide this if it does not apply to you.",
+        ).assertIsDisplayed()
     }
 
     @Test
@@ -181,7 +214,7 @@ class VisasScreenTest {
         var added = false
         setContent(ScreenshotSampleData.visasEmptyState, onAddVisaClick = { added = true })
 
-        composeRule.onNodeWithText("No documents yet").assertIsDisplayed()
+        composeRule.onNodeWithText("No visas or permits yet").assertIsDisplayed()
         composeRule.onNodeWithText("Add visa", substring = false).assertIsDisplayed()
         composeRule.onAllNodesWithText("Add visa")[0].performClick()
         assertTrue(added)

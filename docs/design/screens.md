@@ -33,44 +33,44 @@ FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `s
 | 9 | Today — loading skeleton | FAH-706 `states` loading | kit, awaiting approval; built on the kit |
 | 10 | Today — Add stay sheet | FAH-706 `sheet` | kit, awaiting approval; built on the kit |
 | 11 | Today — gap rows / recent stays / documents / visa prompt / backup notice / weak-days row (the row opens the Stays "Needs attention" filter) | FAH-658 `today` | approved; built on the kit |
-| 12 | Stays list | FAH-707 `stays` (default, attention, empty, loading, long) | drawn, awaiting merge |
-| 13 | Stays list — loading skeleton | FAH-707 `stays` loading | drawn, awaiting merge |
-| 14 | Add stay sheet (from the Stays header action "Add stay" / Country detail; the FAB is removed) | FAH-706 `sheet` | kit, awaiting approval |
-| 15 | CountrySearchSheet (incl. search, selected check) | FAH-706 `dialog` country | kit, awaiting approval |
-| 16 | CountrySearchSheet — no matches | FAH-706 `dialog` country-empty | kit, awaiting approval |
-| 17 | DatePickerDialog (single) | FAH-706 `dialog` date | kit, awaiting approval |
+| 12 | Stays list | FAH-707 `stays` (default, attention, empty, loading, long) | approved; built in FAH-721 |
+| 13 | Stays list — loading skeleton | FAH-707 `stays` loading | approved; built in FAH-721 |
+| 14 | Add stay sheet (from the Stays header action "Add stay" / Country detail; the FAB is removed) | FAH-706 `sheet` | kit, awaiting approval; built on the kit |
+| 15 | CountrySearchSheet (incl. search, selected check) | FAH-706 `dialog` country | kit, awaiting approval; built in FAH-721 |
+| 16 | CountrySearchSheet — no matches | FAH-706 `dialog` country-empty | kit, awaiting approval; built in FAH-721 |
+| 17 | DatePickerDialog (single) | FAH-706 `dialog` date | kit, awaiting approval; built in FAH-721 |
 | 18 | DatePickerDialog (range) | FAH-719 `dialogs.html` `rangepicker` (default, empty, start-only) | approved |
-| 19 | OptionsBottomSheet (generic single-choice) | FAH-706 `dialog` option | kit, awaiting approval |
-| 20 | Stay detail | FAH-706 `detail` (stay content in the build ticket) | kit, awaiting approval |
-| 21 | Stay detail — edit mode | FAH-706 `form` | kit, awaiting approval |
-| 22 | Stay detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
-| 23 | Stay detail — split-stay date dialog | FAH-706 `dialog` date | kit, awaiting approval |
-| 24 | Stay detail — Crossing dates dialog | FAH-719 `dialogs.html` `crossing` (default, multi-day, error, unknown-country) | approved |
-| 25 | Stay detail — Day-by-day breakdown dialog | FAH-719 `dialogs.html` `daybreak` (default, verified, medium, low) | approved |
-| 26 | Stay detail — Merge confirmation dialog | FAH-706 `dialog` confirm | kit, awaiting approval |
-| 27 | Stay detail — evidence kind picker (`RadioOptionPickerDialog`) | FAH-706 `dialog` option | kit, awaiting approval |
-| 28 | Stay detail — evidence delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
+| 19 | OptionsBottomSheet (generic single-choice) | FAH-706 `dialog` option | kit, awaiting approval; built in FAH-721 |
+| 20 | Stay detail | FAH-706 `detail` (stay content in the build ticket) | kit, awaiting approval; built in FAH-721 |
+| 21 | Stay detail — edit mode | FAH-706 `form` | kit, awaiting approval; built in FAH-721 |
+| 22 | Stay detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval; built in FAH-721 |
+| 23 | Stay detail — split-stay date dialog | FAH-706 `dialog` date | kit, awaiting approval; built in FAH-721 |
+| 24 | Stay detail — Crossing dates dialog | FAH-719 `dialogs.html` `crossing` (default, multi-day, error, unknown-country) | approved; built in FAH-721 |
+| 25 | Stay detail — Day-by-day breakdown dialog | FAH-719 `dialogs.html` `daybreak` (default, verified, medium, low) | approved; built in FAH-721 |
+| 26 | Stay detail — Merge confirmation dialog | FAH-706 `dialog` confirm | kit, awaiting approval; built in FAH-721 |
+| 27 | Stay detail — evidence kind picker (`RadioOptionPickerDialog`) | FAH-706 `dialog` option | kit, awaiting approval; built in FAH-721 |
+| 28 | Stay detail — evidence delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval; built in FAH-721 |
 | 29 | Country detail | FAH-658 `country` | approved; built on the kit |
 | 30 | Country detail — empty/loading states | FAH-706 `states` | kit, awaiting approval; built on the kit |
-| 31 | Weak days (screen) | merged into the Stays list as the "Needs attention" filter: FAH-707 `stays` attention, attention-empty | merged into Stays |
-| 32 | Visas list — populated | FAH-707 `visas` default, past-open, only-past, expired-here, long, many; Schengen row: schengen-citizen, schengen-unknown | drawn, awaiting merge; one list by type, Past group |
-| 33 | Visas list — empty | FAH-707 `visas` empty | drawn, awaiting merge |
-| 34 | Visas list — loading skeleton | FAH-707 `visas` loading | drawn, awaiting merge |
-| 35 | Single visa detail | FAH-706 `detail` | kit, awaiting approval |
-| 36 | Single visa detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
-| 37 | Single visa detail — attachment kind picker | FAH-706 `dialog` option | kit, awaiting approval |
-| 38 | Visa editor — add | FAH-706 `form` | kit, awaiting approval |
-| 39 | Visa editor — edit | FAH-706 `form` edit | kit, awaiting approval |
-| 40 | Visa editor — validation error | FAH-706 `form` errors | kit, awaiting approval |
-| 41 | Profile | FAH-658 `profile` (keeps the card and "Your proof"; Home country and Tax-year start moved to Rules, FAH-707 `rules`) | approved; Home country and Tax-year start moved |
-| 42 | Profile — loading skeleton | FAH-706 `states` loading | kit, awaiting approval |
+| 31 | Weak days (screen) | merged into the Stays list as the "Needs attention" filter: FAH-707 `stays` attention, attention-empty | merged into Stays; built in FAH-721 |
+| 32 | Visas list — populated | FAH-707 `visas` default, past-open, only-past, expired-here, long, many; Schengen row: schengen-citizen, schengen-unknown | approved; categories, Schengen row, inline Add and collapsed Past group; built in FAH-722 |
+| 33 | Visas list — empty | FAH-707 `visas` empty | approved; built in FAH-722 |
+| 34 | Visas list — loading skeleton | FAH-707 `visas` loading | approved; built in FAH-722 |
+| 35 | Single visa detail | FAH-706 `detail` | kit, awaiting approval; built in FAH-722 |
+| 36 | Single visa detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval; built in FAH-722 |
+| 37 | Single visa detail — attachment kind picker | FAH-706 `dialog` option | kit, awaiting approval; built in FAH-722 |
+| 38 | Visa editor — add | FAH-706 `form` | kit, awaiting approval; built in FAH-722 |
+| 39 | Visa editor — edit | FAH-706 `form` edit | kit, awaiting approval; built in FAH-722 |
+| 40 | Visa editor — validation error | FAH-706 `form` errors | kit, awaiting approval; built in FAH-722 |
+| 41 | Profile | FAH-658 `profile` (keeps the card and "Your proof"; Home country and Tax-year start moved to Rules, FAH-707 `rules`) | approved; Home country and Tax-year start moved; built in FAH-722 |
+| 42 | Profile — loading skeleton | FAH-706 `states` loading | kit, awaiting approval; built in FAH-722 |
 | 43 | Profile — home-country picker (now from Rules) | FAH-706 `dialog` country; row in FAH-707 `rules` | kit, awaiting approval; opened from Rules |
 | 44 | Profile — tax-year-start picker (now from Rules) | FAH-706 `dialog` option; row in FAH-707 `rules` | kit, awaiting approval; opened from Rules |
-| 45 | Personal document detail | FAH-706 `detail` | kit, awaiting approval |
-| 46 | Personal document detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval |
-| 47 | Personal document editor — add | FAH-706 `form` | kit, awaiting approval |
-| 48 | Personal document editor — edit | FAH-706 `form` edit | kit, awaiting approval |
-| 49 | Personal document editor — type/country pickers | FAH-706 `dialog` option, country | kit, awaiting approval |
+| 45 | Personal document detail | FAH-706 `detail` | kit, awaiting approval; built in FAH-722 |
+| 46 | Personal document detail — delete confirm | FAH-706 `dialog` destructive | kit, awaiting approval; built in FAH-722 |
+| 47 | Personal document editor — add | FAH-706 `form` | kit, awaiting approval; built in FAH-722 |
+| 48 | Personal document editor — edit | FAH-706 `form` edit | kit, awaiting approval; built in FAH-722 |
+| 49 | Personal document editor — type/country pickers | FAH-706 `dialog` option, country | kit, awaiting approval; built in FAH-722 |
 | 50 | Trips list — populated | FAH-707 `trips` (default, calm, over, overlap, no-data) | approved; overlap marker, add button under the header; built in FAH-723 |
 | 51 | Trips list — empty | FAH-707 `trips` empty | approved; built in FAH-723 |
 | 52 | Trips list — loading | FAH-707 `trips` loading | approved; built in FAH-723 |

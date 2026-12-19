@@ -3,8 +3,8 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,23 +16,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,11 +46,9 @@ import com.fahrnerlabs.nomadtrack.domain.usecase.personalDocumentStatusLevel
 import com.fahrnerlabs.nomadtrack.ui.components.Chevron
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadge
 import com.fahrnerlabs.nomadtrack.ui.components.CountryBadgeDefaults
-import com.fahrnerlabs.nomadtrack.ui.components.CountrySearchSheet
 import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
-import com.fahrnerlabs.nomadtrack.ui.components.OptionsBottomSheet
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
 import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
@@ -69,15 +60,13 @@ import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
 import com.fahrnerlabs.nomadtrack.ui.util.displayLabel
 import com.fahrnerlabs.nomadtrack.ui.util.formatDayMonth
 import com.fahrnerlabs.nomadtrack.ui.util.plusBottom
-import kotlinx.coroutines.launch
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileScreen(
     state: ProfileUiState,
-    homeCountryCode: String?,
-    taxYearStartMonth: Int,
     actions: ProfileScreenActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -100,8 +89,6 @@ fun ProfileScreen(
         } else {
             ProfileContent(
                 state = state,
-                homeCountryCode = homeCountryCode,
-                taxYearStartMonth = taxYearStartMonth,
                 actions = actions,
                 contentPadding = innerPadding.plusBottom(24.dp),
             )
@@ -113,16 +100,9 @@ fun ProfileScreen(
 @Composable
 private fun ProfileContent(
     state: ProfileUiState,
-    homeCountryCode: String?,
-    taxYearStartMonth: Int,
     actions: ProfileScreenActions,
     contentPadding: PaddingValues,
 ) {
-    var showHomeCountryPicker by remember { mutableStateOf(false) }
-    var showTaxYearStartPicker by remember { mutableStateOf(false) }
-    // Resolved once at composition: the month picker's labelOf lambda is not
-    // composable, so it indexes into this list instead of calling stringResource.
-    val monthNames = monthNames()
     val documentsRequester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
     val (active, expired) = state.documents.partition { !it.isExpired }
@@ -144,13 +124,6 @@ private fun ProfileContent(
                 scope.launch { documentsRequester.bringIntoView() }
             },
         )
-        ResidenceTaxGroup(
-            homeCountryCode = homeCountryCode,
-            taxYearStartMonth = taxYearStartMonth,
-            monthNames = monthNames,
-            onHomeCountryClick = { showHomeCountryPicker = true },
-            onTaxYearStartClick = { showTaxYearStartPicker = true },
-        )
         PersonalDocumentsGroup(
             active = active,
             hasDocuments = state.documents.isNotEmpty(),
@@ -165,29 +138,6 @@ private fun ProfileContent(
         }
         AppGroup(onSettingsClick = actions.onSettingsClick)
     }
-
-    if (showHomeCountryPicker) {
-        CountrySearchSheet(
-            currentSelection = homeCountryCode,
-            title = stringResource(R.string.profile_home_country_title),
-            onDismiss = { showHomeCountryPicker = false },
-            onSelect = actions.onHomeCountryChange,
-            allowNone = true,
-            noneLabel = stringResource(R.string.profile_home_country_none),
-            noneDescription = stringResource(R.string.profile_home_country_none_description),
-        )
-    }
-
-    if (showTaxYearStartPicker) {
-        OptionsBottomSheet(
-            title = stringResource(R.string.profile_tax_year_starts_in),
-            options = (1..12).toList(),
-            selected = taxYearStartMonth,
-            labelOf = { monthLabel(monthNames, it) },
-            onDismiss = { showTaxYearStartPicker = false },
-            onSelect = actions.onTaxYearStartMonthChange,
-        )
-    }
 }
 
 @Composable
@@ -200,12 +150,11 @@ private fun ProfileCard(
         R.plurals.profile_citizenship_label,
         citizenships.size.coerceAtLeast(1),
     )
-    Card(
+    KitCard(
         modifier = modifier.fillMaxWidth().testTag("profile_card"),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
+        contentPadding = PaddingValues(16.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -324,41 +273,6 @@ private fun crossingsSubtitle(count: Int): String =
     } else {
         pluralStringResource(R.plurals.profile_crossings_this_year, count, count)
     }
-
-@Composable
-private fun ResidenceTaxGroup(
-    homeCountryCode: String?,
-    taxYearStartMonth: Int,
-    monthNames: List<String>,
-    onHomeCountryClick: () -> Unit,
-    onTaxYearStartClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    SettingsGroup(title = stringResource(R.string.profile_residence_section), modifier = modifier) {
-        ProfileActionRow(
-            icon = NomadIcons.House,
-            title = stringResource(R.string.profile_home_country_title),
-            subtitle = homeCountryCode
-                ?.let { "$it · ${CountryCatalog.nameFor(it)}" }
-                ?: stringResource(R.string.profile_home_country_not_set),
-            onClick = onHomeCountryClick,
-            modifier = Modifier.testTag("profile_home_country_row"),
-        )
-        SettingsDivider()
-        ProfileActionRow(
-            icon = NomadIcons.CalendarDays,
-            title = stringResource(R.string.profile_tax_year_start_title),
-            subtitle = "${monthLabel(monthNames, taxYearStartMonth)} · " +
-                if (taxYearStartMonth == 1) {
-                    stringResource(R.string.profile_calendar_year)
-                } else {
-                    stringResource(R.string.profile_cross_year)
-                },
-            onClick = onTaxYearStartClick,
-            modifier = Modifier.testTag("profile_tax_year_row"),
-        )
-    }
-}
 
 @Composable
 private fun PersonalDocumentsGroup(
@@ -576,162 +490,8 @@ private fun ProfileLoadingContent(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.nomadColors
-    val loadingLabel = stringResource(R.string.profile_loading)
-    Column(
-        modifier = modifier
-            .padding(contentPadding)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-            .testTag("profile_loading")
-            .semantics(mergeDescendants = true) { contentDescription = loadingLabel },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = colors.card, contentColor = colors.ink),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                GreyBlock(width = 56, height = 56, circle = true)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = pluralStringResource(R.plurals.profile_citizenship_label, 1),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.muted,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    GreyBlock(width = 140, height = 18)
-                    Spacer(Modifier.height(8.dp))
-                    GreyBlock(width = 200, height = 12)
-                }
-            }
-        }
-        SettingsGroup(title = stringResource(R.string.profile_record_section)) {
-            LoadingRow(
-                icon = NomadIcons.ChartNoAxesCombined,
-                title = stringResource(R.string.profile_stats_title),
-                subtitle = stringResource(R.string.profile_stats_subtitle),
-                chevron = true,
-            )
-            SettingsDivider()
-            LoadingRow(
-                icon = NomadIcons.ContactRound,
-                title = stringResource(R.string.profile_documents_title),
-                subtitle = null,
-                chevron = true,
-            )
-            SettingsDivider()
-            LoadingRow(
-                icon = NomadIcons.ArrowLeftRight,
-                title = stringResource(R.string.profile_crossings_title),
-                subtitle = null,
-                chevron = false,
-            )
-        }
-        SettingsGroup(title = stringResource(R.string.profile_residence_section)) {
-            LoadingRow(
-                icon = NomadIcons.House,
-                title = stringResource(R.string.profile_home_country_title),
-                subtitle = null,
-                chevron = true,
-            )
-            SettingsDivider()
-            LoadingRow(
-                icon = NomadIcons.CalendarDays,
-                title = stringResource(R.string.profile_tax_year_start_title),
-                subtitle = null,
-                chevron = true,
-            )
-        }
-        SettingsGroup(title = stringResource(R.string.profile_app_section)) {
-            LoadingRow(
-                icon = NomadIcons.Settings,
-                title = stringResource(R.string.settings_title),
-                subtitle = stringResource(R.string.profile_settings_subtitle),
-                chevron = true,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-    }
-}
-
-@Composable
-private fun LoadingRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String?,
-    chevron: Boolean,
-) {
-    val colors = MaterialTheme.nomadColors
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        NomadIcon(
-            icon = icon,
-            contentDescription = null,
-            tint = colors.muted,
-            size = 24.dp,
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = colors.ink,
-            )
-            Spacer(Modifier.height(2.dp))
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.muted,
-                )
-            } else {
-                GreyBlock(width = 110, height = 12)
-            }
-        }
-        if (chevron) Chevron()
-    }
-}
-
-@Composable
-private fun GreyBlock(
-    modifier: Modifier = Modifier,
-    width: Int = 0,
-    height: Int,
-    circle: Boolean = false,
-) {
-    val base = if (width > 0) modifier.width(width.dp) else modifier
-    Box(
-        modifier = base
-            .height(height.dp)
-            .clip(if (circle) CircleShape else RoundedCornerShape(6.dp))
-            .background(MaterialTheme.nomadColors.track),
+    KitLoadingContent(
+        testTag = "profile_loading",
+        modifier = modifier.padding(contentPadding),
     )
 }
-
-@Composable
-private fun monthNames(): List<String> = listOf(
-    stringResource(R.string.month_january),
-    stringResource(R.string.month_february),
-    stringResource(R.string.month_march),
-    stringResource(R.string.month_april),
-    stringResource(R.string.month_may),
-    stringResource(R.string.month_june),
-    stringResource(R.string.month_july),
-    stringResource(R.string.month_august),
-    stringResource(R.string.month_september),
-    stringResource(R.string.month_october),
-    stringResource(R.string.month_november),
-    stringResource(R.string.month_december),
-)
-
-private fun monthLabel(monthNames: List<String>, month: Int): String =
-    monthNames.getOrNull(month - 1) ?: month.toString()

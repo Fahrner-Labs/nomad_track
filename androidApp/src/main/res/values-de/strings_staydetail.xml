@@ -18,8 +18,19 @@
     <string name="staydetail_evidence_date_title">Von wann stammt dieser Nachweis?</string>
     <string name="staydetail_set_date">Datum festlegen</string>
     <string name="staydetail_delete_title">Diesen Aufenthalt löschen?</string>
-    <string name="staydetail_delete_body">Der Aufenthalt und alle angehängten Nachweise (Fotos, Dokumente) werden dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.</string>
+    <plurals name="staydetail_delete_body">
+        <item quantity="one">Der Aufenthalt, seine %1$d Nachweisdatei und seine Grenzübertritte werden von diesem Gerät entfernt. Die Tageszahlen ändern sich. Das lässt sich nicht rückgängig machen.</item>
+        <item quantity="other">Der Aufenthalt, seine %1$d Nachweisdateien und seine Grenzübertritte werden von diesem Gerät entfernt. Die Tageszahlen ändern sich. Das lässt sich nicht rückgängig machen.</item>
+    </plurals>
     <string name="staydetail_delete">Löschen</string>
+    <string name="staydetail_delete_stay">Aufenthalt löschen</string>
+    <string name="staydetail_details">Angaben</string>
+    <string name="staydetail_field_country">Land</string>
+    <string name="staydetail_field_entered">Eingereist</string>
+    <string name="staydetail_field_left">Ausgereist</string>
+    <string name="staydetail_field_days">Tage</string>
+    <string name="staydetail_field_notes">Notizen</string>
+    <string name="staydetail_status_supporting">Eingereist am %1$s · %2$s.</string>
     <string name="staydetail_days_here">Tage hier</string>
     <string name="staydetail_days">Tage</string>
     <string name="staydetail_applicable_visas">Zutreffende Visa</string>

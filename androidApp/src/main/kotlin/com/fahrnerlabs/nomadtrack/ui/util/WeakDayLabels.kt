@@ -6,8 +6,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 /**
- * "2/4 buckets · no docs" style subtitle for a weak/scored day — was
- * duplicated by the day-by-day evidence section and the WeakDays screen
+ * "2/4 buckets · no docs" style subtitle for a weak/scored day — shared by
+ * the day-by-day evidence section and the stay row's weak-days line
  * (review §4.12). Localised at composition.
  */
 @Composable
