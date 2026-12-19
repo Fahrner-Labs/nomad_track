@@ -18,6 +18,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -105,12 +106,7 @@ fun NomadTrackApp() {
                             // From a detail screen, collapse back to Home first
                             // (dropping any drill-down); then swipe the pager to
                             // the tapped page.
-                            if (!onHome) {
-                                navController.navigate(NomadTrackRoute.Home) {
-                                    popUpTo(NomadTrackRoute.Home)
-                                    launchSingleTop = true
-                                }
-                            }
+                            if (!onHome) navController.collapseToHomeShell()
                             scope.launch { pagerState.animateScrollToPage(index) }
                         },
                     )
@@ -127,6 +123,20 @@ fun NomadTrackApp() {
                     )
                 }
             }
+        }
+    }
+}
+
+internal fun NavHostController.collapseToHomeShell() {
+    if (currentDestination?.hasRoute(NomadTrackRoute.Home::class) == true) return
+    // Pop back to the existing Home entry: navigating to Home with
+    // popUpTo(Home) + launchSingleTop reuses the entry but leaves its lifecycle
+    // at CREATED, so the pager pages' collectAsStateWithLifecycle never starts
+    // their WhileSubscribed view models and stay on the loading skeleton.
+    if (!popBackStack(NomadTrackRoute.Home, inclusive = false)) {
+        navigate(NomadTrackRoute.Home) {
+            popUpTo(NomadTrackRoute.Home) { inclusive = true }
+            launchSingleTop = true
         }
     }
 }
