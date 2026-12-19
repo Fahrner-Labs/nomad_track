@@ -49,7 +49,9 @@ A review reads the result, it does not rerun or restate them.
 ## Draft pull requests
 
 Pull requests open as drafts. The last agent review stage marks them ready for the owner
-(`pc-implement`, `pc-code-review`, `pc-design-review`).
+(`pc-implement`, `pc-code-review`, `pc-design-review`). If the issue has no agent review stage after yours, mark the
+pull request ready yourself (`gh pr ready <number>`) before you hand the issue to the owner, and say so in your
+comment.
 
 ## Where the review goes
 
