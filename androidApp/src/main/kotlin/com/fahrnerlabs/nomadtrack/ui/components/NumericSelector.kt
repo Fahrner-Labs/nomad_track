@@ -465,6 +465,7 @@ private fun ValueRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WasRow(
     spec: NumericSelectorSpec,
@@ -472,19 +473,18 @@ private fun WasRow(
     onReset: () -> Unit,
     onDefault: () -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(R.string.comp_numeric_was, spec.formatWithUnit(originalValue)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.width(8.dp))
         LinkAction(stringResource(R.string.comp_numeric_reset), onClick = onReset)
-        Spacer(Modifier.width(8.dp))
         LinkAction(
             stringResource(R.string.comp_numeric_default, spec.formatNumber(spec.snappedDefault)),
             onClick = onDefault,

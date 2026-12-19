@@ -610,6 +610,13 @@ Deviations from the frames, all in the build:
   `SystemPickerHandoff` screen (the frame's default and cancelled states) before Android's
   create-document picker.
 - Dates keep the app's zero-padded day (`03 Dec`) as everywhere else; the frames draw `3 Dec`.
+- At large font (1.5x and above) the trailing value of a Settings row (Rules: Home
+  country, Tax-year start, Counting; App lock: Lock after) moves below the title instead of
+  staying beside it, so neither the title nor the value is squeezed at 2.0x. In the
+  NumericSelector sheet the "Was … Reset · Default …" line wraps onto a second line at large
+  font instead of pushing controls past the sheet edge.
+- The German document-reminders summary says "Aufenthaltstitel" (the app's term, as on the
+  Reminders screen) where the frame's shortened wording is "Titel".
   No schema, migration or ADR change.
 
 Goldens: `settings_*`, `rules_*`, `applock_*`, `reminders_*`, `numeric_selector_*`,

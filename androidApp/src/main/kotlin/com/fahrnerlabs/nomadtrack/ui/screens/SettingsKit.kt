@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +33,8 @@ import com.fahrnerlabs.nomadtrack.ui.components.NomadIcon
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIconSize
 import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
+
+private const val LARGE_FONT_SCALE = 1.5f
 
 internal val SettingsRowValueStyle = TextStyle(
     fontSize = 15.sp,
@@ -92,6 +95,8 @@ internal fun SettingsRow(
 ) {
     val colors = MaterialTheme.nomadColors
     val effectiveTitleColor = titleColor ?: if (enabled) colors.ink else colors.muted
+    val largeFont = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -128,8 +133,16 @@ internal fun SettingsRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (value != null && largeFont) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = value,
+                    style = SettingsRowValueStyle,
+                    color = colors.muted,
+                )
+            }
         }
-        if (value != null) {
+        if (value != null && !largeFont) {
             Text(
                 text = value,
                 style = SettingsRowValueStyle,

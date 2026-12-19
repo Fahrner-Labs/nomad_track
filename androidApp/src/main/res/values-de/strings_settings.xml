@@ -69,7 +69,7 @@
     <string name="settings_reminders_limits_title">Limit-Warnungen</string>
     <string name="settings_reminders_limits_summary">Warnen bei %1$d%% Rest · mindestens 7 Tage</string>
     <string name="settings_reminders_documents_title">Dokument-Erinnerungen</string>
-    <string name="settings_reminders_documents_summary">Reisepass %1$d Tage · Titel %2$d Tage</string>
+    <string name="settings_reminders_documents_summary">Reisepass %1$d Tage · Aufenthaltstitel %2$d Tage</string>
     <string name="settings_last_backup">Letztes Backup %1$s</string>
     <string name="settings_no_backup">Noch kein Backup</string>
     <string name="settings_about_subtitle">Version %1$s · Lizenzen</string>

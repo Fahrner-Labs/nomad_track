@@ -5,7 +5,20 @@ import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -18,6 +31,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -38,6 +52,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -289,5 +304,57 @@ class NumericSelectorTest {
             emptyList()
         }
         return own + children
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [36], qualifiers = "de-rDE-w411dp-h891dp-420dpi", application = Application::class)
+class NumericSelectorGermanLargeFontTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `passport warning lead keeps the was controls and Done visible at 2x in German`() {
+        composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            NomadTrackTheme(darkTheme = false) {
+                CompositionLocalProvider(
+                    LocalDensity provides Density(baseDensity.density, fontScale = 2f),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
+                    ) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter),
+                            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                        ) {
+                            NumericSelectorContent(
+                                spec = NumericSelectorSpec(
+                                    label = "Reisepass",
+                                    unit = "Tage",
+                                    min = 60.0,
+                                    max = 365.0,
+                                    step = 5.0,
+                                    defaultValue = 180.0,
+                                ),
+                                initialValue = 180.0,
+                                onConfirm = {},
+                                onCancel = {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Vorher 180 Tage").assertIsDisplayed()
+        composeRule.onNodeWithText("Zurücksetzen").assertIsDisplayed()
+        composeRule.onNodeWithText("Standard 180").assertIsDisplayed()
+        composeRule.onNodeWithText("Fertig").assertIsDisplayed()
     }
 }

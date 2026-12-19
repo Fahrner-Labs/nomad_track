@@ -153,3 +153,48 @@ class SettingsScreenTest {
         composeRule.runOnIdle { assertEquals(true, recorder.verbose) }
     }
 }
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36], qualifiers = "de-rDE-w411dp-h891dp-420dpi", application = Application::class)
+class SettingsGermanWordingTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `document reminders subtitle names residence permits in the app's German term`() {
+        composeRule.setContent {
+            NomadTrackTheme(darkTheme = false) {
+                SettingsScreen(
+                    ui = SettingsUi(
+                        isTrackingEnabled = true,
+                        hasAllPermissions = true,
+                        batteryOptimizationIgnored = true,
+                        homeCountryCode = "PT",
+                        taxYearStartMonth = 1,
+                        useSimplifiedProjection = true,
+                        appLockAvailable = true,
+                        appLockEnabled = false,
+                        lastBackupAt = Instant.parse("2026-12-03T12:00:00Z"),
+                        appVersion = "1.0.0",
+                    ),
+                    actions = SettingsActions(
+                        onTrackingClick = {},
+                        onRulesClick = {},
+                        onRemindersClick = {},
+                        onBackupAndExportClick = {},
+                        onAppLockClick = {},
+                        onLanguageClick = {},
+                        onAboutClick = {},
+                        onDeleteAllData = {},
+                        onBack = {},
+                    ),
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Reisepass 180 Tage · Aufenthaltstitel 90 Tage")
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+}

@@ -1,6 +1,8 @@
 package com.fahrnerlabs.nomadtrack.ui.screens
 
 import android.app.Application
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,15 +11,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "en-rUS-w411dp-h891dp-420dpi", application = Application::class)
 class RulesScreenTest {
 
@@ -51,10 +57,19 @@ class RulesScreenTest {
         onBack = {},
     )
 
-    private fun setContent(ui: RulesUi = defaultUi, actions: RulesActions = actions(Recorder())) {
+    private fun setContent(
+        ui: RulesUi = defaultUi,
+        actions: RulesActions = actions(Recorder()),
+        fontScale: Float = 1f,
+    ) {
         composeRule.setContent {
+            val baseDensity = LocalDensity.current
             NomadTrackTheme(darkTheme = false) {
-                RulesScreen(ui = ui, actions = actions)
+                CompositionLocalProvider(
+                    LocalDensity provides Density(baseDensity.density, fontScale),
+                ) {
+                    RulesScreen(ui = ui, actions = actions)
+                }
             }
         }
         composeRule.waitForIdle()
@@ -69,6 +84,19 @@ class RulesScreenTest {
         composeRule.onNodeWithText("1 January").assertIsDisplayed()
         composeRule.onNodeWithText("Calendar year · simplified").assertIsDisplayed()
         composeRule.onNodeWithText("The limits are fixed").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `large font keeps the counting title and value visible`() {
+        setContent(fontScale = 2f)
+        val title = composeRule.onNodeWithText("Counting", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val value = composeRule.onNodeWithText("Calendar year · simplified", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("Counting title must have width at 2x, was $title", title.width > 0f)
+        assertTrue("Counting value must have width at 2x, was $value", value.width > 0f)
+        composeRule.onNodeWithText("Counting", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Calendar year · simplified", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
