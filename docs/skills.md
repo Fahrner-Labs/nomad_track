@@ -27,17 +27,19 @@ not in this repository. Role-specific and generic engineering skills live there 
 
 ## In the Paperclip library
 
-| Skill | Source | Pin | For | Since |
-|---|---|---|---|---|
-| koin | insertkoinio/koin-skills | 1366a31c1619af3b240e2e262d70f4c69dc99bc7 | dependency injection, modules and view-model wiring | 2026-12-11 |
-| gradle-best-practices | gradle/gradle-skills | 6d30a9c0dcf863a421f4a0895e34c6a40c844fb1 | auditing and changing Gradle builds | 2026-12-11 |
-| android-permissions-security | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | permissions and exported-component security | 2026-12-11 |
-| edge-to-edge | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | system bars, insets and the IME | 2026-12-11 |
-| jetpack-compose-performance | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | diagnosing Compose jank and recomposition | 2026-12-11 |
-| compose-state-and-effects | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | state ownership, hoisting and effects | 2026-12-11 |
-| kotlin-concurrency-and-flow | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | coroutine scopes, Flow state and events | 2026-12-11 |
-| compose-ui-testing-patterns | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | Compose UI and screenshot tests | 2026-12-11 |
-| roborazzi | takahirom/roborazzi | 561cc00d9c493ba0ec7e46dae667cac227dcf88d | Roborazzi tasks, capture API, previews and troubleshooting | 2026-12-11 |
+| Skill | Source | Pin | Path | For | Since |
+|---|---|---|---|---|---|
+| koin | insertkoinio/koin-skills | 1366a31c1619af3b240e2e262d70f4c69dc99bc7 | `plugin/skills/koin` | dependency injection, modules and view-model wiring | 2026-12-11 |
+| gradle-best-practices | gradle/gradle-skills | 6d30a9c0dcf863a421f4a0895e34c6a40c844fb1 | `skills/gradle-best-practices` | auditing and changing Gradle builds | 2026-12-11 |
+| android-permissions-security | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | `security/android-permissions-security` | permissions and exported-component security | 2026-12-11 |
+| edge-to-edge | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | `system/edge-to-edge` | system bars, insets and the IME | 2026-12-11 |
+| jetpack-compose-performance | android/skills | 3b5552aefa4cdf0fe5996a002ff4dea7f0e14fe9 | `jetpack-compose/jetpack-compose-performance` | diagnosing Compose jank and recomposition | 2026-12-11 |
+| compose-state-and-effects | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | `skills/compose-state-and-effects` | state ownership, hoisting and effects | 2026-12-11 |
+| kotlin-concurrency-and-flow | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | `skills/kotlin-concurrency-and-flow` | coroutine scopes, Flow state and events | 2026-12-11 |
+| compose-ui-testing-patterns | chrisbanes/skills | 7e993ebc2ac3346271625037c856769bcd345dd8 | `skills/compose-ui-testing-patterns` | Compose UI and screenshot tests | 2026-12-11 |
+| roborazzi | takahirom/roborazzi | 561cc00d9c493ba0ec7e46dae667cac227dcf88d | `skills/roborazzi` | Roborazzi tasks, capture API, previews and troubleshooting | 2026-12-11 |
+
+Run `python3 scripts/check-skill-pins.py` to check every Pin and `<Path>/SKILL.md` through the GitHub REST API (uses `GITHUB_TOKEN` if set; CI runs it on pull requests), and `python3 scripts/check-skill-pins.py --library` (with `PAPERCLIP_API_URL`, `PAPERCLIP_API_KEY` and `PAPERCLIP_COMPANY_ID`) in review whenever this table changes and after every pinned import to check the Paperclip company library.
 
 ## Areas without a skill
 
