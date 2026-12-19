@@ -17,6 +17,8 @@ FAH-706 kit mockup, `docs/design/FAH-706/mockup.html`; approval is open), `compa
 `needs frame` (no mockup yet), `not reachable`.
 FAH-707 added three: `drawn, awaiting merge` (the frame is in pull request #56 with the owner's decisions applied; it becomes `approved` when the pull request is merged), `merged into <screen>` (the screen no longer exists: its content moved) and `removed` (the screen is gone).
 
+**Navigation:** the bottom tab bar belongs only to the Home pager tabs (Today, Trips, Visas). Every pushed screen hides it, including Statistics, Country detail, Profile and Reminders and warnings, whose older FAH-658 frames still draw the bar (Design Consultant decision, FAH-744). The older FAH-658 `settings` frame is superseded by FAH-707 `settings` (no bar).
+
 Mockups: FAH-658 (`docs/design/FAH-658/mockup.html`), FAH-690 (`docs/design/FAH-690/mockup.html`), FAH-706 (the kit),
 FAH-707 (`docs/design/FAH-707/mockup.html`, screens `visas`, `trips`, `trip`, `settings`, `rules`, `backup`, `restore`, `delete-all`, `applock`, `health`, `stays`; states in [states.md](states.md)).
 
