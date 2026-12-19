@@ -4,19 +4,28 @@ import android.app.Application
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahrnerlabs.nomadtrack.ui.theme.NomadTrackTheme
 import org.junit.Assert.assertEquals
@@ -25,6 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private val holdStrings = HoldToConfirmStrings(
     label = "Hold to replace all data",
@@ -37,7 +47,9 @@ private val holdStrings = HoldToConfirmStrings(
     confirmButtonLabel = "Replace all data",
 )
 
+@OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "en-rUS-w411dp-h891dp-420dpi", application = Application::class)
 class HoldToConfirmButtonTest {
 
@@ -55,12 +67,18 @@ class HoldToConfirmButtonTest {
         reducedMotion: Boolean = false,
         onConfirmed: () -> Unit = {},
         haptic: RecordingHaptic = RecordingHaptic(),
+        fontScale: Float = 1f,
+        strings: HoldToConfirmStrings = holdStrings,
     ): RecordingHaptic {
         composeRule.setContent {
+            val baseDensity = LocalDensity.current
             NomadTrackTheme(darkTheme = false) {
-                CompositionLocalProvider(LocalHapticFeedback provides haptic) {
+                CompositionLocalProvider(
+                    LocalHapticFeedback provides haptic,
+                    LocalDensity provides Density(baseDensity.density, fontScale),
+                ) {
                     HoldToConfirmButton(
-                        strings = holdStrings,
+                        strings = strings,
                         onConfirmed = onConfirmed,
                         reducedMotion = reducedMotion,
                     )
@@ -194,27 +212,138 @@ class HoldToConfirmButtonTest {
     }
 
     @Test
-    fun `screen reader action opens the extra confirm and confirms without a hold`() {
-        var confirmed = 0
-        setContent(onConfirmed = { confirmed++ })
+    fun `the hold button is one merged node with the label once role button and the custom action`() {
+        setContent()
 
         val button = composeRule.onNodeWithTag("hold_confirm_button")
+        button.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         button.assert(
-            SemanticsMatcher("has the custom action Replace all data") { node ->
-                node.config.contains(SemanticsActions.CustomActions) &&
+            SemanticsMatcher("has the label once and no content description") { node ->
+                val texts = if (node.config.contains(SemanticsProperties.Text)) {
+                    node.config[SemanticsProperties.Text].map { it.text }
+                } else {
+                    emptyList()
+                }
+                val description = node.config.contains(SemanticsProperties.ContentDescription)
+                texts == listOf("Hold to replace all data") && !description
+            },
+        )
+        button.assert(
+            SemanticsMatcher("has the click action and the custom action Replace all data") { node ->
+                node.config.contains(SemanticsActions.OnClick) &&
+                    node.config.contains(SemanticsActions.CustomActions) &&
                     node.config[SemanticsActions.CustomActions]
                         .any { it.label == "Replace all data" }
             },
         )
-        composeRule.onNodeWithContentDescription("Hold to replace all data").assertIsDisplayed()
-        button.performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onAllNodesWithText("Hold to replace all data").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Hold to replace all data", useUnmergedTree = true)
+            .assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription("Hold to replace all data", useUnmergedTree = true)
+            .assertCountEquals(0)
+        composeRule.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assertCountEquals(1)
+    }
+
+    @Test
+    fun `talkback activation shows the hint instead of opening the confirm dialog`() {
+        var confirmed = 0
+        setContent(onConfirmed = { confirmed++ })
+
+        composeRule.onNodeWithTag("hold_confirm_button")
+            .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+
+        assertEquals(0, confirmed)
+        assertTrue(
+            composeRule.onAllNodesWithTag("nomad_dialog").fetchSemanticsNodes().isEmpty(),
+        )
+        val hint = "Hold to replace all data, or use the action Replace all data"
+        composeRule.onNodeWithText(hint).assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        )
+    }
+
+    @Test
+    fun `a plain tap shows the hint and neither confirms nor opens the confirm dialog`() {
+        var confirmed = 0
+        setContent(onConfirmed = { confirmed++ })
+
+        composeRule.onNodeWithTag("hold_confirm_button").performTouchInput {
+            down(center)
+            up()
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(0, confirmed)
+        assertTrue(
+            composeRule.onAllNodesWithTag("nomad_dialog").fetchSemanticsNodes().isEmpty(),
+        )
+        composeRule.onNodeWithText(
+            "Hold to replace all data, or use the action Replace all data",
+        ).assertIsDisplayed().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite),
+        )
+    }
+
+    @Test
+    fun `the fill label is exactly aligned with the rest label at one third and two thirds of the hold`() {
+        composeRule.mainClock.autoAdvance = false
+        setContent()
+
+        press()
+        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.mainClock.advanceTimeBy(566)
+        composeRule.waitForIdle()
+        assertEquals(labelBounds("hold_label"), labelBounds("hold_label_fill"))
+        composeRule.onAllNodesWithText("Hold to replace all data").assertCountEquals(1)
+        composeRule.onAllNodesWithText("Hold to replace all data", useUnmergedTree = true)
+            .assertCountEquals(1)
+
+        composeRule.mainClock.advanceTimeBy(667)
+        composeRule.waitForIdle()
+        assertEquals(labelBounds("hold_label"), labelBounds("hold_label_fill"))
+    }
+
+    @Test
+    fun `the fill label wraps and aligns identically at 2x font`() {
+        composeRule.mainClock.autoAdvance = false
+        val longLabel = "Hold to replace all data with the backup stored on this phone"
+        setContent(
+            fontScale = 2f,
+            strings = holdStrings.copy(label = longLabel),
+        )
+
+        press()
+        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.mainClock.advanceTimeBy(566)
+        composeRule.waitForIdle()
+        val base = labelBounds("hold_label")
+        val fill = labelBounds("hold_label_fill")
+        assertEquals(base, fill)
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(longLabel, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertTrue("the label must wrap to two lines", layouts.single().lineCount > 1)
+    }
+
+    private fun labelBounds(tag: String) =
+        composeRule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun `custom action opens the extra confirm and confirms without a hold`() {
+        var confirmed = 0
+        setContent(onConfirmed = { confirmed++ })
+
+        val button = composeRule.onNodeWithTag("hold_confirm_button")
+        button.performCustomAccessibilityActionWithLabel("Replace all data")
         composeRule.onNodeWithTag("nomad_dialog").assertIsDisplayed()
         composeRule.onNodeWithText("Replace all data?").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(0, confirmed)
         assertTrue(composeRule.onAllNodesWithText("Replace all data?").fetchSemanticsNodes().isEmpty())
 
-        button.performSemanticsAction(SemanticsActions.OnClick)
+        button.performCustomAccessibilityActionWithLabel("Replace all data")
         composeRule.onNodeWithText("Replace all data").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(1, confirmed)
     }

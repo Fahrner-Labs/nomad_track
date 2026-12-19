@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +32,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -47,12 +47,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -127,6 +128,7 @@ fun HoldToConfirmButton(
     var pressed by remember { mutableStateOf(false) }
     var phase by remember { mutableStateOf(HoldPhase.Rest) }
     val currentPhase by rememberUpdatedState(phase)
+    var showTapHint by remember { mutableStateOf(false) }
     var showConfirmDialog by rememberSaveable { mutableStateOf(false) }
     val totalSeconds = ((holdMillis + 999) / 1000).coerceAtLeast(1)
 
@@ -149,7 +151,8 @@ fun HoldToConfirmButton(
     )
 
     val label = holdLabel(phase, reducedMotion, step, totalSeconds, strings)
-    val hint = holdHint(phase, reducedMotion, progress, totalSeconds, strings)
+    val tapHint = stringResource(R.string.comp_hold_tap_hint, strings.label, strings.a11yActionLabel)
+    val hint = holdHint(showTapHint, tapHint, phase, reducedMotion, progress, totalSeconds, strings)
     val buttonModifier = Modifier
         .fillMaxWidth()
         .heightIn(min = 48.dp)
@@ -158,13 +161,21 @@ fun HoldToConfirmButton(
         .border(2.dp, colors.danger, shape)
         .pointerInput(enabled) {
             if (!enabled) return@pointerInput
-            trackHoldPointer(currentPhase = { currentPhase }, onPressed = { pressed = it })
+            trackHoldPointer(
+                currentPhase = { currentPhase },
+                onPressed = {
+                    pressed = it
+                    if (it) showTapHint = false
+                },
+                onTap = {
+                    if (enabled && currentPhase != HoldPhase.Done) showTapHint = true
+                },
+            )
         }
         .semantics(mergeDescendants = true) {
             role = Role.Button
-            contentDescription = strings.label
-            onClick(label = strings.a11yActionLabel) {
-                if (enabled && phase != HoldPhase.Done) showConfirmDialog = true
+            onClick {
+                if (enabled && phase != HoldPhase.Done) showTapHint = true
                 true
             }
             customActions = listOf(
@@ -191,7 +202,7 @@ fun HoldToConfirmButton(
         Text(
             text = hint,
             style = TextStyle(fontSize = 13.sp, lineHeight = 17.55.sp),
-            color = if (phase == HoldPhase.Cancelled) colors.ink else colors.muted,
+            color = if (phase == HoldPhase.Cancelled && !showTapHint) colors.ink else colors.muted,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .semantics { liveRegion = LiveRegionMode.Polite }
@@ -323,7 +334,9 @@ private suspend fun runBack(
 private suspend fun PointerInputScope.trackHoldPointer(
     currentPhase: () -> HoldPhase,
     onPressed: (Boolean) -> Unit,
+    onTap: () -> Unit,
 ) {
+    val tapTimeoutMillis = viewConfiguration.longPressTimeoutMillis
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         if (currentPhase() == HoldPhase.Done) return@awaitEachGesture
@@ -331,6 +344,7 @@ private suspend fun PointerInputScope.trackHoldPointer(
         onPressed(true)
         val pointerId = down.id
         var downStill = true
+        var tapped = false
         while (downStill) {
             val event = awaitPointerEvent()
             val change = event.changes.firstOrNull { it.id == pointerId }
@@ -343,11 +357,14 @@ private suspend fun PointerInputScope.trackHoldPointer(
                     change.position.y > size.height
                 if (!change.pressed || outOfBounds) {
                     change.consume()
+                    tapped = !outOfBounds &&
+                        change.uptimeMillis - down.uptimeMillis <= tapTimeoutMillis
                     downStill = false
                 }
             }
         }
         onPressed(false)
+        if (tapped) onTap()
     }
 }
 
@@ -370,22 +387,28 @@ private fun holdLabel(
 
 @Composable
 private fun holdHint(
+    showTapHint: Boolean,
+    tapHint: String,
     phase: HoldPhase,
     reducedMotion: Boolean,
     progress: Float,
     totalSeconds: Int,
     strings: HoldToConfirmStrings,
-): String = when (phase) {
-    HoldPhase.Rest -> stringResource(R.string.comp_hold_hint, totalSeconds)
-    HoldPhase.Holding -> if (reducedMotion) {
-        stringResource(R.string.comp_hold_reduced)
-    } else if (progress > ALMOST_THERE_RATIO) {
-        stringResource(R.string.comp_hold_almost)
-    } else {
-        stringResource(R.string.comp_hold_holding)
+): String = if (showTapHint) {
+    tapHint
+} else {
+    when (phase) {
+        HoldPhase.Rest -> stringResource(R.string.comp_hold_hint, totalSeconds)
+        HoldPhase.Holding -> if (reducedMotion) {
+            stringResource(R.string.comp_hold_reduced)
+        } else if (progress > ALMOST_THERE_RATIO) {
+            stringResource(R.string.comp_hold_almost)
+        } else {
+            stringResource(R.string.comp_hold_holding)
+        }
+        HoldPhase.Cancelled -> strings.cancelledHint
+        HoldPhase.Done -> strings.doneHint
     }
-    HoldPhase.Cancelled -> strings.cancelledHint
-    HoldPhase.Done -> strings.doneHint
 }
 
 @Composable
@@ -397,39 +420,47 @@ private fun HoldButtonFace(
     leadingIcon: ImageVector?,
 ) {
     val colors = MaterialTheme.nomadColors
-    BoxWithConstraints(modifier = modifier) {
-        val fullWidth = maxWidth
+    val fillFraction = if (phase == HoldPhase.Done) 1f else progress
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
         HoldLabelRow(
             text = label,
             leadingIcon = leadingIcon,
             color = colors.danger,
             modifier = Modifier
-                .align(Alignment.Center)
+                .fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 10.dp),
+            textModifier = Modifier.testTag("hold_label"),
         )
         if (progress > 0f) {
             Box(modifier = Modifier.matchParentSize()) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .fillMaxWidth(if (phase == HoldPhase.Done) 1f else progress)
+                        .fillMaxWidth(fillFraction)
                         .background(colors.danger)
                         .testTag("hold_fill"),
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .drawWithContent {
+                            clipRect(right = size.width * fillFraction) {
+                                this@drawWithContent.drawContent()
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
+                    HoldLabelRow(
+                        text = label,
+                        leadingIcon = leadingIcon,
+                        color = colors.onAccent,
                         modifier = Modifier
-                            .requiredWidth(fullWidth)
-                            .fillMaxHeight()
+                            .fillMaxWidth()
                             .padding(horizontal = 18.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        HoldLabelRow(
-                            text = label,
-                            leadingIcon = leadingIcon,
-                            color = colors.onAccent,
-                            modifier = Modifier,
-                        )
-                    }
+                        textModifier = Modifier.clearAndSetSemantics {
+                            testTag = "hold_label_fill"
+                        },
+                    )
                 }
             }
         }
@@ -442,6 +473,7 @@ private fun HoldLabelRow(
     leadingIcon: ImageVector?,
     color: Color,
     modifier: Modifier,
+    textModifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,
@@ -461,6 +493,7 @@ private fun HoldLabelRow(
             style = HoldLabelStyle,
             color = color,
             textAlign = TextAlign.Center,
+            modifier = textModifier,
         )
     }
 }

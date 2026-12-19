@@ -70,6 +70,8 @@
     <string name="restore_label_file">Your backup file</string>
     <string name="restore_label_do">What to do</string>
     <string name="restore_technical_details">Technical details</string>
+    <string name="restore_technical_details_expanded">Expanded</string>
+    <string name="restore_technical_details_collapsed">Collapsed</string>
     <string name="restore_copy">Copy</string>
     <string name="restore_file_untouched">Your backup file is untouched.</string>
     <string name="restore_data_none">Nothing was changed. This phone still has no data.</string>

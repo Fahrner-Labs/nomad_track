@@ -45,10 +45,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -418,6 +421,11 @@ fun RestoreTechnicalDetails(
     val colors = MaterialTheme.nomadColors
     val clipboard = LocalClipboardManager.current
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val detailsState = if (expanded) {
+        stringResource(R.string.restore_technical_details_expanded)
+    } else {
+        stringResource(R.string.restore_technical_details_collapsed)
+    }
     val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = modifier
@@ -434,6 +442,8 @@ fun RestoreTechnicalDetails(
                 .padding(horizontal = 16.dp)
                 .semantics {
                     role = Role.Button
+                    stateDescription = detailsState
+                    liveRegion = LiveRegionMode.Polite
                 }
                 .testTag("restore_problem_tech"),
             verticalAlignment = Alignment.CenterVertically,

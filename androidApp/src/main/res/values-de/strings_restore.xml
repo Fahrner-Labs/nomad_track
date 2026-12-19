@@ -70,6 +70,8 @@
     <string name="restore_label_file">Deine Backup-Datei</string>
     <string name="restore_label_do">Was du tun kannst</string>
     <string name="restore_technical_details">Technische Details</string>
+    <string name="restore_technical_details_expanded">Ausgeklappt</string>
+    <string name="restore_technical_details_collapsed">Eingeklappt</string>
     <string name="restore_copy">Kopieren</string>
     <string name="restore_file_untouched">Deine Backup-Datei ist unverändert.</string>
     <string name="restore_data_none">Nichts wurde verändert. Dieses Gerät hat weiterhin keine Daten.</string>

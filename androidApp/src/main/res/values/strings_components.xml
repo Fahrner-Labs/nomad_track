@@ -82,6 +82,7 @@
     <string name="comp_hold_almost">Almost there …</string>
     <string name="comp_hold_count">Keep holding · %1$d of %2$d s</string>
     <string name="comp_hold_reduced">Reduced motion: the bar moves once a second and the label counts. Keep holding.</string>
+    <string name="comp_hold_tap_hint">%1$s, or use the action %2$s</string>
     <string name="comp_discard_title">Discard changes?</string>
     <string name="comp_discard_body">You changed this stay. If you close now, the changes are lost.</string>
     <string name="comp_keep_editing">Keep editing</string>
