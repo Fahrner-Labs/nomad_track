@@ -61,6 +61,17 @@ import com.fahrnerlabs.nomadtrack.ui.screens.ProfileScreenActions
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.RemindersAndWarningsUi
+import com.fahrnerlabs.nomadtrack.ui.screens.AppLockActions
+import com.fahrnerlabs.nomadtrack.ui.screens.AppLockScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.AppLockUi
+import com.fahrnerlabs.nomadtrack.ui.screens.BackupAndExportActions
+import com.fahrnerlabs.nomadtrack.ui.screens.BackupAndExportScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.BackupAndExportUi
+import com.fahrnerlabs.nomadtrack.ui.screens.PickerHandoffKind
+import com.fahrnerlabs.nomadtrack.ui.screens.RulesActions
+import com.fahrnerlabs.nomadtrack.ui.screens.RulesScreen
+import com.fahrnerlabs.nomadtrack.ui.screens.RulesUi
+import com.fahrnerlabs.nomadtrack.ui.screens.SystemPickerHandoffUi
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsActions
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsScreen
 import com.fahrnerlabs.nomadtrack.ui.screens.SettingsUi
@@ -284,6 +295,15 @@ fun NomadTrackNavHost(
         }
         composable<NomadTrackRoute.Settings> {
             SettingsRoute(navController = navController, contentPadding = contentPadding)
+        }
+        composable<NomadTrackRoute.Rules> {
+            RulesRoute(navController = navController, contentPadding = contentPadding)
+        }
+        composable<NomadTrackRoute.AppLock> {
+            AppLockRoute(navController = navController, contentPadding = contentPadding)
+        }
+        composable<NomadTrackRoute.BackupAndExport> {
+            BackupAndExportRoute(navController = navController, contentPadding = contentPadding)
         }
         composable<NomadTrackRoute.RemindersAndWarnings> {
             RemindersAndWarningsRoute(navController = navController, contentPadding = contentPadding)
@@ -575,12 +595,115 @@ private fun SettingsRoute(
     val noLogsMessage = stringResource(R.string.diag_no_logs)
     val deletedMessage = stringResource(R.string.settings_delete_all_done)
     val isTracking by settingsVm.isTracking.collectAsStateWithLifecycle()
-    val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
-    val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
     val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
     val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
     val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
+    val show183DayOnToday by settingsVm.show183DayOnToday.collectAsStateWithLifecycle()
+    val showSchengenOnToday by settingsVm.showSchengenOnToday.collectAsStateWithLifecycle()
+    val lastBackupAt by settingsVm.lastBackupAt.collectAsStateWithLifecycle()
     val verboseLogging by settingsVm.verboseLogging.collectAsStateWithLifecycle()
+    val appLockEnabled by settingsVm.appLockEnabled.collectAsStateWithLifecycle()
+    val appLockAvailable = remember { AppLockAuthenticator.isDeviceSecured(context) }
+    val appLanguage = remember {
+        com.fahrnerlabs.nomadtrack.backup.AndroidLocaleManagerAppLanguage(context).current()
+    }
+    val permissions = rememberLocationPermissionsState()
+    val leads by koinInject<com.fahrnerlabs.nomadtrack.domain.preferences.UserPreferences>()
+        .warningLeads.collectAsStateWithLifecycle()
+    val localeSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { }
+
+    SettingsScreen(
+        ui = SettingsUi(
+            isTrackingEnabled = isTracking,
+            hasAllPermissions = permissions.isTrackingReady,
+            batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
+            homeCountryCode = homeCountryCode,
+            taxYearStartMonth = taxYearStartMonth,
+            useSimplifiedProjection = useSimplifiedProjection,
+            show183DayOnToday = show183DayOnToday,
+            showSchengenOnToday = showSchengenOnToday,
+            warningLeads = leads,
+            appLockAvailable = appLockAvailable,
+            appLockEnabled = appLockEnabled,
+            lastBackupAt = lastBackupAt,
+            appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
+            appLanguage = appLanguage,
+            verboseLogging = verboseLogging,
+        ),
+        actions = SettingsActions(
+            onTrackingClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
+            onRulesClick = { navController.navigate(NomadTrackRoute.Rules) },
+            onRemindersClick = { navController.navigate(NomadTrackRoute.RemindersAndWarnings) },
+            onBackupAndExportClick = { navController.navigate(NomadTrackRoute.BackupAndExport) },
+            onAppLockClick = { navController.navigate(NomadTrackRoute.AppLock) },
+            onLanguageClick = {
+                val intent = Intent(
+                    Settings.ACTION_APP_LOCALE_SETTINGS,
+                    Uri.parse("package:${context.packageName}"),
+                )
+                runCatching { localeSettingsLauncher.launch(intent) }
+            },
+            onAboutClick = { navController.navigate(NomadTrackRoute.About) },
+            onDeleteAllData = {
+                settingsVm.deleteAllData {
+                    android.widget.Toast.makeText(
+                        context, deletedMessage, android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            },
+            onVerboseLoggingChange = settingsVm::setVerboseLogging,
+            onShareLogsClick = {
+                com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
+                    context, fileLogWriter.currentLogFile(), noLogsMessage,
+                )
+            },
+            onBack = { navController.popBackStack() },
+        ),
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
+private fun RulesRoute(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    val settingsVm: SettingsViewModel = koinViewModel()
+    val homeCountryCode by settingsVm.homeCountryCode.collectAsStateWithLifecycle()
+    val taxYearStartMonth by settingsVm.taxYearStartMonth.collectAsStateWithLifecycle()
+    val show183DayOnToday by settingsVm.show183DayOnToday.collectAsStateWithLifecycle()
+    val showSchengenOnToday by settingsVm.showSchengenOnToday.collectAsStateWithLifecycle()
+    val useSimplifiedProjection by settingsVm.useSimplifiedProjection.collectAsStateWithLifecycle()
+    RulesScreen(
+        ui = RulesUi(
+            homeCountryCode = homeCountryCode,
+            taxYearStartMonth = taxYearStartMonth,
+            show183DayOnToday = show183DayOnToday,
+            showSchengenOnToday = showSchengenOnToday,
+            useSimplifiedProjection = useSimplifiedProjection,
+        ),
+        actions = RulesActions(
+            onHomeCountryChange = settingsVm::setHomeCountry,
+            onTaxYearStartMonthChange = settingsVm::setTaxYearStartMonth,
+            onShow183DayOnTodayChange = settingsVm::setShow183DayOnToday,
+            onShowSchengenOnTodayChange = settingsVm::setShowSchengenOnToday,
+            onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
+            onLimitWarningsClick = { navController.navigate(NomadTrackRoute.RemindersAndWarnings) },
+            onBack = { navController.popBackStack() },
+        ),
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
+private fun AppLockRoute(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    val context = LocalContext.current
+    val settingsVm: SettingsViewModel = koinViewModel()
     val appLockEnabled by settingsVm.appLockEnabled.collectAsStateWithLifecycle()
     val appLockTimeout by settingsVm.appLockTimeout.collectAsStateWithLifecycle()
     val appLockAvailable = remember { AppLockAuthenticator.isDeviceSecured(context) }
@@ -599,26 +722,69 @@ private fun SettingsRoute(
             }
         }
     }
+    AppLockScreen(
+        ui = AppLockUi(
+            available = appLockAvailable,
+            enabled = appLockEnabled,
+            timeout = appLockTimeout,
+        ),
+        actions = AppLockActions(
+            onEnabledChange = onAppLockEnabledChange,
+            onTimeoutChange = settingsVm::setAppLockTimeout,
+            onBack = { navController.popBackStack() },
+        ),
+        contentPadding = contentPadding,
+    )
+}
+
+@Composable
+private fun BackupAndExportRoute(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+) {
+    val context = LocalContext.current
+    val settingsVm: SettingsViewModel = koinViewModel()
     val autoBackupEnabled by settingsVm.autoBackupEnabled.collectAsStateWithLifecycle()
     val autoBackupIntervalDays by settingsVm.autoBackupIntervalDays.collectAsStateWithLifecycle()
     val autoBackupFolderUri by settingsVm.autoBackupFolderUri.collectAsStateWithLifecycle()
     val pdfExportLanguage by settingsVm.pdfExportLanguage.collectAsStateWithLifecycle()
-    val permissions = rememberLocationPermissionsState()
+    val exportStatus by settingsVm.exportStatus.collectAsStateWithLifecycle()
+    val backupStatus by settingsVm.backupStatus.collectAsStateWithLifecycle()
+    var handoff by remember { mutableStateOf<SystemPickerHandoffUi?>(null) }
+    var pendingPdfLanguage by remember { mutableStateOf(PdfExportLanguage.ENGLISH) }
 
     val csvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv"),
-    ) { uri -> uri?.let(settingsVm::exportToCsv) }
+    ) { uri ->
+        if (uri == null) {
+            handoff = handoff?.copy(cancelled = true)
+        } else {
+            handoff = null
+            settingsVm.exportToCsv(uri)
+        }
+    }
 
-    // Language is chosen (in SettingsScreen) BEFORE the file dialog opens, so
-    // it is stashed here and consumed when the create-document result returns.
-    var pendingPdfLanguage by remember { mutableStateOf(PdfExportLanguage.ENGLISH) }
     val pdfLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/pdf"),
-    ) { uri -> uri?.let { settingsVm.exportToPdf(it, pendingPdfLanguage) } }
+    ) { uri ->
+        if (uri == null) {
+            handoff = handoff?.copy(cancelled = true)
+        } else {
+            handoff = null
+            settingsVm.exportToPdf(uri, pendingPdfLanguage)
+        }
+    }
 
     val backupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri -> uri?.let(settingsVm::backupTo) }
+    ) { uri ->
+        if (uri == null) {
+            handoff = handoff?.copy(cancelled = true)
+        } else {
+            handoff = null
+            settingsVm.backupTo(uri)
+        }
+    }
 
     val autoBackupFolderLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree(),
@@ -633,16 +799,8 @@ private fun SettingsRoute(
     val exportUri = (exportStatus as? ExportStatus.Success)?.savedUri
     val backupUri = (backupStatus as? BackupStatus.ExportSuccess)?.savedUri
 
-    SettingsScreen(
-        ui = SettingsUi(
-            isTrackingEnabled = isTracking,
-            hasAllPermissions = permissions.isTrackingReady,
-            batteryOptimizationIgnored = permissions.batteryOptimizationIgnored,
-            useSimplifiedProjection = useSimplifiedProjection,
-            verboseLogging = verboseLogging,
-            appLockAvailable = appLockAvailable,
-            appLockEnabled = appLockEnabled,
-            appLockTimeout = appLockTimeout,
+    BackupAndExportScreen(
+        ui = BackupAndExportUi(
             autoBackupEnabled = autoBackupEnabled,
             autoBackupIntervalDays = autoBackupIntervalDays,
             autoBackupFolderLabel = autoBackupFolderUri?.let(::folderLabelFromTreeUri),
@@ -650,60 +808,49 @@ private fun SettingsRoute(
             exportMessage = exportStatus.toMessage(),
             backupInProgress = backupStatus is BackupStatus.Exporting,
             backupMessage = backupStatus.toMessage(),
-            appVersion = com.fahrnerlabs.nomadtrack.BuildConfig.VERSION_NAME,
             pdfExportLanguage = pdfExportLanguage,
         ),
-        actions = SettingsActions(
-            onToggleTracking = { enabled ->
-                if (enabled && !permissions.isTrackingReady) {
-                    navController.navigate(NomadTrackRoute.TrackingSetup())
-                } else {
-                    settingsVm.setTrackingEnabled(enabled)
-                }
-            },
-            onSetupTrackingClick = { navController.navigate(NomadTrackRoute.TrackingSetup()) },
-            onDisableBatteryOptimizationClick = {
-                navController.navigate(NomadTrackRoute.TrackingSetup(startAtBattery = true))
-            },
-            onUseSimplifiedProjectionChange = settingsVm::setUseSimplifiedProjection,
-            onVerboseLoggingChange = settingsVm::setVerboseLogging,
-            onAppLockEnabledChange = onAppLockEnabledChange,
-            onAppLockTimeoutChange = settingsVm::setAppLockTimeout,
+        actions = BackupAndExportActions(
             onAutoBackupEnabledChange = settingsVm::setAutoBackupEnabled,
             onAutoBackupIntervalChange = settingsVm::setAutoBackupIntervalDays,
             onAutoBackupFolderClick = { autoBackupFolderLauncher.launch(null) },
-            onDiagnosticsClick = { navController.navigate(NomadTrackRoute.TrackingHealth) },
-            onShareLogsClick = {
-                com.fahrnerlabs.nomadtrack.logging.shareDiagnosticLog(
-                    context, fileLogWriter.currentLogFile(), noLogsMessage,
+            onExportCsvClick = {
+                handoff = SystemPickerHandoffUi(
+                    kind = PickerHandoffKind.CSV,
+                    fileName = defaultFilename("csv"),
                 )
             },
-            onAboutClick = { navController.navigate(NomadTrackRoute.About) },
-            onRemindersAndWarningsClick = {
-                navController.navigate(NomadTrackRoute.RemindersAndWarnings)
-            },
-            onDeleteAllData = {
-                settingsVm.deleteAllData {
-                    android.widget.Toast.makeText(
-                        context, deletedMessage, android.widget.Toast.LENGTH_SHORT,
-                    ).show()
-                }
-            },
-            onExportCsvClick = { csvLauncher.launch(defaultFilename("csv")) },
             onExportPdfClick = { language ->
                 pendingPdfLanguage = language
-                pdfLauncher.launch(defaultFilename("pdf"))
+                handoff = SystemPickerHandoffUi(
+                    kind = PickerHandoffKind.PDF,
+                    fileName = defaultFilename("pdf"),
+                )
             },
-            onBackupClick = { backupLauncher.launch(defaultFilename("zip", prefix = "nomadtrack-backup")) },
+            onBackupClick = {
+                handoff = SystemPickerHandoffUi(
+                    kind = PickerHandoffKind.ZIP,
+                    fileName = defaultFilename("zip", prefix = "nomadtrack-backup"),
+                )
+            },
             onRestoreClick = { navController.navigate(NomadTrackRoute.Restore()) },
             onCheckBackupClick = { navController.navigate(NomadTrackRoute.Restore()) },
             onOpenExport = exportUri?.let { uri -> { openSavedFile(context, uri) } },
             onOpenBackup = backupUri?.let { uri -> { openSavedFile(context, uri) } },
             onBack = { navController.popBackStack() },
         ),
+        handoff = handoff,
+        onHandoffChoose = choose@{
+            val current = handoff ?: return@choose
+            when (current.kind) {
+                PickerHandoffKind.CSV -> csvLauncher.launch(current.fileName)
+                PickerHandoffKind.PDF -> pdfLauncher.launch(current.fileName)
+                PickerHandoffKind.ZIP -> backupLauncher.launch(current.fileName)
+            }
+        },
+        onHandoffBack = { handoff = null },
         contentPadding = contentPadding,
     )
-
 }
 
 private fun ExportStatus.toMessage(): String? = when (this) {

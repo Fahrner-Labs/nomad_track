@@ -575,6 +575,47 @@ Deviations from the frames, all in the build:
 
 Goldens: `stays_*`, `stay_detail_*`, `stay_edit_*`, `country_search_*` and `options_sheet_*` in `androidApp/src/test/screenshots/` cover en and de, 1.0x and 2.0x font, light and dark; `stays_light.png` and `stays_dark.png` are re-recorded.
 
+### RC3 screens E1: Settings, Rules, Reminders, pickers, App lock (FAH-724)
+
+Settings (rows 66, 67, 68, 70, 74 to 76, 89 and 91) is built to the FAH-707 `settings`,
+`rules` and `applock` frames and the FAH-658 `reminders` frame, using kit cards, icon tiles,
+pill switches (52 x 32) and the kit option and numeric sheets. The Settings main page is the
+grouped chevron layout: Tracking, Rules, Reminders and warnings, Data and privacy, About.
+All four Rules rows open the one Rules sub-screen. Home country is chosen in Rules (with the
+flag shown once chosen); the Settings main row uses the neutral Lucide `flag` tile. Rules
+also carries the two Show on Today switches for the 183-day estimate and Schengen 90/180
+(user preferences, format-9 backup fields, default on) and the Counting picker (simplified
+or last-90-day cadence); its Limit warnings row opens Reminders. App lock moves to its own
+sub-screen with the pill switch and the Lock after picker. Reminders uses the kit cards and
+pill switches; tapping a warning lead still opens the NumericSelector sheet.
+
+Deviations from the frames, all in the build:
+
+- The Settings main screen keeps the existing Troubleshoot group (Detailed logging, Share
+  diagnostic logs) below Data and privacy until rows 83 and 84 are placed by FAH-727; the
+  Tracking row opens Tracking health, where the old tracking toggle and battery setup rows
+  moved in behaviour. The About group carries Language (opens Android's per-app language
+  screen) and NomadTrack (opens the existing About and legal screen; the row 84 frame build
+  stays in FAH-727).
+- The App lock sub-screen has the device/system-authentication model of the app: the switch
+  asks the system BiometricPrompt (biometrics or device PIN) and there is no separate "Use
+  biometrics" switch or "Change PIN" row, because the app has no own PIN and does not choose
+  the device credential.
+- Delete all data stays the last row of Data and privacy in its danger tone and still opens
+  the plain destructive confirm; the hold sheet is row 93 in FAH-725.
+- The Backup and export row opens an interim sub-screen that moves the existing backup,
+  export, restore and check controls (so the row is not dead); the `backup` frame build,
+  last-check line and check-warn state are row 90 in FAH-725. PDF language and the re-lock
+  timeout use the kit OptionsSheet; CSV, PDF and ZIP exports first show the kit
+  `SystemPickerHandoff` screen (the frame's default and cancelled states) before Android's
+  create-document picker.
+- Dates keep the app's zero-padded day (`03 Dec`) as everywhere else; the frames draw `3 Dec`.
+  No schema, migration or ADR change.
+
+Goldens: `settings_*`, `rules_*`, `applock_*`, `reminders_*`, `numeric_selector_*`,
+`relock_picker_*`, `pdf_language_*` and `handoff_*` in `androidApp/src/test/screenshots/`
+cover en and de at 1.0x and 2.0x font, light and dark.
+
 ## Decisions
 
 Status **fixed** (only the owner reopens, through an ADR where one exists), **reopened** (to be decided, with a proposal and a mockup), **open** (nothing is decided; compare options in mockups). Statuses from the owner's answers on Paperclip issue FAH-644 (plan, section D2) and the owner's direction on FAH-658 of 2026-12-13. Only ADRs are owner-only.

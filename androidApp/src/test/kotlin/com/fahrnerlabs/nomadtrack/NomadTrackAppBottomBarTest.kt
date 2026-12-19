@@ -69,6 +69,9 @@ class NomadTrackAppBottomBarTest {
                         composable<NomadTrackRoute.Stays> { Text("Stays") }
                         composable<NomadTrackRoute.Stats> { Text("Stats") }
                         composable<NomadTrackRoute.Settings> { Text("Settings") }
+                        composable<NomadTrackRoute.Rules> { Text("Rules") }
+                        composable<NomadTrackRoute.AppLock> { Text("AppLock") }
+                        composable<NomadTrackRoute.BackupAndExport> { Text("BackupAndExport") }
                         composable<NomadTrackRoute.RemindersAndWarnings> { Text("Reminders") }
                         composable<NomadTrackRoute.PermissionOnboarding> { Text("Onboarding") }
                         composable<NomadTrackRoute.TrackingSetup> { Text("TrackingSetup") }
@@ -174,6 +177,18 @@ class NomadTrackAppBottomBarTest {
     @Test
     fun `profile hides the main tab bar`() =
         assertPushedScreenHidesTabBar(NomadTrackRoute.Profile, "Profile")
+
+    @Test
+    fun `rules hides the main tab bar`() =
+        assertPushedScreenHidesTabBar(NomadTrackRoute.Rules, "Rules")
+
+    @Test
+    fun `app lock hides the main tab bar`() =
+        assertPushedScreenHidesTabBar(NomadTrackRoute.AppLock, "AppLock")
+
+    @Test
+    fun `backup and export hides the main tab bar`() =
+        assertPushedScreenHidesTabBar(NomadTrackRoute.BackupAndExport, "BackupAndExport")
 
     @Test
     fun `reminders and warnings hides the main tab bar`() =

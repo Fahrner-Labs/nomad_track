@@ -38,6 +38,15 @@ def element_path(el: ET.Element) -> tuple[str, bool]:
             f"a {r} {r} 0 1 1 -{num(str(2 * float(r)))} 0"
         )
         return d, el.attrib.get("fill") == "currentColor"
+    if tag == "ellipse":
+        cx, cy = num(el.attrib["cx"]), num(el.attrib["cy"])
+        rx, ry = num(el.attrib["rx"]), num(el.attrib["ry"])
+        d = (
+            f"M {num(str(float(cx) + float(rx)))} {cy} "
+            f"A {rx} {ry} 0 1 1 {num(str(float(cx) - float(rx)))} {cy} "
+            f"A {rx} {ry} 0 1 1 {num(str(float(cx) + float(rx)))} {cy} Z"
+        )
+        return d, el.attrib.get("fill") == "currentColor"
     if tag == "rect":
         x, y = float(el.attrib["x"]), float(el.attrib["y"])
         w, h = float(el.attrib["width"]), float(el.attrib["height"])

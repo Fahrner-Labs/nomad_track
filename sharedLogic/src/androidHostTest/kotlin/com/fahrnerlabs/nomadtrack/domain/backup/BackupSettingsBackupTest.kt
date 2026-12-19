@@ -611,6 +611,12 @@ class BackupSettingsBackupTest {
         override fun setUseSimplifiedProjection(enabled: Boolean) {
             state = state.copy(useSimplifiedProjection = enabled)
         }
+        override fun setShow183DayOnToday(enabled: Boolean) {
+            state = state.copy(show183DayOnToday = enabled)
+        }
+        override fun setShowSchengenOnToday(enabled: Boolean) {
+            state = state.copy(showSchengenOnToday = enabled)
+        }
     }
 
     private companion object {

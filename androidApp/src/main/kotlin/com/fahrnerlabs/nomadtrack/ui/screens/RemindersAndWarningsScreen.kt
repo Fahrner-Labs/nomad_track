@@ -3,9 +3,9 @@ package com.fahrnerlabs.nomadtrack.ui.screens
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,34 +26,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import com.fahrnerlabs.nomadtrack.R
 import com.fahrnerlabs.nomadtrack.domain.usecase.StatusThresholds
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadKind
 import com.fahrnerlabs.nomadtrack.domain.usecase.WarningLeadUnit
-import com.fahrnerlabs.nomadtrack.ui.components.Chevron
-import com.fahrnerlabs.nomadtrack.ui.components.IconLeadRow
-import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
-import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
-import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
-import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
 import com.fahrnerlabs.nomadtrack.permission.findActivity
 import com.fahrnerlabs.nomadtrack.permission.openAppSettings
+import com.fahrnerlabs.nomadtrack.ui.components.BannerSeverity
+import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.NomadButton
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonSize
 import com.fahrnerlabs.nomadtrack.ui.components.NomadButtonStyle
-import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
-import com.fahrnerlabs.nomadtrack.ui.components.SettingsDivider
-import com.fahrnerlabs.nomadtrack.ui.components.SettingsGroup
-import kotlin.math.roundToInt
-import com.fahrnerlabs.nomadtrack.ui.components.IconTile
+import com.fahrnerlabs.nomadtrack.ui.components.NomadDialog
 import com.fahrnerlabs.nomadtrack.ui.components.NomadIcons
+import com.fahrnerlabs.nomadtrack.ui.components.NomadSwitchRow
+import com.fahrnerlabs.nomadtrack.ui.components.NumericSelector
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenHeader
 import com.fahrnerlabs.nomadtrack.ui.components.ScreenScaffold
+import com.fahrnerlabs.nomadtrack.ui.components.StatusBanner
+import com.fahrnerlabs.nomadtrack.ui.theme.nomadColors
+import kotlin.math.roundToInt
 
 data class RemindersAndWarningsUi(
     val warningLeads: StatusThresholds,
@@ -84,7 +82,7 @@ fun RemindersAndWarningsScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var editingKind by remember { mutableStateOf<WarningLeadKind?>(null) }
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
     val notificationsOffTitle = stringResource(R.string.reminders_notifications_off_title)
     var pendingEnable by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showRationale by remember { mutableStateOf(false) }
@@ -135,8 +133,9 @@ fun RemindersAndWarningsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp)
+                .padding(top = 8.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!ui.notificationsGranted && remindersEnabled(ui)) {
                 StatusBanner(
@@ -163,7 +162,7 @@ fun RemindersAndWarningsScreen(
                 style = NomadButtonStyle.Quiet,
                 size = NomadButtonSize.Compact,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
     }
 
@@ -226,14 +225,22 @@ fun RemindersAndWarningsScreen(
 }
 
 @Composable
+private fun ReminderGroup(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SettingsCardGroup(title = title, content = content)
+}
+
+@Composable
 private fun WarnMeSection(
     thresholds: StatusThresholds,
     onRowClick: (WarningLeadKind) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsGroup(title = stringResource(R.string.reminders_warn_section)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ReminderGroup(title = stringResource(R.string.reminders_warn_section)) {
             WarningLeadKind.entries.forEachIndexed { index, kind ->
-                if (index > 0) SettingsDivider()
+                if (index > 0) SettingsRowDivider()
                 WarningLeadRow(
                     kind = kind,
                     value = thresholds.warningLead(kind),
@@ -241,7 +248,7 @@ private fun WarnMeSection(
                 )
             }
         }
-        SectionNote(stringResource(R.string.reminders_warn_note))
+        SettingsNote(text = stringResource(R.string.reminders_warn_note))
     }
 }
 
@@ -251,6 +258,7 @@ private fun WarningLeadRow(
     value: Int,
     onClick: () -> Unit,
 ) {
+    val colors = MaterialTheme.nomadColors
     val title = stringResource(kind.titleRes())
     val defaultSubtitle = stringResource(kind.subtitleRes(), kind.defaultValue)
     val subtitle = if (value != kind.defaultValue) {
@@ -265,8 +273,7 @@ private fun WarningLeadRow(
         subtitle,
         "$value $unit",
     )
-    IconLeadRow(
-        icon = kind.icon(),
+    SettingsRow(
         title = title,
         subtitle = subtitle,
         onClick = onClick,
@@ -286,18 +293,22 @@ private fun WarningLeadRow(
                         text = value.toString(),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            lineHeight = 21.sp,
                             fontFeatureSettings = "tnum",
                         ),
+                        color = colors.ink,
                     )
                     Text(
                         text = unit,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = colors.muted,
                     )
                 }
-                Chevron()
+                SettingsChevron()
             }
         },
+        testTag = "reminder_warning_${kind.name.lowercase()}",
     )
 }
 
@@ -311,41 +322,45 @@ private fun RemindMeSection(
     actions: RemindersAndWarningsActions,
     guardedToggle: (Boolean, (Boolean) -> Unit) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SettingsGroup(title = stringResource(R.string.reminders_remind_section)) {
-            ReminderSwitchRow(
-                icon = NomadIcons.FileText,
-                title = stringResource(R.string.reminders_documents_title),
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ReminderGroup(title = stringResource(R.string.reminders_remind_section)) {
+            val title = stringResource(R.string.reminders_documents_title)
+            NomadSwitchRow(
+                title = title,
                 subtitle = stringResource(R.string.reminders_documents_steps),
                 checked = ui.documentRemindersEnabled,
                 onCheckedChange = { guardedToggle(it, actions.onDocumentRemindersChange) },
+                switchContentDescription = title,
             )
-            SettingsDivider()
-            ReminderSwitchRow(
-                icon = NomadIcons.IdCard,
-                title = stringResource(R.string.reminders_visas_title),
+            SettingsRowDivider()
+            val visaTitle = stringResource(R.string.reminders_visas_title)
+            NomadSwitchRow(
+                title = visaTitle,
                 subtitle = stringResource(R.string.reminders_visas_steps),
                 checked = ui.visaRemindersEnabled,
                 onCheckedChange = { guardedToggle(it, actions.onVisaRemindersChange) },
+                switchContentDescription = visaTitle,
             )
-            SettingsDivider()
-            ReminderSwitchRow(
-                icon = NomadIcons.Timer,
-                title = stringResource(R.string.reminders_limits_title),
+            SettingsRowDivider()
+            val limitsTitle = stringResource(R.string.reminders_limits_title)
+            NomadSwitchRow(
+                title = limitsTitle,
                 subtitle = stringResource(R.string.reminders_limits_steps),
                 checked = ui.limitRemindersEnabled,
                 onCheckedChange = { guardedToggle(it, actions.onLimitRemindersChange) },
+                switchContentDescription = limitsTitle,
             )
-            SettingsDivider()
-            ReminderSwitchRow(
-                icon = NomadIcons.Luggage,
-                title = stringResource(R.string.reminders_trips_title),
+            SettingsRowDivider()
+            val tripsTitle = stringResource(R.string.reminders_trips_title)
+            NomadSwitchRow(
+                title = tripsTitle,
                 subtitle = stringResource(R.string.reminders_trips_steps),
                 checked = ui.tripVisaRemindersEnabled,
                 onCheckedChange = { guardedToggle(it, actions.onTripVisaRemindersChange) },
+                switchContentDescription = tripsTitle,
             )
         }
-        SectionNote(stringResource(R.string.reminders_remind_note))
+        SettingsNote(text = stringResource(R.string.reminders_remind_note))
     }
 }
 
@@ -358,37 +373,13 @@ private fun android.content.Context.canAskForNotificationsAgain(): Boolean {
 }
 
 @Composable
-private fun ReminderSwitchRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    IconLeadRow(
-        icon = icon,
-        title = title,
-        subtitle = subtitle,
-        trailing = {
-            Switch(
-                checked = checked,
-                onCheckedChange = onCheckedChange,
-                modifier = Modifier.semantics { contentDescription = title },
-            )
-        },
-    )
-}
-
-@Composable
 private fun FixedRulesCard() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+    val colors = MaterialTheme.nomadColors
+    KitCard(
+        contentPadding = PaddingValues(16.dp),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -396,28 +387,18 @@ private fun FixedRulesCard() {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.reminders_fixed_title),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
+                    style = KitTitleStyle,
+                    color = colors.ink,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.reminders_fixed_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = KitSubStyle,
+                    color = colors.muted,
                 )
             }
         }
     }
-}
-
-@Composable
-private fun SectionNote(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 4.dp),
-    )
 }
 
 private fun WarningLeadKind.titleRes(): Int = when (this) {
@@ -441,15 +422,6 @@ private fun WarningLeadKind.subtitleRes(): Int = when (this) {
 private fun WarningLeadKind.unitRes(): Int = when (unit) {
     WarningLeadUnit.DAYS -> R.string.reminders_unit_days
     WarningLeadUnit.PERCENT -> R.string.reminders_unit_percent
-}
-
-private fun WarningLeadKind.icon(): ImageVector = when (this) {
-    WarningLeadKind.SCHENGEN -> NomadIcons.Globe
-    WarningLeadKind.TAX -> NomadIcons.CalendarDays
-    WarningLeadKind.STAY_PERMISSION -> NomadIcons.Timer
-    WarningLeadKind.PASSPORT -> NomadIcons.IdCard
-    WarningLeadKind.RESIDENCE_PERMIT -> NomadIcons.ContactRound
-    WarningLeadKind.OTHER_DOCUMENT -> NomadIcons.FileText
 }
 
 private fun WarningLeadKind.selectorStep(): Double = when (this) {

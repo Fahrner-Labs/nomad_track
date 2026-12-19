@@ -53,6 +53,8 @@ class AndroidBackupSettingsStoreTest {
         preferences.setHomeCountryCode("DE")
         preferences.setTaxYearStartMonth(4)
         preferences.setUseSimplifiedProjection(false)
+        preferences.setShow183DayOnToday(false)
+        preferences.setShowSchengenOnToday(false)
         preferences.setOnboardingCompleted(true)
         val tracking = FakeTracking(enabled = true)
         val appLanguage = FakeAppLanguage("de")
@@ -79,6 +81,8 @@ class AndroidBackupSettingsStoreTest {
                 homeCountryCodePresent = true,
                 taxYearStartMonth = 4,
                 useSimplifiedProjection = false,
+                show183DayOnToday = false,
+                showSchengenOnToday = false,
             ),
             store.snapshot(),
         )
@@ -104,6 +108,8 @@ class AndroidBackupSettingsStoreTest {
             homeCountryCodePresent = true,
             taxYearStartMonth = 4,
             useSimplifiedProjection = false,
+            show183DayOnToday = false,
+            showSchengenOnToday = false,
         ).applyTo(store)
 
         assertNull(appLanguage.tag)
@@ -119,6 +125,8 @@ class AndroidBackupSettingsStoreTest {
         assertEquals("DE", preferences.homeCountryCode.value)
         assertEquals(4, preferences.taxYearStartMonth.value)
         assertFalse(preferences.useSimplifiedProjection.value)
+        assertFalse(preferences.show183DayOnToday.value)
+        assertFalse(preferences.showSchengenOnToday.value)
 
         BackupSettings(
             appLanguage = "en",
@@ -130,6 +138,8 @@ class AndroidBackupSettingsStoreTest {
             homeCountryCodePresent = true,
             taxYearStartMonth = 13,
             useSimplifiedProjection = true,
+            show183DayOnToday = true,
+            showSchengenOnToday = true,
         ).applyTo(store)
 
         assertEquals("en", appLanguage.tag)
@@ -142,6 +152,8 @@ class AndroidBackupSettingsStoreTest {
         assertEquals("DE", preferences.homeCountryCode.value)
         assertEquals(4, preferences.taxYearStartMonth.value)
         assertTrue(preferences.useSimplifiedProjection.value)
+        assertTrue(preferences.show183DayOnToday.value)
+        assertTrue(preferences.showSchengenOnToday.value)
 
         BackupSettings(
             homeCountryCode = null,

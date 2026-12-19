@@ -105,4 +105,18 @@ class AndroidUserPreferencesTest {
         assertTrue(reread.visaRemindersEnabled.value)
         assertTrue(reread.limitRemindersEnabled.value)
     }
+
+    @Test
+    fun `show on Today switches default on and persist changes`() {
+        val preferences = AndroidUserPreferences(context)
+        assertTrue(preferences.show183DayOnToday.value)
+        assertTrue(preferences.showSchengenOnToday.value)
+        preferences.setShow183DayOnToday(false)
+        preferences.setShowSchengenOnToday(false)
+        assertFalse(preferences.show183DayOnToday.value)
+        assertFalse(preferences.showSchengenOnToday.value)
+        val reread = AndroidUserPreferences(context)
+        assertFalse(reread.show183DayOnToday.value)
+        assertFalse(reread.showSchengenOnToday.value)
+    }
 }

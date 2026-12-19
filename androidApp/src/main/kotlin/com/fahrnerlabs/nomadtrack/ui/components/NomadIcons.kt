@@ -48,14 +48,17 @@ object NomadIcons {
     val Clock: ImageVector by lazy { buildClock(StrokeWidth) }
     val ContactRound: ImageVector by lazy { buildContactRound(StrokeWidth) }
     val Copy: ImageVector by lazy { buildCopy(StrokeWidth) }
+    val DatabaseBackup: ImageVector by lazy { buildDatabaseBackup(StrokeWidth) }
     val Download: ImageVector by lazy { buildDownload(StrokeWidth) }
     val EllipsisVertical: ImageVector by lazy { buildEllipsisVertical(StrokeWidth) }
     val ExternalLink: ImageVector by lazy { buildExternalLink(StrokeWidth) }
+    val FileClock: ImageVector by lazy { buildFileClock(StrokeWidth) }
     val FileDown: ImageVector by lazy { buildFileDown(StrokeWidth) }
     val FileText: ImageVector by lazy { buildFileText(StrokeWidth) }
     val Fingerprint: ImageVector by lazy { buildFingerprint(StrokeWidth) }
     val Flag: ImageVector by lazy { buildFlag(StrokeWidth) }
     val FolderOpen: ImageVector by lazy { buildFolderOpen(StrokeWidth) }
+    val Gauge: ImageVector by lazy { buildGauge(StrokeWidth) }
     val Globe: ImageVector by lazy { buildGlobe(StrokeWidth) }
     val History: ImageVector by lazy { buildHistory(StrokeWidth) }
     val House: ImageVector by lazy { buildHouse(StrokeWidth) }
@@ -120,14 +123,17 @@ object NomadIcons {
         "clock",
         "contact-round",
         "copy",
+        "database-backup",
         "download",
         "ellipsis-vertical",
         "external-link",
+        "file-clock",
         "file-down",
         "file-text",
         "fingerprint",
         "flag",
         "folder-open",
+        "gauge",
         "globe",
         "history",
         "house",
@@ -208,14 +214,17 @@ object NomadIcons {
         "clock" to ::buildClock,
         "contact-round" to ::buildContactRound,
         "copy" to ::buildCopy,
+        "database-backup" to ::buildDatabaseBackup,
         "download" to ::buildDownload,
         "ellipsis-vertical" to ::buildEllipsisVertical,
         "external-link" to ::buildExternalLink,
+        "file-clock" to ::buildFileClock,
         "file-down" to ::buildFileDown,
         "file-text" to ::buildFileText,
         "fingerprint" to ::buildFingerprint,
         "flag" to ::buildFlag,
         "folder-open" to ::buildFolderOpen,
+        "gauge" to ::buildGauge,
         "globe" to ::buildGlobe,
         "history" to ::buildHistory,
         "house" to ::buildHouse,
@@ -1154,6 +1163,58 @@ object NomadIcons {
         )
         }.build()
 
+    private fun buildDatabaseBackup(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "DatabaseBackup",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 21 5 A 9 3 0 1 1 3 5 A 9 3 0 1 1 21 5 Z"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M3 12a9 3 0 0 0 5 2.69"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M21 9.3V5"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M3 5v14a9 3 0 0 0 6.47 2.88"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M12 12v4h4"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16"),
+        )
+        }.build()
+
     private fun buildDownload(strokeWidth: Float): ImageVector =
         ImageVector.Builder(
             name = "Download",
@@ -1244,6 +1305,44 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"),
+        )
+        }.build()
+
+    private fun buildFileClock(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "FileClock",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M14 2v5a1 1 0 0 0 1 1h5"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M14.5 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4.512"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M7 15.5v1.7l1 .625"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M 7 17 m -5 0 a 5 5 0 1 1 10 0 a 5 5 0 1 1 -10 0"),
         )
         }.build()
 
@@ -1434,6 +1533,30 @@ object NomadIcons {
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
             pathData = addPathNodes("m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"),
+        )
+        }.build()
+
+    private fun buildGauge(strokeWidth: Float): ImageVector =
+        ImageVector.Builder(
+            name = "Gauge",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("m12 14 4-4"),
+        )
+        addPath(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = strokeWidth,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathData = addPathNodes("M3.34 19a10 10 0 1 1 17.32 0"),
         )
         }.build()
 
