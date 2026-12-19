@@ -46,6 +46,13 @@ correctness, privacy, battery, owner-only paths, shrinking baselines and the ADR
 The pre-commit hook and CI (`./gradlew gate`) already enforce Detekt, lint, the tests and the screenshot goldens.
 A review reads the result, it does not rerun or restate them.
 
+## Draft pull requests
+
+Pull requests open as drafts. The last agent review stage marks them ready for the owner
+(`pc-implement`, `pc-code-review`, `pc-design-review`). If the issue has no agent review stage after yours, mark the
+pull request ready yourself (`gh pr ready <number>`) before you hand the issue to the owner, and say so in your
+comment.
+
 ## Where the review goes
 
 The full review goes on the Paperclip issue; the pull request gets one short comment with the verdict, the number of
